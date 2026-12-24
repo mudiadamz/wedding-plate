@@ -29,7 +29,7 @@
 ## Buat developer
 
 - Halaman statis: HTML, CSS, JavaScript biasa, dan canvas. Tanpa dependency, tanpa build step.
-- Tidak ada data yang dikirim ke mana pun. Skor terbaik disimpan di `localStorage`.
+- Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.
 
 ```js
@@ -52,7 +52,7 @@ python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwrig
 
 ## English summary
 
-A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Plain JavaScript and canvas, no dependencies, no build step, no network requests. MIT licence.
+A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Plain JavaScript and canvas, no dependencies, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
 
 ## Pembuatnya
 

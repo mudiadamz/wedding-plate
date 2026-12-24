@@ -68,6 +68,12 @@ and automated touches has played it. The drawings are the final ones.
   With fewer than 2 dishes there is no such line, as before.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
+- **Four anonymous numbers are counted** (`src/count.js`, by the free counter Abacus), each per address and Jakarta day: `opened`,
+  `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Kirim ke grup"). Nothing about the player goes along.
+  Only the two public addresses count, `piring.admuiux.com` and `piring-kondangan.vercel.app`: not a copy on disk, a local server or
+  a preview. Browsers driven by a script are not counted, nor a browser that ever opened the game with `?uji`, until `?uji=off`.
+- **The game never waits for the counter**, and `send` is counted by a listener of its own, after the one that opens the share menu.
+  At first it was the first line of `sendResult()`: with `count.js` blocked, as an ad blocker may do, the share menu did not open.
 
 ## What the scripts scored
 
@@ -138,6 +144,7 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 
 ## Left
 
+- The counter has not yet been seen counting at the real Abacus: so far every call was answered on this computer.
 - A try on a real Android phone and an iPhone: the share menu with the picture, WhatsApp, vibration, and opening from inside other apps.
 - People: is "panah" understood as the white triangle, is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
 - `docs/demo.gif` still shows the first drawings.

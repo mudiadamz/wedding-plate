@@ -110,6 +110,7 @@ function startRound() {
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true;
+  countPlayer();
 }
 
 function showResult() {
@@ -127,6 +128,7 @@ function showResult() {
   element('result').hidden = false;
   paintPictures();
   prepareResultPicture();
+  count('finished');
 }
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
@@ -194,6 +196,7 @@ element('result').addEventListener('click', event => {
 element('play').addEventListener('click', startRound);
 element('again').addEventListener('click', startRound);
 element('send').addEventListener('click', sendResult);
+element('send').addEventListener('click', () => count('send')); // apart and after: without count.js the share menu still opens
 element('copy').addEventListener('click', async () => {
   element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
 });
@@ -246,3 +249,4 @@ paintPictures();
 // Until the game's own font has arrived, words are measured and drawn in another one.
 document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); }, () => {});
 requestAnimationFrame(frame);
+count('opened');
