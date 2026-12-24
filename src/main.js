@@ -54,6 +54,8 @@ function pauseRound() {
   if (touch) { Rules.release(game, null, true); touch = null; }
   paused = true; resumeIn = 0; isStill = false;
 }
+// Away from the page a lift can get lost: then the thumb must not count as down for ever.
+function leavePage() { thumbDown = false; pauseRound(); }
 function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; }
 
 function frame(now) {
@@ -125,10 +127,12 @@ function paintPictures() {
 }
 
 // The result comes while the thumb is still tapping. Its buttons are dimmed and do nothing until it has been up for a
-// second and nobody has tapped for a moment. This guards the whole screen, so also whatever is put on it later.
+// second, the thumb is lifted and nobody has tapped for a moment. This guards the whole screen, so also whatever is put on
+// it later.
 const RESULT_READY = { shownSeconds: 1, quietSeconds: .7 };
 let resultShownAt = 0, lastTouchAt = 0; // performance.now(), milliseconds: goes on when frames do not
 let resultReady = false, tapBeganReady = false;
+let thumbDown = false;       // a thumb that still holds when the round ends keeps the buttons asleep
 
 function setResultReady(ready) {
   resultReady = ready;
@@ -137,11 +141,12 @@ function setResultReady(ready) {
   for (const button of element('result').querySelectorAll('button')) button.setAttribute('aria-disabled', String(!ready));
 }
 function openResultWhenQuiet() {
+  if (thumbDown) return;
   const now = performance.now();
   if (!resultReady && now - resultShownAt >= RESULT_READY.shownSeconds * 1000 && now - lastTouchAt >= RESULT_READY.quietSeconds * 1000) setResultReady(true);
 }
-window.addEventListener('pointerdown', () => { lastTouchAt = performance.now(); tapBeganReady = mode === 'end' && resultReady; }, true);
-for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { lastTouchAt = performance.now(); }, true);
+window.addEventListener('pointerdown', () => { thumbDown = true; lastTouchAt = performance.now(); tapBeganReady = mode === 'end' && resultReady; }, true);
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { thumbDown = false; lastTouchAt = performance.now(); }, true);
 element('result').addEventListener('click', event => {
   const byKeyboard = event.detail === 0; // no touch came before it
   if (resultReady && (tapBeganReady || byKeyboard)) return;
@@ -182,11 +187,11 @@ canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
 document.addEventListener('contextmenu', event => event.preventDefault());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') pauseRound();
+  if (document.visibilityState === 'hidden') leavePage();
   else forgetStill(); // a phone may have thrown the picture away meanwhile
 });
-window.addEventListener('pagehide', pauseRound);
-window.addEventListener('blur', pauseRound);
+window.addEventListener('pagehide', leavePage);
+window.addEventListener('blur', leavePage);
 window.addEventListener('keydown', event => {
   if (!paused || event.repeat || event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault(); resumeRound();

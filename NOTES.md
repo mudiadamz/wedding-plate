@@ -29,8 +29,9 @@ and automated touches has played it. The drawings are the final ones.
 - **The font comes with the game**: Lilita One, 12 KB, unchanged but for its packing (its licence keeps the name for the
   unchanged font). Until it has loaded another font is shown; then all words are measured and painted again.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
-- **Result buttons wait, dimmed, for a second and for 0.7 s without a tap**, because the thumb is still playing when the
-  result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu opened by itself.
+- **Result buttons wait, dimmed, for a second and for 0.7 s without a tap or a thumb still down**, because the thumb is
+  still playing when the result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu
+  opened by itself.
 - **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
   never take it. It stops 0.3 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts

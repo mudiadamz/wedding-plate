@@ -93,7 +93,6 @@ Two weeks in which nothing moves: stop, and say why.
   that the result screen can close by itself while the thumb is still tapping; that is the next fix. Not tried by people
   yet.
 - Thu 24 Dec, night: the final drawings are in, and the final words except the titles for what is on the plate. The round
-  pauses when the player leaves the page, and the result stays while the thumb is still tapping. A slow tap, up to 0.45 s,
-  now takes a dish while no camera is near; before, the limit was 0.22 s and the game did not say so. One fault found by
-  scripted playtests is next: the result can still close when the round ends while the thumb is holding. The plan was made
-  smaller to keep the date: see what moved to after the release. Not tried by people yet.
+  pauses when the player leaves the page, and the result stays while the thumb is still tapping or holding. A slow tap,
+  up to 0.45 s, now takes a dish while no camera is near; before, the limit was 0.22 s and the game did not say so. The plan
+  was made smaller to keep the date: see what moved to after the release. Not tried by people yet.
