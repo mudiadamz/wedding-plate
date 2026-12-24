@@ -81,8 +81,12 @@ Two weeks in which nothing moves: stop, and say why.
   sketches. Dropped: a parking game (about six exist already) and the three ideas above.
 - Thu 24 Dec, replanned: release moved from 12 Jan to 31 Dec, as three weeks was too long to wait for a first game.
   Content was cut to fit (see "Moved to after the release"), not the release checks.
-- Thu 24 Dec, round rules set: last portion, gentler tipping at the start, same order of dishes for everyone. Tested only
-  by scripted players, not by people yet.
+- Thu 24 Dec, round rules set: last portion, gentler tipping at the start. The rules give the same round for the same
+  seed, but the game starts every round with a new one, so the order of dishes is random and not the same for everyone.
+  The same daily round for everyone comes after the release. Tested only by scripted players, not by people yet.
 - Thu 24 Dec, first full version: a whole round with the last portion, the camera ring, six dishes, the spill warning, the
   titles, the best score and sending the result as text. The scripted players score what the design says. Not public yet,
   not tried by people yet. The result picture and the final drawings are still to come.
+- Thu 24 Dec, evening: the game is on its public address, unannounced, a day ahead of the plan. A scripted playtest found
+  that the result screen can close by itself while the thumb is still tapping; that is the next fix. Not tried by people
+  yet.
