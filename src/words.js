@@ -2,16 +2,16 @@
 // Every word the player reads. {curly} is filled in by fillWords().
 const WORDS = {
   start: { name: 'Piring Kondangan', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main' },
-  playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', empty: 'Kosong!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
+  playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
   lean: { warning: 'Awas miring!', placeLeft: 'Taruh agak ke kiri', placeRight: 'Taruh agak ke kanan' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },
-  golden: { label: 'TERAKHIR!', first: 'Porsi terakhir! Poin x3', landed: 'Porsi terakhir aman!' },
+  golden: { label: 'TERAKHIR!', first: 'Ambil yang emas! Poin x3', landed: 'Porsi terakhir aman!' },
   ending: { soon: 'Pestanya mau bubar!', spilled: 'BRUKK!' },
   result: {
-    heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar, kenyang!' },
+    heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',
-    dishes: 'Lauk di piring {n}', dishesBeforeSpill: 'Lauk sebelum tumpah {n}', golden: 'Porsi terakhir {n}', caught: 'Ketahuan kamera {n} kali',
+    dishes: '{n} lauk di piring', dishesBeforeSpill: 'Tadinya {n} lauk', golden: 'Porsi terakhir: {n}', caught: 'Ketahuan kamera: {n}x',
     send: 'Kirim ke grup', again: 'Main lagi', copyLink: 'Salin link',
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:' },

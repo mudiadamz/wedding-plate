@@ -22,8 +22,8 @@ test('the first title that fits is given', () => {
 
 test('a spill is counted as the dishes before it', () => {
   assert.deepEqual(describeRound(round({ endReason: 'toppled', golden: 2, caught: 1 })).counts,
-    ['Lauk sebelum tumpah 12', 'Porsi terakhir 2', 'Ketahuan kamera 1 kali']);
-  assert.equal(describeRound(round()).counts[0], 'Lauk di piring 12');
+    ['Tadinya 12 lauk', 'Porsi terakhir: 2', 'Ketahuan kamera: 1x']);
+  assert.equal(describeRound(round()).counts[0], '12 lauk di piring');
 });
 
 test('scores are written the Indonesian way', () => {

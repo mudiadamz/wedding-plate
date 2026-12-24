@@ -113,9 +113,9 @@ depending on pile size, no nasi at most about 7%, so they stay worth showing.
 No title is given just for lasting until the party ends. In the picture a title is at most 2 lines of 14 letters.
 
 On screen: heading, title, score, line, counts, the pile, **Kirim ke grup** (main), **Main lagi**, "Salin link".
-Heading: "Yah, tumpah semua!" / "Ketahuan terus!" / "Pestanya bubar, kenyang!".
-Counts: after a spill "Lauk sebelum tumpah {n}", else "Lauk di piring {n}"; "Porsi terakhir {n}";
-"Ketahuan kamera {n} kali". Scores written the Indonesian way (1.337).
+Heading: "Yah, tumpah semua!" / "Ketahuan terus!" / "Pestanya bubar!".
+Counts: after a spill "Tadinya {n} lauk", else "{n} lauk di piring"; "Porsi terakhir: {n}";
+"Ketahuan kamera: {n}x". Scores written the Indonesian way (1.337).
 
 ## The picture and the message (first version: no challenge link)
 Picture 1080x1350: "Piring Kondangan", the title very big, the player's own pile as a frame of the wedding video,
@@ -140,10 +140,10 @@ Android shares picture and text together; iPhone: copy the text first, share the
 | when | words |
 |---|---|
 | start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
-| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.3 s before the beam) / TAHAN! / Kosong! / Pas! / Yah, jatuh! / Awas miring! |
+| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.3 s before the beam) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
 | paused | Ketuk buat lanjut (page left during a round) / Siap-siap... (the second before it goes on) |
 | camera | Kamera datang! / Ketahuan! / Aman! |
-| first golden dish of a round | Porsi terakhir! Poin x3 |
+| first golden dish of a round | Ambil yang emas! Poin x3 |
 | golden dish landed | Porsi terakhir aman! |
 | end of round | Pestanya mau bubar! / BRUKK! |
 
