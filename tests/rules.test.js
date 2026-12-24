@@ -1,0 +1,98 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { Rules, TUNING } = require('../src/rules.js');
+
+const STEP = 1 / 60;
+const run = (game, seconds) => { for (const end = game.time + seconds; game.time < end && !game.over;) Rules.step(game, STEP); };
+const untilPhase = (game, phase) => { while (game.camera.phase !== phase && !game.over) Rules.step(game, STEP); };
+const types = game => game.events.map(event => event.type);
+
+// Drops one dish of a kind, `offset` pixels from the middle of the pile, and lets it land.
+function drop(game, kind, offset = 0, extra = {}) {
+  const x = offset + game.lean * Rules.lever(game.height);
+  const dish = { id: game.nextId++, kind, x, ...extra };
+  game.dishes.push(dish);
+  Rules.press(game); game.press.dish = dish; game.press.x = x;
+  Rules.release(game, 0.05);
+  run(game, TUNING.fallSeconds + STEP);
+}
+
+test('the same seed gives the same round', () => {
+  const [a, b, c] = [5, 5, 6].map(seed => { const game = Rules.createGame(seed); run(game, 20); return game; });
+  assert.deepEqual(a.dishes, b.dishes);
+  assert.equal(a.lean, b.lean);
+  assert.notDeepEqual(a.dishes, c.dishes);
+});
+
+test('a tap drops the dish nearest the middle', () => {
+  const game = Rules.createGame(1);
+  game.dishes = [{ id: 90, kind: 'nasi', x: -60 }, { id: 91, kind: 'sate', x: 5 }];
+  Rules.press(game); Rules.release(game, 0.05);
+  assert.equal(game.falling[0].kind, 'sate');
+  run(game, 0.3);
+  assert.equal(game.pile.length, 1);
+  assert.ok(game.score >= TUNING.dishes.sate.points);
+});
+
+test('a hold drops nothing, and neither does a cancelled touch', () => {
+  const game = Rules.createGame(1);
+  run(game, 1);
+  Rules.press(game); Rules.release(game, TUNING.tapSeconds);
+  Rules.press(game); Rules.release(game, 0.05, true);
+  assert.equal(game.falling.length, 0);
+  assert.equal(game.strikesLeft, TUNING.strikes);
+});
+
+test('a tap with no dish near says so', () => {
+  const game = Rules.createGame(1);
+  Rules.press(game); Rules.release(game, 0.05);
+  assert.ok(types(game).includes('empty'));
+});
+
+test('centred dishes score more, far ones fall off', () => {
+  const [centred, aside, far] = [0, 20, TUNING.support + 2].map(offset => { const game = Rules.createGame(1); drop(game, 'bakso', offset); return game; });
+  assert.equal(centred.score, 27);
+  assert.equal(aside.score, 18);
+  assert.equal(far.score, 0);
+  assert.equal(far.pile.length, 0);
+  assert.ok(types(far).includes('lost'));
+});
+
+test('holding through the beam is safe, not holding is filmed', () => {
+  const calm = Rules.createGame(1), careless = Rules.createGame(1);
+  for (const game of [calm, careless]) untilPhase(game, 'beam');
+  Rules.press(calm);
+  for (const game of [calm, careless]) untilPhase(game, 'away');
+  assert.equal(calm.caught, 0);
+  assert.equal(careless.caught, 1);
+});
+
+test('letting go of a tap in the beam is filmed at once', () => {
+  const game = Rules.createGame(1);
+  untilPhase(game, 'beam');
+  Rules.press(game); Rules.release(game, 0.05);
+  assert.equal(game.caught, 1);
+});
+
+test('three times filmed ends the round', () => {
+  const game = Rules.createGame(1);
+  run(game, 200);
+  assert.equal(game.endReason, 'caught');
+  assert.equal(game.caught, 3);
+});
+
+test('a lopsided pile spills', () => {
+  const game = Rules.createGame(1);
+  while (!game.over && game.time < 30) drop(game, 'zuppa', 30);
+  assert.equal(game.endReason, 'toppled');
+});
+
+test('the party ends on time for somebody who only smiles', () => {
+  const game = Rules.createGame(1);
+  Rules.press(game);
+  run(game, 200);
+  assert.equal(game.endReason, 'party');
+  assert.ok(Math.abs(game.time - TUNING.partySeconds) < 0.1);
+  assert.ok(types(game).includes('partyWarning'));
+});

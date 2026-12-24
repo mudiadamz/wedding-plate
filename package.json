@@ -1,0 +1,10 @@
+{
+  "name": "wedding-plate",
+  "version": "0.1.0",
+  "description": "Piring Kondangan, a phone browser game: pile your plate at a wedding buffet and smile when the camera looks. Static page, no dependencies.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

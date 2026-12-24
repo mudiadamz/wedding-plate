@@ -1,0 +1,166 @@
+'use strict';
+// The rules of a round: no drawing and no browser here, so the tests run this same file in Node.
+// Pairs [early, late] move from the first to the second value during TUNING.rampSeconds.
+const TUNING = {
+  strikes: 3,
+  partySeconds: 90,            // the round always ends here
+  partyWarningSeconds: 80,
+  rampSeconds: 70,
+
+  // A press shorter than this, let go = drop. Longer = calm, and letting go drops nothing.
+  tapSeconds: 0.22,
+
+  dishSpeed: [95, 175],        // pixels per second
+  dishEverySeconds: [1.45, 1.05],
+  firstDishAt: 150,            // pixels right of the plate
+  reach: 80,                   // a tap finds a dish this near to the plate's middle
+  support: 44,                 // landing further out than this slides off
+  fallSeconds: 0.24,
+
+  dishes: {                    // halfWidth and height in pixels
+    kerupuk: { halfWidth: 40, height: 13, weight: 0.7, points: 10 },
+    nasi:    { halfWidth: 38, height: 27, weight: 1.6, points: 12 },
+    sate:    { halfWidth: 46, height: 15, weight: 1.1, points: 15 },
+    bakso:   { halfWidth: 33, height: 25, weight: 1.5, points: 18 },
+    rendang: { halfWidth: 36, height: 23, weight: 2.1, points: 22 },
+    zuppa:   { halfWidth: 29, height: 36, weight: 2.6, points: 30 },
+  },
+  heightPerPoint: 20,          // one more point per dish for each 20 pixels of pile
+  centredPixels: 8, centredFactor: 1.5,
+
+  leanPerMoment: 0.0032,       // radians for weight 1 placed 1 pixel off centre
+  leverHeight: 220,            // the pile bends like a banana, mostly in its lowest part
+  leanLimit: 0.42,             // beyond this it topples
+  spring: 32, damping: 5,
+  wobble: [0.012, 0.13],       // radians, for a tall pile
+  landingKick: 0.012,
+
+  cameraFirstAt: 8,
+  cameraGapSeconds: [7.5, 3.6],
+  cameraWarningSeconds: [2.0, 0.85],
+  beamSeconds: [1.3, 1.7],
+  beamGraceSeconds: 0.15,
+};
+
+const Rules = (() => {
+  const T = TUNING, KINDS = Object.keys(T.dishes);
+
+  function makeRandom(seed) { // mulberry32
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const ramp = ([early, late], time) => early + (late - early) * Math.min(1, time / T.rampSeconds);
+  const lever = height => T.leverHeight * (1 - Math.exp(-height / T.leverHeight));
+  const emit = (game, type, data) => game.events.push(Object.assign({ type }, data));
+
+  function createGame(seed) {
+    const random = makeRandom(seed);
+    return { time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
+      dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, travelled: 0,
+      camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false },
+      press: null, lost: 0, centred: 0, warned: false, nextId: 1, phaseShift: random() * 6, random, events: [] };
+  }
+
+  function finish(game, reason) { game.over = true; game.endReason = reason; game.press = null; emit(game, 'over', { reason }); }
+
+  function strike(game) {
+    game.camera.struck = true; game.caught++; game.strikesLeft--;
+    emit(game, 'caught');
+    if (game.strikesLeft <= 0) finish(game, 'caught');
+  }
+
+  const dishAbove = game => game.dishes.filter(d => Math.abs(d.x) < T.reach).sort((a, b) => Math.abs(a.x) - Math.abs(b.x))[0];
+
+  // The dish and its place are chosen when the thumb goes down, so aiming does not depend on when it lifts.
+  function press(game) {
+    if (game.over || game.press) return;
+    const dish = dishAbove(game);
+    game.press = { at: game.time, dish: dish || null, x: dish ? dish.x : 0 };
+  }
+
+  // heldSeconds: measured by the screen, exact even when frames are slow. cancelled: never drops.
+  function release(game, heldSeconds = null, cancelled = false) {
+    const held = game.press;
+    game.press = null;
+    if (!held || game.over || cancelled) return;
+    if ((heldSeconds === null ? game.time - held.at : heldSeconds) >= T.tapSeconds) return;
+    if (game.camera.phase === 'beam') { if (!game.camera.struck) strike(game); return; }
+    if (!held.dish || !game.dishes.includes(held.dish)) { emit(game, 'empty'); return; }
+    game.dishes.splice(game.dishes.indexOf(held.dish), 1);
+    game.falling.push({ kind: held.dish.kind, x: held.x, landsAt: game.time + T.fallSeconds });
+    emit(game, 'drop', { kind: held.dish.kind });
+  }
+
+  function land(game, falling) {
+    const dish = T.dishes[falling.kind], offset = falling.x - game.lean * lever(game.height);
+    if (Math.abs(offset) > T.support) {
+      game.lost++; game.leanSpeed += Math.sign(offset) * dish.weight * .12;
+      emit(game, 'lost', { kind: falling.kind, x: falling.x, side: Math.sign(offset) });
+      return;
+    }
+    const centred = Math.abs(offset) <= T.centredPixels;
+    const points = Math.round((dish.points + Math.floor(game.height / T.heightPerPoint)) * (centred ? T.centredFactor : 1));
+    game.pile.push({ kind: falling.kind, x: offset, bottom: game.height, tilt: (game.random() - .5) * .24, landedAt: game.time });
+    game.height += dish.height; game.moment += dish.weight * offset; game.score += points;
+    if (centred) game.centred++;
+    game.leanSpeed += dish.weight * offset * T.landingKick;
+    emit(game, 'landed', { points, centred, x: falling.x });
+  }
+
+  function stepCamera(game, dt) {
+    const camera = game.camera;
+    if (camera.phase === 'beam' && !camera.struck) {
+      camera.exposed = game.press ? 0 : camera.exposed + dt;
+      if (camera.exposed > T.beamGraceSeconds) strike(game);
+    }
+    if (game.over || game.time < camera.until) return;
+    if (camera.phase === 'away') {
+      camera.phase = 'warning'; camera.side = game.random() < .5 ? -1 : 1;
+      camera.from = game.time; camera.until = game.time + ramp(T.cameraWarningSeconds, game.time) * (.9 + game.random() * .2);
+      emit(game, 'warning');
+    } else if (camera.phase === 'warning') {
+      camera.phase = 'beam'; camera.exposed = 0; camera.struck = false;
+      camera.until = game.time + ramp(T.beamSeconds, game.time);
+      emit(game, 'beam');
+    } else {
+      camera.phase = 'away'; camera.until = game.time + ramp(T.cameraGapSeconds, game.time) * (.8 + game.random() * .4);
+      emit(game, 'cameraGone', { struck: camera.struck });
+    }
+  }
+
+  function step(game, dt) {
+    if (game.over) return;
+    game.time += dt;
+    const speed = ramp(T.dishSpeed, game.time);
+    game.travelled += speed * dt;
+    for (const dish of game.dishes) dish.x -= speed * dt;
+    game.dishes = game.dishes.filter(d => d.x > -260);
+    const last = game.dishes[game.dishes.length - 1], gap = speed * ramp(T.dishEverySeconds, game.time);
+    if (!last || last.x < 260 - gap) {
+      const x = last ? last.x + gap : game.time < 1 ? T.firstDishAt : 260;
+      game.dishes.push({ id: game.nextId++, kind: KINDS[Math.floor(game.random() * KINDS.length)], x });
+    }
+    while (game.falling.length && game.time >= game.falling[0].landsAt) land(game, game.falling.shift());
+
+    // The pile leans towards its weight; walking adds a wobble that grows with time and height.
+    const tall = lever(game.height) / T.leverHeight, t = game.time + game.phaseShift;
+    const wobble = ramp(T.wobble, game.time) * tall * (Math.sin(t * 2.1) * .65 + Math.sin(t * 3.7) * .35);
+    const rest = game.moment * T.leanPerMoment * (.5 + tall) + wobble;
+    game.leanSpeed += ((rest - game.lean) * T.spring - game.leanSpeed * T.damping) * dt;
+    game.lean += game.leanSpeed * dt;
+    if (game.pile.length && Math.abs(game.lean) > T.leanLimit) return finish(game, 'toppled');
+
+    stepCamera(game, dt);
+    if (game.over) return;
+    if (!game.warned && game.time >= T.partyWarningSeconds) { game.warned = true; emit(game, 'partyWarning'); }
+    if (game.time >= T.partySeconds) finish(game, 'party');
+  }
+
+  return { createGame, step, press, release, lever, makeRandom, ramp };
+})();
+if (typeof module !== 'undefined') module.exports = { Rules, TUNING };
