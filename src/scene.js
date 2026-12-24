@@ -1,5 +1,16 @@
 'use strict';
-// Draws a round.
+// Draws a round as it is now: the wall, the pile, the passing dishes, the cameraman and the words over them.
+const PLATE_Y = 585, PILE_TOP_Y = 430; // the view climbs so that the top of the pile stays near PILE_TOP_Y
+const HOVER = 100;                      // dishes pass this far above the pile
+const WALL = [ // [pile height, top color, bottom color]: higher and higher above the party
+  [0, '#f6c9a8', '#fdeeda'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
+];
+
+let mode = 'start';          // start | play | end
+let game = Rules.createGame(1);
+let clock = 0, climb = 0, cameramanIn = 0, flash = 0;
+let floats = [], ripples = [], tumbling = [], banner = null, note = null, leanHint = null, goldenExplained = false;
+
 // ----- the scene -----
 const WALL_BANDS = 64; // plain stripes: the eye sees a gradient, the phone fills them at once
 let wallKey = -1, wallColors = [];
@@ -116,14 +127,7 @@ function drawDishes() {
   }
 }
 
-const LAMP = { x: -10, y: -36 }, RING = { radius: 21, width: 9, redSeconds: .3 };
-function paintCameraman(lit) { // looks left; drawn at the right edge
-  roundRect(-6, 20, 52, 74, 14, '#2f3550'); circle(22, 0, 21, '#e8b58c');
-  ctx.fillStyle = '#2a2230'; ctx.beginPath(); ctx.arc(22, -4, 22, Math.PI, 0); ctx.fill();
-  roundRect(-30, -10, 48, 32, 6, '#20232e'); roundRect(-46, -4, 18, 20, 4, '#3d4355'); circle(-42, 6, 7, '#8fd0ff');
-  roundRect(LAMP.x - 3, -24, 6, 16, 2, '#20232e'); // the lamp stands on the camera, free of the head
-  circle(LAMP.x, LAMP.y, 9, lit ? '#ff2b2b' : '#6b1f26'); if (lit) circle(LAMP.x - 2, LAMP.y - 3, 3, '#ffd0d0');
-}
+const RING = { radius: 21, width: 9, redSeconds: .3 };
 // Fills during the warning. Full = beam, red for the last moment.
 function drawWarningRing(x, y) {
   const beam = game.camera.phase === 'beam', { seconds, share } = Rules.warningLeft(game);
@@ -148,21 +152,6 @@ function drawCameraman() {
   if (game.camera.phase !== 'away' && !game.over) drawWarningRing(x + side * LAMP.x, y + LAMP.y);
 }
 
-function paintFace(mood) {
-  circle(0, 0, 47, INK); circle(0, 0, 43, mood === 'calm' ? '#a8e6c5' : mood === 'shock' ? '#ff9d9d' : '#ffe0a3');
-  circle(0, 4, 30, '#f0b88c');
-  ctx.fillStyle = '#2a1b2b'; ctx.beginPath(); ctx.arc(0, -2, 31, Math.PI, 0); ctx.fill(); oval(0, -6, 24, 9, '#f0b88c');
-  shape('#2a1b2b', [[-20, -20], [20, -20], [23, -34], [-23, -34]]); // peci
-  if (mood === 'calm') {
-    curve([-17, 4, -11, -3, -5, 4], INK, 3); curve([5, 4, 11, -3, 17, 4], INK, 3); curve([-14, 14, 0, 29, 14, 14], INK, 3.5);
-    circle(-20, 13, 5, '#f58f8f'); circle(20, 13, 5, '#f58f8f');
-  } else if (mood === 'shock') {
-    for (const x of [-11, 11]) { circle(x, 3, 8, '#fff'); circle(x, 3, 3, INK); } oval(0, 21, 7, 9, INK);
-  } else {
-    for (const x of [-11, 11]) { circle(x, 2, 7, '#fff'); circle(x, -1, 4, INK); }
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 13, 12, 0, Math.PI); ctx.fill(); oval(4, 23, 6, 6, '#ff6f7d');
-  }
-}
 const stampFace = (mood, x, y) => stamp(`face ${mood}`, [-48, -48, 96, 96], () => paintFace(mood), x, y);
 
 function drawSweat(x, y) {
@@ -176,7 +165,7 @@ function drawSweat(x, y) {
 }
 
 function drawHud() {
-  text(game.score, 16, 32, 34, '#fff', 'left');
+  text(formatScore(game.score), 16, 32, 34, '#fff', 'left');
   text(fillWords(WORDS.playing.dishes, { n: game.pile.length }), 16, 62, 15, '#fff', 'left');
   for (let i = 0; i < TUNING.strikes; i++) {
     const full = i < game.strikesLeft;
@@ -218,41 +207,36 @@ function drawEffects() {
   if (flash > .02) { ctx.globalAlpha = Math.min(1, flash); coverScreen('#ffffff'); ctx.globalAlpha = 1; }
 }
 
-const BUTTON = { x: 80, y: 520, width: 200, height: 68 };
-function drawButton(label) {
-  const push = pressedButton ? 4 : 0;
-  roundRect(BUTTON.x, BUTTON.y + 6, BUTTON.width, BUTTON.height, 20, '#b8431c');
-  roundRect(BUTTON.x, BUTTON.y + push, BUTTON.width, BUTTON.height, 20, '#ff7a3d');
-  text(label, 180, BUTTON.y + 35 + push, 28, '#fff', 'center', '#b8431c');
+// ----- pictures inside the start and result screens -----
+// Sizes a small canvas to its place on the page, then paints on it in the units of the game.
+function paintOn(picture, width, height, paint) {
+  const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1), box = picture.getBoundingClientRect();
+  picture.width = Math.max(1, Math.round(box.width * ratio)); picture.height = Math.max(1, Math.round(box.height * ratio));
+  const before = ctx, scale = Math.min(picture.width / width, picture.height / height);
+  ctx = picture.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, picture.width / 2, picture.height);
+  paint(picture.width / scale, picture.height / scale);
+  ctx = before;
 }
-function drawStart() {
-  coverScreen('rgba(74,38,64,.45)');
-  text('Piring', 180, 130, 58, '#ffe14d'); text('Kondangan', 180, 194, 58, '#ffe14d');
-  ['nasi', 'rendang', 'zuppa', 'kerupuk'].reduce((y, kind, i) => { stampDish(kind, 100 + [0, 5, -6, 4][i], y, [0, .08, -.08, .12][i]); return y - TUNING.dishes[kind].height; }, 372);
-  oval(100, 374, 52, 8, '#ffffff');
-  stampFace('calm', 260, 330);
-  text('Ketuk: ambil', 100, 408, 20); text('Tahan: senyum', 260, 408, 20);
-  text('Tumpuk lauk, senyum pas ada kamera!', 180, 462, 17);
-  drawButton('Main');
+function paintDish(kind, x, y, tilt = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); PAINT_DISH[kind](); ctx.restore();
 }
-function drawEnd() {
-  coverScreen('rgba(74,38,64,.55)');
-  roundRect(24, 76, 312, 534, 24, '#fff8e8');
-  text({ toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar, kenyang!' }[game.endReason], 180, 108, 21, INK, 'center', null);
-  text(game.score, 132, 172, 54, '#ff7a3d', 'center', null);
-  const words = TITLES.filter(([minimum]) => game.score >= minimum).pop()[1].split(' '), half = Math.ceil(words.length / 2);
-  text(words.slice(0, half).join(' '), 132, 232, 22, '#c23a5b', 'center', null);
-  text(words.slice(half).join(' '), 132, 260, 22, '#c23a5b', 'center', null);
-  const line = (label, value, y) => { text(label, 132, y, 17, INK, 'center', null); text(value, 132, y + 28, 24, INK, 'center', null); };
-  line('Lauk di piring', game.pile.length, 326);
-  line('Ketahuan kamera', `${game.caught} kali`, 404);
-  // the whole pile, as tall as the card allows
-  roundRect(228, 134, 90, 366, 14, '#f9dcc0');
-  const scale = Math.min(.62, 340 / (game.height + 24));
-  ctx.save(); ctx.beginPath(); ctx.rect(228, 134, 90, 366); ctx.clip(); ctx.translate(273, 488); ctx.scale(scale, scale);
-  ctx.translate(-game.lean * Rules.lever(game.height) * .25, 0); // a leaning pile stays in the middle of its frame
-  oval(0, 2, 58, 9, '#ffffff');
-  for (const item of game.pile) stampDish(item.kind, game.lean * Rules.lever(item.bottom) * .5 + item.x, -item.bottom, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
-  ctx.restore();
-  drawButton('Main lagi');
+function paintPlate(x, y) { oval(x, y + 4, 70, 12, '#cfd6e6'); oval(x, y + 1, 70, 11, '#ffffff'); oval(x, y, 50, 6, '#e4e9f4'); }
+
+const EXAMPLE_PILE = [['nasi', 0, 0], ['rendang', 5, .06], ['zuppa', -5, -.06], ['kerupuk', 3, .1]];
+function paintExamplePile() {
+  paintPlate(0, -18);
+  EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -18);
+}
+function paintSmile() { ctx.translate(0, -52); paintFace('calm'); }
+
+// The whole pile of a finished round, as tall as its place allows, with half the lean so that it stays in its frame.
+function paintFinishedPile(finished, wide, high) {
+  const bend = height => finished.lean * .5 * Rules.lever(height), settled = settledPile(finished.pile);
+  const xs = finished.pile.map((item, i) => bend(item.bottom) + settled[i]);
+  const left = Math.min(-70, ...xs.map(x => x - 52)), right = Math.max(70, ...xs.map(x => x + 52));
+  const scale = Math.min(1, (high - 12) / (finished.height + 50), (wide - 8) / (right - left));
+  ctx.scale(scale, scale); ctx.translate(-(left + right) / 2, -20);
+  paintPlate(0, 0);
+  finished.pile.forEach((item, i) => paintDish(item.kind, xs[i], -item.bottom, item.tilt + finished.lean * .5 * Math.exp(-item.bottom / TUNING.leverHeight)));
 }

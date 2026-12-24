@@ -1,5 +1,5 @@
 'use strict';
-// The loop, the touch and the screens.
+// The loop, the touch and the screens around a round.
 // ----- effects -----
 function say(message, color = '#fff', seconds = 1.1) { banner = { message, color, until: clock + seconds }; }
 function sayGolden(message) { note = { message, color: '#ffe14d', until: clock + 1.6 }; } // above the banner: both can be up at once
@@ -37,58 +37,101 @@ function handleEvents() {
   }
 }
 
+const STEP = 1 / 60, MAX_CATCH_UP = .25; // seconds; a slow phone runs more steps per frame, not a slower game
+const END_PAUSE = { toppled: 1.3, caught: .8, party: .8 }; // seconds to see what happened, before the result
+let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
+let isStill = false;         // the wall behind the start and result screens is painted once
+function forgetStill() { isStill = false; }
+
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.max(0, Math.min(FRAME.maxCatchUp, (now - lastFrame) / 1000 || 0));
+  const dt = Math.max(0, Math.min(MAX_CATCH_UP, (now - lastFrame) / 1000 || 0));
   lastFrame = now; clock += dt;
   if (mode === 'play') {
-    for (unspent += dt; unspent >= FRAME.step; unspent -= FRAME.step) Rules.step(game, FRAME.step);
+    for (unspent += dt; unspent >= STEP; unspent -= STEP) Rules.step(game, STEP);
     handleEvents();
-    if (game.over && clock - endedAt > (game.endReason === 'toppled' ? 1.3 : .8)) mode = 'end';
+    if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
   }
-  if (mode !== 'play') { // these screens do not move: painted once, then left alone
-    const picture = `${mode} ${pressedButton}`;
-    if (picture === still) return;
-    still = picture;
-  } else still = '';
+  if (mode !== 'play' && isStill) return;
   climb += (Math.max(0, game.height - (PLATE_Y - PILE_TOP_Y)) - climb) * Math.min(1, dt * 5);
   cameramanIn += ((game.camera.phase === 'away' ? 0 : 1) - cameramanIn) * Math.min(1, dt * 9);
   flash = Math.max(0, flash - dt * 2);
 
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
-  if (mode === 'start') return drawStart();
-  if (mode === 'end') return drawEnd();
+  if (mode !== 'play') { isStill = true; return; }
   drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
 }
+
+// ----- the start and result screens: real buttons and text over the canvas -----
+const element = id => document.getElementById(id);
+const BEST_KEY = 'piring-kondangan.best';
+let bestInMemory = 0; // when the browser allows no storage
+
+function readBest() {
+  try { return Number(localStorage.getItem(BEST_KEY)) || bestInMemory; } catch { return bestInMemory; }
+}
+function keepBest(score) {
+  bestInMemory = score;
+  try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* still kept while the page is open */ }
+}
+
+function startRound() {
+  game = Rules.createGame(Date.now());
+  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
+  banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false;
+  element('start').hidden = true; element('result').hidden = true;
+}
+
+function showResult() {
+  mode = 'end'; isStill = false; touch = null;
+  const result = describeRound(game), isBest = game.score > readBest();
+  if (isBest) keepBest(game.score);
+  element('heading').textContent = result.heading;
+  element('title').textContent = result.title;
+  element('score').textContent = result.score;
+  element('best').hidden = !isBest;
+  element('line').textContent = result.line;
+  element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
+  element('copied').textContent = '';
+  element('result').hidden = false;
+  paintPictures();
+}
+
+function paintPictures() {
+  if (mode === 'start') {
+    paintOn(element('pile-picture'), 150, 112, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
+  } else if (mode === 'end') {
+    paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
+  }
+}
+
+// The result comes while the thumb may still be tapping: for a moment the buttons take no tap that began in the round.
+const BUTTONS_AFTER = .5; // seconds
+const onResult = (id, action) => element(id).addEventListener('click', () => { if (clock - endedAt > END_PAUSE[game.endReason] + BUTTONS_AFTER) action(); });
+
+element('play').addEventListener('click', startRound);
+onResult('again', startRound);
+onResult('send', () => shareMessage(messageFor(game, GAME_LINK)));
+onResult('copy', async () => {
+  element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
+});
 
 // ----- touch -----
 function toView(event) {
   const box = canvas.getBoundingClientRect();
   return { x: (event.clientX - box.left - camera.x) / camera.scale, y: (event.clientY - box.top - camera.y) / camera.scale };
 }
-const onButton = p => p.x > BUTTON.x - 10 && p.x < BUTTON.x + BUTTON.width + 10 && p.y > BUTTON.y - 10 && p.y < BUTTON.y + BUTTON.height + 16;
-function startRound() {
-  game = Rules.createGame(Date.now());
-  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; tumbling = []; banner = null; note = null; goldenExplained = false; leanHint = null; touch = null;
-}
-
 canvas.addEventListener('pointerdown', event => {
   event.preventDefault();
-  const point = toView(event);
-  if (mode !== 'play') { pressedButton = onButton(point); return; }
-  ripples.push({ x: point.x, y: point.y, at: clock });
+  if (mode !== 'play') return;
+  ripples.push({ ...toView(event), at: clock });
   if (touch || game.over) return;
   canvas.setPointerCapture(event.pointerId);
   touch = { id: event.pointerId, at: event.timeStamp };
   Rules.press(game);
 });
 function lift(event) {
-  if (pressedButton) {
-    pressedButton = false;
-    if (event.type === 'pointerup' && mode !== 'play' && onButton(toView(event))) startRound();
-    return;
-  }
   if (!touch || touch.id !== event.pointerId) return;
   Rules.release(game, (event.timeStamp - touch.at) / 1000, event.type === 'pointercancel');
   touch = null;
@@ -96,7 +139,8 @@ function lift(event) {
 }
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
-canvas.addEventListener('contextmenu', event => event.preventDefault());
-window.addEventListener('resize', resize);
+document.addEventListener('contextmenu', event => event.preventDefault());
+window.addEventListener('resize', () => { resize(); paintPictures(); });
 resize();
+paintPictures();
 requestAnimationFrame(frame);

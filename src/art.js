@@ -1,32 +1,14 @@
 'use strict';
+// How things are drawn: the canvas, sprites, simple shapes, and the painters of dishes and people.
 const VIEW = { width: 360, height: 740 };
-const PLATE_Y = 585, PILE_TOP_Y = 430; // the view climbs so that the top of the pile stays near PILE_TOP_Y
-const HOVER = 100;                      // dishes pass this far above the pile
 const FONT = '"Trebuchet MS", "Segoe UI", Roboto, sans-serif';
 const INK = '#4a2640';
-const TITLES = [ // [minimum score, title]
-  [0, 'Tamu dari pihak siapa ini?'],
-  [250, 'Anak Kos Naik Level'],
-  [700, 'Pejuang Prasmanan'],
-  [1300, 'Kesayangan Katering'],
-  [2000, 'Legenda Kondangan'],
-];
-const WALL = [ // [pile height, top color, bottom color]: higher and higher above the party
-  [0, '#f6c9a8', '#fdeeda'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
-];
 const MAX_PIXEL_RATIO = 2;
-const FRAME = { step: 1 / 60, maxCatchUp: .25 }; // seconds; a slow phone runs more steps per frame, not a slower game
 
 const canvas = document.getElementById('screen');
 const screenContext = canvas.getContext('2d', { alpha: false });
 let ctx = screenContext;     // points at a sprite's canvas while that sprite is painted
 const camera = { scale: 1, x: 0, y: 0, width: 0, height: 0, ratio: 1, unit: 1 }; // unit: canvas pixels per view unit
-let mode = 'start';          // start | play | end
-let game = Rules.createGame(1);
-let clock = 0, lastFrame = 0, unspent = 0, endedAt = 0, still = '';
-let climb = 0, cameramanIn = 0, flash = 0;
-let floats = [], ripples = [], tumbling = [], banner = null, note = null, goldenExplained = false, leanHint = null, touch = null, pressedButton = false;
-
 function resize() {
   const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
   camera.width = canvas.clientWidth; camera.height = canvas.clientHeight;
@@ -35,7 +17,7 @@ function resize() {
   camera.ratio = ratio; camera.unit = camera.scale * ratio;
   camera.x = Math.round((camera.width - VIEW.width * camera.scale) / 2 * ratio) / ratio;
   camera.y = Math.round((camera.height - VIEW.height * camera.scale) / 2 * ratio) / ratio;
-  sprites.clear(); still = '';
+  sprites.clear(); forgetStill();
 }
 
 // ----- sprites: every shape and word is painted once, then only copied -----
@@ -140,4 +122,30 @@ const TILT_STEP = .04;
 function stampDish(kind, x, y, tilt = 0) {
   const turn = Math.round(tilt / TILT_STEP); // each angle is its own picture
   stamp(`${kind} ${turn}`, DISH_BOX, () => { ctx.rotate(turn * TILT_STEP); PAINT_DISH[kind](); }, x, y);
+}
+
+// ----- people -----
+const LAMP = { x: -10, y: -36 };
+function paintCameraman(lit) { // looks left; drawn at the right edge
+  roundRect(-6, 20, 52, 74, 14, '#2f3550'); circle(22, 0, 21, '#e8b58c');
+  ctx.fillStyle = '#2a2230'; ctx.beginPath(); ctx.arc(22, -4, 22, Math.PI, 0); ctx.fill();
+  roundRect(-30, -10, 48, 32, 6, '#20232e'); roundRect(-46, -4, 18, 20, 4, '#3d4355'); circle(-42, 6, 7, '#8fd0ff');
+  roundRect(LAMP.x - 3, -24, 6, 16, 2, '#20232e'); // the lamp stands on the camera, free of the head
+  circle(LAMP.x, LAMP.y, 9, lit ? '#ff2b2b' : '#6b1f26'); if (lit) circle(LAMP.x - 2, LAMP.y - 3, 3, '#ffd0d0');
+}
+
+function paintFace(mood) {
+  circle(0, 0, 47, INK); circle(0, 0, 43, mood === 'calm' ? '#a8e6c5' : mood === 'shock' ? '#ff9d9d' : '#ffe0a3');
+  circle(0, 4, 30, '#f0b88c');
+  ctx.fillStyle = '#2a1b2b'; ctx.beginPath(); ctx.arc(0, -2, 31, Math.PI, 0); ctx.fill(); oval(0, -6, 24, 9, '#f0b88c');
+  shape('#2a1b2b', [[-20, -20], [20, -20], [23, -34], [-23, -34]]); // peci
+  if (mood === 'calm') {
+    curve([-17, 4, -11, -3, -5, 4], INK, 3); curve([5, 4, 11, -3, 17, 4], INK, 3); curve([-14, 14, 0, 29, 14, 14], INK, 3.5);
+    circle(-20, 13, 5, '#f58f8f'); circle(20, 13, 5, '#f58f8f');
+  } else if (mood === 'shock') {
+    for (const x of [-11, 11]) { circle(x, 3, 8, '#fff'); circle(x, 3, 3, INK); } oval(0, 21, 7, 9, INK);
+  } else {
+    for (const x of [-11, 11]) { circle(x, 2, 7, '#fff'); circle(x, -1, 4, INK); }
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 13, 12, 0, Math.PI); ctx.fill(); oval(4, 23, 6, 6, '#ff6f7d');
+  }
 }

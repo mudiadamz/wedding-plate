@@ -8,9 +8,42 @@
 </head>
 <body>
 <canvas id="screen"></canvas>
+
+<main id="start" class="screen">
+  <h1>Piring<br>Kondangan</h1>
+  <div class="how">
+    <figure><canvas id="pile-picture" aria-hidden="true"></canvas><figcaption>Ketuk: ambil</figcaption></figure>
+    <figure><canvas id="smile-picture" aria-hidden="true"></canvas><figcaption>Tahan: senyum</figcaption></figure>
+  </div>
+  <p>Tumpuk lauk, senyum pas ada kamera!</p>
+  <button id="play" class="big" type="button">Main</button>
+</main>
+
+<section id="result" class="screen" hidden>
+  <div class="card">
+    <p id="heading"></p>
+    <div class="outcome">
+      <div class="words">
+        <h2 id="title"></h2>
+        <p id="score"></p>
+        <p id="best" hidden>Skor terbaikmu!</p>
+        <p id="line"></p>
+        <ul id="counts"></ul>
+      </div>
+      <canvas id="own-pile" aria-hidden="true"></canvas>
+    </div>
+    <button id="send" class="big" type="button">Kirim ke grup</button>
+    <button id="again" class="second" type="button">Main lagi</button>
+    <button id="copy" class="plain" type="button">Salin link</button>
+    <p id="copied" role="status"></p>
+  </div>
+</section>
+
 <!-- Plain scripts, not modules: the page also opens straight from disk. -->
 <script src="./src/rules.js"></script>
 <script src="./src/words.js"></script>
+<script src="./src/results.js"></script>
+<script src="./src/share.js"></script>
 <script src="./src/art.js"></script>
 <script src="./src/scene.js"></script>
 <script src="./src/main.js"></script>
