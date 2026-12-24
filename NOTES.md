@@ -40,6 +40,7 @@ and automated touches has played it. The drawings are the final ones.
 - **21 titles, 7 of them from what is on the plate.** With the old eight, one title came in up to 82% of the rounds of a
   scripted style (counted on slightly older rules); now 36% at most. They use only what a round already counted, so the rules did not change.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
+- **The maker's line under the result sleeps with the buttons** (`#result.waiting #maker`): a thumb still tapping must not open Threads.
 - **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.

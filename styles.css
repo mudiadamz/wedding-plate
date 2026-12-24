@@ -43,3 +43,5 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
 #result button { transition: opacity .2s, filter .2s; }
 #result.waiting button { opacity: .35; filter: grayscale(.8); transform: none; cursor: default; }
 #copied { min-height: 20px; margin-top: -10px; text-align: center; font-size: 14px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+#maker { margin-top: 4px; padding: 12px 16px; font-size: 14px; color: #fff; text-underline-offset: 3px; transition: opacity .2s; }
+#result.waiting #maker { opacity: .35; pointer-events: none; }

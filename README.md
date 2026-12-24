@@ -53,3 +53,7 @@ python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwrig
 ## English summary
 
 A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Plain JavaScript and canvas, no dependencies, no build step, no network requests. MIT licence.
+
+## Pembuatnya
+
+Dibuat oleh [Adam Mudianto](https://mudiadamz.github.io/speaking/), developer lead. Membuat software sejak 2015. Ada yang mau ditanyakan? Sapa saja di [Threads @adm.uiux](https://www.threads.com/@adm.uiux).
