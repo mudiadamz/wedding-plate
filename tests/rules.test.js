@@ -38,10 +38,40 @@ test('a tap drops the dish nearest the middle', () => {
 test('a hold drops nothing, and neither does a cancelled touch', () => {
   const game = Rules.createGame(1);
   run(game, 1);
-  Rules.press(game); Rules.release(game, TUNING.tapSeconds);
+  Rules.press(game); Rules.release(game, TUNING.slowTapSeconds);
   Rules.press(game); Rules.release(game, 0.05, true);
   assert.equal(game.falling.length, 0);
   assert.equal(game.strikesLeft, TUNING.strikes);
+});
+
+// Presses with a dish in the middle and lets go after `seconds`; the round runs on meanwhile.
+function pressFor(game, seconds) {
+  game.dishes.push({ id: game.nextId++, kind: 'nasi', x: 0 });
+  Rules.press(game); run(game, seconds);
+  const shown = Rules.dishToTake(game, seconds);
+  Rules.release(game, seconds);
+  assert.equal(game.falling.length, shown ? 1 : 0, 'the screen shows something else than what happens');
+  return game.falling.length;
+}
+
+test('a slow tap takes the dish while the camera is away', () => {
+  for (const [seconds, taken] of [[0.26, 1], [0.40, 1], [0.45, 0]]) assert.equal(pressFor(Rules.createGame(1), seconds), taken, `${seconds} s`);
+});
+
+test('a slow tap takes nothing when a camera is near at either end of it', () => {
+  const warned = Rules.createGame(1), surprised = Rules.createGame(1), after = Rules.createGame(1);
+  untilPhase(warned, 'warning');
+  assert.equal(pressFor(warned, 0.26), 0);
+
+  surprised.camera.until = 0.1;
+  assert.equal(pressFor(surprised, 0.26), 0);
+  assert.equal(surprised.camera.phase, 'warning');
+
+  untilPhase(after, 'beam');
+  after.camera.until = after.time + 0.1;
+  assert.equal(pressFor(after, 0.3), 0);
+  assert.equal(after.camera.phase, 'away');
+  assert.equal(after.caught, 0);
 });
 
 test('a tap with no dish near says so', () => {

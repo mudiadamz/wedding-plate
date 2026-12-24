@@ -128,7 +128,7 @@ function drawGoldenShine(x, y) {
 
 function drawDishes() {
   const top = PLATE_Y + climb - game.height, hoverY = top - HOVER;
-  const aimed = game.press && game.press.dish && game.time - game.press.at < TUNING.tapSeconds ? game.press.dish : null;
+  const aimed = Rules.dishToTake(game);
   if (!game.over) { // where the top of the pile is now
     stamp('arrow', [-12, -8, 24, 20], () => { shape(INK, [[-11, -6], [11, -6], [0, 10]]); shape('#ffffff', [[-7, -4], [7, -4], [0, 6]]); }, pileX(game.height), top - 46);
   }
@@ -199,7 +199,8 @@ function drawHud() {
   if (leaning()) drawSweat(58, 680);
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
   const urgent = watched && !calm && !filmed;
-  const hint = calm ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
+  const smiles = calm && (watched || !Rules.dishToTake(game)); // not yet while letting go still takes the dish
+  const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
   if (Rules.canGrabGolden(game)) text(WORDS.playing.grab, 114, 690, 32, '#ffe14d', 'left');
   else if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
   if (leaning()) {

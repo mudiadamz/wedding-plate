@@ -9,6 +9,7 @@ const TUNING = {
 
   // A press shorter than this, let go = drop. Longer = calm, and letting go drops nothing.
   tapSeconds: 0.22,
+  slowTapSeconds: 0.45,        // the limit instead while no camera is about, for a slow thumb
 
   dishSpeed: [95, 175],        // pixels per second
   dishEverySeconds: [1.45, 1.05],
@@ -92,20 +93,35 @@ const Rules = (() => {
   function press(game) {
     if (game.over || game.press) return;
     const dish = dishAbove(game);
-    game.press = { at: game.time, dish: dish || null, x: dish ? dish.x : 0 };
+    game.press = { at: game.time, dish: dish || null, x: dish ? dish.x : 0, cameraAway: game.camera.phase === 'away' };
+  }
+
+  // Is the press, let go now, still a tap? The slow limit needs the camera away at both ends of the press, so that
+  // a thumb that smiled for the beam and lifts just after it drops nothing.
+  function isTap(game, heldSeconds) {
+    const slow = game.press.cameraAway && game.camera.phase === 'away';
+    return (heldSeconds ?? game.time - game.press.at) < (slow ? T.slowTapSeconds : T.tapSeconds);
+  }
+
+  // The dish that letting go now would take, or null. The screen asks this too, so it shows what will happen.
+  function dishToTake(game, heldSeconds = null) {
+    const held = game.press;
+    if (!held || !held.dish || game.camera.phase === 'beam' || !isTap(game, heldSeconds)) return null;
+    return game.dishes.includes(held.dish) ? held.dish : null;
   }
 
   // heldSeconds: measured by the screen, exact even when frames are slow. cancelled: never drops.
   function release(game, heldSeconds = null, cancelled = false) {
     const held = game.press;
+    if (!held) return;
+    const tapped = isTap(game, heldSeconds), dish = dishToTake(game, heldSeconds);
     game.press = null;
-    if (!held || game.over || cancelled) return;
-    if ((heldSeconds === null ? game.time - held.at : heldSeconds) >= T.tapSeconds) return;
+    if (game.over || cancelled || !tapped) return;
     if (game.camera.phase === 'beam') { if (!game.camera.struck) strike(game); return; }
-    if (!held.dish || !game.dishes.includes(held.dish)) { emit(game, 'empty'); return; }
-    game.dishes.splice(game.dishes.indexOf(held.dish), 1);
-    game.falling.push({ kind: held.dish.kind, golden: !!held.dish.golden, x: held.x, landsAt: game.time + T.fallSeconds });
-    emit(game, 'drop', { kind: held.dish.kind });
+    if (!dish) { emit(game, 'empty'); return; }
+    game.dishes.splice(game.dishes.indexOf(dish), 1);
+    game.falling.push({ kind: dish.kind, golden: !!dish.golden, x: held.x, landsAt: game.time + T.fallSeconds });
+    emit(game, 'drop', { kind: dish.kind });
   }
 
   function land(game, falling) {
@@ -212,6 +228,6 @@ const Rules = (() => {
     return game.dishes.some(dish => dish.golden && dish.x > game.lean * lever(game.height));
   }
 
-  return { createGame, step, warningLeft, canGrabGolden, leanLimit, press, release, lever, makeRandom, ramp };
+  return { createGame, step, warningLeft, canGrabGolden, leanLimit, press, dishToTake, release, lever, makeRandom, ramp };
 })();
 if (typeof module !== 'undefined') module.exports = { Rules, TUNING };
