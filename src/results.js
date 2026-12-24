@@ -27,8 +27,11 @@ function describeRound(game) {
   };
 }
 
-const messageFor = (game, link) => fillWords(WORDS.message, {
-  n: game.pile.length, title: describeRound(game).title, score: formatScore(game.score), link,
-});
+// What happened first, then the score, the link alone on the last line.
+function messageFor(game, link) {
+  const { plate, emptyFilmed, emptySpilled, rest } = WORDS.message;
+  const happened = game.pile.length >= 2 ? plate : game.endReason === 'caught' ? emptyFilmed : emptySpilled;
+  return fillWords(`${happened}\n${rest}`, { n: game.pile.length, title: describeRound(game).title, score: formatScore(game.score), link });
+}
 
 if (typeof module !== 'undefined') module.exports = { TITLES, formatScore, describeRound, messageFor };

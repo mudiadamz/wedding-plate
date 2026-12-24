@@ -35,6 +35,12 @@ test('the message starts with the plate and ends with the link alone', () => {
     '12 lauk di satu piring, dapet gelar Pejuang Prasmanan 😎\n1.337 poin. Ada yang bisa lebih?\nhttps://example.com');
 });
 
+test('an almost empty plate gets its own first line', () => {
+  const firstLine = values => messageFor(round(values), 'link').split('\n')[0];
+  assert.equal(firstLine({ pile: [{}], endReason: 'caught' }), 'Belum sempet ngisi piring, udah ketahuan kamera 😭');
+  assert.equal(firstLine({ pile: [], endReason: 'toppled' }), 'Piring gue tumpah sebelum ada isinya 😭');
+});
+
 test('every word the player reads stands in the design', () => {
   const design = fs.readFileSync(path.join(__dirname, '..', 'GDD.md'), 'utf8');
   const flatten = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(flatten);

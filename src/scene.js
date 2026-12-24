@@ -60,6 +60,11 @@ function settledPile(pile) {
   });
 }
 
+// Where a dish of a leaning pile lies: the plate tilts with the lean, and higher up the pile bends less and less.
+function placeOnPile(bottom, x, lean) {
+  const angle = lean * Math.exp(-bottom / TUNING.leverHeight);
+  return { x: lean * Rules.lever(bottom) + x * Math.cos(angle), y: -bottom + x * Math.sin(angle), angle };
+}
 const pileX = height => 180 + game.lean * Rules.lever(height);
 // The spill is seen coming: from the warning on the dishes jiggle, over the limit the whole pile shakes and the rim flashes.
 const leaning = () => !game.over && game.strain > TUNING.leanWarnFrom;
@@ -70,11 +75,11 @@ const dishJiggle = i => leaning() ? Math.sin(clock * 38 + i * 2.1) * 1.4 : 0;
 function drawPile() {
   const base = PLATE_Y + climb;
   if (base < viewBottom() + 30) {
-    stamp('plate', [-72, -10, 144, 44], () => {
-      roundRect(-16, 6, 32, 26, 10, '#e0a070'); oval(0, 4, 70, 12, '#cfd6e6'); oval(0, 1, 70, 11, '#ffffff'); oval(0, 0, 50, 6, '#e4e9f4');
-    }, 180, base);
+    stamp('hand', [-18, 4, 36, 30], () => roundRect(-16, 6, 32, 26, 10, '#e0a070'), 180, base);
+    const turn = Math.round(game.lean / TILT_STEP);
+    stamp(`plate ${turn}`, [-76, -60, 152, 120], () => { ctx.rotate(turn * TILT_STEP); paintPlate(0, 0); }, 180, base);
     if (tipping() && Math.sin(clock * 30) > 0) {
-      stamp('red rim', [-80, -18, 160, 42], () => { ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 2, 72, 13, 0, 0, 7); ctx.stroke(); }, 180, base);
+      stamp(`red rim ${turn}`, [-84, -64, 168, 128], () => { ctx.rotate(turn * TILT_STEP); ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 2, 72, 13, 0, 0, 7); ctx.stroke(); }, 180, base);
     }
   }
   if (mode === 'play' && game.endReason === 'toppled') return; // the dishes are flying now
@@ -83,7 +88,8 @@ function drawPile() {
     const y = base - item.bottom;
     if (y > viewBottom() + 40) continue;
     const fresh = Math.max(0, 1 - (game.time - item.landedAt) / .15), x = settled[i] + (item.x - settled[i]) * fresh;
-    stampDish(item.kind, pileX(item.bottom) + x + pileShake() + dishJiggle(i), y + fresh * 4, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
+    const place = placeOnPile(item.bottom, x, game.lean);
+    stampDish(item.kind, 180 + place.x + pileShake() + dishJiggle(i), base + place.y + fresh * 4, item.tilt + place.angle);
   }
 }
 
@@ -102,8 +108,7 @@ function drawGoldenShine(x, y) {
       ctx.scale(size, size); shape('#fffbe0', [[0, -11], [2.5, -2.5], [11, 0], [2.5, 2.5], [0, 11], [-2.5, 2.5], [-11, 0], [-2.5, -2.5]]);
     }, x + dx, y + dy);
   });
-  const left = Math.max(viewLeft(), 0) + 62, right = Math.min(viewLeft() + viewWide(), 360) - 62;
-  text(WORDS.golden.label, Math.max(left, Math.min(right, x)), y - 56, 21, '#ffe14d');
+  text(WORDS.golden.label, Math.min(VIEW.width - 62, x), y - 56, 21, '#ffe14d'); // read before the dish is all in sight
 }
 
 function drawDishes() {
@@ -119,7 +124,7 @@ function drawDishes() {
     else stamp(`tray ${dish === aimed}`, [-56, -8, 112, 20], () => { oval(0, 3, 54, 7, dish === aimed ? '#ffd23f' : '#9fb0c8'); oval(0, 1, 50, 5, '#eef3fa'); }, x, hoverY);
     stampDish(dish.kind, x, hoverY);
     ctx.globalAlpha = 1;
-    if (dish.golden) drawGoldenShine(x, hoverY);
+    if (dish.golden && dish.x > -TUNING.reach) drawGoldenShine(x, hoverY); // gone past: too late
   }
   for (const falling of game.falling) {
     const t = 1 - Math.max(0, falling.landsAt - game.time) / TUNING.fallSeconds;
@@ -232,11 +237,11 @@ function paintSmile() { ctx.translate(0, -52); paintFace('calm'); }
 
 // The whole pile of a finished round, as tall as its place allows, with half the lean so that it stays in its frame.
 function paintFinishedPile(finished, wide, high) {
-  const bend = height => finished.lean * .5 * Rules.lever(height), settled = settledPile(finished.pile);
-  const xs = finished.pile.map((item, i) => bend(item.bottom) + settled[i]);
+  const lean = finished.lean * .5, settled = settledPile(finished.pile);
+  const places = finished.pile.map((item, i) => placeOnPile(item.bottom, settled[i], lean)), xs = places.map(place => place.x);
   const left = Math.min(-70, ...xs.map(x => x - 52)), right = Math.max(70, ...xs.map(x => x + 52));
   const scale = Math.min(1, (high - 12) / (finished.height + 50), (wide - 8) / (right - left));
   ctx.scale(scale, scale); ctx.translate(-(left + right) / 2, -20);
-  paintPlate(0, 0);
-  finished.pile.forEach((item, i) => paintDish(item.kind, xs[i], -item.bottom, item.tilt + finished.lean * .5 * Math.exp(-item.bottom / TUNING.leverHeight)));
+  ctx.save(); ctx.rotate(lean); paintPlate(0, 0); ctx.restore();
+  finished.pile.forEach((item, i) => paintDish(item.kind, places[i].x, places[i].y, item.tilt + places[i].angle));
 }

@@ -14,7 +14,11 @@ const WORDS = {
     send: 'Kirim ke grup', again: 'Main lagi', copyLink: 'Salin link',
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:' },
-  message: '{n} lauk di satu piring, dapet gelar {title} 😎\n{score} poin. Ada yang bisa lebih?\n{link}',
+  message: {
+    plate: '{n} lauk di satu piring, dapet gelar {title} 😎',
+    emptyFilmed: 'Belum sempet ngisi piring, udah ketahuan kamera 😭', emptySpilled: 'Piring gue tumpah sebelum ada isinya 😭',
+    rest: '{score} poin. Ada yang bisa lebih?\n{link}',
+  },
 };
 const fillWords = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 if (typeof module !== 'undefined') module.exports = { WORDS, fillWords };
