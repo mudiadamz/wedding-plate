@@ -110,5 +110,6 @@ Two weeks in which nothing moves: stop, and say why.
   from Saturday on is for what real players run into, because so far only scripts have played.
 - Fri 25 Dec, first-round hints: the hint under "Awas miring!" says when to tap instead of naming a side of the plate, and comes at
   every lean. Late in a round "Ambil dulu!" became "Berani?", and words no longer lie over each other. The rules did not change.
-  Scripted players on an emulated phone who obeyed the hint got the plate back under the warning in 17 of 20 rounds and never
-  spilled; those who tapped at the arrow instead got it back in none and spilled in 10. Not tried by people yet.
+  Scripted players on an emulated phone who obeyed the hint got the plate back under the warning in 16 of 20 rounds with 1 spill,
+  and in a second set, after a fault in the scripted player was mended, in 17 of 20 with none (see NOTES.md). Those who tapped at
+  the arrow instead got it back in 1 of 20 and 0 of 20, and spilled in 9 and 10. Not tried by people yet.

@@ -83,16 +83,21 @@ and automated touches has played it. The drawings are the final ones.
 
 Scripted players with real touches in Chrome, on an emulated phone (320x568 and 360x740), not people. Each leaned the plate until
 the hint came, then placed five more dishes: 10 to 35 px past or before the arrow, as the words say, or exactly at the arrow.
-Back = no spill and the warning off at the end. Upright = the lean also under half of where the warning starts. 10 rounds a cell.
+Back = no spill and the warning off at the end. Upright = the lean also under half of where the warning starts.
+Two sets of other rounds, 10 rounds a cell in each; a cell shows set 1 / set 2.
 
 | plate heavy on the | player | back | upright | spilled |
 |---|---|---|---|---|
-| right ("Lewat panah baru ketuk") | obeys | 10 | 7 | 0 |
-| right | taps at the arrow | 0 | 0 | 0 |
-| left ("Ketuk sebelum panah") | obeys | 7 | 2 | 0 |
-| left | taps at the arrow | 0 | 0 | 10 |
+| right ("Lewat panah baru ketuk") | obeys | 9 / 10 | 4 / 7 | 0 / 0 |
+| right | taps at the arrow | 1 / 0 | 0 / 0 | 0 / 0 |
+| left ("Ketuk sebelum panah") | obeys | 7 / 7 | 4 / 2 | 1 / 0 |
+| left | taps at the arrow | 0 / 0 | 0 / 0 | 9 / 10 |
 
-In the three rounds that were not back, the plate had lost about a third of its uneven weight, but the limit gets stricter during
+Together, who obeyed got the plate back in 16 of 20 rounds (1 spill), then 17 of 20 (no spill). Between the sets the scripted player
+was changed to let a dish go by when it is too late to do what was meant, because in two rounds of set 1, one of them the spill, it
+tapped past the arrow while the words said before it.
+
+In the three rounds of set 2 that were not back, the plate had lost about a third of its uneven weight, but the limit gets stricter during
 the first 30 s, so the warning was still on. A heavy lean takes more than five dishes to undo.
 
 ## What went wrong
