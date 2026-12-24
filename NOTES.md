@@ -63,6 +63,9 @@ and automated touches has played it. The drawings are the final ones.
   (WebKit bug 251500). The player is told to paste, but not after closing the menu.
 - **The picture is a JPEG**, about 230 KB: a third of the PNG, and faster on a slow phone.
 - **The picture's words come from `standsOut()` and `describeRound()`**, as the message does; `tests/card-art.test.js` compares them.
+- **A title is a joke that only the player gets, so the line under it explains it to the friend.** Diet, Katanya, Donatur Kucing and
+  Pemburu Porsi Terakhir name in `TITLES` what the picture and the message `tells`: no nasi, how many fell, how many last portions.
+  With fewer than 2 dishes there is no such line, as before.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
 
@@ -112,11 +115,16 @@ the first 30 s, so the warning was still on. A heavy lean takes more than five d
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
 - Since the maker's line, the result did not fit at 320x568. Screens up to 639 px high now get a tighter card, and the browser
   check asks for the maker's line in sight too.
+- The result picture was hard to follow for who had not played. "Diet, Katanya" stood above "zuppanya aja 10", because the most
+  taken dish came first; two other titles were not explained at all. Dishes spilling to the left flew over REC, which now stands on
+  the empty side, and REC touched "BRUKK!", which is now a little smaller. "Dikit / Lagi Padahal" was broken in the wrong place: a
+  no-break space holds "Dikit Lagi" together. On the result screen the maker's line was lost in the lace, and has a dark backing now.
 
 ## Checking what is shared
 
 `python tests/share_check.py [address] [--ending caught|spilled|party] [--save picture.jpg]` plays a round in Chrome, taps
 "Kirim ke grup" and looks at what a stand-in for the share menu gets. Without an address it takes this folder.
+It also measures that REC, "BRUKK!" and the guest do not touch, whichever way the plate spills.
 
 ## Making the pictures again
 

@@ -11,7 +11,7 @@ const ShareCard = (() => {
 
   // Finds the letter size, and with maxLines 2 the way to break the text that allows the largest letters.
   function fitText(ctx, text, { width, maxSize, maxLines = 1 }) {
-    const words = String(text).trim().split(/\s+/);
+    const words = String(text).trim().split(/[^\S\u00a0]+/); // any space but the no-break one, which keeps two words on one line
     const choices = [[words.join(' ')]];
     if (maxLines === 2) for (let i = 1; i < words.length; i++) choices.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
     ctx.font = `100px ${FONT}`;

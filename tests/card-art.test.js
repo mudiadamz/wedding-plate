@@ -13,10 +13,24 @@ for (const name of ['words', 'results', 'card-art']) {
 const LINK = 'https://example.com';
 const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'zuppa'];
 const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % 6] }));
-function tell(endReason, pile) { // the picture's words and the message of one round
-  page.round = { score: 1337, golden: 0, time: 40, caught: 0, lost: 0, centred: 0, endReason, pile };
+function tell(endReason, pile, values) { // the picture's words and the message of one round
+  page.round = { score: 1337, golden: 0, time: 40, caught: 0, lost: 0, centred: 0, endReason, pile, ...values };
   return vm.runInContext(`({ card: PiringCard.options(round, '${LINK}'), message: messageFor(round, '${LINK}'), special: standsOut(round) })`, page);
 }
+
+test('the picture explains a title in the words of its message', () => {
+  for (const [values, words] of [[{ lost: 12 }, '43 lauk, yang jatuh aja 12'], [{ golden: 7 }, '43 lauk, porsi terakhirnya aja 7']]) {
+    const { card, message, special } = tell('toppled', mixed(43), values);
+    assert.equal(card.fact, words);
+    assert.ok(message.startsWith(`43 lauk di satu piring${special}. Terus tumpah`), message);
+  }
+});
+
+test('"Dikit Lagi" stays together in the picture, and the message has plain spaces', () => {
+  const { card, message } = tell('toppled', mixed(36), { time: 72 });
+  assert.equal(card.title, 'Dikit\u00a0Lagi Padahal');
+  assert.ok(message.includes('"Dikit Lagi Padahal"'), message);
+});
 
 for (const endReason of ['toppled', 'caught', 'party']) {
   test(`the picture agrees with its message (${endReason})`, () => {

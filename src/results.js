@@ -18,17 +18,18 @@ function mostTaken(game) { // the kind that fills the plate, or null
 }
 const filmedOut = game => game.endReason === 'caught', spilled = game => game.endReason === 'toppled', stayed = game => game.endReason === 'party';
 
+// tells: what the message and the picture say about the plate, so that friends who never saw the round get the joke
 const TITLES = [ // the first that fits
   { fits: game => stayed(game) && game.pile.length < 3, title: 'Numpang Senyum', line: 'Senyum doang, lupa ngisi piring.' },
   { fits: game => game.score >= 2700, title: 'Legenda Kondangan', line: 'Pengantinnya sampai hafal mukamu.' },
   { fits: game => game.pile.length >= 10 && Object.keys(ONE_DISH_TITLES).every(kind => (kind === 'nasi') === !countOf(game, kind)),
-    title: 'Diet, Katanya', line: 'Nggak ambil nasi. Yang lain diambil semua.' },
+    title: 'Diet, Katanya', line: 'Nggak ambil nasi. Yang lain diambil semua.', tells: 'noRice' },
   ...Object.entries(ONE_DISH_TITLES).map(([kind, words]) => ({ fits: game => mostTaken(game) === kind, ...words })),
-  { fits: game => game.lost >= 4 && game.lost >= .18 * (game.lost + game.pile.length), title: 'Donatur Kucing', line: 'Yang jatuh banyak, kucingnya kenyang.' },
+  { fits: game => game.lost >= 4 && game.lost >= .18 * (game.lost + game.pile.length), title: 'Donatur Kucing', line: 'Yang jatuh banyak, kucingnya kenyang.', tells: 'lost' },
   { fits: game => filmedOut(game) && game.pile.length >= 18, title: 'Viral di Grup Keluarga', line: 'Piringmu lebih sering disorot daripada pengantin.' },
   { fits: filmedOut, title: 'Artis Video Nikahan', line: 'Masuk video tiga kali, sekali pun nggak senyum.' },
   { fits: game => game.centred >= 15, title: 'Arsitek Prasmanan', line: 'Numpuk lauknya rapi, kayak pakai penggaris.' },
-  { fits: game => game.golden >= 6, title: 'Pemburu Porsi Terakhir', line: 'Yang antre di belakang tinggal dapet kuahnya.' },
+  { fits: game => game.golden >= 6, title: 'Pemburu Porsi Terakhir', line: 'Yang antre di belakang tinggal dapet kuahnya.', tells: 'golden' },
   { fits: game => spilled(game) && game.time >= 60, title: 'Dikit Lagi Padahal', line: 'Pestanya udah mau bubar, piringnya duluan.' },
   { fits: game => game.score >= 1700, title: 'Kesayangan Katering', line: 'Masakannya laku gara-gara kamu.' },
   { fits: game => stayed(game) && game.caught === 0 && game.pile.length >= 20, title: 'Muka Tanpa Dosa', line: 'Piringnya segunung, di video senyum terus.' },
@@ -40,8 +41,9 @@ const TITLES = [ // the first that fits
 
 const formatScore = score => String(score).replace(/\B(?=(\d{3})+$)/g, '.'); // 1.337
 
+const titleFor = game => TITLES.find(entry => entry.fits(game));
 function describeRound(game) {
-  const { title, line } = TITLES.find(entry => entry.fits(game)), words = WORDS.result;
+  const { title, line } = titleFor(game), words = WORDS.result;
   return {
     heading: words.heading[game.endReason], title, line, score: formatScore(game.score),
     counts: [
@@ -57,7 +59,8 @@ const hasNoRice = game => game.pile.length >= 10 && !countOf(game, 'nasi');
 
 // What a friend would laugh at on this plate, or '' when nothing stands out. Also under the title in the picture.
 function standsOut(game) {
-  const kind = mostTaken(game), words = WORDS.message.standsOut;
+  const kind = mostTaken(game), words = WORDS.message.standsOut, { tells } = titleFor(game);
+  if (tells) return fillWords(words[tells], { lost: game.lost, golden: game.golden });
   if (kind) return fillWords(countOf(game, kind) === game.pile.length ? words.oneKind : words.mostKind, { dish: kind, most: countOf(game, kind) });
   return hasNoRice(game) ? words.noRice : '';
 }

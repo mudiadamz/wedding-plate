@@ -98,4 +98,7 @@ test('text is broken and shrunk until it fits', () => {
     for (const line of lines) assert.ok(line.length * .5 * size <= box.width + 1e-6);
     assert.equal(lines.join('').replace(/\s/g, ''), text.replace(/\s/g, ''), 'no letter is lost');
   }
+  const linesOf = text => ShareCard.fitText(ctx, text, box).lines;
+  assert.deepEqual(linesOf('DIKIT\u00a0LAGI PADAHAL'), ['DIKIT\u00a0LAGI', 'PADAHAL'], 'a no-break space is never the break');
+  assert.deepEqual(linesOf('PEMBURU\n\tPORSI\r\nTERAKHIR'), linesOf('PEMBURU PORSI TERAKHIR'), 'a newline or a tab is a space like any other');
 });

@@ -19,7 +19,8 @@ const WORDS = {
   picture: { dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
   message: {
     plate: '{n} lauk di satu piring',
-    standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya' },
+    standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya',
+      lost: ', yang jatuh aja {lost}', golden: ', porsi terakhirnya aja {golden}' },
     thenStandsOut: { toppled: '. Terus tumpah 😭', caught: '. Kerekam kamera juga 😭', party: ' 😎' },
     then: { toppled: ', terus tumpah semua 😭', caught: ', kerekam kamera nikahan 3x 😭', party: ', padahal dateng sendirian 😎' },
     thenHuge: ', katanya cuma mau icip-icip 😌',

@@ -31,13 +31,13 @@ const PiringCard = (() => {
     c.strokeStyle = ART.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(0, PLATE_Y + 38); c.lineTo(w, PLATE_Y + 38); c.stroke();
   }
 
-  function viewfinder(c, w, h) { // what says "this is a video": corners and REC
+  function viewfinder(c, w, h, recX) { // what says "this is a video": corners and REC
     c.strokeStyle = '#fff'; c.lineWidth = 12; c.lineCap = 'round'; c.lineJoin = 'round';
     for (const [x, y, dx, dy] of [[100, 72, 1, 1], [w - 100, 72, -1, 1], [100, h - 26, 1, -1], [w - 100, h - 26, -1, -1]]) {
       c.beginPath(); c.moveTo(x, y + 60 * dy); c.lineTo(x, y); c.lineTo(x + 60 * dx, y); c.stroke();
     }
-    c.beginPath(); c.arc(150, 118, 20, 0, 7); c.fillStyle = '#FF2E3E'; c.fill(); c.lineWidth = 5; c.strokeStyle = ART.INK; c.stroke();
-    ART.words(c, 'REC', 184, 121, 56, '#fff', 'left');
+    c.beginPath(); c.arc(recX, 118, 20, 0, 7); c.fillStyle = '#FF2E3E'; c.fill(); c.lineWidth = 5; c.strokeStyle = ART.INK; c.stroke();
+    ART.words(c, 'REC', recX + 34, 121, 56, '#fff', 'left');
   }
 
   function cameraman(c) { // he looks to -x and stands on the left here, so he is mirrored; his lamp is not
@@ -79,7 +79,7 @@ const PiringCard = (() => {
           const x = MIDDLE + way * (55 + 330 * t), y = PLATE_Y - from - 40 - 150 * Math.sin(t * 2.4) + 190 * t * t;
           dish(c, item.kind, x, Math.min(PLATE_Y + 34, y), size, way * (.5 + 2.1 * t));
         });
-        ART.words(c, WORDS.ending.spilled, MIDDLE - way * 265, 196, 96, '#FFE14D');
+        ART.words(c, WORDS.ending.spilled, MIDDLE - way * 265, 201, 88, '#FFE14D'); // between REC and the guest
       }
 
       if (caught) put(c, 160, 292, 2.2, 0, cameraman);
@@ -87,7 +87,7 @@ const PiringCard = (() => {
       const faceX = spilled && way > 0 ? 210 : 862;
       put(c, faceX, spilled ? 362 : 335, spilled ? 2.25 : 2.5, spilled ? way * -.12 : 0, d => ART.face(d, caught || spilled ? 'shock' : 'calm'));
 
-      viewfinder(c, w, h);
+      viewfinder(c, w, h, spilled && way < 0 ? w - 260 : 150); // not where the dishes fly
       c.fillStyle = ART.INK; c.fillRect(0, 0, w, 8);
       c.restore();
     };
@@ -98,7 +98,7 @@ const PiringCard = (() => {
     const n = round.pile.length, result = describeRound(round), words = WORDS.picture;
     const score = fillWords(words.score, { score: result.score });
     return {
-      fileName: 'piring-kondangan.jpg', header: WORDS.start.name, title: result.title,
+      fileName: 'piring-kondangan.jpg', header: WORDS.start.name, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
       // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
       fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
       score: n >= 2 ? `${score}. ${words.dare}` : words.dare,

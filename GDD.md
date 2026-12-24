@@ -164,7 +164,9 @@ The first line is `{n} lauk di satu piring` and one of these:
 | nothing stands out | `, terus tumpah semua 😭` | `, kerekam kamera nikahan 3x 😭` | `, padahal dateng sendirian 😎` |
 | something stands out: that, then | `. Terus tumpah 😭` | `. Kerekam kamera juga 😭` | ` 😎` |
 
-What stands out: `, {dish} semua` (one kind only), `, {dish}nya aja {most}` (the "one dish" of the titles), or
+What stands out: first what explains the title, as friends in the group did not see the round. Diet, Katanya:
+`, tapi nggak ada nasinya`; Donatur Kucing: `, yang jatuh aja {lost}`; Pemburu Porsi Terakhir: `, porsi terakhirnya aja {golden}`.
+Else `, {dish} semua` (one kind only), `, {dish}nya aja {most}` (the "one dish" of the titles), or
 `, tapi nggak ada nasinya` (10 dishes or more, no nasi).
 
 Other first lines:
