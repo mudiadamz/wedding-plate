@@ -43,17 +43,31 @@ let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
 let isStill = false;         // the wall behind the start and result screens is painted once
 function forgetStill() { isStill = false; }
 
+// Leaving the page pauses the round; a tap goes on. The rules and the effects wait RESUME_SECONDS more, so that a player
+// who comes back under the camera has time to put the thumb down.
+const RESUME_SECONDS = 1;
+let paused = false, resumeIn = 0;
+const standsStill = () => paused || resumeIn > 0;
+
+function pauseRound() {
+  if (mode !== 'play' || game.over || paused) return;
+  if (touch) { Rules.release(game, null, true); touch = null; }
+  paused = true; resumeIn = 0; isStill = false;
+}
+function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; }
+
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.max(0, Math.min(MAX_CATCH_UP, (now - lastFrame) / 1000 || 0));
+  const elapsed = Math.max(0, Math.min(MAX_CATCH_UP, (now - lastFrame) / 1000 || 0)), dt = standsStill() ? 0 : elapsed;
   lastFrame = now; clock += dt;
+  if (!paused) resumeIn = Math.max(0, resumeIn - elapsed);
   if (mode === 'play') {
     for (unspent += dt; unspent >= STEP; unspent -= STEP) Rules.step(game, STEP);
     handleEvents();
     if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
   }
   if (mode === 'end') openResultWhenQuiet();
-  if (mode !== 'play' && isStill) return;
+  if ((mode !== 'play' || paused) && isStill) return;
   climb += (Math.max(0, game.height - (PLATE_Y - PILE_TOP_Y)) - climb) * Math.min(1, dt * 5);
   cameramanIn += ((game.camera.phase === 'away' ? 0 : 1) - cameramanIn) * Math.min(1, dt * 9);
   flash = Math.max(0, flash - dt * 2);
@@ -62,6 +76,8 @@ function frame(now) {
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
   drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  if (standsStill()) drawPauseCover(paused);
+  isStill = paused;
 }
 
 // ----- the start and result screens: real buttons and text over the canvas -----
@@ -80,7 +96,7 @@ function keepBest(score) {
 function startRound() {
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
-  banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false;
+  banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true;
 }
 
@@ -147,21 +163,34 @@ function toView(event) {
 canvas.addEventListener('pointerdown', event => {
   event.preventDefault();
   if (mode !== 'play') return;
-  ripples.push({ ...toView(event), at: clock });
+  if (paused) resumeRound();
+  const onlyHolds = standsStill(); // a thumb put down before the round goes on smiles, and never takes a dish
+  if (!onlyHolds) ripples.push({ ...toView(event), at: clock });
   if (touch || game.over) return;
   canvas.setPointerCapture(event.pointerId);
-  touch = { id: event.pointerId, at: event.timeStamp };
+  touch = { id: event.pointerId, at: event.timeStamp, onlyHolds };
   Rules.press(game);
+  if (onlyHolds) game.press.dish = null; // so no tray lights up
 });
 function lift(event) {
   if (!touch || touch.id !== event.pointerId) return;
-  Rules.release(game, (event.timeStamp - touch.at) / 1000, event.type === 'pointercancel');
+  Rules.release(game, (event.timeStamp - touch.at) / 1000, touch.onlyHolds || event.type === 'pointercancel');
   touch = null;
   if (mode === 'play') handleEvents();
 }
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
 document.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') pauseRound();
+  else forgetStill(); // a phone may have thrown the picture away meanwhile
+});
+window.addEventListener('pagehide', pauseRound);
+window.addEventListener('blur', pauseRound);
+window.addEventListener('keydown', event => {
+  if (!paused || event.repeat || event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault(); resumeRound();
+});
 window.addEventListener('resize', () => { resize(); paintPictures(); });
 resize();
 paintPictures();

@@ -214,6 +214,12 @@ function drawEffects() {
   if (flash > .02) { ctx.globalAlpha = Math.min(1, flash); coverScreen('#ffffff'); ctx.globalAlpha = 1; }
 }
 
+// Over a round that stands still: dark while it is paused, lighter in the moment before it goes on.
+function drawPauseCover(isPaused) {
+  coverScreen(isPaused ? 'rgba(30,16,40,.6)' : 'rgba(30,16,40,.25)');
+  text(isPaused ? WORDS.playing.paused : WORDS.playing.resuming, 180, 340, 34, '#ffe14d');
+}
+
 // ----- pictures inside the start and result screens -----
 // Sizes a small canvas to its place on the page, then paints on it in the units of the game.
 function paintOn(picture, width, height, paint) {

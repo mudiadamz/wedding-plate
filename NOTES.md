@@ -22,6 +22,9 @@ and automated touches has played it. Drawings are provisional.
   result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu opened by itself.
 - **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
   never take it. It stops 0.3 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
+- **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
+  as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
+  second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
 - **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
