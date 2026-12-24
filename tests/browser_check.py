@@ -21,8 +21,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else None
 
 # What a player who balances and goes for the last portion would see now.
-STATE = '''() => {
-  const fix = kind => Math.max(-32, Math.min(32, -game.moment / TUNING.dishes[kind].weight)) + game.lean * Rules.lever(game.height);
+# Without balance every dish goes to the same side, until it spills.
+STATE = '''balance => {
+  const fix = kind => (balance ? Math.max(-32, Math.min(32, -game.moment / TUNING.dishes[kind].weight)) : 8) + game.lean * Rules.lever(game.height);
   const next = game.dishes.map(d => ({ golden: !!d.golden, away: d.x - fix(d.kind) })).filter(d => d.away > -6);
   return { mode, phase: game.camera.phase, over: game.over, time: game.time, pile: game.pile.length, golden: game.golden, strain: game.strain,
     next: game.falling.length ? null : next[0] || null, speed: Rules.ramp(TUNING.dishSpeed, game.time) };
@@ -34,15 +35,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def play_round(page, touch, shoot, careless=False):
-    """careless: never holds, so the camera ends the round."""
+def play_round(page, touch, shoot=lambda name: None, careless=False, balance=True):
+    """careless: never holds, so the camera ends the round. Without balance: it spills."""
     down = lambda: touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 200, 'y': 400}]})
     up = lambda: touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
     holding, seen = False, set()
     moments = {'early': lambda s: s['pile'] == 3, 'golden': lambda s: s['next'] and s['next']['golden'] and s['phase'] == 'warning',
                'beam': lambda s: s['phase'] == 'beam' and s['pile'] > 8, 'tall': lambda s: s['pile'] > 25, 'leaning': lambda s: s['strain'] > .65}
     while True:
-        s = page.evaluate(STATE)
+        s = page.evaluate(STATE, balance)
         if s['mode'] == 'end':
             if holding:
                 up()
@@ -81,8 +82,9 @@ def check(width, height, address, careless):
         page.on('pageerror', lambda error: problems.append(f'error: {error}'))
         page.on('console', lambda message: problems.append(f'console: {message.text}') if message.type in ('error', 'warning') else None)
         shoot = lambda name: SHOTS and page.screenshot(path=str(SHOTS / f'{name}-{width}.png'))
-        fits = '''() => [...document.querySelectorAll('.screen:not([hidden])')].every(e => e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth)
-          && [...document.querySelectorAll('.screen:not([hidden]) button')].every(b => b.offsetHeight >= 44)'''
+        # Every button in sight without scrolling; only the maker's line under them may need it, on the smallest screens.
+        fits = '''() => [...document.querySelectorAll('.screen:not([hidden])')].every(e => e.scrollTop === 0 && e.scrollWidth <= e.clientWidth)
+          && [...document.querySelectorAll('.screen:not([hidden]) button')].every(b => b.offsetHeight >= 44 && b.getBoundingClientRect().bottom <= innerHeight)'''
 
         page.goto(address)
         page.wait_for_timeout(300)
@@ -133,14 +135,18 @@ def check(width, height, address, careless):
     return label, shown, problems
 
 
+def serve():
+    """Starts a local server for the game and gives its address."""
+    http.server.ThreadingHTTPServer.request_queue_size = 64  # with 5, the default, Chrome is refused some of the scripts
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f'http://127.0.0.1:{server.server_port}/'
+
+
 def run(size):
     """One size, in its own process: from disk or from its own local server."""
     width, height, from_disk, careless = size
-    if from_disk:
-        return check(width, height, (ROOT / 'index.html').as_uri(), careless)
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(ROOT)))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return check(width, height, f'http://127.0.0.1:{server.server_port}/', careless)
+    return check(width, height, (ROOT / 'index.html').as_uri() if from_disk else serve(), careless)
 
 
 if __name__ == '__main__':

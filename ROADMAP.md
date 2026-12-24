@@ -47,7 +47,7 @@ picture in the README. A try on a real Android phone and an iPhone is still want
 ## Cut first when it slips, in this order
 1. The height lines.
 2. The count of visits and rounds.
-3. The picture in the send button: the text is sent, as now.
+3. The picture in the send button: the text is sent alone.
 
 Never cut: slow taps, the pause when the player leaves, a first round that explains itself, both release checks.
 The date moves last, and never past Sat 2 Jan.

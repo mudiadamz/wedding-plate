@@ -14,7 +14,8 @@ const WORDS = {
     dishes: '{n} lauk di piring', dishesBeforeSpill: 'Tadinya {n} lauk', golden: 'Porsi terakhir: {n}', caught: 'Ketahuan kamera: {n}x',
     send: 'Kirim ke grup', again: 'Main lagi', copyLink: 'Salin link',
   },
-  sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:' },
+  sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:', copiedForPicture: 'Teksnya udah disalin. Tempel di bawah gambar, ya.' },
+  picture: { dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
   message: {
     plate: '{n} lauk di satu piring',
     standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya' },

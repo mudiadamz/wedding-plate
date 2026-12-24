@@ -96,6 +96,7 @@ function keepBest(score) {
 }
 
 function startRound() {
+  sendPicture = null;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -116,6 +117,28 @@ function showResult() {
   element('copied').textContent = '';
   element('result').hidden = false;
   paintPictures();
+  prepareResultPicture();
+}
+
+// The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
+// Without a picture (not ready, failed, or this browser shares no files) the text goes alone.
+let sendPicture = null;
+async function prepareResultPicture() {
+  const round = game, text = messageFor(round, GAME_LINK);
+  try {
+    await new Promise(done => setTimeout(done, 350)); // the result slides in first
+    if (game !== round) return; // the next round has begun
+    const file = await ShareCard.makePicture(PiringCard.options(round, GAME_LINK));
+    if (game !== round) return;
+    sendPicture = ShareCard.createSender({ file, text, nav: navigator, copy: copyText,
+      onTextCopied: () => { element('copied').textContent = WORDS.sending.copiedForPicture; } });
+  } catch (error) { console.info('No result picture:', error); }
+}
+async function sendResult() {
+  const text = messageFor(game, GAME_LINK), outcome = sendPicture ? await sendPicture() : 'failed', note = element('copied');
+  // no picture went out: nothing to paste under
+  if ((outcome === 'cancelled' || outcome === 'failed') && note.textContent === WORDS.sending.copiedForPicture) note.textContent = '';
+  if (outcome === 'failed') shareMessage(text);
 }
 
 function paintPictures() {
@@ -155,7 +178,7 @@ element('result').addEventListener('click', event => {
 
 element('play').addEventListener('click', startRound);
 element('again').addEventListener('click', startRound);
-element('send').addEventListener('click', () => shareMessage(messageFor(game, GAME_LINK)));
+element('send').addEventListener('click', sendResult);
 element('copy').addEventListener('click', async () => {
   element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
 });

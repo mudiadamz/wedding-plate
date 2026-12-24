@@ -154,12 +154,12 @@ Other first lines:
 | fewer than 2 dishes, filmed | Belum sempet ngisi piring, udah kerekam kamera 😭 |
 | fewer than 2 dishes, the party ended | Semenit senyum terus ke kamera, piringnya lupa diisi 😭 |
 
-In the picture, "{n} lauk di satu piring" is left out with fewer than 2 dishes.
+In the picture, "{n} lauk di satu piring" is left out with fewer than 2 dishes. When something stands out, that replaces
+"di satu piring": "{n} lauk, tapi nggak ada nasinya".
 
-Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." /
-"Tekan lama gambarnya buat simpan, terus kirim ke grup." / "Salin link ini:" / "Tutup" /
-"Gambarnya gagal dibuat. Kirim link-nya aja, ya."
+Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." / "Salin link ini:"
 Android shares picture and text together; iPhone: copy the text first, share the picture alone.
+Picture not ready or failed, or a browser that shares no files: the text goes alone, and nothing is said about it.
 
 ## All words while playing
 | when | words |

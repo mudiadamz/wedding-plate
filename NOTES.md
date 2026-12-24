@@ -41,7 +41,13 @@ and automated touches has played it. The drawings are the final ones.
   scripted style (counted on slightly older rules); now 36% at most. They use only what a round already counted, so the rules did not change.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
 - **The maker's line under the result sleeps with the buttons** (`#result.waiting #maker`): a thumb still tapping must not open Threads.
-- **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
+- **"Kirim ke grup" sends the result picture with the message** (`src/share-card.js`, `src/card-art.js`). It is made 0.35 s after
+  the result shows, while the buttons still sleep, as a phone opens its share menu only right inside the tap. Not ready, failed,
+  or no files shared here: the text goes alone, by the share menu, else WhatsApp with the text filled in.
+- **On iPhone and iPad the message is copied and the picture goes alone**: they drop the picture when text comes with it
+  (WebKit bug 251500). The player is told to paste, but not after closing the menu.
+- **The picture is a JPEG**, about 230 KB: a third of the PNG, and faster on a slow phone.
+- **The picture's words come from `standsOut()` and `describeRound()`**, as the message does; `tests/card-art.test.js` compares them.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
 
@@ -68,6 +74,13 @@ and automated touches has played it. The drawings are the final ones.
 - After "BRUKK!" the screen still said "TAHAN!": the camera stays where it was when a round ends, and the words asked only
   the camera. `tests/scene.test.js` now reads the words on the screen without a browser.
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
+- Since the maker's line, the browser check said "does not fit" at 320x568. It now asks for every button in sight without
+  scrolling; there the maker's line is partly below the edge, and can be scrolled to.
+
+## Checking what is shared
+
+`python tests/share_check.py [address] [--ending caught|spilled|party] [--save picture.jpg]` plays a round in Chrome, taps
+"Kirim ke grup" and looks at what a stand-in for the share menu gets. Without an address it takes this folder.
 
 ## Making the pictures again
 
@@ -81,7 +94,6 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 
 ## Left
 
-- A try on a real Android phone and an iPhone: the share menu, vibration, and opening from inside other apps.
+- A try on a real Android phone and an iPhone: the share menu with the picture, WhatsApp, vibration, and opening from inside other apps.
 - People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
-- The result picture (1080x1350).
 - `docs/demo.gif` still shows the first drawings.
