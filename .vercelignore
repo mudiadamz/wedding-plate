@@ -1,0 +1,7 @@
+tests
+tools
+*.md
+package.json
+.work
+.gitattributes
+LICENSE

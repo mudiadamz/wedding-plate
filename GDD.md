@@ -106,7 +106,7 @@ Count the dishes that stayed on the plate; in a round that ended in a spill, the
 | rendang | Sultan Rendang | Ibu katering udah ngelirik dari tadi. |
 | zuppa | Pemburu Zuppa | Antre zuppa berkali-kali, muka tetap polos. |
 
-These seven are strings and a count by kind; they go in with the final words (28 Dec, board T54). If time runs short,
+These seven are strings and a count by kind; they go in with the final words (28 Dec). If time runs short,
 drop sate, bakso and nasi first. Chance by random picking (computed, not played): one-dish titles roughly 3-20%
 depending on pile size, no nasi at most about 7%, so they stay worth showing.
 

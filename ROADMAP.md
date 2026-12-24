@@ -33,7 +33,7 @@ Everything else comes after.
 |---|---|---|---|
 | Fri 25 Dec | Own project, rules and their tests, a whole round with the last portion. Public address, unannounced, once the round works (Sat at the latest) | Rules of the round on one page, every word; one screen in the final look | Play the day's version: is it clear when to hold, does a spill feel like your own fault |
 | Sat 26 Dec | Floating dishes, tipping warning, camera, toppling rate | Draw the dishes | First play on the public address, on a real phone if one is at hand: is one round fun, yes or no |
-| Sun 27 Dec | Put drawings in as they arrive | All drawings handed over | |
+| Sun 27 Dec | Put the drawings in | All drawings finished | |
 | Mon 28 Dec | All drawings and words in, the first round teaches itself | Check the words in the game | 12:00 show it before it is finished: pick look A or B. Play the looks |
 | Tue 29 Dec | Result picture, send button, link picture | Check the result picture on a small screen | Send a result and open the link from the public address |
 | Wed 30 Dec | Fix what the playtest finds | Film one round | Full playtest and both release checks |
@@ -83,3 +83,6 @@ Two weeks in which nothing moves: stop, and say why.
   Content was cut to fit (see "Moved to after the release"), not the release checks.
 - Thu 24 Dec, round rules set: last portion, gentler tipping at the start, same order of dishes for everyone. Tested only
   by scripted players, not by people yet.
+- Thu 24 Dec, first full version: a whole round with the last portion, the camera ring, six dishes, the spill warning, the
+  titles, the best score and sending the result as text. The scripted players score what the design says. Not public yet,
+  not tried by people yet. The result picture and the final drawings are still to come.

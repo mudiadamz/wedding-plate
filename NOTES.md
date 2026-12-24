@@ -1,0 +1,60 @@
+# NOTES
+
+## Status
+
+v0.1.0, 2026-12-24. The first full version: start, round, result, play again. Not public yet, and nobody but scripts and
+automated touches has played it. Drawings are provisional.
+
+## Decided, and why
+
+- **Plain scripts, not modules.** Browsers refuse modules opened from disk, and the game has to open both ways.
+- **Rules apart from drawing.** `src/rules.js` has no DOM. The tests, the scripted players and the page run the same file.
+- **Three random sources from one seed**: dishes, camera, and how a dish happens to lie. A detail of the drawing can then
+  never change the food. The design lists this for later; it cost three lines now.
+- **The start and result screens are HTML, the round is canvas.** Real buttons, text that search engines and screen
+  readers can read, and a layout that fits by itself.
+- **A dish slides back onto the one below** when it lands past its edge, in the drawing only. The rules count its weight
+  where it landed. Without it two dishes on opposite sides would hang in the air.
+- **The plate tilts with the pile.** On a tall pile the plate is below the screen, so there the shake, the sweat and
+  "Awas miring!" have to tell alone.
+- **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
+- **Result buttons ignore taps for half a second**, because the thumb is still playing when the result comes.
+- **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
+- **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
+  if not, `og:url` and the canonical link have to go.
+
+## What the scripts scored
+
+2,000 rounds a style, as measured by `npm test`. Medians may differ 5% from the design, percentages 4 points.
+
+| style | score (design) | length (design) | spilled (design) | filmed out (design) |
+|---|---|---|---|---|
+| careful | 1,685 (1,684) | 75 s (75) | 21% (20) | 0% |
+| bold | 2,367 (2,377) | 75 s (75) | 26% (28) | 1% |
+| greedy | 2,291 (2,278) | 75 s (75) | 20% (21) | 13% (13) |
+| bold, slow reactions | 2,100 (2,102) | 75 s (75) | 32% (31) | 7% (6) |
+| taps at anything | 506 (503) | 29 s (29) | 24% (26) | 76% (74) |
+| first time, cannot balance | 613 (588) | 38 s (37) | 86% (87) | not in the design |
+
+## What went wrong
+
+- The first drawing kept the plate flat while the pile leaned, so the bottom dish stood with one corner in the air.
+- "TERAKHIR!" stayed at the left edge after its dish had left. It now goes when the dish can no longer be taken.
+- The browser check first ran all sizes in one process and hung. Each size has its own process now.
+
+## Making the pictures again
+
+`preview.png` (1200x630) and `icon.png` (180x180) are drawn by `tools/preview.html` with the game's own art:
+
+```sh
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=preview.png "file:///FULL/PATH/tools/preview.html"
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=180,180 --screenshot=icon.png "file:///FULL/PATH/tools/preview.html#icon"
+```
+
+## Left
+
+- A try on a real Android phone and an iPhone: the share menu, vibration, and opening from inside other apps.
+- People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
+- The seven titles from what is on the plate (the design plans them with the final words).
+- The result picture (1080x1350) and the final drawings.
+- `docs/demo.gif`, filmed once the page is live.
