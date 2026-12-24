@@ -209,3 +209,41 @@ test('the round gets harder as in the table of the design', () => {
     actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= (i === 2 ? 0.051 : 0.0051), `second ${second}, column ${i}: ${value}`));
   }
 });
+
+test('the player is told to take the golden dish only while that is safe', () => {
+  const QUICK_TAP = 0.08, HOLD_AGAIN = 0.35; // seconds
+  let told = 0;
+  for (let seed = 1; seed <= 15; seed++) {
+    const game = Rules.createGame(seed), toldAtVisit = new Set();
+    Rules.press(game); // smiles all the time, so nobody is filmed
+    while (!game.over) {
+      Rules.step(game, STEP);
+      if (!Rules.canGrabGolden(game)) continue;
+      told++; toldAtVisit.add(game.camera.visits);
+      assert.equal(game.camera.phase, 'warning');
+      // The slowest tap that still counts as one is over before the beam ...
+      assert.ok(game.camera.until - game.time > TUNING.tapSeconds);
+      // ... and after a quick one there is time to hold again.
+      const copy = { ...game, dishes: game.dishes.map(dish => ({ ...dish })), pile: [], falling: [], camera: { ...game.camera }, events: [], press: null };
+      Rules.press(copy); run(copy, QUICK_TAP); Rules.release(copy, QUICK_TAP);
+      run(copy, HOLD_AGAIN); Rules.press(copy); untilPhase(copy, 'away');
+      assert.equal(copy.caught, 0, `seed ${seed}, second ${game.time}`);
+    }
+    assert.ok(!toldAtVisit.has(1), 'the first visit has no golden dish');
+    assert.ok(toldAtVisit.size >= 5);
+  }
+  assert.ok(told > 0);
+});
+
+test('once the golden dish is taken or past, the player is no longer told to take it', () => {
+  const game = Rules.createGame(1);
+  Rules.press(game);
+  while (!Rules.canGrabGolden(game)) Rules.step(game, STEP);
+  const golden = game.dishes.find(dish => dish.golden), at = golden.x;
+  golden.x = -1;
+  assert.equal(Rules.canGrabGolden(game), false);
+  golden.x = at;
+  assert.equal(Rules.canGrabGolden(game), true);
+  game.dishes.splice(game.dishes.indexOf(golden), 1);
+  assert.equal(Rules.canGrabGolden(game), false);
+});

@@ -20,6 +20,8 @@ automated touches has played it. Drawings are provisional.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
 - **Result buttons wait, dimmed, for a second and for 0.7 s without a tap**, because the thumb is still playing when the
   result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu opened by itself.
+- **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
+  never take it. It stops 0.3 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
 - **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
@@ -41,6 +43,7 @@ automated touches has played it. Drawings are provisional.
 
 - The first drawing kept the plate flat while the pile leaned, so the bottom dish stood with one corner in the air.
 - "TERAKHIR!" stayed at the left edge after its dish had left. It now goes when the dish can no longer be taken.
+- After being filmed once, the next warning came without "TAHAN!": the mark of the last beam was still set.
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
 
 ## Making the pictures again

@@ -140,7 +140,7 @@ Android shares picture and text together; iPhone: copy the text first, share the
 | when | words |
 |---|---|
 | start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
-| playing | Ketuk: ambil (first 7 s) / Senyum... / TAHAN! / Kosong! / Pas! / Yah, jatuh! / Awas miring! |
+| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.3 s before the beam) / TAHAN! / Kosong! / Pas! / Yah, jatuh! / Awas miring! |
 | camera | Kamera datang! / Ketahuan! / Aman! |
 | first golden dish of a round | Porsi terakhir! Poin x3 |
 | golden dish landed | Porsi terakhir aman! |

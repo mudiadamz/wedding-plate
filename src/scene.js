@@ -182,9 +182,11 @@ function drawHud() {
   const watched = game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
   if (leaning()) drawSweat(58, 680);
-  const urgent = watched && !calm && !game.camera.struck;
+  const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
+  const urgent = watched && !calm && !filmed;
   const hint = calm ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
-  if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
+  if (Rules.canGrabGolden(game)) text(WORDS.playing.grab, 114, 690, 32, '#ffe14d', 'left');
+  else if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
   if (leaning()) {
     text(WORDS.lean.warning, 180, 190, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
   }

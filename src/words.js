@@ -2,7 +2,7 @@
 // Every word the player reads. {curly} is filled in by fillWords().
 const WORDS = {
   start: { name: 'Piring Kondangan', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main' },
-  playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', empty: 'Kosong!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk' },
+  playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', empty: 'Kosong!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk' },
   lean: { warning: 'Awas miring!', placeLeft: 'Taruh agak ke kiri', placeRight: 'Taruh agak ke kanan' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },
   golden: { label: 'TERAKHIR!', first: 'Porsi terakhir! Poin x3', landed: 'Porsi terakhir aman!' },

@@ -47,6 +47,7 @@ const TUNING = {
 
   // From the second visit on, the dish that turns golden reaches the middle this long before the beam.
   goldenLead: 0.15, goldenFactor: 3,
+  grabUntilSeconds: 0.3,       // before the beam: a tap after this leaves too little time to hold again
   goldenWindowSeconds: 0.05,   // how far past its line a dish may be and still turn golden
 };
 
@@ -205,6 +206,12 @@ const Rules = (() => {
     return { seconds, share: seconds && seconds / (camera.until - camera.from) };
   }
 
-  return { createGame, step, warningLeft, leanLimit, press, release, lever, makeRandom, ramp };
+  // May the player be told to take the last portion? Only before it passes the pile, and while a tap is not filmed.
+  function canGrabGolden(game) {
+    if (game.over || warningLeft(game).seconds < T.grabUntilSeconds) return false;
+    return game.dishes.some(dish => dish.golden && dish.x > game.lean * lever(game.height));
+  }
+
+  return { createGame, step, warningLeft, canGrabGolden, leanLimit, press, release, lever, makeRandom, ramp };
 })();
 if (typeof module !== 'undefined') module.exports = { Rules, TUNING };
