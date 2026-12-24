@@ -16,25 +16,26 @@ Four ideas were compared on six points: talked about, fun, culture, original, ca
 
 ## The first version
 It has one whole round that is fun to play, a result picture that can be sent to friends, and a link with its own
-picture. It passes both release checks. Everything else comes after.
+picture. There are six dishes: crackers, rice, satay, meatballs, rendang and zuppa soup. It passes both release checks.
+Everything else comes after.
 
 ## Steps
 | Step | Dates | Done means |
 |---|---|---|
-| 1. The round is fun | Fri 25 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). |
+| 1. The round is fun | Fri 25 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. |
 | 2. Drawings and words final | Sun 27 - Mon 28 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. The first round teaches itself with no text page. Every tap answers. |
-| 3. Send to a friend | Tue 29 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The game is on its public address and the link shows its own picture. |
+| 3. Send to a friend | Tue 29 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. |
 | 4. Playtest and fix | Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
 | Day | Build | Design and drawings | Test and tell |
 |---|---|---|---|
-| Fri 25 Dec | Own project, rules and their tests, a whole round | Rules of the round on one page, every word; one screen in the final look | Play the day's version: is it clear when to hold, does a spill feel like your own fault |
-| Sat 26 Dec | Floating dishes, tipping warning, camera, toppling rate | Draw the dishes | Play again: is one round fun, yes or no |
+| Fri 25 Dec | Own project, rules and their tests, a whole round with the last portion. Public address, unannounced, once the round works (Sat at the latest) | Rules of the round on one page, every word; one screen in the final look | Play the day's version: is it clear when to hold, does a spill feel like your own fault |
+| Sat 26 Dec | Floating dishes, tipping warning, camera, toppling rate | Draw the dishes | First play on the public address, on a real phone if one is at hand: is one round fun, yes or no |
 | Sun 27 Dec | Put drawings in as they arrive | All drawings handed over | |
 | Mon 28 Dec | All drawings and words in, the first round teaches itself | Check the words in the game | 12:00 show it before it is finished: pick look A or B. Play the looks |
-| Tue 29 Dec | Result picture, send button, link picture, public address | Check the result picture on a small screen | First play on the public address |
+| Tue 29 Dec | Result picture, send button, link picture | Check the result picture on a small screen | Send a result and open the link from the public address |
 | Wed 30 Dec | Fix what the playtest finds | Film one round | Full playtest and both release checks |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -43,7 +44,7 @@ The same daily round for everyone, challenging a friend to the same round, the t
 menu. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
-1. Eight dishes down to five.
+1. Six dishes down to five.
 2. The result picture drawn as a scene from a wedding video: a plain card with the plate, the score and the title.
 3. Fewer titles.
 4. New drawings of the table and the camera: the sketch's drawings stay.
@@ -54,7 +55,8 @@ Not in the first version: a leaderboard, accounts, a server.
 From how three Indonesian browser games spread. They are the ones that worked, so this is a hint, not proof.
 1. 28 Dec: show it before it is finished, a picture and one easy question.
 2. 30 Dec: open the link from inside Threads, WhatsApp and Instagram on a phone, if a phone is at hand.
-3. 31 Dec, 12:00 WIB: one post with a video or picture, one line on how it feels, the link in the post itself.
+3. 31 Dec, 12:00 WIB: one post with a video or picture, one line on how it feels. The link goes in the first reply under the
+   post, not in the post itself.
 4. That evening: ask for screenshots, name players' titles. Numbers only when they are real.
 5. By Mon 4 Jan: a short press text, facts and real numbers only.
 
@@ -79,3 +81,5 @@ Two weeks in which nothing moves: stop, and say why.
   sketches. Dropped: a parking game (about six exist already) and the three ideas above.
 - Thu 24 Dec, replanned: release moved from 12 Jan to 31 Dec, as three weeks was too long to wait for a first game.
   Content was cut to fit (see "Moved to after the release"), not the release checks.
+- Thu 24 Dec, round rules set: last portion, gentler tipping at the start, same order of dishes for everyone. Tested only
+  by scripted players, not by people yet.
