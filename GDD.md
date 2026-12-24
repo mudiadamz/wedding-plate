@@ -94,7 +94,7 @@ The first title that fits:
 Titles 3 and 4 come from what is on the plate, so two friends get different titles and a player can hunt one on purpose.
 Count the dishes that stayed on the plate; in a round that ended in a spill, the pile just before it.
 - "one dish": at least 5 of one kind AND at least 40% of the pile. If two kinds qualify, the one with more dishes; on a
-  tie the one later in the dish table (the heavier).
+  tie the one later in the dish table (more points).
 - "no nasi": at least 10 dishes on the pile and no nasi.
 
 | one dish | title | line under it |
