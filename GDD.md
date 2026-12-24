@@ -1,0 +1,132 @@
+# Piring Kondangan: game design (24 Dec 2026)
+
+One sentence: pile your plate as high as you can at a wedding buffet, smile when the camera looks, and dare to grab
+the **last portion** just before its light comes on.
+
+Base: the playable sketch. What is not named here stays as in the sketch. Words on screen are Indonesian, as written.
+Numbers were tried with scripted players only (2,000 rounds a style), never yet by a person.
+
+## The loop
+Dishes slide past. Tap: the dish near the middle drops on the plate. Hold: a calm smile, nothing drops.
+Camera passes: hold, or be filmed; 3 times filmed ends the round. A lopsided pile tips over. 75 s at most.
+
+## 1. The last portion (why the camera matters)
+In the sketch holding is a pause: a player who watches is never caught. Now each camera visit brings a temptation:
+take it early (safe, off-centre) or wait for the middle (more points, may be filmed).
+- First camera visit (second 8) is plain: it teaches the hold.
+- From the second on: when the camera is due, draw `jitter` ONCE (0.9-1.1); `warn` = warning time x jitter. The camera
+  WAITS until a dish passes `x = speed * (warn - goldenLead)` (no further than `speed * 0.05` past it). That dish turns
+  golden and the warning starts. The wait is at most about 1.5 s.
+- `goldenLead: 0.15` (it reaches the middle 0.15 s before the beam), `goldenFactor: 3` (points x3, still x1.5 if
+  centred). `game.golden` counts the ones that landed.
+- Look: gold serving tray, sparkle, `TERAKHIR!` above it. The dish itself does not change.
+
+## 2. The camera cue
+- Cameraman slides in, "Kamera datang!", `navigator.vibrate(30)` where the phone has it.
+- A ring round the red lamp fills during the warning, red for the last 0.3 s. Full ring = beam. The player must be
+  able to read how much time is left.
+- Beam shorter: `beamSeconds: [0.9, 1.1]` (sketch 1.3-1.7: too long with nothing to do).
+
+## 3. Eight dishes
+| dish | halfWidth | height | weight | points | how it stacks |
+|---|---|---|---|---|---|
+| kerupuk | 40 | 10 | 0.7 | 10 | flat and light, safe anywhere |
+| nasi | 38 | 21 | 1.6 | 12 | flat on top, the calm base |
+| sate | 46 | 9 | 1.1 | 15 | widest and thinnest |
+| bakso | 33 | 20 | 1.5 | 18 | a small bowl, middling |
+| rendang | 36 | 18 | 2.1 | 22 | heavy: tips fast when off-centre |
+| zuppa | 29 | 30 | 2.6 | 30 | tall and heaviest, most points |
+| ayam goreng (new) | 34 | 16 | 1.8 | 24 | lopsided: `bias: 10`, its weight sits 10 px towards the meat |
+| puding (new) | 31 | 22 | 1.3 | 22 | jiggles: `kick: 4`, shakes the pile on landing |
+
+- `flip` (-1 or 1) is drawn when a dish appears; ayam is drawn mirrored by it, so the player sees the heavy side.
+  On landing: `moment += weight * (offset + bias * flip)`, and the landing kick uses the same, times `kick`.
+- `height` is the stacking height, a little smaller than the drawing, so the dish above sinks in and nothing floats.
+  The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
+
+## 4. A spill you saw coming
+| lean against the limit | what is seen |
+|---|---|
+| from 62% | "Awas miring!" (at y 190, so it never covers "Kamera datang!" at y 150), dishes jiggle, the face sweats |
+| over 100% | plate rim flashes red, the pile shakes 4 px; it spills only after `spillGraceSeconds: 0.35` over the limit |
+| over 125% (`spillAtOnce: 1.25`) | spills at once |
+
+First "Awas miring!" of a round adds a line: `moment > 0` "Taruh agak ke kiri", else "Taruh agak ke kanan".
+
+## 5. Getting harder
+`leanLimit: [0.75, 0.50]` over the first 30 s (its own ramp), `rampSeconds: 60`, `partySeconds: 75`,
+`partyWarningSeconds: 65`.
+
+| second | speed px/s | dish every s | camera gap s | warning s | beam s | lean limit |
+|---|---|---|---|---|---|---|
+| 0 | 95 | 1.45 | 7.5 | 2.0 | 0.9 | 0.75 |
+| 15 | 115 | 1.35 | 6.5 | 1.71 | 0.95 | 0.63 |
+| 30 | 135 | 1.25 | 5.6 | 1.43 | 1.0 | 0.50 |
+| 45 | 155 | 1.15 | 4.6 | 1.14 | 1.05 | 0.50 |
+| 60-75 | 175 | 1.05 | 3.6 | 0.85 | 1.1 | 0.50 |
+
+## What the scripts scored
+| style | median score | median length | ends by spilling |
+|---|---|---|---|
+| careful (leaves the last portion) | 1,684 | 75 s | 20% |
+| bold (takes it early) | 2,377 | 75 s | 28% |
+| greedy (waits for the middle) | 2,278 | 75 s | 21%, filmed out 13% |
+| bold, slow reactions | 2,102 | 75 s | 31%, filmed out 6% |
+| taps at anything | 503 | 29 s | 26%, filmed out 74% |
+| first time, cannot balance | 588 | 37 s | 87% (7% over before second 20) |
+
+The sketch had good players spilling in 76% of rounds; the goal was at most half. People will likely do worse than
+scripts: if first rounds often end before second 20, raise the 0.75 first.
+
+## Result screen
+The first title that fits:
+| # | when | title | line under it |
+|---|---|---|---|
+| 1 | score >= 2,400 | Legenda Kondangan | Pengantinnya sampai hafal mukamu. |
+| 2 | filmed 3 times | Artis Video Nikahan | Masuk video tiga kali, semuanya lagi nyendok. |
+| 3 | last portions >= 3 | Pemburu Porsi Terakhir | Yang antre di belakang tinggal dapet kuahnya. |
+| 4 | score >= 1,700 | Kesayangan Katering | Masakannya laku gara-gara kamu. |
+| 5 | score >= 1,000 | Pejuang Prasmanan | Sekali antre, hasilnya maksimal. |
+| 6 | over before second 20 | Piringnya Kaget | Belum juga duduk, udah tumpah. |
+| 7 | score >= 400 | Anak Kos Naik Level | Hari ini nggak makan mie dulu. |
+| 8 | the rest | Tamu Pihak Siapa? | Dateng doang, piringnya masih malu-malu. |
+
+No title is given just for lasting until the party ends. In the picture a title is at most 2 lines of 14 letters.
+
+On screen: heading, title, score, line, counts, the pile, **Kirim ke grup** (main), **Main lagi**, "Salin link".
+Heading: "Yah, tumpah semua!" / "Ketahuan terus!" / "Pestanya bubar, kenyang!".
+Counts: after a spill "Lauk sebelum tumpah {n}", else "Lauk di piring {n}"; "Porsi terakhir {n}";
+"Ketahuan kamera {n} kali". Scores written the Indonesian way (1.337).
+
+## The picture and the message (first version: no challenge link)
+Picture 1080x1350: "Piring Kondangan", the title very big, the player's own pile as a frame of the wedding video,
+"{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address.
+
+Message (the happening first, then the score; the link alone on the last line):
+```
+{n} lauk di satu piring, dapet gelar {title} 😎
+{score} poin. Ada yang bisa lebih?
+{link}
+```
+Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." /
+"Tekan lama gambarnya buat simpan, terus kirim ke grup." / "Salin link ini:" / "Tutup" /
+"Gambarnya gagal dibuat. Kirim link-nya aja, ya."
+Android shares picture and text together; iPhone: copy the text first, share the picture alone.
+
+## All words while playing
+| when | words |
+|---|---|
+| start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
+| playing | Ketuk: ambil (first 7 s) / Senyum... / TAHAN! / Kosong! / Pas! / Yah, jatuh! / Awas miring! |
+| camera | Kamera datang! / Ketahuan! / Aman! |
+| first golden dish of a round | Porsi terakhir! Poin x3 |
+| golden dish landed | Porsi terakhir aman! |
+| end of round | Pestanya mau bubar! / BRUKK! |
+
+The first round teaches itself: these hints appear when they are needed, no text page.
+
+## To look at in playtests
+Is the last portion tempting? Is 0.15 s fair on a phone? Is the ring clear? Does a spill feel like your own fault?
+
+## Later (after the release)
+The same daily round for everyone needs three random sources from one seed (dishes, camera, drawing tilt).
