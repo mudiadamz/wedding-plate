@@ -23,7 +23,7 @@ Everything else comes after.
 Checked with scripted players on simulated phones. No person has played it yet, and no real phone or real WhatsApp was used.
 - Step 1: open. A whole round works and slow taps count. Left: the first round that teaches itself, and playing with two
   thumbs, where lifting one while the other holds still gets the player caught.
-- Step 2: drawings, words and titles are in. Left: the height lines, and a last check of every word.
+- Step 2: drawings, words, titles and the height lines are in. Left: a last check of every word.
 - Step 3: works. The result is a picture with the title and the address, and the text goes alone when the picture fails.
 - Steps 4 and 5: not started.
 

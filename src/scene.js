@@ -6,6 +6,9 @@ const WALL = [ // [pile height, top color, bottom color]: higher and higher abov
   [0, '#f3b377', '#fbe3b0'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
 ];
 
+// Lines on the wall that say how high the pile is. The result shows the next ones above a small plate.
+const HEIGHT_LINES = [150, 350, 550, 750, 850].map((height, i) => ({ height, word: WORDS.heights[i] }));
+
 let mode = 'start';          // start | play | end
 let game = Rules.createGame(1);
 let clock = 0, climb = 0, cameramanIn = 0, flash = 0;
@@ -71,6 +74,26 @@ function drawWall() {
     const left = viewLeft(), wide = viewWide() + ART.TABLE_REPEAT, high = viewBottom() - PLATE_Y - 26;
     stamp('table', [left, -2, wide, high + 2], () => ART.table(ctx, left, wide, high), -(game.travelled % ART.TABLE_REPEAT), tableY);
   }
+}
+
+// Behind the pile: the lines it has passed, in gold, and the next one to reach.
+function drawHeightLines() {
+  const next = HEIGHT_LINES.findIndex(line => line.height > game.height);
+  for (const [i, { height, word }] of HEIGHT_LINES.entries()) {
+    const y = PLATE_Y + climb - height, passed = height <= game.height;
+    if (!passed && i !== next || y < 90 || y > 610) continue; // clear of the score and of the face
+    const left = viewLeft(), wide = viewWide();
+    stamp(`height line ${passed}`, [left, -4, wide, 8], () => dashedLine(left, left + wide, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
+    text(word, 14, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
+  }
+}
+function dashedLine(from, to, y, color, unit) {
+  ctx.lineCap = 'butt';
+  for (const [paint, width] of [['rgba(42,16,32,.45)', 5], [color, 2.5]]) {
+    ctx.strokeStyle = paint; ctx.lineWidth = width * unit; ctx.setLineDash([12 * unit, 8 * unit]);
+    ctx.beginPath(); ctx.moveTo(from, y); ctx.lineTo(to, y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
 }
 
 // Where the dishes of the pile are drawn, sideways. The rules only count weight; here a dish that landed past the edge
@@ -258,6 +281,17 @@ function paintExamplePile() {
 }
 function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm'); }
 
+// The empty room above a small plate says what to reach next; a full frame has none.
+function paintNextHeights(reached, below, scale, wide, high) {
+  const pixel = 120 / ctx.canvas.getBoundingClientRect().width, size = 12 * pixel; // 12 pixels on the page, whatever the frame
+  for (const { height, word } of HEIGHT_LINES) {
+    const y = -(height + below) * scale, [first, ...rest] = word.split(' ');
+    if (height <= reached + 20 / scale || y - 2.6 * size < -high) continue;
+    dashedLine(-wide / 2, wide / 2, y, '#ffffff', pixel);
+    ART.words(ctx, first, 0, y - 1.75 * size, size, INK, 'center', null); ART.words(ctx, rest.join(' '), 0, y - .75 * size, size, INK, 'center', null);
+  }
+}
+
 // The whole pile of a finished round, as tall as its place allows, with half the lean so that it stays in its frame.
 function paintFinishedPile(finished, wide, high) {
   const lean = finished.lean * .5, settled = settledPile(finished.pile);
@@ -265,6 +299,7 @@ function paintFinishedPile(finished, wide, high) {
   const left = Math.min(-80, ...xs.map(x => x - 56)), right = Math.max(80, ...xs.map(x => x + 56));
   const below = 22 + Math.abs(Math.sin(lean)) * 76; // the low side of the plate
   const scale = Math.min(1, (high - 12) / (finished.height + below + 30), (wide - 8) / (right - left));
+  paintNextHeights(finished.height, below, scale, wide, high);
   ctx.scale(scale, scale); ctx.translate(-(left + right) / 2, -below);
   ctx.save(); ctx.rotate(lean); ART.plate(ctx); ctx.restore();
   finished.pile.forEach((item, i) => paintDish(item.kind, places[i].x, places[i].y, item.tilt + places[i].angle));

@@ -9,7 +9,12 @@ function handleEvents() {
   for (const event of game.events.splice(0)) {
     if (event.type === 'landed') {
       rise(`+${event.points}`, 180 + event.x + 62, top - 10, event.centred ? 26 : 21, event.centred ? '#ffe14d' : '#fff');
-      if (event.golden) sayGolden(WORDS.golden.landed);
+      const line = HEIGHT_LINES[linesPassed];
+      if (line && game.height >= line.height) {
+        linesPassed++;
+        if (navigator.vibrate) navigator.vibrate(30);
+        if (!note || clock >= note.until || note.message !== WORDS.golden.first) sayGolden(`${line.word}!`);
+      } else if (event.golden) sayGolden(WORDS.golden.landed);
       if (event.centred) rise(WORDS.playing.centred, 180 + event.x - 62, top - 10, 24, '#ffe14d');
     } else if (event.type === 'lost') {
       tumbling.push({ kind: event.kind, x: 180 + event.x, y: top, vx: event.side * 130, vy: -120, spin: event.side * 4, at: clock });
@@ -43,6 +48,7 @@ let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
 // Every thumb on the page, oldest first: pointer id -> { at: when it went down, onlyHolds: put down while the round stood
 // still, onCanvas }.
 const thumbs = new Map();
+let linesPassed = 0;         // of HEIGHT_LINES, in this round
 let isStill = false;         // the wall behind the start and result screens is painted once
 function forgetStill() { isStill = false; }
 
@@ -80,7 +86,7 @@ function frame(now) {
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
-  drawBeam(); drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  drawHeightLines(); drawBeam(); drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
   if (standsStill()) drawPauseCover(paused);
   isStill = paused;
 }
@@ -102,7 +108,7 @@ function startRound() {
   sendPicture = null; pictureFailed = false;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
-  banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
+  banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true;
 }
 

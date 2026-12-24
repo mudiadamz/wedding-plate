@@ -66,6 +66,22 @@ First "Awas miring!" of a round adds a line: `moment > 0` "Taruh agak ke kiri", 
 | 45 | 155 | 1.15 | 4.6 | 1.33 | 1.05 | 0.50 |
 | 60-75 | 175 | 1.05 | 3.6 | 1.1 | 1.1 | 0.50 |
 
+## 6. How high it is
+Dashed lines on the wall, behind the pile. Only the next one is shown ahead, white; once passed it turns gold, the same words
+with "!" come up in the second line from the top (y 112), and the phone gives a short buzz. "Ambil yang emas! Poin x3" is
+never replaced by it.
+
+| pile, px | words |
+|---|---|
+| 150 | Setinggi kue |
+| 350 | Setinggi pengantin |
+| 550 | Setinggi tenda |
+| 750 | Lewat janur kuning |
+| 850 | Nyampe tiang listrik |
+
+The result shows the lines still ahead in the empty room above a small plate: a first round ends with something to reach.
+A plate that fills its frame has none.
+
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|

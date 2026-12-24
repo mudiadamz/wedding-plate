@@ -42,6 +42,8 @@ and automated touches has played it. The drawings are the final ones.
   was filmed. `thumbs` in `src/main.js` also keeps the result's buttons asleep; `tests/two_thumbs_check.py` plays both.
 - **21 titles, 7 of them from what is on the plate.** With the old eight, one title came in up to 82% of the rounds of a
   scripted style (counted on slightly older rules); now 36% at most. They use only what a round already counted, so the rules did not change.
+- **Height lines on the wall** (`HEIGHT_LINES` in `src/scene.js`, GDD section 6): only the next one is shown ahead, and the result
+  shows those still to reach above a small plate. The rules did not change.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
 - **The maker's line under the result sleeps with the buttons** (`#result.waiting #maker`): a thumb still tapping must not open Threads.
 - **"Kirim ke grup" sends the result picture with the message** (`src/share-card.js`, `src/card-art.js`). It is made 0.35 s after
@@ -77,8 +79,8 @@ and automated touches has played it. The drawings are the final ones.
 - After "BRUKK!" the screen still said "TAHAN!": the camera stays where it was when a round ends, and the words asked only
   the camera. `tests/scene.test.js` now reads the words on the screen without a browser.
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
-- Since the maker's line, the browser check said "does not fit" at 320x568. It now asks for every button in sight without
-  scrolling; there the maker's line is partly below the edge, and can be scrolled to.
+- Since the maker's line, the result did not fit at 320x568. Screens up to 600 px high now get a tighter card, and the browser
+  check asks for the maker's line in sight too.
 
 ## Checking what is shared
 

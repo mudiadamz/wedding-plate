@@ -7,6 +7,7 @@ const WORDS = {
   lean: { warning: 'Awas miring!', placeLeft: 'Taruh agak ke kiri', placeRight: 'Taruh agak ke kanan' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },
   golden: { label: 'TERAKHIR!', first: 'Ambil yang emas! Poin x3', landed: 'Porsi terakhir aman!' },
+  heights: ['Setinggi kue', 'Setinggi pengantin', 'Setinggi tenda', 'Lewat janur kuning', 'Nyampe tiang listrik'],
   ending: { soon: 'Pestanya mau bubar!', spilled: 'BRUKK!' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
