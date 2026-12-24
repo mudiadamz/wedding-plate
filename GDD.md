@@ -19,8 +19,11 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
 - From the second on: when the camera is due, draw `jitter` ONCE (0.9-1.1); `warn` = warning time x jitter. The camera
   WAITS until a dish passes `x = speed * (warn - goldenLead)` (no further than `speed * 0.05` past it). That dish turns
   golden and the warning starts. The wait is at most about 1.5 s.
-- `goldenLead: 0.15` (it reaches the middle 0.15 s before the beam), `goldenFactor: 3` (points x3, still x1.5 if
+- `goldenLead: [0.6, 0.15]` over the ramp: early in a round it reaches the middle 0.6 s before the beam, so whoever does
+  what "Ambil dulu!" says can take it and hold again; late in a round 0.15 s before it, a real risk. `goldenFactor: 3` (points x3, still x1.5 if
   centred). `game.golden` counts the ones that landed.
+- `goldenSteady: 0.4`: taken off centre it pushes the pile only 40% as much as another dish. People told to hurry tap
+  early; without this they spilled sooner than those who ignored it (scripts: 32 s against 53 s).
 - Look: gold serving tray, sparkle, `TERAKHIR!` above it. The dish itself does not change.
 
 ## 2. The camera cue
@@ -58,20 +61,20 @@ First "Awas miring!" of a round adds a line: `moment > 0` "Taruh agak ke kiri", 
 | second | speed px/s | dish every s | camera gap s | warning s | beam s | lean limit |
 |---|---|---|---|---|---|---|
 | 0 | 95 | 1.45 | 7.5 | 2.0 | 0.9 | 0.75 |
-| 15 | 115 | 1.35 | 6.5 | 1.71 | 0.95 | 0.63 |
-| 30 | 135 | 1.25 | 5.6 | 1.43 | 1.0 | 0.50 |
-| 45 | 155 | 1.15 | 4.6 | 1.14 | 1.05 | 0.50 |
-| 60-75 | 175 | 1.05 | 3.6 | 0.85 | 1.1 | 0.50 |
+| 15 | 115 | 1.35 | 6.5 | 1.78 | 0.95 | 0.63 |
+| 30 | 135 | 1.25 | 5.6 | 1.55 | 1.0 | 0.50 |
+| 45 | 155 | 1.15 | 4.6 | 1.33 | 1.05 | 0.50 |
+| 60-75 | 175 | 1.05 | 3.6 | 1.1 | 1.1 | 0.50 |
 
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|
-| careful (leaves the last portion) | 1,684 | 75 s | 20% |
-| bold (takes it early) | 2,377 | 75 s | 28% |
-| greedy (waits for the middle) | 2,278 | 75 s | 21%, filmed out 13% |
-| bold, slow reactions | 2,102 | 75 s | 31%, filmed out 6% |
-| taps at anything | 503 | 29 s | 26%, filmed out 74% |
-| first time, cannot balance | 588 | 37 s | 87% (7% over before second 20) |
+| careful (leaves the last portion) | 1,678 | 75 s | 15% |
+| bold (takes it early) | 2,481 | 75 s | 15% |
+| greedy (waits for the middle) | 2,480 | 75 s | 15%, filmed out 2% (at least once in half of its rounds) |
+| bold, slow reactions | 2,209 | 75 s | 23% |
+| taps at anything | 497 | 29 s | 24%, filmed out 76% |
+| first time, cannot balance | 681 | 43 s | 84% (9% over before second 20) |
 
 The sketch had good players spilling in 76% of rounds; the goal was at most half. People will likely do worse than
 scripts: if first rounds often end before second 20, raise the 0.75 first.
@@ -140,7 +143,7 @@ Android shares picture and text together; iPhone: copy the text first, share the
 | when | words |
 |---|---|
 | start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
-| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.3 s before the beam) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
+| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.6 s before the beam) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
 | paused | Ketuk buat lanjut (page left during a round) / Siap-siap... (the second before it goes on) |
 | camera | Kamera datang! / Ketahuan! / Aman! |
 | first golden dish of a round | Ambil yang emas! Poin x3 |
@@ -161,7 +164,7 @@ The first round teaches itself: these hints appear when they are needed, no text
 - A test on the game's own rules gives the medians in the table above (5% either way).
 
 ## To look at in playtests
-Is the last portion tempting? Is 0.15 s fair on a phone? Is the ring clear? Does a spill feel like your own fault?
+Is the last portion tempting? Does obeying "Ambil dulu!" feel fair on a phone, and the late 0.15 s still a dare? Is the ring clear? Does a spill feel like your own fault?
 Does a first round teach itself from the hints alone?
 
 ## Later (after the release)

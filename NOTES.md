@@ -25,7 +25,7 @@ and automated touches has played it. The drawings are the final ones.
   one opaque picture of the screen: with a see-through wall in every frame, up to 1 in 3 frames came late on a slow phone.
 - **In the beam the wall gets darker and the light falls behind the pile.** Over the light wall a yellow beam could hardly
   be seen, and in front it took the color out of the dishes.
-- **The ring fills in 24 steps**, each a picture, and turns red for the last 0.3 s, when "Ambil dulu!" ends too.
+- **The ring fills in 24 steps**, each a picture, and turns red for the last 0.3 s. "Ambil dulu!" ends earlier, at 0.6 s.
 - **The font comes with the game**: Lilita One, 12 KB, unchanged but for its packing (its licence keeps the name for the
   unchanged font). Until it has loaded another font is shown; then all words are measured and painted again.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
@@ -33,7 +33,7 @@ and automated touches has played it. The drawings are the final ones.
   still playing when the result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu
   opened by itself.
 - **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
-  never take it. It stops 0.3 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
+  never take it. It stops 0.6 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
   as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
   second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
@@ -47,12 +47,12 @@ and automated touches has played it. The drawings are the final ones.
 
 | style | score (design) | length (design) | spilled (design) | filmed out (design) |
 |---|---|---|---|---|
-| careful | 1,685 (1,684) | 75 s (75) | 21% (20) | 0% |
-| bold | 2,367 (2,377) | 75 s (75) | 26% (28) | 1% |
-| greedy | 2,291 (2,278) | 75 s (75) | 20% (21) | 13% (13) |
-| bold, slow reactions | 2,100 (2,102) | 75 s (75) | 32% (31) | 7% (6) |
-| taps at anything | 506 (503) | 29 s (29) | 24% (26) | 76% (74) |
-| first time, cannot balance | 613 (588) | 38 s (37) | 86% (87) | not in the design |
+| careful | 1,678 (1,678) | 75 s (75) | 15% (15) | 0% |
+| bold | 2,481 (2,481) | 75 s (75) | 15% (15) | 0% |
+| greedy | 2,480 (2,480) | 75 s (75) | 15% (15) | 2% (2) |
+| bold, slow reactions | 2,209 (2,209) | 75 s (75) | 23% (23) | 0% |
+| taps at anything | 497 (497) | 29 s (29) | 24% (24) | 76% (76) |
+| first time, cannot balance | 681 (681) | 43 s (43) | 84% (84) | not in the design |
 
 ## What went wrong
 

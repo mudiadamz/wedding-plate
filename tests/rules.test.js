@@ -150,7 +150,7 @@ test('the golden dish reaches the middle just before the beam', () => {
       if (game.camera.phase === 'beam' && before === 'warning' && ++visits > 1) {
         const dish = game.dishes.find(d => d.golden && d.x < 60), speed = Rules.ramp(TUNING.dishSpeed, game.time);
         const early = -dish.x / speed; // seconds since it was in the middle
-        assert.ok(early > 0.1 && early < TUNING.goldenLead + TUNING.goldenWindowSeconds + 0.04, `seed ${seed}: ${early}`);
+        assert.ok(early > 0.1 && early < Rules.ramp(TUNING.goldenLead, game.time - 2.2) + TUNING.goldenWindowSeconds + 0.04, `seed ${seed}: ${early}`);
       }
       before = game.camera.phase;
     }
@@ -174,6 +174,12 @@ test('a golden dish is worth three times the points, and is counted when it land
   assert.equal(golden.golden, 1);
   assert.equal(centred.score, 99);
   assert.equal(lost.golden, 0);
+});
+
+test('a golden dish off centre pushes the pile less than a plain one', () => {
+  const [plain, golden] = [false, true].map(golden => { const game = Rules.createGame(1); drop(game, 'rendang', 30, { golden }); return game; });
+  assert.ok(Math.abs(golden.moment - plain.moment * TUNING.goldenSteady) < 1e-9);
+  assert.ok(Math.abs(golden.lean) < Math.abs(plain.lean));
 });
 
 test('the warning ring runs from full to nothing, then the beam is short', () => {
@@ -232,8 +238,8 @@ test('the first lean of a round says which side to use, once', () => {
 
 test('the round gets harder as in the table of the design', () => {
   const pairs = [TUNING.dishSpeed, TUNING.dishEverySeconds, TUNING.cameraGapSeconds, TUNING.cameraWarningSeconds, TUNING.beamSeconds];
-  const table = { 0: [95, 1.45, 7.5, 2.0, 0.9, 0.75], 15: [115, 1.35, 6.5, 1.71, 0.95, 0.63], 30: [135, 1.25, 5.6, 1.43, 1.0, 0.5],
-    45: [155, 1.15, 4.6, 1.14, 1.05, 0.5], 60: [175, 1.05, 3.6, 0.85, 1.1, 0.5], 75: [175, 1.05, 3.6, 0.85, 1.1, 0.5] };
+  const table = { 0: [95, 1.45, 7.5, 2.0, 0.9, 0.75], 15: [115, 1.35, 6.5, 1.775, 0.95, 0.63], 30: [135, 1.25, 5.6, 1.55, 1.0, 0.5],
+    45: [155, 1.15, 4.6, 1.325, 1.05, 0.5], 60: [175, 1.05, 3.6, 1.1, 1.1, 0.5], 75: [175, 1.05, 3.6, 1.1, 1.1, 0.5] };
   for (const [second, expected] of Object.entries(table)) {
     const actual = [...pairs.map(pair => Rules.ramp(pair, Number(second))), Rules.leanLimit(Number(second))];
     actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= (i === 2 ? 0.051 : 0.0051), `second ${second}, column ${i}: ${value}`));

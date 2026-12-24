@@ -42,13 +42,15 @@ const TUNING = {
 
   cameraFirstAt: 8,
   cameraGapSeconds: [7.5, 3.6],
-  cameraWarningSeconds: [2.0, 0.85],
+  cameraWarningSeconds: [2.0, 1.1],
   beamSeconds: [0.9, 1.1],
   beamGraceSeconds: 0.15,
 
   // From the second visit on, the dish that turns golden reaches the middle this long before the beam.
-  goldenLead: 0.15, goldenFactor: 3,
-  grabUntilSeconds: 0.3,       // before the beam: a tap after this leaves too little time to hold again
+  // Early in a round that leaves time to take it and hold again; later it is a real risk.
+  goldenLead: [0.6, 0.15], goldenFactor: 3,
+  goldenSteady: 0.4,           // taken off centre it pushes the pile only this much: who hurries is not punished with a spill
+  grabUntilSeconds: 0.6,       // before the beam: a tap after this leaves too little time to hold again
   goldenWindowSeconds: 0.05,   // how far past its line a dish may be and still turn golden
 };
 
@@ -135,10 +137,11 @@ const Rules = (() => {
     const points = Math.round((dish.points + Math.floor(game.height / T.heightPerPoint))
       * (centred ? T.centredFactor : 1) * (falling.golden ? T.goldenFactor : 1));
     game.pile.push({ kind: falling.kind, x: offset, bottom: game.height, tilt: (game.looksRandom() - .5) * .24, landedAt: game.time });
-    game.height += dish.height; game.moment += dish.weight * offset; game.score += points;
+    const push = dish.weight * offset * (falling.golden ? T.goldenSteady : 1);
+    game.height += dish.height; game.moment += push; game.score += points;
     if (centred) game.centred++;
     if (falling.golden) game.golden++;
-    game.leanSpeed += dish.weight * offset * T.landingKick;
+    game.leanSpeed += push * T.landingKick;
     emit(game, 'landed', { points, centred, golden: falling.golden, x: falling.x });
   }
 
@@ -149,7 +152,7 @@ const Rules = (() => {
     if (camera.jitter === null) camera.jitter = .9 + game.cameraRandom() * .2;
     const warning = ramp(T.cameraWarningSeconds, game.time) * camera.jitter;
     if (camera.visits > 0) {
-      const speed = ramp(T.dishSpeed, game.time), line = speed * (warning - T.goldenLead);
+      const speed = ramp(T.dishSpeed, game.time), line = speed * (warning - ramp(T.goldenLead, game.time));
       const dish = game.dishes.find(d => d.x <= line && d.x > line - speed * T.goldenWindowSeconds);
       if (!dish) return null;
       dish.golden = true;
