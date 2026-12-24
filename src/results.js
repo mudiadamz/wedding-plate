@@ -2,15 +2,40 @@
 // What a finished round is called and how it is told. No drawing and no browser here.
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./words.js')); // in the page words.js is loaded before
 
+const ONE_DISH_TITLES = { // in the order of the dish table: on a tie the later one wins
+  kerupuk: { title: 'Juragan Kerupuk', line: 'Kriuknya kedengeran sampai pelaminan.' },
+  nasi: { title: 'Karbo Garis Keras', line: 'Nasi ditimpa nasi, yang penting kenyang.' },
+  sate: { title: 'Bos Sate', line: 'Abang satenya sampai pegel ngipas.' },
+  bakso: { title: 'Tim Bakso', line: 'Salaman bisa nanti, bakso keburu abis.' },
+  rendang: { title: 'Sultan Rendang', line: 'Ibu katering udah ngelirik dari tadi.' },
+  zuppa: { title: 'Mafia Zuppa', line: 'Antre zuppa berkali-kali, muka tetap polos.' },
+};
+const countOf = (game, kind) => game.pile.filter(dish => dish.kind === kind).length;
+function mostTaken(game) { // the kind that fills the plate, or null
+  let most = null;
+  for (const kind of Object.keys(ONE_DISH_TITLES)) if (!most || countOf(game, kind) >= countOf(game, most)) most = kind;
+  return countOf(game, most) >= 5 && countOf(game, most) >= .3 * game.pile.length ? most : null;
+}
+const filmedOut = game => game.endReason === 'caught', spilled = game => game.endReason === 'toppled', stayed = game => game.endReason === 'party';
+
 const TITLES = [ // the first that fits
-  { fits: game => game.score >= 2400, title: 'Legenda Kondangan', line: 'Pengantinnya sampai hafal mukamu.' },
-  { fits: game => game.endReason === 'caught', title: 'Artis Video Nikahan', line: 'Masuk video tiga kali, semuanya lagi nyendok.' },
-  { fits: game => game.golden >= 3, title: 'Pemburu Porsi Terakhir', line: 'Yang antre di belakang tinggal dapet kuahnya.' },
+  { fits: game => stayed(game) && game.pile.length < 3, title: 'Numpang Senyum', line: 'Senyum doang, lupa ngisi piring.' },
+  { fits: game => game.score >= 2700, title: 'Legenda Kondangan', line: 'Pengantinnya sampai hafal mukamu.' },
+  { fits: game => game.pile.length >= 10 && Object.keys(ONE_DISH_TITLES).every(kind => (kind === 'nasi') === !countOf(game, kind)),
+    title: 'Diet, Katanya', line: 'Nggak ambil nasi. Yang lain diambil semua.' },
+  ...Object.entries(ONE_DISH_TITLES).map(([kind, words]) => ({ fits: game => mostTaken(game) === kind, ...words })),
+  { fits: game => game.lost >= 4 && game.lost >= .18 * (game.lost + game.pile.length), title: 'Donatur Kucing', line: 'Yang jatuh banyak, kucingnya kenyang.' },
+  { fits: game => filmedOut(game) && game.pile.length >= 18, title: 'Viral di Grup Keluarga', line: 'Piringmu lebih sering disorot daripada pengantin.' },
+  { fits: filmedOut, title: 'Artis Video Nikahan', line: 'Masuk video tiga kali, sekali pun nggak senyum.' },
+  { fits: game => game.centred >= 15, title: 'Arsitek Prasmanan', line: 'Numpuk lauknya rapi, kayak pakai penggaris.' },
+  { fits: game => game.golden >= 6, title: 'Pemburu Porsi Terakhir', line: 'Yang antre di belakang tinggal dapet kuahnya.' },
+  { fits: game => spilled(game) && game.time >= 60, title: 'Dikit Lagi Padahal', line: 'Pestanya udah mau bubar, piringnya duluan.' },
   { fits: game => game.score >= 1700, title: 'Kesayangan Katering', line: 'Masakannya laku gara-gara kamu.' },
-  { fits: game => game.score >= 1000, title: 'Pejuang Prasmanan', line: 'Sekali antre, hasilnya maksimal.' },
-  { fits: game => game.time < 20, title: 'Piringnya Kaget', line: 'Belum juga duduk, udah tumpah.' },
+  { fits: game => stayed(game) && game.caught === 0 && game.pile.length >= 20, title: 'Muka Tanpa Dosa', line: 'Piringnya segunung, di video senyum terus.' },
+  { fits: game => game.score >= 1000, title: 'Pejuang Prasmanan', line: 'Antre sekali, piringnya udah kayak gunung.' },
+  { fits: game => spilled(game) && game.time < 20, title: 'Piringnya Kaget', line: 'Belum juga duduk, udah tumpah.' },
   { fits: game => game.score >= 400, title: 'Anak Kos Naik Level', line: 'Hari ini nggak makan mie dulu.' },
-  { fits: () => true, title: 'Tamu Pihak Siapa?', line: 'Dateng doang, piringnya masih malu-malu.' },
+  { fits: () => true, title: 'Tamu Pihak Siapa?', line: 'Makan dulu, kenalan belakangan.' },
 ];
 
 const formatScore = score => String(score).replace(/\B(?=(\d{3})+$)/g, '.'); // 1.337
@@ -27,11 +52,24 @@ function describeRound(game) {
   };
 }
 
-// What happened first, then the score, the link alone on the last line.
-function messageFor(game, link) {
-  const { plate, emptyFilmed, emptySpilled, rest } = WORDS.message;
-  const happened = game.pile.length >= 2 ? plate : game.endReason === 'caught' ? emptyFilmed : emptySpilled;
-  return fillWords(`${happened}\n${rest}`, { n: game.pile.length, title: describeRound(game).title, score: formatScore(game.score), link });
+const HUGE_PLATE = 43; // dishes: about the middle of the rounds played to the end
+const hasNoRice = game => game.pile.length >= 10 && !countOf(game, 'nasi');
+
+// What a friend would laugh at on this plate, or '' when nothing stands out. Also under the title in the picture.
+function standsOut(game) {
+  const kind = mostTaken(game), words = WORDS.message.standsOut;
+  if (kind) return fillWords(countOf(game, kind) === game.pile.length ? words.oneKind : words.mostKind, { dish: kind, most: countOf(game, kind) });
+  return hasNoRice(game) ? words.noRice : '';
 }
 
-if (typeof module !== 'undefined') module.exports = { TITLES, formatScore, describeRound, messageFor };
+// The plate first, then how it ended, then the score; the link alone on the last line.
+function messageFor(game, link) {
+  const words = WORDS.message, n = game.pile.length, special = standsOut(game);
+  let happened = words.plate + (special ? special + words.thenStandsOut[game.endReason] : words.then[game.endReason]);
+  if (!special && game.endReason === 'party' && n < 10) happened = words.fewAtTheEnd;
+  if (!special && game.endReason === 'party' && n >= HUGE_PLATE) happened = words.plate + words.thenHuge;
+  if (n < 2) happened = words.empty[game.endReason];
+  return fillWords(`${happened}\n${words.rest}`, { n, title: describeRound(game).title, score: formatScore(game.score), link });
+}
+
+if (typeof module !== 'undefined') module.exports = { TITLES, formatScore, describeRound, standsOut, messageFor };

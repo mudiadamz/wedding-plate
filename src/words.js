@@ -16,9 +16,15 @@ const WORDS = {
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:' },
   message: {
-    plate: '{n} lauk di satu piring, dapet gelar {title} 😎',
-    emptyFilmed: 'Belum sempet ngisi piring, udah ketahuan kamera 😭', emptySpilled: 'Piring gue tumpah sebelum ada isinya 😭',
-    rest: '{score} poin. Ada yang bisa lebih?\n{link}',
+    plate: '{n} lauk di satu piring',
+    standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya' },
+    thenStandsOut: { toppled: '. Terus tumpah 😭', caught: '. Kerekam kamera juga 😭', party: ' 😎' },
+    then: { toppled: ', terus tumpah semua 😭', caught: ', kerekam kamera nikahan 3x 😭', party: ', padahal dateng sendirian 😎' },
+    thenHuge: ', katanya cuma mau icip-icip 😌',
+    fewAtTheEnd: 'Pestanya udah bubar, piringnya cuma isi {n} lauk 😭',
+    empty: { toppled: 'Baru 1 lauk, piringnya udah tumpah 😭', caught: 'Belum sempet ngisi piring, udah kerekam kamera 😭',
+      party: 'Semenit senyum terus ke kamera, piringnya lupa diisi 😭' },
+    rest: '{score} poin, dapet gelar "{title}". Ada yang bisa lebih?\n{link}',
   },
 };
 const fillWords = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));

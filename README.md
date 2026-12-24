@@ -19,7 +19,7 @@
 
 - **Porsi terakhir.** Pas kamera hampir menyorot, lewat satu lauk di nampan emas. Poinnya tiga kali lipat. Diambil, atau senyum aja?
 - **Enam lauk, enam sifat.** Kerupuk ringan dan aman. Rendang berat. Zuppa soup paling tinggi, paling berat, dan paling banyak poinnya.
-- **Delapan gelar.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*.
+- **21 gelar.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*.
 - **Tinggal kirim ke grup.** Hasilmu jadi pesan yang siap dikirim. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring-kondangan.vercel.app">Coba, bisa dapat gelar apa?</a></h3>

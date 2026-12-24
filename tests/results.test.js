@@ -5,19 +5,32 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { TITLES, formatScore, describeRound, messageFor } = require('../src/results.js');
 const { WORDS } = require('../src/words.js');
+const { Rules } = require('../src/rules.js');
 
-const round = values => ({ score: 500, endReason: 'party', golden: 0, time: 75, caught: 0, pile: Array(12).fill({}), ...values });
+const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'zuppa'];
+const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % 6] }));
+const only = (kind, n) => Array.from({ length: n }, () => ({ kind }));
+const round = values => ({ score: 500, endReason: 'party', golden: 0, time: 75, caught: 0, lost: 0, centred: 0, pile: mixed(12), ...values });
 const titleOf = values => describeRound(round(values)).title;
 
 test('the first title that fits is given', () => {
-  assert.equal(titleOf({ score: 2400, endReason: 'caught', golden: 5 }), 'Legenda Kondangan');
-  assert.equal(titleOf({ score: 2399, endReason: 'caught', golden: 5 }), 'Artis Video Nikahan');
-  assert.equal(titleOf({ score: 1800, golden: 3 }), 'Pemburu Porsi Terakhir');
-  assert.equal(titleOf({ score: 1700, golden: 2 }), 'Kesayangan Katering');
-  assert.equal(titleOf({ score: 1000 }), 'Pejuang Prasmanan');
-  assert.equal(titleOf({ score: 999, time: 19.9, endReason: 'toppled' }), 'Piringnya Kaget');
-  assert.equal(titleOf({ score: 400, time: 20 }), 'Anak Kos Naik Level');
-  assert.equal(titleOf({ score: 399 }), 'Tamu Pihak Siapa?');
+  assert.equal(titleOf({ pile: only('sate', 2) }), 'Numpang Senyum');
+  assert.equal(titleOf({ score: 2700, pile: only('sate', 40) }), 'Legenda Kondangan');
+  assert.equal(titleOf({ pile: mixed(18).filter(dish => dish.kind !== 'nasi') }), 'Diet, Katanya');
+  assert.equal(titleOf({ pile: only('kerupuk', 12) }), 'Juragan Kerupuk'); // no nasi either, but nothing else was taken
+  assert.equal(titleOf({ pile: [...mixed(6), ...only('zuppa', 4)] }), 'Mafia Zuppa');
+  assert.equal(titleOf({ lost: 4, endReason: 'caught' }), 'Donatur Kucing');
+  assert.equal(titleOf({ endReason: 'caught', pile: mixed(18) }), 'Viral di Grup Keluarga');
+  assert.equal(titleOf({ endReason: 'caught', pile: mixed(12) }), 'Artis Video Nikahan');
+  assert.equal(titleOf({ centred: 15, golden: 6, pile: mixed(42) }), 'Arsitek Prasmanan');
+  assert.equal(titleOf({ golden: 6, pile: mixed(42) }), 'Pemburu Porsi Terakhir');
+  assert.equal(titleOf({ endReason: 'toppled', time: 60, score: 1800, pile: mixed(36) }), 'Dikit Lagi Padahal');
+  assert.equal(titleOf({ score: 1700, pile: mixed(42) }), 'Kesayangan Katering');
+  assert.equal(titleOf({ score: 1699, pile: mixed(36) }), 'Muka Tanpa Dosa');
+  assert.equal(titleOf({ score: 1000, caught: 1, pile: mixed(36) }), 'Pejuang Prasmanan');
+  assert.equal(titleOf({ score: 141, time: 19.9, endReason: 'toppled', pile: mixed(6) }), 'Piringnya Kaget');
+  assert.equal(titleOf({ score: 400, time: 30, endReason: 'toppled' }), 'Anak Kos Naik Level');
+  assert.equal(titleOf({ score: 343, time: 30, endReason: 'toppled', pile: mixed(13) }), 'Tamu Pihak Siapa?');
 });
 
 test('a spill is counted as the dishes before it', () => {
@@ -30,15 +43,42 @@ test('scores are written the Indonesian way', () => {
   assert.deepEqual([0, 999, 1337, 12345, 1234567].map(formatScore), ['0', '999', '1.337', '12.345', '1.234.567']);
 });
 
+const firstLine = values => messageFor(round(values), 'link').split('\n')[0];
+
 test('the message starts with the plate and ends with the link alone', () => {
-  assert.equal(messageFor(round({ score: 1337 }), 'https://example.com'),
-    '12 lauk di satu piring, dapet gelar Pejuang Prasmanan 😎\n1.337 poin. Ada yang bisa lebih?\nhttps://example.com');
+  assert.equal(messageFor(round({ score: 1337, caught: 1 }), 'https://example.com'),
+    '12 lauk di satu piring, padahal dateng sendirian 😎\n1.337 poin, dapet gelar "Pejuang Prasmanan". Ada yang bisa lebih?\nhttps://example.com');
+});
+
+test('the message tells how the round ended', () => {
+  assert.equal(firstLine({ endReason: 'toppled' }), '12 lauk di satu piring, terus tumpah semua 😭');
+  assert.equal(firstLine({ endReason: 'caught' }), '12 lauk di satu piring, kerekam kamera nikahan 3x 😭');
+  assert.equal(firstLine({ pile: mixed(42) }), '42 lauk di satu piring, padahal dateng sendirian 😎');
+  assert.equal(firstLine({ pile: mixed(43) }), '43 lauk di satu piring, katanya cuma mau icip-icip 😌');
+  assert.equal(firstLine({ pile: mixed(9) }), 'Pestanya udah bubar, piringnya cuma isi 9 lauk 😭');
+});
+
+test('the message names what stands out on the plate', () => {
+  const zuppa = [...mixed(6), ...only('zuppa', 4)], noRice = mixed(18).filter(dish => dish.kind !== 'nasi');
+  assert.equal(firstLine({ pile: zuppa }), '10 lauk di satu piring, zuppanya aja 5 😎');
+  assert.equal(firstLine({ pile: zuppa, endReason: 'toppled' }), '10 lauk di satu piring, zuppanya aja 5. Terus tumpah 😭');
+  assert.equal(firstLine({ pile: only('kerupuk', 7) }), '7 lauk di satu piring, kerupuk semua 😎');
+  assert.equal(firstLine({ pile: noRice, endReason: 'caught' }), '15 lauk di satu piring, tapi nggak ada nasinya. Kerekam kamera juga 😭');
 });
 
 test('an almost empty plate gets its own first line', () => {
-  const firstLine = values => messageFor(round(values), 'link').split('\n')[0];
-  assert.equal(firstLine({ pile: [{}], endReason: 'caught' }), 'Belum sempet ngisi piring, udah ketahuan kamera 😭');
-  assert.equal(firstLine({ pile: [], endReason: 'toppled' }), 'Piring gue tumpah sebelum ada isinya 😭');
+  assert.equal(firstLine({ pile: only('nasi', 1), endReason: 'caught' }), 'Belum sempet ngisi piring, udah kerekam kamera 😭');
+  assert.equal(firstLine({ pile: only('nasi', 1), endReason: 'toppled' }), 'Baru 1 lauk, piringnya udah tumpah 😭');
+  assert.equal(firstLine({ pile: [] }), 'Semenit senyum terus ke kamera, piringnya lupa diisi 😭');
+});
+
+test('a round held to the end of the party is not told as a spill', () => {
+  const game = Rules.createGame(7);
+  Rules.press(game);
+  while (!game.over) Rules.step(game, 1 / 60);
+  assert.deepEqual([game.endReason, game.pile.length, game.caught], ['party', 0, 0]);
+  assert.doesNotMatch(messageFor(game, 'link'), /tumpah/);
+  assert.equal(describeRound(game).title, 'Numpang Senyum');
 });
 
 test('every word the player reads stands in the design', () => {

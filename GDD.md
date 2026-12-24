@@ -83,37 +83,42 @@ scripts: if first rounds often end before second 20, raise the 0.75 first.
 The first title that fits:
 | # | when | title | line under it |
 |---|---|---|---|
-| 1 | score >= 2,400 | Legenda Kondangan | Pengantinnya sampai hafal mukamu. |
-| 2 | filmed 3 times | Artis Video Nikahan | Masuk video tiga kali, semuanya lagi nyendok. |
-| 3 | one dish | by the dish, table below | |
-| 4 | no nasi | Diet, Katanya | Nggak ambil nasi. Yang lain diambil semua. |
-| 5 | last portions >= 3 | Pemburu Porsi Terakhir | Yang antre di belakang tinggal dapet kuahnya. |
-| 6 | score >= 1,700 | Kesayangan Katering | Masakannya laku gara-gara kamu. |
-| 7 | score >= 1,000 | Pejuang Prasmanan | Sekali antre, hasilnya maksimal. |
-| 8 | over before second 20 | Piringnya Kaget | Belum juga duduk, udah tumpah. |
-| 9 | score >= 400 | Anak Kos Naik Level | Hari ini nggak makan mie dulu. |
-| 10 | the rest | Tamu Pihak Siapa? | Dateng doang, piringnya masih malu-malu. |
+| 1 | the party ended, fewer than 3 dishes | Numpang Senyum | Senyum doang, lupa ngisi piring. |
+| 2 | score >= 2,700 | Legenda Kondangan | Pengantinnya sampai hafal mukamu. |
+| 3 | no nasi | Diet, Katanya | Nggak ambil nasi. Yang lain diambil semua. |
+| 4 | one dish | by the dish, table below | |
+| 5 | at least 4 dishes fell off, and 18% of all that dropped | Donatur Kucing | Yang jatuh banyak, kucingnya kenyang. |
+| 6 | filmed 3 times, 18 dishes or more | Viral di Grup Keluarga | Piringmu lebih sering disorot daripada pengantin. |
+| 7 | filmed 3 times | Artis Video Nikahan | Masuk video tiga kali, sekali pun nggak senyum. |
+| 8 | 15 centred or more | Arsitek Prasmanan | Numpuk lauknya rapi, kayak pakai penggaris. |
+| 9 | last portions >= 6 | Pemburu Porsi Terakhir | Yang antre di belakang tinggal dapet kuahnya. |
+| 10 | spilled at second 60 or later | Dikit Lagi Padahal | Pestanya udah mau bubar, piringnya duluan. |
+| 11 | score >= 1,700 | Kesayangan Katering | Masakannya laku gara-gara kamu. |
+| 12 | the party ended, never filmed, 20 dishes or more | Muka Tanpa Dosa | Piringnya segunung, di video senyum terus. |
+| 13 | score >= 1,000 | Pejuang Prasmanan | Antre sekali, piringnya udah kayak gunung. |
+| 14 | spilled before second 20 | Piringnya Kaget | Belum juga duduk, udah tumpah. |
+| 15 | score >= 400 | Anak Kos Naik Level | Hari ini nggak makan mie dulu. |
+| 16 | the rest | Tamu Pihak Siapa? | Makan dulu, kenalan belakangan. |
 
 Titles 3 and 4 come from what is on the plate, so two friends get different titles and a player can hunt one on purpose.
 Count the dishes that stayed on the plate; in a round that ended in a spill, the pile just before it.
-- "one dish": at least 5 of one kind AND at least 40% of the pile. If two kinds qualify, the one with more dishes; on a
-  tie the one later in the dish table (more points).
-- "no nasi": at least 10 dishes on the pile and no nasi.
+- "one dish": the kind with the most dishes, if it has at least 5 AND at least 30% of the pile. On a tie the one later in
+  the dish table (more points).
+- "no nasi": at least 10 dishes on the pile, no nasi, and every other kind at least once.
 
 | one dish | title | line under it |
 |---|---|---|
 | kerupuk | Juragan Kerupuk | Kriuknya kedengeran sampai pelaminan. |
 | nasi | Karbo Garis Keras | Nasi ditimpa nasi, yang penting kenyang. |
-| sate | Bandar Sate | Abang satenya sampai pegel ngipas. |
+| sate | Bos Sate | Abang satenya sampai pegel ngipas. |
 | bakso | Tim Bakso | Salaman bisa nanti, bakso keburu abis. |
 | rendang | Sultan Rendang | Ibu katering udah ngelirik dari tadi. |
-| zuppa | Pemburu Zuppa | Antre zuppa berkali-kali, muka tetap polos. |
+| zuppa | Mafia Zuppa | Antre zuppa berkali-kali, muka tetap polos. |
 
-These seven are strings and a count by kind; they go in with the final words (28 Dec). If time runs short,
-drop sate, bakso and nasi first. Chance by random picking (computed, not played): one-dish titles roughly 3-20%
-depending on pile size, no nasi at most about 7%, so they stay worth showing.
+Scripted players, 9 styles of 2,000 rounds: no title comes in more than 36% of the rounds of any style. People have not
+been counted yet; look first at the limits of Donatur Kucing and Viral di Grup Keluarga then.
 
-No title is given just for lasting until the party ends. In the picture a title is at most 2 lines of 14 letters.
+In the picture a title is at most 2 lines of 14 letters.
 
 On screen: heading, title, score, line, counts, the pile, **Kirim ke grup** (main), **Main lagi**, "Salin link".
 Heading: "Yah, tumpah semua!" / "Ketahuan terus!" / "Pestanya bubar!".
@@ -124,15 +129,32 @@ Counts: after a spill "Tadinya {n} lauk", else "{n} lauk di piring"; "Porsi tera
 Picture 1080x1350: "Piring Kondangan", the title very big, the player's own pile as a frame of the wedding video,
 "{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address.
 
-Message (the happening first, then the score; the link alone on the last line):
+Message: the plate and how the round ended, then the score, the link alone on the last line. Sent in the player's name to
+groups with parents in them, so it never says "gue".
 ```
-{n} lauk di satu piring, dapet gelar {title} 😎
-{score} poin. Ada yang bisa lebih?
+{n} lauk di satu piring, terus tumpah semua 😭
+{score} poin, dapet gelar "{title}". Ada yang bisa lebih?
 {link}
 ```
-Fewer than 2 dishes on the plate: the first line is instead "Belum sempet ngisi piring, udah ketahuan kamera 😭" if the
-round ended by being filmed, else "Piring gue tumpah sebelum ada isinya 😭"; the second and third lines stay. In the
-picture, "{n} lauk di satu piring" is then left out.
+The first line is `{n} lauk di satu piring` and one of these:
+| on the plate | spilled | filmed 3 times | the party ended |
+|---|---|---|---|
+| nothing stands out | `, terus tumpah semua 😭` | `, kerekam kamera nikahan 3x 😭` | `, padahal dateng sendirian 😎` |
+| something stands out: that, then | `. Terus tumpah 😭` | `. Kerekam kamera juga 😭` | ` 😎` |
+
+What stands out: `, {dish} semua` (one kind only), `, {dish}nya aja {most}` (the "one dish" of the titles), or
+`, tapi nggak ada nasinya` (10 dishes or more, no nasi).
+
+Other first lines:
+| when | words |
+|---|---|
+| the party ended, 43 dishes or more, nothing stands out | {n} lauk di satu piring, katanya cuma mau icip-icip 😌 |
+| the party ended, fewer than 10 dishes, nothing stands out | Pestanya udah bubar, piringnya cuma isi {n} lauk 😭 |
+| fewer than 2 dishes, spilled | Baru 1 lauk, piringnya udah tumpah 😭 |
+| fewer than 2 dishes, filmed | Belum sempet ngisi piring, udah kerekam kamera 😭 |
+| fewer than 2 dishes, the party ended | Semenit senyum terus ke kamera, piringnya lupa diisi 😭 |
+
+In the picture, "{n} lauk di satu piring" is left out with fewer than 2 dishes.
 
 Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." /
 "Tekan lama gambarnya buat simpan, terus kirim ke grup." / "Salin link ini:" / "Tutup" /
@@ -150,7 +172,8 @@ Android shares picture and text together; iPhone: copy the text first, share the
 | golden dish landed | Porsi terakhir aman! |
 | end of round | Pestanya mau bubar! / BRUKK! |
 
-The first round teaches itself: these hints appear when they are needed, no text page.
+The first round teaches itself: these hints appear when they are needed, no text page. Once the round is over, no word tells
+the player what to do any more.
 
 ## Picture, preview and buttons
 - The first line of every message is what happened on the plate, never the game's name or the score.

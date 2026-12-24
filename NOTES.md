@@ -37,6 +37,9 @@ and automated touches has played it. The drawings are the final ones.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
   as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
   second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
+- **21 titles, 7 of them from what is on the plate.** With the old eight, one title came in up to 82% of the rounds of a
+  scripted style (counted on slightly older rules); now 36% at most. They use only what a round already counted, so the rules did not change.
+- **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
 - **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
@@ -59,6 +62,10 @@ and automated touches has played it. The drawings are the final ones.
 - The first drawing kept the plate flat while the pile leaned, so the bottom dish stood with one corner in the air.
 - "TERAKHIR!" stayed at the left edge after its dish had left. It now goes when the dish can no longer be taken.
 - After being filmed once, the next warning came without "TAHAN!": the mark of the last beam was still set.
+- A round smiled away to the end was sent as "tumpah". The round ended right (`party`), but the message for an empty plate
+  knew only "filmed" and took everything else for a spill. Each way to end has its own line now.
+- After "BRUKK!" the screen still said "TAHAN!": the camera stays where it was when a round ends, and the words asked only
+  the camera. `tests/scene.test.js` now reads the words on the screen without a browser.
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
 
 ## Making the pictures again
@@ -75,6 +82,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 
 - A try on a real Android phone and an iPhone: the share menu, vibration, and opening from inside other apps.
 - People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
-- The seven titles from what is on the plate (the design plans them with the final words).
 - The result picture (1080x1350).
 - `docs/demo.gif` still shows the first drawings.

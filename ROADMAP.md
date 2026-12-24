@@ -97,3 +97,4 @@ Two weeks in which nothing moves: stop, and say why.
   up to 0.45 s, now takes a dish while no camera is near; before, the limit was 0.22 s and the game did not say so. The plan
   was made smaller to keep the date: see what moved to after the release. Not tried by people yet.
   Early in a round the last portion now comes sooner, so who obeys "Ambil dulu!" has time to take it and hold again.
+- Thu 24 Dec, later that night: the final titles and the final message are in, a day ahead of the plan. Not tried by people yet.
