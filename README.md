@@ -6,7 +6,7 @@
 <p align="center">Langsung jalan di HP. Tanpa download, tanpa akun. Satu ronde sekitar semenit.</p>
 
 <p align="center">
-  <a href="https://piring-kondangan.vercel.app"><img src="preview.png" width="600" alt="Piring penuh lauk yang miring, disorot kamera kondangan. Bisa ngalahin temanmu?"></a>
+  <a href="https://piring-kondangan.vercel.app"><img src="docs/demo.gif" width="300" alt="Satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, lalu tumpukannya miring dan tumpah. Hasilnya 1.431 poin, gelar Pemburu Porsi Terakhir"></a>
 </p>
 
 ## Cara mainnya

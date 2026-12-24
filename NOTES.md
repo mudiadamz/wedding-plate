@@ -2,8 +2,8 @@
 
 ## Status
 
-v0.1.0, 2026-12-24. The first full version: start, round, result, play again. Not public yet, and nobody but scripts and
-automated touches has played it. Drawings are provisional.
+v0.1.0, 2026-12-24. The first full version: start, round, result, play again. Public since that day, unannounced; nobody but scripts
+and automated touches has played it. Drawings are provisional.
 
 ## Decided, and why
 
@@ -61,4 +61,3 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-s
 - People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
 - The seven titles from what is on the plate (the design plans them with the final words).
 - The result picture (1080x1350) and the final drawings.
-- `docs/demo.gif`, filmed once the page is live.
