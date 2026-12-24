@@ -194,13 +194,13 @@ function drawHud() {
     const full = i < game.strikesLeft;
     stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
   }
-  const watched = game.camera.phase !== 'away', calm = !!game.press;
+  const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
   if (leaning()) drawSweat(58, 680);
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
   const urgent = watched && !calm && !filmed;
   const smiles = calm && (watched || !Rules.dishToTake(game)); // not yet while letting go still takes the dish
-  const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
+  const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : !game.over && game.time < 7 ? WORDS.playing.tap : '';
   if (Rules.canGrabGolden(game)) text(WORDS.playing.grab, 114, 690, 32, '#ffe14d', 'left');
   else if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
   if (leaning()) {
@@ -208,7 +208,7 @@ function drawHud() {
   }
   if (leanHint && clock < leanHint.until && !game.over) text(leanHint.message, 180, 218, 18, '#fff');
   if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
-  if (note && clock < note.until) text(note.message, 180, 112, 22, note.color);
+  if (note && clock < note.until && !game.over) text(note.message, 180, 112, 22, note.color);
 }
 
 function drawEffects() {
