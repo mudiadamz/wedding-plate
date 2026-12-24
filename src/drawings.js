@@ -1,11 +1,11 @@
 'use strict';
-// Piring Kondangan art. All of it is canvas code: no image files, sharp on every phone, a few KB.
+// What everything looks like. All of it is canvas code: no image files, sharp on every phone, a few KB.
 // Each painter draws around its own (0, 0) on the context it is given, in view units (the screen is 360 x 740).
 // BOX = [left, top, width, height] around (0, 0), ready for a sprite cache.
 // Dishes stand on (0, 0): the middle of their bottom edge.
 const ART = (() => {
   const INK = '#2A1020', LINE = 2.4;
-  const FONT = '"Lilita One", "Trebuchet MS", "Segoe UI", sans-serif';
+  const FONT = '"Lilita One", "Trebuchet MS", "Segoe UI", Roboto, sans-serif';
 
   function paint(c, shape, fill, stroke = INK, width = LINE) {
     if (fill) { c.fillStyle = fill; c.fill(shape); }
@@ -18,7 +18,7 @@ const ART = (() => {
   }
   const dot = (c, x, y, r, fill, stroke, width) => oval(c, x, y, r, r, fill, stroke, width);
   function words(c, value, x, y, size, color = '#fff', align = 'center', outline = INK) {
-    c.font = `${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.font = `bold ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (outline) { c.lineWidth = Math.max(4, size / 4); c.strokeStyle = outline; c.strokeText(value, x, y); }
     c.fillStyle = color; c.fillText(value, x, y);
   }
@@ -95,34 +95,37 @@ const ART = (() => {
 
   // ----- trays -----
   const TRAY_BOX = [-66, -14, 132, 32];
-  function tray(c) { oval(c, 0, 5, 52, 7, '#8FA2BF', INK); oval(c, 0, 2, 51, 6, '#EEF3FA', INK, 1.6); }
+  // aimed: the thumb is down and this is the dish it takes.
+  function tray(c, aimed = false) { oval(c, 0, 5, 52, 7, aimed ? '#E2A82C' : '#8FA2BF', INK); oval(c, 0, 2, 51, 6, aimed ? '#FFE14D' : '#EEF3FA', INK, 1.6); }
   const GOLD_BOX = [-78, -34, 156, 60];
-  function goldTray(c) {
+  function goldTray(c, aimed = false) {
     const glow = c.createRadialGradient(0, -8, 6, 0, -8, 70);
     glow.addColorStop(0, 'rgba(255,255,255,.95)'); glow.addColorStop(.5, 'rgba(255,224,77,.6)'); glow.addColorStop(1, 'rgba(255,224,77,0)');
     oval(c, 0, -6, 70, 27, glow);
     for (const x of [-60, 60]) oval(c, x, 3, 8, 5, null, INK, 6), oval(c, x, 3, 8, 5, null, '#F2B230', 3);
-    oval(c, 0, 6, 58, 10, '#B97A12', INK); oval(c, 0, 2, 57, 9, '#FFC93C', INK); oval(c, 0, 1, 44, 5, '#FFE588');
-    for (const [x, y, r] of [[-60, -18, 8], [58, -23, 10], [44, 16, 6]]) {
-      path(c, `M${x} ${y - r}Q${x + 1} ${y - 1} ${x + r} ${y}Q${x + 1} ${y + 1} ${x} ${y + r}Q${x - 1} ${y + 1} ${x - r} ${y}Q${x - 1} ${y - 1} ${x} ${y - r}Z`, '#FFFFFF', INK, 1.6);
-    }
+    oval(c, 0, 6, 58, 10, '#B97A12', INK); oval(c, 0, 2, 57, 9, aimed ? '#FFF6C9' : '#FFC93C', INK); oval(c, 0, 1, 44, 5, aimed ? '#FFFFFF' : '#FFE588');
   }
+  const SPARKLE_BOX = [-13, -13, 26, 26];
+  const sparkle = (c, r) => path(c, `M0 ${-r}Q1 -1 ${r} 0Q1 1 0 ${r}Q-1 1 ${-r} 0Q-1 -1 0 ${-r}Z`, '#FFFFFF', INK, 1.6);
 
   // ----- the plate in the player's hand: dishes stand on (0, 0) -----
-  const PLATE_BOX = [-84, -12, 168, 62];
+  // The plate tilts and the fingers with it; the arm under it stays upright and goes on down, out of the picture.
+  function arm(c, down) {
+    path(c, `M-24 12Q-30 26 -16 34L-18 ${down}H22L18 34Q32 26 26 12Z`, '#D9925F');
+    path(c, `M-25 62H29L36 ${down}H-32Z`, '#23407A');
+  }
+  const PLATE_BOX = [-80, -13, 160, 37];
   function plate(c) {
-    path(c, 'M-24 12Q-30 26 -16 34L-18 50H22L18 34Q32 26 26 12Z', '#D9925F');
     oval(c, 0, 6, 76, 13, '#C9D2E6', INK); oval(c, 0, 2, 76, 12, '#FFFFFF', INK);
     oval(c, 0, 2, 62, 8, null, '#4F86D9', 2.5);
-    for (const x of [-30, -16]) oval(c, x, 17, 7, 5, '#D9925F', INK);
   }
+  function fingers(c) { for (const x of [-30, -16]) oval(c, x, 17, 7, 5, '#D9925F', INK); }
 
   // ----- cameraman: looks to -x (stands at the right edge); mirror with c.scale(-1, 1) -----
-  // warn: 0..1 = how much of the warning has passed (the ring); 1 = the beam is on.
-  const CAMERA_BOX = [-52, -64, 112, 164];
-  function cameraman(c, { warn = 0, lit = false } = {}) {
-    path(c, 'M2 96V44Q4 20 30 20Q60 22 60 60V96Z', '#2F4C8F');
-    for (const [x, y] of [[18, 44], [38, 62], [20, 78], [46, 36], [46, 84]]) dot(c, x, y, 4, '#F2C14E');
+  const CAMERA_BOX = [-52, -30, 116, 130];
+  function cameraman(c) {
+    path(c, 'M2 84V44Q4 20 30 20Q60 22 60 60V84Q60 96 48 96H14Q2 96 2 84Z', '#2F4C8F');
+    for (const [x, y] of [[18, 44], [38, 62], [20, 78], [46, 36], [46, 82]]) dot(c, x, y, 4, '#F2C14E');
     dot(c, 28, 0, 22, '#D9925F', INK);
     path(c, 'M10 -12Q18 -30 40 -22Q56 -12 49 14Q42 4 44 -4Q28 -4 24 -12Q18 -8 10 -12Z', '#1E1A2B');
     line(c, 'M32 0q5 -4 9 0', INK, 2.4);
@@ -130,12 +133,16 @@ const ART = (() => {
     path(c, 'M-30 -8L-46 -13V19L-30 14Z', '#4C536E');
     oval(c, -45, 3, 4.5, 14, '#9ADBFF', INK, 2);
     path(c, 'M-18 20q-4 16 14 18q16 0 14 -12l-6 -6Z', '#D9925F');
-    // the lamp and its countdown ring
-    const x = -8, y = -36;
-    line(c, `M${x} ${y + 14}V-14`, INK, 7);
+  }
+  // The lamp on the camera and its countdown ring, around their own (0, 0): that is LAMP on the cameraman, and is not
+  // mirrored with him, so the ring always fills clockwise. warn: 0..1 = how much of the warning has passed; 1 = the beam is on.
+  const LAMP = { x: -8, y: -36 }, LAMP_BOX = [-25, -25, 50, 52];
+  function lamp(c, { warn = 0, urgent = false, lit = false } = {}) {
+    const x = 0, y = 0;
+    line(c, 'M0 14V22', INK, 7);
     dot(c, x, y, 22, '#FFFFFF', INK, 2.4);
     const arc = new Path2D(); arc.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, warn));
-    c.lineCap = 'butt'; c.lineWidth = 9; c.strokeStyle = warn > .8 ? '#E5202E' : '#FF9F1C'; c.stroke(arc);
+    c.lineCap = 'butt'; c.lineWidth = 9; c.strokeStyle = urgent ? '#E5202E' : '#FF9F1C'; c.stroke(arc);
     dot(c, x, y, 10, lit ? '#FF2E3E' : '#7A1F2A', INK, 2); if (lit) dot(c, x - 3, y - 3, 3, '#FFD6D6');
   }
 
@@ -165,41 +172,47 @@ const ART = (() => {
   }
 
   // ----- the party: wall with curtains, janur and jasmine garlands -----
-  function wall(c) {
-    const spot = c.createRadialGradient(180, 350, 30, 180, 350, 460);
+  // Fills any screen: the curtains hang at its sides, the garlands go on from the middle outwards.
+  function wall(c, left, top, width, height) {
+    const right = left + width, bottom = top + height;
+    const spot = c.createRadialGradient(180, 350, 30, 180, 350, Math.max(460, height * .62));
     spot.addColorStop(0, '#FFF7DA'); spot.addColorStop(.55, '#FBDFA6'); spot.addColorStop(1, '#EE9F62');
-    c.fillStyle = spot; c.fillRect(0, 0, 360, 740);
+    c.fillStyle = spot; c.fillRect(left, top, width, height);
     for (const side of [0, 1]) {
-      c.save(); if (side) { c.translate(360, 0); c.scale(-1, 1); }
-      path(c, 'M-4 -4H34Q30 120 12 250Q24 420 14 640H-4Z', '#B5214A', INK, 3);
-      line(c, 'M12 30Q14 130 4 220M6 290Q14 420 6 560', '#8C1535', 5);
+      c.save(); c.translate(side ? right : left, 0); if (side) c.scale(-1, 1);
+      path(c, `M-4 ${top - 4}H34L34 -4Q30 120 12 250Q24 420 14 640V${bottom + 4}H-4Z`, '#B5214A', INK, 3);
+      line(c, `M12 ${top}V30Q14 130 4 220M6 290Q14 420 6 560V${bottom}`, '#8C1535', 5);
       path(c, 'M-4 244Q10 236 18 250Q10 266 -4 258Z', '#FFC93C', INK, 2);
       c.restore();
     }
-    for (const [from, to] of [[26, 180], [180, 334]]) { // jasmine garlands
+    const SPAN = 152, first = Math.floor((left - 180) / SPAN), last = Math.ceil((right - 180) / SPAN);
+    for (let n = first; n < last; n++) { // jasmine garlands
       for (let i = 0; i <= 14; i++) {
-        const t = i / 14, x = from + (to - from) * t, y = 82 + Math.sin(t * Math.PI) * 24;
+        const t = i / 14, x = 180 + (n + t) * SPAN, y = GARLAND_Y + Math.sin(t * Math.PI) * 24;
         dot(c, x, y, 5.2, '#FFFFFF', INK, 1.4); dot(c, x, y, 1.5, '#E9D7A0');
       }
     }
-    for (const x of [28, 180, 332]) {
-      for (let i = 0; i < 5; i++) dot(c, x + 8 * Math.cos(i * 1.2566), 82 + 8 * Math.sin(i * 1.2566), 7, x === 180 ? '#FF9FBB' : '#FFFFFF', INK, 1.8);
-      dot(c, x, 82, 5.5, '#FFC93C', INK, 1.6);
+    for (let n = first; n <= last; n++) {
+      const x = 180 + n * SPAN;
+      for (let i = 0; i < 5; i++) dot(c, x + 8 * Math.cos(i * 1.2566), GARLAND_Y + 8 * Math.sin(i * 1.2566), 7, n % 2 ? '#FFFFFF' : '#FF9FBB', INK, 1.8);
+      dot(c, x, GARLAND_Y, 5.5, '#FFC93C', INK, 1.6);
     }
   }
+  const GARLAND_Y = 92; // free of the score above it
 
-  // ----- the buffet table, from y down -----
-  function table(c, y, slide = 0) {
-    c.fillStyle = '#A31C3E'; c.fillRect(0, y, 360, 800 - y);
+  // ----- the buffet table: its top edge at y = 0; the pattern repeats every TABLE_REPEAT -----
+  const TABLE_REPEAT = 48;
+  function table(c, left, width, height) {
+    c.fillStyle = '#A31C3E'; c.fillRect(left, 0, width, height);
+    const from = Math.floor(left / TABLE_REPEAT) - 1, to = Math.ceil((left + width) / TABLE_REPEAT) + 1;
     c.globalAlpha = .35;
-    for (let row = 0; row < 3; row++) for (let i = -1; i < 9; i++) {
-      const x = i * 46 + (row % 2) * 23 - slide % 46, top = y + 52 + row * 40;
-      for (const turn of [.785, -.785]) oval(c, x, top, 5, 15, null, '#F2C14E', 2, turn);
+    for (let row = 0; row * 40 < height; row++) for (let i = from; i < to; i++) {
+      for (const turn of [.785, -.785]) oval(c, (i + (row % 2) / 2) * TABLE_REPEAT, 52 + row * 40, 5, 15, null, '#F2C14E', 2, turn);
     }
     c.globalAlpha = 1;
-    for (let i = -1; i < 9; i++) path(c, `M${i * 48 - slide % 48} ${y + 10}q24 36 48 0Z`, '#FFF7EA', INK, 2);
-    c.fillStyle = '#FFF7EA'; c.fillRect(0, y, 360, 13);
-    line(c, `M-4 ${y}H364`, INK, 3); line(c, `M-4 ${y + 9}H364`, '#E2A82C', 3);
+    for (let i = from; i < to; i++) path(c, `M${i * TABLE_REPEAT} 10q24 36 48 0Z`, '#FFF7EA', INK, 2);
+    c.fillStyle = '#FFF7EA'; c.fillRect(left, 0, width, 13);
+    line(c, `M${left - 4} 0h${width + 8}`, INK, 3); line(c, `M${left - 4} 9h${width + 8}`, '#E2A82C', 3);
   }
 
   function heart(c, full = true) {
@@ -207,6 +220,6 @@ const ART = (() => {
     if (full) oval(c, -6, -6, 3, 2.2, '#FFC4CB');
   }
 
-  return { INK, FONT, words, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, plate, PLATE_BOX,
-    cameraman, CAMERA_BOX, face, FACE_BOX, wall, table, heart };
+  return { INK, FONT, words, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, wall, table, TABLE_REPEAT, heart };
 })();

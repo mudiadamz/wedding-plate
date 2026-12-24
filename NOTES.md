@@ -3,7 +3,7 @@
 ## Status
 
 v0.1.0, 2026-12-24. The first full version: start, round, result, play again. Public since that day, unannounced; nobody but scripts
-and automated touches has played it. Drawings are provisional.
+and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
@@ -17,6 +17,17 @@ and automated touches has played it. Drawings are provisional.
   where it landed. Without it two dishes on opposite sides would hang in the air.
 - **The plate tilts with the pile.** On a tall pile the plate is below the screen, so there the shake, the sweat and
   "Awas miring!" have to tell alone.
+- **One source for the look**: `src/drawings.js` paints each thing around its own (0, 0). `src/art.js` keeps the pictures of
+  them, `src/scene.js` puts them in place. It also has a chicken and a pudding, which are not in the game yet.
+- **Kerupuk, sate and zuppa are drawn flatter** than in `drawings.js` (`FLATTEN`), so that the dish above stands on them at
+  the height the rules give. The rules did not change.
+- **The party fades and sinks as the pile climbs**, into the sky with balloons and stars. All of it is kept as
+  one opaque picture of the screen: with a see-through wall in every frame, up to 1 in 3 frames came late on a slow phone.
+- **In the beam the wall gets darker and the light falls behind the pile.** Over the light wall a yellow beam could hardly
+  be seen, and in front it took the color out of the dishes.
+- **The ring fills in 24 steps**, each a picture, and turns red for the last 0.3 s, when "Ambil dulu!" ends too.
+- **The font comes with the game**: Lilita One, 12 KB, unchanged but for its packing (its licence keeps the name for the
+  unchanged font). Until it has loaded another font is shown; then all words are measured and painted again.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
 - **Result buttons wait, dimmed, for a second and for 0.7 s without a tap**, because the thumb is still playing when the
   result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu opened by itself.
@@ -51,11 +62,12 @@ and automated touches has played it. Drawings are provisional.
 
 ## Making the pictures again
 
-`preview.png` (1200x630) and `icon.png` (180x180) are drawn by `tools/preview.html` with the game's own art:
+`icon.png` (180x180) is drawn by `tools/preview.html` with the game's own art. It also draws a `preview.png` (1200x630) that is
+nearly the one in use; that one was composed apart, with a taller pile and a larger cameraman:
 
 ```sh
-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=preview.png "file:///FULL/PATH/tools/preview.html"
-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=180,180 --screenshot=icon.png "file:///FULL/PATH/tools/preview.html#icon"
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=2000 --window-size=1200,630 --screenshot=preview.png "file:///FULL/PATH/tools/preview.html"
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=2000 --window-size=180,180 --screenshot=icon.png "file:///FULL/PATH/tools/preview.html#icon"
 ```
 
 ## Left
@@ -63,4 +75,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-s
 - A try on a real Android phone and an iPhone: the share menu, vibration, and opening from inside other apps.
 - People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
 - The seven titles from what is on the plate (the design plans them with the final words).
-- The result picture (1080x1350) and the final drawings.
+- The result picture (1080x1350).
+- `docs/demo.gif` still shows the first drawings.

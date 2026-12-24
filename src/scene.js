@@ -3,7 +3,7 @@
 const PLATE_Y = 585, PILE_TOP_Y = 430; // the view climbs so that the top of the pile stays near PILE_TOP_Y
 const HOVER = 100;                      // dishes pass this far above the pile
 const WALL = [ // [pile height, top color, bottom color]: higher and higher above the party
-  [0, '#f6c9a8', '#fdeeda'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
+  [0, '#f3b377', '#fbe3b0'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
 ];
 
 let mode = 'start';          // start | play | end
@@ -14,7 +14,7 @@ let floats = [], ripples = [], tumbling = [], banner = null, note = null, leanHi
 // ----- the scene -----
 const WALL_BANDS = 64; // plain stripes: the eye sees a gradient, the phone fills them at once
 let wallKey = -1, wallColors = [];
-function drawWall() {
+function drawSky() {
   const key = Math.round(climb / 10);
   if (key !== wallKey) {
     wallKey = key;
@@ -27,25 +27,49 @@ function drawWall() {
   const from = viewTop(), tall = viewBottom() - from, edge = n => Math.round((from + tall * n / WALL_BANDS) * camera.unit) / camera.unit;
   for (let n = 0; n < WALL_BANDS; n++) { ctx.fillStyle = wallColors[n]; ctx.fillRect(viewLeft(), edge(n), viewWide(), edge(n + 1) - edge(n)); }
 
-  const slide = game.travelled * .35, rise = climb * .6;
-  const flagsY = 96 + rise; // party flags, then balloons, then stars, as the pile climbs
-  if (flagsY < 780) for (let i = -1; i < 5; i++) {
-    stamp('flags', [0, -4, 124, 44], () => {
-      curve([0, 0, 62, 26, 124, 0], '#b9566d', 2);
-      ['#e85d75', '#ffc145', '#4fb7a5', '#7a6fd0'].forEach((color, n) => { const y = [8, 13, 13, 8][n]; shape(color, [[8 + n * 29, y - 2], [28 + n * 29, y - 2], [18 + n * 29, y + 22]]); });
-    }, i * 120 - slide % 120, flagsY);
+}
+
+// The party at the bottom of the climb: it sinks a little and fades as the pile rises above it.
+const PARTY = { fadeFrom: 40, goneAt: 420, sink: .25 };
+function drawParty() {
+  const shown = 1 - Math.max(0, Math.min(1, (climb - PARTY.fadeFrom) / (PARTY.goneAt - PARTY.fadeFrom)));
+  if (shown < 1) drawSky();
+  if (!shown) return;
+  const extra = Math.ceil(PARTY.goneAt * PARTY.sink), box = [viewLeft(), viewTop() - extra, viewWide(), viewBottom() - viewTop() + extra];
+  ctx.globalAlpha = shown;
+  stamp('party', box, () => ART.wall(ctx, ...box), 0, climb * PARTY.sink);
+  ctx.globalAlpha = 1;
+}
+
+// Everything behind the balloons, kept as one opaque picture of the whole screen until the climb changes: copying that is
+// far cheaper for a slow phone than laying a see-through wall over the sky in every frame.
+const backdrop = document.createElement('canvas'), backdropContext = backdrop.getContext('2d', { alpha: false });
+let backdropKey = '';
+function drawBackdrop() {
+  const key = `${Math.round(climb)} ${canvas.width} ${canvas.height}`;
+  if (key !== backdropKey) {
+    backdropKey = key;
+    if (backdrop.width !== canvas.width || backdrop.height !== canvas.height) { backdrop.width = canvas.width; backdrop.height = canvas.height; }
+    const before = ctx;
+    ctx = backdropContext; ctx.setTransform(before.getTransform()); drawParty();
+    ctx = before;
   }
-  for (let i = 0; i < 9; i++) {
-    const y = -40 - i * 95 + rise, x = ((i * 137 - slide) % 440 + 440) % 440 - 40;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(backdrop, 0, 0); ctx.restore();
+}
+
+function drawWall() {
+  drawBackdrop();
+  const slide = game.travelled * .35, rise = climb * .6;
+  for (let i = 0; i < 9; i++) { // balloons, then stars, as the pile climbs
+    const y = -70 - i * 95 + rise, x = ((i * 137 - slide) % 440 + 440) % 440 - 40;
     if (y < -60 || y > 800) continue;
-    if (i < 4) stamp(`balloon ${i % 3}`, [-20, -26, 40, 84], () => { curve([0, 22, 6, 40, 0, 56], '#ffffff', 1.5); oval(0, 0, 17, 22, ['#ff8fa3', '#8fd3c8', '#ffd166'][i % 3]); oval(-6, -8, 4, 6, 'rgba(255,255,255,.6)'); }, x, y);
+    if (i < 4) stamp(`balloon ${i % 3}`, [-20, -26, 40, 84], () => { curve([0, 22, 6, 40, 0, 56], '#ffffff', 1.5); oval(0, 0, 17, 22, INK); oval(0, 0, 15, 20, ['#ff8fa3', '#8fd3c8', '#ffd166'][i % 3]); oval(-6, -8, 4, 6, 'rgba(255,255,255,.6)'); }, x, y);
     else stamp('star', [-12, -12, 24, 24], () => shape('#fff3b0', [[0, -11], [3, -3], [11, 0], [3, 3], [0, 11], [-3, 3], [-11, 0], [-3, -3]]), x, y);
   }
   const tableY = PLATE_Y + 26 + climb;
   if (tableY < viewBottom()) {
-    coverScreen('#b8405e', tableY);
-    coverScreen('#fff7ea', tableY, tableY + 12);
-    for (let i = -1; i < 7; i++) stamp('scallop', [0, 0, 62, 34], () => { oval(31, 0, 31, 32, '#fff7ea'); circle(31, 16, 5, '#ffc145'); }, i * 62 - game.travelled % 62, tableY + 11);
+    const left = viewLeft(), wide = viewWide() + ART.TABLE_REPEAT, high = viewBottom() - PLATE_Y - 26;
+    stamp('table', [left, -2, wide, high + 2], () => ART.table(ctx, left, wide, high), -(game.travelled % ART.TABLE_REPEAT), tableY);
   }
 }
 
@@ -75,11 +99,11 @@ const dishJiggle = i => leaning() ? Math.sin(clock * 38 + i * 2.1) * 1.4 : 0;
 function drawPile() {
   const base = PLATE_Y + climb;
   if (base < viewBottom() + 30) {
-    stamp('hand', [-18, 4, 36, 30], () => roundRect(-16, 6, 32, 26, 10, '#e0a070'), 180, base);
-    const turn = Math.round(game.lean / TILT_STEP);
-    stamp(`plate ${turn}`, [-76, -60, 152, 120], () => { ctx.rotate(turn * TILT_STEP); paintPlate(0, 0); }, 180, base);
+    const down = Math.ceil(viewBottom() - PLATE_Y);
+    stamp('arm', [-38, 8, 80, down], () => ART.arm(ctx, down), 180, base);
+    stampTurned('plate', ART.PLATE_BOX, game.lean, () => { ART.plate(ctx); ART.fingers(ctx); }, 180, base);
     if (tipping() && Math.sin(clock * 30) > 0) {
-      stamp(`red rim ${turn}`, [-84, -64, 168, 128], () => { ctx.rotate(turn * TILT_STEP); ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 2, 72, 13, 0, 0, 7); ctx.stroke(); }, 180, base);
+      stampTurned('red rim', [-84, -18, 168, 40], game.lean, () => { ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 3, 77, 14, 0, 0, 7); ctx.stroke(); }, 180, base);
     }
   }
   if (mode === 'play' && game.endReason === 'toppled') return; // the dishes are flying now
@@ -94,19 +118,10 @@ function drawPile() {
 }
 
 // The last portion: the dish itself stays the same, its tray, the sparkle and the word tell.
-function drawGoldenTray(x, y, aimed) {
-  stamp(`golden tray ${aimed}`, [-62, -52, 124, 74], () => {
-    oval(0, -16, 60, 34, 'rgba(255,225,77,.28)'); oval(0, -14, 46, 26, 'rgba(255,240,150,.4)');
-    oval(0, 5, 58, 10, INK); oval(0, 4, 56, 8, '#c98a12'); oval(0, 1, 55, 7, aimed ? '#fff3b0' : '#ffd23f'); oval(0, 0, 44, 4, '#ffeb99');
-    circle(-54, 2, 5, '#ffd23f'); circle(54, 2, 5, '#ffd23f');
-  }, x, y);
-}
 function drawGoldenShine(x, y) {
-  [[-46, -30], [44, -38], [50, -6], [-52, -6]].forEach(([dx, dy], i) => {
-    const size = Math.round(Math.abs(Math.sin(clock * 5 + i * 1.6)) * 4) / 4;
-    if (size) stamp(`sparkle ${size}`, [-12, -12, 24, 24], () => {
-      ctx.scale(size, size); shape('#fffbe0', [[0, -11], [2.5, -2.5], [11, 0], [2.5, 2.5], [0, 11], [-2.5, 2.5], [-11, 0], [-2.5, -2.5]]);
-    }, x + dx, y + dy);
+  [[-60, -18, 8], [58, -23, 10], [44, 16, 6], [-40, -40, 7]].forEach(([dx, dy, radius], i) => {
+    const size = Math.round((.35 + Math.abs(Math.sin(clock * 5 + i * 1.6)) * .85) * radius);
+    stamp(`sparkle ${size}`, ART.SPARKLE_BOX, () => ART.sparkle(ctx, size), x + dx, y + dy);
   });
   text(WORDS.golden.label, Math.min(VIEW.width - 62, x), y - 56, 21, '#ffe14d'); // read before the dish is all in sight
 }
@@ -120,8 +135,8 @@ function drawDishes() {
   for (const dish of game.dishes) {
     const x = 180 + dish.x;
     ctx.globalAlpha = Math.max(0, Math.min(1, (262 - Math.abs(dish.x)) / 24)); // only seen where the screen is wider than the view
-    if (dish.golden) drawGoldenTray(x, hoverY, dish === aimed);
-    else stamp(`tray ${dish === aimed}`, [-56, -8, 112, 20], () => { oval(0, 3, 54, 7, dish === aimed ? '#ffd23f' : '#9fb0c8'); oval(0, 1, 50, 5, '#eef3fa'); }, x, hoverY);
+    if (dish.golden) stamp(`golden tray ${dish === aimed}`, ART.GOLD_BOX, () => ART.goldTray(ctx, dish === aimed), x, hoverY);
+    else stamp(`tray ${dish === aimed}`, ART.TRAY_BOX, () => ART.tray(ctx, dish === aimed), x, hoverY);
     stampDish(dish.kind, x, hoverY);
     ctx.globalAlpha = 1;
     if (dish.golden && dish.x > -TUNING.reach) drawGoldenShine(x, hoverY); // gone past: too late
@@ -132,32 +147,35 @@ function drawDishes() {
   }
 }
 
-const RING = { radius: 21, width: 9, redSeconds: .3 };
-// Fills during the warning. Full = beam, red for the last moment.
-function drawWarningRing(x, y) {
+const RING = { steps: 24, redSeconds: .3 };
+// The lamp blinks while its ring fills during the warning. Full = beam, red for the last moment.
+function drawLamp(x, y, lit) {
   const beam = game.camera.phase === 'beam', { seconds, share } = Rules.warningLeft(game);
-  const urgent = beam || seconds < RING.redSeconds;
-  const ring = (radius, width, color, part = 1) => {
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part); ctx.stroke();
-  };
-  ring(RING.radius, RING.width + 5, INK); ring(RING.radius, RING.width, '#fff8e8');
-  ring(RING.radius, RING.width, urgent ? '#ff2b2b' : '#ff9d1e', beam ? 1 : 1 - share);
+  const step = beam ? RING.steps : game.camera.phase === 'warning' ? Math.floor((1 - share) * RING.steps) : 0;
+  const urgent = beam || game.camera.phase === 'warning' && seconds < RING.redSeconds;
+  stamp(`lamp ${step} ${urgent} ${lit}`, ART.LAMP_BOX, () => ART.lamp(ctx, { warn: step / RING.steps, urgent, lit }), x, y);
+}
+const CAMERAMAN_Y = 238;
+const cameramanX = () => 180 + game.camera.side * (242 - cameramanIn * 112);
+// Behind the pile, so that the dishes keep their colors. The wall is light already: the party goes darker around the beam.
+function drawBeam() {
+  if (game.camera.phase !== 'beam' || game.over) return;
+  const side = game.camera.side, x = cameramanX() - side * 45, low = viewBottom();
+  coverScreen(game.press ? 'rgba(42,16,32,.25)' : 'rgba(42,16,32,.45)');
+  ctx.globalAlpha = game.press ? .6 : .85;
+  shape('#fff9c4', [[x, CAMERAMAN_Y - 10], [180 - side * 130, 420], [180 - side * 130, low], [180 + side * 100, low], [x, CAMERAMAN_Y + 16]]);
+  ctx.globalAlpha = 1;
 }
 function drawCameraman() {
   if (cameramanIn < .01) return;
-  const side = game.camera.side, x = 180 + side * (242 - cameramanIn * 112), y = 238;
-  if (game.camera.phase === 'beam' && !game.over) {
-    ctx.globalAlpha = game.press ? .3 : .5;
-    shape('#fff6b0', [[x - side * 46, y + 2], [180 - side * 100, 440], [180 - side * 100, 740], [180 + side * 90, 740]]);
-    ctx.globalAlpha = 1;
-  }
+  const side = game.camera.side, x = cameramanX(), y = CAMERAMAN_Y;
   const lit = game.camera.phase === 'beam' || game.camera.phase === 'warning' && Math.sin(clock * 26) > 0;
-  stamp(`cameraman ${side} ${lit}`, [-52, -52, 104, 148], () => { ctx.scale(side, 1); paintCameraman(lit); }, x, y);
-  if (game.camera.phase !== 'away' && !game.over) drawWarningRing(x + side * LAMP.x, y + LAMP.y);
+  const box = side > 0 ? ART.CAMERA_BOX : [-ART.CAMERA_BOX[0] - ART.CAMERA_BOX[2], ...ART.CAMERA_BOX.slice(1)];
+  stamp(`cameraman ${side}`, box, () => { ctx.scale(side, 1); ART.cameraman(ctx); }, x, y);
+  drawLamp(x + side * ART.LAMP.x, y + ART.LAMP.y, lit);
 }
 
-const stampFace = (mood, x, y) => stamp(`face ${mood}`, [-48, -48, 96, 96], () => paintFace(mood), x, y);
+const stampFace = (mood, x, y) => stamp(`face ${mood}`, ART.FACE_BOX, () => ART.face(ctx, mood), x, y);
 
 function drawSweat(x, y) {
   for (const [side, start] of [[-1, 0], [1, .5]]) {
@@ -174,10 +192,7 @@ function drawHud() {
   text(fillWords(WORDS.playing.dishes, { n: game.pile.length }), 16, 62, 15, '#fff', 'left');
   for (let i = 0; i < TUNING.strikes; i++) {
     const full = i < game.strikesLeft;
-    stamp(`heart ${full}`, [-18, -18, 36, 34], () => {
-      ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-22, -4, -10, -18, 0, -7); ctx.bezierCurveTo(10, -18, 22, -4, 0, 11);
-      ctx.fillStyle = full ? '#ff4d5e' : 'rgba(74,38,64,.35)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-    }, 276 + i * 32, 32);
+    stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
   }
   const watched = game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
@@ -232,24 +247,24 @@ function paintOn(picture, width, height, paint) {
   ctx = before;
 }
 function paintDish(kind, x, y, tilt = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); PAINT_DISH[kind](); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); paintDishShape(kind); ctx.restore();
 }
-function paintPlate(x, y) { oval(x, y + 4, 70, 12, '#cfd6e6'); oval(x, y + 1, 70, 11, '#ffffff'); oval(x, y, 50, 6, '#e4e9f4'); }
 
 const EXAMPLE_PILE = [['nasi', 0, 0], ['rendang', 5, .06], ['zuppa', -5, -.06], ['kerupuk', 3, .1]];
 function paintExamplePile() {
-  paintPlate(0, -18);
-  EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -18);
+  ctx.save(); ctx.translate(0, -22); ART.plate(ctx); ctx.restore();
+  EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -22);
 }
-function paintSmile() { ctx.translate(0, -52); paintFace('calm'); }
+function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm'); }
 
 // The whole pile of a finished round, as tall as its place allows, with half the lean so that it stays in its frame.
 function paintFinishedPile(finished, wide, high) {
   const lean = finished.lean * .5, settled = settledPile(finished.pile);
   const places = finished.pile.map((item, i) => placeOnPile(item.bottom, settled[i], lean)), xs = places.map(place => place.x);
-  const left = Math.min(-70, ...xs.map(x => x - 52)), right = Math.max(70, ...xs.map(x => x + 52));
-  const scale = Math.min(1, (high - 12) / (finished.height + 50), (wide - 8) / (right - left));
-  ctx.scale(scale, scale); ctx.translate(-(left + right) / 2, -20);
-  ctx.save(); ctx.rotate(lean); paintPlate(0, 0); ctx.restore();
+  const left = Math.min(-80, ...xs.map(x => x - 56)), right = Math.max(80, ...xs.map(x => x + 56));
+  const below = 22 + Math.abs(Math.sin(lean)) * 76; // the low side of the plate
+  const scale = Math.min(1, (high - 12) / (finished.height + below + 30), (wide - 8) / (right - left));
+  ctx.scale(scale, scale); ctx.translate(-(left + right) / 2, -below);
+  ctx.save(); ctx.rotate(lean); ART.plate(ctx); ctx.restore();
   finished.pile.forEach((item, i) => paintDish(item.kind, places[i].x, places[i].y, item.tilt + places[i].angle));
 }

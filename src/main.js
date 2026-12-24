@@ -75,7 +75,7 @@ function frame(now) {
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
-  drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  drawBeam(); drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
   if (standsStill()) drawPauseCover(paused);
   isStill = paused;
 }
@@ -118,7 +118,7 @@ function showResult() {
 
 function paintPictures() {
   if (mode === 'start') {
-    paintOn(element('pile-picture'), 150, 112, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
+    paintOn(element('pile-picture'), 160, 114, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }
@@ -194,4 +194,6 @@ window.addEventListener('keydown', event => {
 window.addEventListener('resize', () => { resize(); paintPictures(); });
 resize();
 paintPictures();
+// Until the game's own font has arrived, words are measured and drawn in another one.
+document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); }, () => {});
 requestAnimationFrame(frame);

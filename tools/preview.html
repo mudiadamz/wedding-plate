@@ -1,12 +1,13 @@
 <!doctype html>
 <!-- Draws the link's preview picture (1200x630) and the icon (180x180) from the game's own art. How to save them: NOTES.md -->
 <html lang="id">
-<head><meta charset="utf-8"><title>Preview picture</title><style>html, body { margin: 0; overflow: hidden } canvas { display: block }</style></head>
+<head><meta charset="utf-8"><title>Preview picture</title><link rel="stylesheet" href="../styles.css"><style>html, body { margin: 0; overflow: hidden } canvas#screen { display: block; width: auto; height: auto }</style></head>
 <body>
 <canvas id="screen"></canvas>
 <script src="../src/rules.js"></script>
 <script src="../src/words.js"></script>
 <script src="../src/results.js"></script>
+<script src="../src/drawings.js"></script>
 <script src="../src/art.js"></script>
 <script src="../src/scene.js"></script>
 <script>
@@ -14,46 +15,34 @@
 const isIcon = location.hash === '#icon', [WIDTH, HEIGHT] = isIcon ? [180, 180] : [1200, 630];
 canvas.width = WIDTH; canvas.height = HEIGHT;
 
-const PILE = [['nasi', 0], ['sate', 4], ['rendang', -7], ['kerupuk', 5], ['zuppa', 9], ['bakso', -6], ['nasi', 4], ['rendang', 10], ['sate', -4], ['zuppa', 6]];
+const PILE = [['nasi', 0], ['rendang', 4], ['sate', -6], ['bakso', 5], ['rendang', -4], ['zuppa', 6], ['kerupuk', 0]];
 
-function bigText(value, x, y, size, color) {
-  ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.lineWidth = size / 5; ctx.strokeStyle = INK; ctx.strokeText(value, x, y); ctx.fillStyle = color; ctx.fillText(value, x, y);
-}
+function place(x, y, scale, paint) { ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); paint(); ctx.restore(); }
 
 function drawIcon() {
   ctx.fillStyle = '#ff7a3d'; ctx.fillRect(0, 0, 180, 180);
-  ctx.translate(90, 90); ctx.scale(1.7, 1.7); paintFace('calm');
+  place(90, 90, 1.7, () => ART.face(ctx, 'calm'));
 }
 
 function drawPreview() {
-  const wall = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  wall.addColorStop(0, '#f2a7a0'); wall.addColorStop(1, '#fdeeda'); ctx.fillStyle = wall; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  for (let i = 0; i < 6; i++) {
-    ctx.save(); ctx.translate(i * 220 - 30, 6); ctx.scale(1.8, 1.8); curve([0, 0, 62, 26, 124, 0], '#b9566d', 2);
-    ['#e85d75', '#ffc145', '#4fb7a5', '#7a6fd0'].forEach((color, n) => { const y = [8, 13, 13, 8][n]; shape(color, [[8 + n * 29, y - 2], [28 + n * 29, y - 2], [18 + n * 29, y + 22]]); });
-    ctx.restore();
-  }
-  ctx.fillStyle = '#b8405e'; ctx.fillRect(0, 560, WIDTH, 70); ctx.fillStyle = '#fff7ea'; ctx.fillRect(0, 556, WIDTH, 14);
-  for (let x = 40; x < WIDTH + 40; x += 80) oval(x, 568, 40, 30, '#fff7ea');
+  const wall = ctx.createRadialGradient(850, 300, 40, 850, 300, 860);
+  for (const [at, color] of [[0, '#fff3c4'], [.45, '#f0ae57'], [.95, '#8f1a3d']]) wall.addColorStop(at, color);
+  ctx.fillStyle = wall; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = INK; ctx.fillRect(0, 548, WIDTH, 82);
 
-  // The cameraman films the leaning pile.
-  shape('rgba(255,246,176,.6)', [[1010, 262], [690, 200], [690, 560], [930, 560]]);
-  ctx.save(); ctx.translate(1090, 250); ctx.scale(1.9, 1.9); paintCameraman(true); ctx.restore();
-  ctx.save(); ctx.translate(800, 530); ctx.scale(2.05, 2.05);
-  const lean = .22;
-  ctx.save(); ctx.rotate(lean); paintPlate(0, 0); ctx.restore();
-  let height = 0;
-  for (const [kind, x] of PILE) {
-    const place = placeOnPile(height, x, lean);
-    paintDish(kind, place.x, place.y, place.angle); height += TUNING.dishes[kind].height;
-  }
-  ctx.restore();
+  place(1108, 270, 1.35, () => { ART.cameraman(ctx); ctx.translate(ART.LAMP.x, ART.LAMP.y); ART.lamp(ctx, { warn: .75, lit: true }); });
+  place(910, 500, 2.3, () => {
+    ART.arm(ctx, 60); ART.plate(ctx); ART.fingers(ctx);
+    let height = 0;
+    for (const [kind, x] of PILE) { paintDish(kind, x, -height, x * .008); height += TUNING.dishes[kind].height; }
+  });
+  place(692, 434, 1.4, () => ART.face(ctx, 'shock'));
 
-  bigText('Piring', 56, 190, 108, '#ffe14d'); bigText('Kondangan', 56, 306, 108, '#ffe14d');
-  bigText('Bisa ngalahin temanmu?', 58, 424, 46, '#ffffff');
+  ART.words(ctx, 'PIRING', 340, 156, 180, '#ffe14d'); ART.words(ctx, 'KONDANGAN', 340, 308, 112);
+  ART.words(ctx, 'Tumpuk lauk, senyum', 340, 428, 50); ART.words(ctx, 'pas ada kamera!', 340, 490, 50);
+  ART.words(ctx, 'Bisa ngalahin temanmu?', 340, 590, 50, '#ffe14d');
 }
-(isIcon ? drawIcon : drawPreview)();
+document.fonts.load(`bold 20px ${FONT}`).then(isIcon ? drawIcon : drawPreview);
 </script>
 </body>
 </html>
