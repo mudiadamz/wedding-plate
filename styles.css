@@ -38,4 +38,6 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
 #line { font-size: 15px; font-weight: normal; text-wrap: balance; }
 #counts { list-style: none; font-size: clamp(12.5px, 3.9vw, 14px); }
 #own-pile { flex: none; width: 34%; min-height: 0; align-self: stretch; border-radius: 14px; background: #f9dcc0; }
+#result button { transition: opacity .2s, filter .2s; }
+#result.waiting button { opacity: .35; filter: grayscale(.8); transform: none; cursor: default; }
 #copied { min-height: 20px; margin-top: -10px; text-align: center; font-size: 14px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }

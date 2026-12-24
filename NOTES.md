@@ -18,7 +18,8 @@ automated touches has played it. Drawings are provisional.
 - **The plate tilts with the pile.** On a tall pile the plate is below the screen, so there the shake, the sweat and
   "Awas miring!" have to tell alone.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
-- **Result buttons ignore taps for half a second**, because the thumb is still playing when the result comes.
+- **Result buttons wait, dimmed, for a second and for 0.7 s without a tap**, because the thumb is still playing when the
+  result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu opened by itself.
 - **"Kirim ke grup" sends text.** The share menu of the phone, else WhatsApp with the text filled in. The picture comes later.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.

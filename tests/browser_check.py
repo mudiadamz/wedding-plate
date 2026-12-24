@@ -93,7 +93,8 @@ def check(width, height, address, careless):
         page.evaluate('''() => { window.frames60 = []; let last = 0;
           const count = now => { if (last && mode === 'play') window.frames60.push(now - last); last = now; requestAnimationFrame(count); }; requestAnimationFrame(count); }''')
         play_round(page, context.new_cdp_session(page), shoot, careless)
-        page.wait_for_timeout(900)
+        page.wait_for_function('resultReady')
+        page.wait_for_timeout(300)
         shoot('result')
         expect(page.evaluate(fits), 'the result does not fit')
         shown = page.evaluate('''() => ({ score: game.score, reason: game.endReason, seconds: Math.round(game.time), dishes: game.pile.length, golden: game.golden,

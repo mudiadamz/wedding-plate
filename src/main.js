@@ -52,6 +52,7 @@ function frame(now) {
     handleEvents();
     if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
   }
+  if (mode === 'end') openResultWhenQuiet();
   if (mode !== 'play' && isStill) return;
   climb += (Math.max(0, game.height - (PLATE_Y - PILE_TOP_Y)) - climb) * Math.min(1, dt * 5);
   cameramanIn += ((game.camera.phase === 'away' ? 0 : 1) - cameramanIn) * Math.min(1, dt * 9);
@@ -85,6 +86,7 @@ function startRound() {
 
 function showResult() {
   mode = 'end'; isStill = false; touch = null;
+  resultShownAt = performance.now(); setResultReady(false);
   const result = describeRound(game), isBest = game.score > readBest();
   if (isBest) keepBest(game.score);
   element('heading').textContent = result.heading;
@@ -106,14 +108,34 @@ function paintPictures() {
   }
 }
 
-// The result comes while the thumb may still be tapping: for a moment the buttons take no tap that began in the round.
-const BUTTONS_AFTER = .5; // seconds
-const onResult = (id, action) => element(id).addEventListener('click', () => { if (clock - endedAt > END_PAUSE[game.endReason] + BUTTONS_AFTER) action(); });
+// The result comes while the thumb is still tapping. Its buttons are dimmed and do nothing until it has been up for a
+// second and nobody has tapped for a moment. This guards the whole screen, so also whatever is put on it later.
+const RESULT_READY = { shownSeconds: 1, quietSeconds: .7 };
+let resultShownAt = 0, lastTouchAt = 0; // performance.now(), milliseconds: goes on when frames do not
+let resultReady = false, tapBeganReady = false;
+
+function setResultReady(ready) {
+  resultReady = ready;
+  if (!ready) tapBeganReady = false;
+  element('result').classList.toggle('waiting', !ready);
+  for (const button of element('result').querySelectorAll('button')) button.setAttribute('aria-disabled', String(!ready));
+}
+function openResultWhenQuiet() {
+  const now = performance.now();
+  if (!resultReady && now - resultShownAt >= RESULT_READY.shownSeconds * 1000 && now - lastTouchAt >= RESULT_READY.quietSeconds * 1000) setResultReady(true);
+}
+window.addEventListener('pointerdown', () => { lastTouchAt = performance.now(); tapBeganReady = mode === 'end' && resultReady; }, true);
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { lastTouchAt = performance.now(); }, true);
+element('result').addEventListener('click', event => {
+  const byKeyboard = event.detail === 0; // no touch came before it
+  if (resultReady && (tapBeganReady || byKeyboard)) return;
+  event.preventDefault(); event.stopImmediatePropagation();
+}, true);
 
 element('play').addEventListener('click', startRound);
-onResult('again', startRound);
-onResult('send', () => shareMessage(messageFor(game, GAME_LINK)));
-onResult('copy', async () => {
+element('again').addEventListener('click', startRound);
+element('send').addEventListener('click', () => shareMessage(messageFor(game, GAME_LINK)));
+element('copy').addEventListener('click', async () => {
   element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
 });
 
