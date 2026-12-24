@@ -67,6 +67,7 @@ function pauseRound() {
 function leavePage() { thumbs.clear(); pauseRound(); }
 function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; }
 
+const climbFor = round => Math.max(0, round.height - (PLATE_Y - PILE_TOP_Y));
 function frame(now) {
   requestAnimationFrame(frame);
   const elapsed = Math.max(0, Math.min(MAX_CATCH_UP, (now - lastFrame) / 1000 || 0)), dt = standsStill() ? 0 : elapsed;
@@ -79,7 +80,7 @@ function frame(now) {
   }
   if (mode === 'end') openResultWhenQuiet();
   if ((mode !== 'play' || paused) && isStill) return;
-  climb += (Math.max(0, game.height - (PLATE_Y - PILE_TOP_Y)) - climb) * Math.min(1, dt * 5);
+  climb += (climbFor(game) - climb) * Math.min(1, dt * 5);
   cameramanIn += ((game.camera.phase === 'away' ? 0 : 1) - cameramanIn) * Math.min(1, dt * 9);
   flash = Math.max(0, flash - dt * 2);
 
@@ -110,14 +111,28 @@ function startRound() {
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true;
+  forgetResult();
   countPlayer();
 }
 
 function showResult() {
+  const isBest = game.score > readBest();
+  if (isBest) keepBest(game.score);
+  openResult(isBest);
+  count('finished');
+}
+// The result kept before the page left for WhatsApp, if there is one. It was counted and measured against the best score then.
+function reopenResult() {
+  const kept = readKeptResult();
+  if (!kept) return false;
+  game = kept.round; climb = climbFor(game);
+  openResult(kept.isBest);
+  return true;
+}
+function openResult(isBest) {
   mode = 'end'; isStill = false; touch = null;
   resultShownAt = performance.now(); setResultReady(false);
-  const result = describeRound(game), isBest = game.score > readBest();
-  if (isBest) keepBest(game.score);
+  const result = describeRound(game);
   element('heading').textContent = result.heading;
   element('title').textContent = result.title;
   element('score').textContent = result.score;
@@ -125,10 +140,9 @@ function showResult() {
   element('line').textContent = result.line;
   element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
   element('copied').textContent = '';
-  element('result').hidden = false;
+  element('start').hidden = true; element('result').hidden = false;
   paintPictures();
   prepareResultPicture();
-  count('finished');
 }
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
@@ -152,7 +166,7 @@ async function sendResult() {
   const text = messageFor(game, GAME_LINK), outcome = sendPicture ? await sendPicture() : 'failed', note = element('copied');
   // no picture went out: nothing to paste under
   if ((outcome === 'cancelled' || outcome === 'failed') && note.textContent === WORDS.sending.copiedForPicture) note.textContent = '';
-  if (outcome === 'failed') shareMessage(text);
+  if (outcome === 'failed') shareMessage(text, () => keepResult(game, !element('best').hidden));
 }
 
 function paintPictures() {
@@ -245,8 +259,9 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('resize', () => { resize(); paintPictures(); });
 resize();
-paintPictures();
+const reopened = reopenResult();
+if (!reopened) paintPictures();
 // Until the game's own font has arrived, words are measured and drawn in another one.
-document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); }, () => {});
+document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); paintPictures(); }, () => {});
 requestAnimationFrame(frame);
-count('opened');
+if (!reopened) count('opened');

@@ -74,6 +74,11 @@ and automated touches has played it. The drawings are the final ones.
   a preview. Browsers driven by a script are not counted, nor a browser that ever opened the game with `?uji`, until `?uji=off`.
 - **The game never waits for the counter**, and `send` is counted by a listener of its own, after the one that opens the share menu.
   At first it was the first line of `sendResult()`: with `count.js` blocked, as an ad blocker may do, the share menu did not open.
+- **The result comes back after WhatsApp** (`src/kept-result.js`). Browsers inside other apps may open wa.me in the game's own window, and
+  Back then loads the page anew: the start screen came, and the result was lost. What the result needs of the round is now kept in
+  `sessionStorage` just before WhatsApp opens, and shown again for 30 minutes, until a new round starts. The words are not kept but told
+  again from the round. It is not counted again and does not touch the best score. Where the share menu works, nothing is kept.
+  The price: on a computer, where WhatsApp opens in a tab of its own, loading the page again in that time shows the result too.
 
 ## What the scripts scored
 
@@ -125,12 +130,17 @@ the first 30 s, so the warning was still on. A heavy lean takes more than five d
   taken dish came first; two other titles were not explained at all. Dishes spilling to the left flew over REC, which now stands on
   the empty side, and REC touched "BRUKK!", which is now a little smaller. "Dikit / Lagi Padahal" was broken in the wrong place: a
   no-break space holds "Dikit Lagi" together. On the result screen the maker's line was lost in the lace, and has a dark backing now.
+- Painting the plate of the result a second time made its place half a pixel taller, as the size of the last painting stretched it.
+  `paintOn()` now lets go of the old size before it measures.
 
 ## Checking what is shared
 
 `python tests/share_check.py [address] [--ending caught|spilled|party] [--save picture.jpg]` plays a round in Chrome, taps
 "Kirim ke grup" and looks at what a stand-in for the share menu gets. Without an address it takes this folder.
 It also measures that REC, "BRUKK!" and the guest do not touch, whichever way the plate spills.
+
+`python tests/return_check.py [address] [--shots folder]` sends from a stand-in for an app's own browser, presses Back and compares the
+whole result, its plate, the message and the picture. Also: a page the browser kept whole, a share menu, refused storage, old or broken JSON.
 
 ## Making the pictures again
 

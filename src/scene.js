@@ -267,6 +267,7 @@ function drawPauseCover(isPaused) {
 // ----- pictures inside the start and result screens -----
 // Sizes a small canvas to its place on the page, then paints on it in the units of the game.
 function paintOn(picture, width, height, paint) {
+  picture.width = picture.height = 1; // or the size of the last painting stretches the place that is measured now
   const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1), box = picture.getBoundingClientRect();
   picture.width = Math.max(1, Math.round(box.width * ratio)); picture.height = Math.max(1, Math.round(box.height * ratio));
   const before = ctx, scale = Math.min(picture.width / width, picture.height / height);
