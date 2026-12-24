@@ -82,12 +82,33 @@ The first title that fits:
 |---|---|---|---|
 | 1 | score >= 2,400 | Legenda Kondangan | Pengantinnya sampai hafal mukamu. |
 | 2 | filmed 3 times | Artis Video Nikahan | Masuk video tiga kali, semuanya lagi nyendok. |
-| 3 | last portions >= 3 | Pemburu Porsi Terakhir | Yang antre di belakang tinggal dapet kuahnya. |
-| 4 | score >= 1,700 | Kesayangan Katering | Masakannya laku gara-gara kamu. |
-| 5 | score >= 1,000 | Pejuang Prasmanan | Sekali antre, hasilnya maksimal. |
-| 6 | over before second 20 | Piringnya Kaget | Belum juga duduk, udah tumpah. |
-| 7 | score >= 400 | Anak Kos Naik Level | Hari ini nggak makan mie dulu. |
-| 8 | the rest | Tamu Pihak Siapa? | Dateng doang, piringnya masih malu-malu. |
+| 3 | one dish | by the dish, table below | |
+| 4 | no nasi | Diet, Katanya | Nggak ambil nasi. Yang lain diambil semua. |
+| 5 | last portions >= 3 | Pemburu Porsi Terakhir | Yang antre di belakang tinggal dapet kuahnya. |
+| 6 | score >= 1,700 | Kesayangan Katering | Masakannya laku gara-gara kamu. |
+| 7 | score >= 1,000 | Pejuang Prasmanan | Sekali antre, hasilnya maksimal. |
+| 8 | over before second 20 | Piringnya Kaget | Belum juga duduk, udah tumpah. |
+| 9 | score >= 400 | Anak Kos Naik Level | Hari ini nggak makan mie dulu. |
+| 10 | the rest | Tamu Pihak Siapa? | Dateng doang, piringnya masih malu-malu. |
+
+Titles 3 and 4 come from what is on the plate, so two friends get different titles and a player can hunt one on purpose.
+Count the dishes that stayed on the plate; in a round that ended in a spill, the pile just before it.
+- "one dish": at least 5 of one kind AND at least 40% of the pile. If two kinds qualify, the one with more dishes; on a
+  tie the one later in the dish table (the heavier).
+- "no nasi": at least 10 dishes on the pile and no nasi.
+
+| one dish | title | line under it |
+|---|---|---|
+| kerupuk | Juragan Kerupuk | Kriuknya kedengeran sampai pelaminan. |
+| nasi | Karbo Garis Keras | Nasi ditimpa nasi, yang penting kenyang. |
+| sate | Bandar Sate | Abang satenya sampai pegel ngipas. |
+| bakso | Tim Bakso | Salaman bisa nanti, bakso keburu abis. |
+| rendang | Sultan Rendang | Ibu katering udah ngelirik dari tadi. |
+| zuppa | Pemburu Zuppa | Antre zuppa berkali-kali, muka tetap polos. |
+
+These seven are strings and a count by kind; they go in with the final words (28 Dec, board T54). If time runs short,
+drop sate, bakso and nasi first. Chance by random picking (computed, not played): one-dish titles roughly 3-20%
+depending on pile size, no nasi at most about 7%, so they stay worth showing.
 
 No title is given just for lasting until the party ends. In the picture a title is at most 2 lines of 14 letters.
 
@@ -106,6 +127,10 @@ Message (the happening first, then the score; the link alone on the last line):
 {score} poin. Ada yang bisa lebih?
 {link}
 ```
+Fewer than 2 dishes on the plate: the first line is instead "Belum sempet ngisi piring, udah ketahuan kamera 😭" if the
+round ended by being filmed, else "Piring gue tumpah sebelum ada isinya 😭"; the second and third lines stay. In the
+picture, "{n} lauk di satu piring" is then left out.
+
 Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." /
 "Tekan lama gambarnya buat simpan, terus kirim ke grup." / "Salin link ini:" / "Tutup" /
 "Gambarnya gagal dibuat. Kirim link-nya aja, ya."
