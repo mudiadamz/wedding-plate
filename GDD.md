@@ -10,6 +10,8 @@ Numbers were tried with scripted players only (2,000 rounds a style), never yet 
 Dishes slide past. Tap: the dish near the middle drops on the plate. Hold: a calm smile, nothing drops.
 Camera passes: hold, or be filmed; 3 times filmed ends the round. A lopsided pile tips over. 75 s at most.
 
+## Rule changes (build in this order: 1 to 5)
+
 ## 1. The last portion (why the camera matters)
 In the sketch holding is a pause: a player who watches is never caught. Now each camera visit brings a temptation:
 take it early (safe, off-centre) or wait for the middle (more points, may be filmed).
@@ -27,7 +29,7 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
   able to read how much time is left.
 - Beam shorter: `beamSeconds: [0.9, 1.1]` (sketch 1.3-1.7: too long with nothing to do).
 
-## 3. Eight dishes
+## 3. Six dishes, nothing floats
 | dish | halfWidth | height | weight | points | how it stacks |
 |---|---|---|---|---|---|
 | kerupuk | 40 | 10 | 0.7 | 10 | flat and light, safe anywhere |
@@ -36,13 +38,9 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
 | bakso | 33 | 20 | 1.5 | 18 | a small bowl, middling |
 | rendang | 36 | 18 | 2.1 | 22 | heavy: tips fast when off-centre |
 | zuppa | 29 | 30 | 2.6 | 30 | tall and heaviest, most points |
-| ayam goreng (new) | 34 | 16 | 1.8 | 24 | lopsided: `bias: 10`, its weight sits 10 px towards the meat |
-| puding (new) | 31 | 22 | 1.3 | 22 | jiggles: `kick: 4`, shakes the pile on landing |
 
-- `flip` (-1 or 1) is drawn when a dish appears; ayam is drawn mirrored by it, so the player sees the heavy side.
-  On landing: `moment += weight * (offset + bias * flip)`, and the landing kick uses the same, times `kick`.
-- `height` is the stacking height, a little smaller than the drawing, so the dish above sinks in and nothing floats.
-  The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
+`height` is the stacking height, a little smaller than the drawing, so the dish above sinks in and nothing floats.
+The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
 
 ## 4. A spill you saw coming
 | lean against the limit | what is seen |
@@ -125,8 +123,20 @@ Android shares picture and text together; iPhone: copy the text first, share the
 
 The first round teaches itself: these hints appear when they are needed, no text page.
 
+## Picture, preview and buttons
+- The first line of every message is what happened on the plate, never the game's name or the score.
+- The link's preview picture carries the line "Bisa ngalahin temanmu?" under the game's name.
+- "Skor terbaikmu!" sits right under the score.
+
+## Done when
+- A whole round at 360x740: Main, play, score, Main lagi.
+- No dish seems to float; the ring and `TERAKHIR!` are read at 360x740 and 320x568.
+- The plate is seen tipping before it spills, and a watchful player who goes for the last portion can be filmed.
+- A test on the game's own rules gives the medians in the table above (5% either way).
+
 ## To look at in playtests
 Is the last portion tempting? Is 0.15 s fair on a phone? Is the ring clear? Does a spill feel like your own fault?
+Does a first round teach itself from the hints alone?
 
 ## Later (after the release)
 The same daily round for everyone needs three random sources from one seed (dishes, camera, drawing tilt).
