@@ -48,9 +48,9 @@ def check(address, ending, save):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome')
         context = browser.new_context(viewport={'width': 360, 'height': 740}, has_touch=True, is_mobile=True, device_scale_factor=2)
-        # Only the game's own host is asked for anything.
+        # Only the game's own host is asked for anything. Others get a stand-in page: Chrome asks again for a refused one.
         context.route(lambda url: urlparse(url).scheme in ('http', 'https') and urlparse(url).hostname != urlparse(address).hostname,
-                      lambda route: (outside.append(route.request.url), route.abort()))
+                      lambda route: (outside.append(route.request.url), route.fulfill(status=200, content_type='text/html', body='stand-in')))
         page = context.new_page()
         page.on('pageerror', lambda error: problems.append(f'error: {error}'))
         page.add_init_script(f'({STAND_INS})()')
