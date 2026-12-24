@@ -38,7 +38,7 @@ const TUNING = {
   cameraFirstAt: 8,
   cameraGapSeconds: [7.5, 3.6],
   cameraWarningSeconds: [2.0, 0.85],
-  beamSeconds: [1.3, 1.7],
+  beamSeconds: [0.9, 1.1],
   beamGraceSeconds: 0.15,
 
   // From the second visit on, the dish that turns golden reaches the middle this long before the beam.
@@ -187,6 +187,12 @@ const Rules = (() => {
     if (game.time >= T.partySeconds) finish(game, 'party');
   }
 
-  return { createGame, step, press, release, lever, makeRandom, ramp };
+  // How much of the warning is left, for the ring round the red lamp: 1 when it starts, 0 at the beam.
+  function warningLeft({ camera, time }) {
+    const seconds = camera.phase === 'warning' ? Math.max(0, camera.until - time) : 0;
+    return { seconds, share: seconds && seconds / (camera.until - camera.from) };
+  }
+
+  return { createGame, step, warningLeft, press, release, lever, makeRandom, ramp };
 })();
 if (typeof module !== 'undefined') module.exports = { Rules, TUNING };

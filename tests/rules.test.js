@@ -145,3 +145,20 @@ test('a golden dish is worth three times the points, and is counted when it land
   assert.equal(centred.score, 99);
   assert.equal(lost.golden, 0);
 });
+
+test('the warning ring runs from full to nothing, then the beam is short', () => {
+  const game = Rules.createGame(1);
+  untilPhase(game, 'warning');
+  assert.ok(Rules.warningLeft(game).share > 0.98);
+  let last = 1;
+  while (game.camera.phase === 'warning') {
+    const { share } = Rules.warningLeft(game);
+    assert.ok(share <= last); last = share;
+    Rules.step(game, STEP);
+  }
+  assert.ok(last < 0.02);
+  Rules.press(game);
+  const from = game.time;
+  untilPhase(game, 'away');
+  assert.ok(game.time - from > 0.88 && game.time - from < 1);
+});

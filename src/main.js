@@ -17,6 +17,7 @@ function handleEvents() {
     } else if (event.type === 'empty') rise(WORDS.playing.empty, 180, top - 60, 20, '#fff');
     else if (event.type === 'warning') {
       say(WORDS.camera.coming, '#ffe14d', .9);
+      if (navigator.vibrate) navigator.vibrate(30);
       if (event.golden && !goldenExplained) { goldenExplained = true; sayGolden(WORDS.golden.first); }
     }
     else if (event.type === 'caught') { flash = 1.1; say(WORDS.camera.caught, '#ff8c8c', 1.2); }
@@ -57,7 +58,7 @@ function frame(now) {
   drawWall();
   if (mode === 'start') return drawStart();
   if (mode === 'end') return drawEnd();
-  drawPile(); drawDishes(); drawCameraman(); drawEffects(); drawHud();
+  drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
 }
 
 // ----- touch -----

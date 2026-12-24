@@ -95,11 +95,24 @@ function drawDishes() {
   }
 }
 
+const LAMP = { x: -10, y: -36 }, RING = { radius: 21, width: 9, redSeconds: .3 };
 function paintCameraman(lit) { // looks left; drawn at the right edge
   roundRect(-6, 20, 52, 74, 14, '#2f3550'); circle(22, 0, 21, '#e8b58c');
   ctx.fillStyle = '#2a2230'; ctx.beginPath(); ctx.arc(22, -4, 22, Math.PI, 0); ctx.fill();
   roundRect(-30, -10, 48, 32, 6, '#20232e'); roundRect(-46, -4, 18, 20, 4, '#3d4355'); circle(-42, 6, 7, '#8fd0ff');
-  circle(8, -18, 9, lit ? '#ff2b2b' : '#6b1f26'); if (lit) circle(6, -21, 3, '#ffd0d0');
+  roundRect(LAMP.x - 3, -24, 6, 16, 2, '#20232e'); // the lamp stands on the camera, free of the head
+  circle(LAMP.x, LAMP.y, 9, lit ? '#ff2b2b' : '#6b1f26'); if (lit) circle(LAMP.x - 2, LAMP.y - 3, 3, '#ffd0d0');
+}
+// Fills during the warning. Full = beam, red for the last moment.
+function drawWarningRing(x, y) {
+  const beam = game.camera.phase === 'beam', { seconds, share } = Rules.warningLeft(game);
+  const urgent = beam || seconds < RING.redSeconds;
+  const ring = (radius, width, color, part = 1) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part); ctx.stroke();
+  };
+  ring(RING.radius, RING.width + 5, INK); ring(RING.radius, RING.width, '#fff8e8');
+  ring(RING.radius, RING.width, urgent ? '#ff2b2b' : '#ff9d1e', beam ? 1 : 1 - share);
 }
 function drawCameraman() {
   if (cameramanIn < .01) return;
@@ -109,8 +122,9 @@ function drawCameraman() {
     shape('#fff6b0', [[x - side * 46, y + 2], [180 - side * 100, 440], [180 - side * 100, 740], [180 + side * 90, 740]]);
     ctx.globalAlpha = 1;
   }
-  const lit = game.camera.phase === 'beam' || Math.sin(clock * 26) > 0;
-  stamp(`cameraman ${side} ${lit}`, [-52, -34, 104, 130], () => { ctx.scale(side, 1); paintCameraman(lit); }, x, y);
+  const lit = game.camera.phase === 'beam' || game.camera.phase === 'warning' && Math.sin(clock * 26) > 0;
+  stamp(`cameraman ${side} ${lit}`, [-52, -52, 104, 148], () => { ctx.scale(side, 1); paintCameraman(lit); }, x, y);
+  if (game.camera.phase !== 'away' && !game.over) drawWarningRing(x + side * LAMP.x, y + LAMP.y);
 }
 
 function paintFace(mood) {
