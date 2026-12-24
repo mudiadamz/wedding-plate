@@ -17,13 +17,13 @@ const TUNING = {
   support: 44,                 // landing further out than this slides off
   fallSeconds: 0.24,
 
-  dishes: {                    // halfWidth and height in pixels
-    kerupuk: { halfWidth: 40, height: 13, weight: 0.7, points: 10 },
-    nasi:    { halfWidth: 38, height: 27, weight: 1.6, points: 12 },
-    sate:    { halfWidth: 46, height: 15, weight: 1.1, points: 15 },
-    bakso:   { halfWidth: 33, height: 25, weight: 1.5, points: 18 },
-    rendang: { halfWidth: 36, height: 23, weight: 2.1, points: 22 },
-    zuppa:   { halfWidth: 29, height: 36, weight: 2.6, points: 30 },
+  dishes: {                    // pixels; height is a little less than the drawing, so the dish above sinks in
+    kerupuk: { halfWidth: 40, height: 10, weight: 0.7, points: 10 },
+    nasi:    { halfWidth: 38, height: 21, weight: 1.6, points: 12 },
+    sate:    { halfWidth: 46, height: 9, weight: 1.1, points: 15 },
+    bakso:   { halfWidth: 33, height: 20, weight: 1.5, points: 18 },
+    rendang: { halfWidth: 36, height: 18, weight: 2.1, points: 22 },
+    zuppa:   { halfWidth: 29, height: 30, weight: 2.6, points: 30 },
   },
   heightPerPoint: 20,          // one more point per dish for each 20 pixels of pile
   centredPixels: 8, centredFactor: 1.5,

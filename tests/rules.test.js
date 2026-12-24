@@ -162,3 +162,9 @@ test('the warning ring runs from full to nothing, then the beam is short', () =>
   untilPhase(game, 'away');
   assert.ok(game.time - from > 0.88 && game.time - from < 1);
 });
+
+test('the six dishes have the numbers of the design', () => {
+  const rows = Object.entries(TUNING.dishes).map(([kind, d]) => [kind, d.halfWidth, d.height, d.weight, d.points]);
+  assert.deepEqual(rows, [['kerupuk', 40, 10, 0.7, 10], ['nasi', 38, 21, 1.6, 12], ['sate', 46, 9, 1.1, 15],
+    ['bakso', 33, 20, 1.5, 18], ['rendang', 36, 18, 2.1, 22], ['zuppa', 29, 30, 2.6, 30]]);
+});

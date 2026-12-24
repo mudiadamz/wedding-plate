@@ -38,6 +38,17 @@ function drawWall() {
   }
 }
 
+// Where the dishes of the pile are drawn, sideways. The rules only count weight; here a dish that landed past the edge
+// of the one below slides back until its middle is held, so nothing hangs in the air.
+const REST_HALF_WIDTH = { kerupuk: 34, nasi: 26, sate: 38, bakso: 24, rendang: 26, zuppa: 20 };
+function settledPile(pile) {
+  let below = 0, hold = 44;
+  return pile.map(item => {
+    below = Math.max(below - hold, Math.min(below + hold, item.x)); hold = REST_HALF_WIDTH[item.kind];
+    return below;
+  });
+}
+
 const pileX = height => 180 + game.lean * Rules.lever(height);
 function drawPile() {
   const base = PLATE_Y + climb;
@@ -47,11 +58,12 @@ function drawPile() {
     }, 180, base);
   }
   if (mode === 'play' && game.endReason === 'toppled') return; // the dishes are flying now
-  for (const item of game.pile) {
+  const settled = settledPile(game.pile);
+  for (const [i, item] of game.pile.entries()) {
     const y = base - item.bottom;
     if (y > viewBottom() + 40) continue;
-    const squash = Math.max(0, 1 - (game.time - item.landedAt) / .15) * 4;
-    stampDish(item.kind, pileX(item.bottom) + item.x, y + squash, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
+    const fresh = Math.max(0, 1 - (game.time - item.landedAt) / .15), x = settled[i] + (item.x - settled[i]) * fresh;
+    stampDish(item.kind, pileX(item.bottom) + x, y + fresh * 4, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
   }
 }
 

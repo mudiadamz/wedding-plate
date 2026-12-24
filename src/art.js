@@ -104,12 +104,15 @@ const PAINT_DISH = {
     for (let i = -3; i <= 3; i++) oval(i * 10, -8 + (i % 2) * 2, 3.5, 2, '#dfa861');
   },
   nasi() {
-    ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.moveTo(-38, 0); ctx.bezierCurveTo(-34, -36, 34, -36, 38, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.moveTo(-38, 0);
+    ctx.bezierCurveTo(-37, -14, -32, -25, -24, -25); ctx.lineTo(24, -25); ctx.bezierCurveTo(32, -25, 37, -14, 38, 0); // flat top, 48 wide
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#d9cdb8'; ctx.lineWidth = 2; ctx.stroke();
     for (const [x, y] of [[-20, -8], [-8, -17], [6, -9], [16, -17], [25, -6], [-2, -5]]) oval(x, y, 3.5, 1.6, '#e3d8c4');
-    oval(0, -26, 9, 3, '#4caf50');
+    oval(0, -24, 9, 2.5, '#4caf50');
   },
   sate() {
+    ctx.translate(0, 5); // the sticks rest in the dish below
     curve([-50, -5, 0, -5, 52, -5], '#d9b57c', 3); curve([-50, -11, 0, -11, 52, -11], '#d9b57c', 3);
     for (let i = 0; i < 4; i++) { roundRect(-42 + i * 20, -9, 17, 9, 4, '#8a4a22'); roundRect(-38 + i * 20, -15, 17, 9, 4, '#a65d2c'); }
     for (let i = 0; i < 4; i++) oval(-30 + i * 20, -12, 5, 2, '#d98a3d');
