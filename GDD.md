@@ -81,6 +81,10 @@ never replaced by it.
 | 750 | Lewat janur kuning |
 | 850 | Nyampe tiang listrik |
 
+No word lies over another. A line is drawn only from y 252 down: above it the banner, the lean warning and its hint have the
+screen, so the next line comes up about one dish after the last one was passed. Its name is left out while "TERAKHIR!" is at
+the same height. "Pas!" stands behind the points, on the right ("+22 Pas!"): the left belongs to the names of the lines.
+
 The result shows the lines still ahead in the empty room above a small plate: a first round ends with something to reach.
 A plate that fills its frame has none.
 

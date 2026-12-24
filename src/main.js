@@ -8,14 +8,15 @@ function handleEvents() {
   const top = PLATE_Y + climb - game.height;
   for (const event of game.events.splice(0)) {
     if (event.type === 'landed') {
-      rise(`+${event.points}`, 180 + event.x + 62, top - 10, event.centred ? 26 : 21, event.centred ? '#ffe14d' : '#fff');
+      // One line on the right: the left belongs to the names of the heights.
+      if (event.centred) rise(`+${event.points} ${WORDS.playing.centred}`, Math.min(VIEW.width - 58, 180 + event.x + 92), top - 10, 24, '#ffe14d');
+      else rise(`+${event.points}`, 180 + event.x + 62, top - 10, 21, '#fff');
       const line = HEIGHT_LINES[linesPassed];
       if (line && game.height >= line.height) {
         linesPassed++;
         if (navigator.vibrate) navigator.vibrate(30);
         if (!note || clock >= note.until || note.message !== WORDS.golden.first) sayGolden(`${line.word}!`);
       } else if (event.golden) sayGolden(WORDS.golden.landed);
-      if (event.centred) rise(WORDS.playing.centred, 180 + event.x - 62, top - 10, 24, '#ffe14d');
     } else if (event.type === 'lost') {
       tumbling.push({ kind: event.kind, x: 180 + event.x, y: top, vx: event.side * 130, vy: -120, spin: event.side * 4, at: clock });
       rise(WORDS.playing.lost, 180, top - 30, 22, '#ffb3b3');

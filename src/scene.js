@@ -76,15 +76,17 @@ function drawWall() {
   }
 }
 
+const HINTS_END = 252; // above this the banner, the lean warning and its hint have the screen
 // Behind the pile: the lines it has passed, in gold, and the next one to reach.
 function drawHeightLines() {
   const next = HEIGHT_LINES.findIndex(line => line.height > game.height);
+  const goldenWordY = game.dishes.some(dish => dish.golden && dish.x > -TUNING.reach) ? PLATE_Y + climb - game.height - HOVER - 56 : -99;
   for (const [i, { height, word }] of HEIGHT_LINES.entries()) {
     const y = PLATE_Y + climb - height, passed = height <= game.height;
-    if (!passed && i !== next || y < 90 || y > 610) continue; // clear of the score and of the face
+    if (!passed && i !== next || y < HINTS_END || y > 610) continue; // clear of the hints and of the face
     const left = viewLeft(), wide = viewWide();
     stamp(`height line ${passed}`, [left, -4, wide, 8], () => dashedLine(left, left + wide, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
-    text(word, 14, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
+    if (Math.abs(y - 14 - goldenWordY) > 18) text(word, 14, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
   }
 }
 function dashedLine(from, to, y, color, unit) {

@@ -43,6 +43,8 @@ and automated touches has played it. The drawings are the final ones.
 - **The lean hint comes with every "Awas miring!" and stays 1 s longer**, not once a round: that newcomer scored 1,081 instead of
   737. It is silent while the camera is about, because "ketuk" and "TAHAN!" would be opposite orders.
 - **"Ketuk: ambil" stays until two dishes have landed**, not for 7 s: who has not tapped yet still needs it.
+- **No word lies over another.** Height lines are drawn only below the hints, and "Pas!" stands behind the points, because the
+  names of the lines have the left side. Only "Yah, jatuh!" still touches a name now and then: 1 s in 61 minutes of scripted play.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
   as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
   second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
