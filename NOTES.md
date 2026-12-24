@@ -79,7 +79,7 @@ and automated touches has played it. The drawings are the final ones.
 - After "BRUKK!" the screen still said "TAHAN!": the camera stays where it was when a round ends, and the words asked only
   the camera. `tests/scene.test.js` now reads the words on the screen without a browser.
 - The browser check first ran all sizes in one process and hung. Each size has its own process now.
-- Since the maker's line, the result did not fit at 320x568. Screens up to 600 px high now get a tighter card, and the browser
+- Since the maker's line, the result did not fit at 320x568. Screens up to 639 px high now get a tighter card, and the browser
   check asks for the maker's line in sight too.
 
 ## Checking what is shared
