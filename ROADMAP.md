@@ -22,32 +22,34 @@ Everything else comes after.
 ## Steps
 | Step | Dates | Done means |
 |---|---|---|
-| 1. The round is fun | Fri 25 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. |
-| 2. Drawings and words final | Sun 27 - Mon 28 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. The first round teaches itself with no text page. Every tap answers. |
-| 3. Send to a friend | Tue 29 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. |
-| 4. Playtest and fix | Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. |
+| 1. The round is fun | Thu 24 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
+| 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. Height lines on the wall show how high the pile is. |
+| 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
+| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec. The release version is up on Wed 30 Dec, 16:30 WIB. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
 | Day | Build | Design and drawings | Test and tell |
 |---|---|---|---|
-| Fri 25 Dec | Own project, rules and their tests, a whole round with the last portion. Public address, unannounced, once the round works (Sat at the latest) | Rules of the round on one page, every word; one screen in the final look | Play the day's version: is it clear when to hold, does a spill feel like your own fault |
-| Sat 26 Dec | Floating dishes, tipping warning, camera, toppling rate | Draw the dishes | First play on the public address, on a real phone if one is at hand: is one round fun, yes or no |
-| Sun 27 Dec | Put the drawings in | All drawings finished | |
-| Mon 28 Dec | All drawings and words in, the first round teaches itself | Check the words in the game | 12:00 show it before it is finished: pick look A or B. Play the looks |
-| Tue 29 Dec | Result picture, send button, link picture | Check the result picture on a small screen | Send a result and open the link from the public address |
-| Wed 30 Dec | Fix what the playtest finds | Film one round | Full playtest and both release checks |
+| Fri 25 Dec | The final address piring.admuiux.com, final titles and messages, the result as a picture | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair |
+| Sat 26 Dec | The send button sends the picture, the first round teaches itself, fixes | | Is one round fun, yes or no. Does a first round explain itself |
+| Sun 27 Dec | Height lines on the wall, a count of visits and finished rounds without names or scores, wrong words and small-screen faults | | See what the first real players do, if there are any |
+| Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 show it before it is finished: pick look A or B. Is every dish known at a glance |
+| Tue 29 Dec | Spare time, faults in the result picture, both release checks | Check the result picture on small screens | Play on the public address |
+| Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
 The same daily round for everyone, challenging a friend to the same round, the title collection, sound, the second
-menu. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
+menu, the run of zuppa soups in the middle of a round, the pause when the phone is turned sideways, and a new moving
+picture in the README. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
-1. Six dishes down to five.
-2. The result picture drawn as a scene from a wedding video: a plain card with the plate, the score and the title.
-3. Fewer titles.
-4. New drawings of the table and the camera: the sketch's drawings stay.
+1. The height lines.
+2. The count of visits and rounds.
+3. The picture in the send button: the text is sent, as now.
+
+Never cut: slow taps, the pause when the player leaves, a first round that explains itself, both release checks.
 The date moves last, and never past Sat 2 Jan.
 Not in the first version: a leaderboard, accounts, a server.
 
@@ -90,3 +92,8 @@ Two weeks in which nothing moves: stop, and say why.
 - Thu 24 Dec, evening: the game is on its public address, unannounced, a day ahead of the plan. A scripted playtest found
   that the result screen can close by itself while the thumb is still tapping; that is the next fix. Not tried by people
   yet.
+- Thu 24 Dec, night: the final drawings are in, and the final words except the titles for what is on the plate. The round
+  pauses when the player leaves the page, and the result stays while the thumb is still tapping. Two faults found by
+  scripted playtests are next: a thumb down for 0.22 s or more never picks up a dish and the game does not say so, and the
+  result can still close when the round ends while the thumb is holding. The plan was made smaller to keep the date: see
+  what moved to after the release. Not tried by people yet.
