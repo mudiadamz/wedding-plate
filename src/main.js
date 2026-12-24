@@ -99,7 +99,7 @@ function keepBest(score) {
 }
 
 function startRound() {
-  sendPicture = null;
+  sendPicture = null; pictureFailed = false;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -125,7 +125,7 @@ function showResult() {
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
 // Without a picture (not ready, failed, or this browser shares no files) the text goes alone.
-let sendPicture = null;
+let sendPicture = null, pictureFailed = false; // both of this round
 async function prepareResultPicture() {
   const round = game, text = messageFor(round, GAME_LINK);
   try {
@@ -135,7 +135,10 @@ async function prepareResultPicture() {
     if (game !== round) return;
     sendPicture = ShareCard.createSender({ file, text, nav: navigator, copy: copyText,
       onTextCopied: () => { element('copied').textContent = WORDS.sending.copiedForPicture; } });
-  } catch (error) { console.info('No result picture:', error); }
+  } catch (error) {
+    if (game === round) pictureFailed = true;
+    console.info('No result picture:', error);
+  }
 }
 async function sendResult() {
   const text = messageFor(game, GAME_LINK), outcome = sendPicture ? await sendPicture() : 'failed', note = element('copied');
@@ -153,9 +156,9 @@ function paintPictures() {
 }
 
 // The result comes while the thumb is still tapping. Its buttons are dimmed and do nothing until it has been up for a
-// second, the thumb is lifted and nobody has tapped for a moment. This guards the whole screen, so also whatever is put on
-// it later.
-const RESULT_READY = { shownSeconds: 1, quietSeconds: .7 };
+// second, the thumb is lifted and nobody has tapped for a moment. They also wait for the picture, unless it failed, until
+// the result has been up for pictureWaitSeconds. This guards the whole screen, so also whatever is put on it later.
+const RESULT_READY = { shownSeconds: 1, quietSeconds: .7, pictureWaitSeconds: 2.5 };
 let resultShownAt = 0, lastTouchAt = 0; // performance.now(), milliseconds: goes on when frames do not
 let resultReady = false, tapBeganReady = false;
 
@@ -168,6 +171,7 @@ function setResultReady(ready) {
 function openResultWhenQuiet() {
   if (thumbs.size) return; // a thumb that still holds when the round ends keeps the buttons asleep
   const now = performance.now();
+  if (!sendPicture && !pictureFailed && now - resultShownAt < RESULT_READY.pictureWaitSeconds * 1000) return;
   if (!resultReady && now - resultShownAt >= RESULT_READY.shownSeconds * 1000 && now - lastTouchAt >= RESULT_READY.quietSeconds * 1000) setResultReady(true);
 }
 window.addEventListener('pointerdown', event => {

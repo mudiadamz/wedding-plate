@@ -5,7 +5,8 @@
 Needs Playwright for Python and Chrome. Without an address the game comes from this folder, through a local server.
 The share menu, the clipboard and WhatsApp are stand-ins: nothing is sent. How the round is meant to end decides how it is
 played; "caught" is the default, "party" takes 75 seconds and can still end in a spill. Then, on the same page: an
-iPhone, a closed menu, a browser that shares no files or nothing at all, a picture that is late, and one that fails.
+iPhone, a closed menu, a browser that shares no files or nothing at all, and a picture that never comes, fails or is slow:
+when the buttons wake, and what goes.
 """
 import argparse
 import base64
@@ -64,12 +65,13 @@ def check(address, ending, save):
             text = page.evaluate('messageFor(game, GAME_LINK)')
             expect([(s['keys'], s['text']) for s in shares] == [(['text'], text)], f'{what}: {[(s["keys"], s["text"]) for s in shares]}')
 
-        def next_round():
-            """Main lagi, and straight to the end of the party."""
+        def next_round(pause=400):
+            """Main lagi, and straight to the end of the party. Gives the seconds from the result to its buttons waking."""
             page.tap('#again')
             page.evaluate('() => { game.time = TUNING.partySeconds - .01; }')
             page.wait_for_function("mode === 'end' && resultReady")
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(pause)
+            return page.evaluate('wokeAfter')
 
         page.goto(address)
         page.wait_for_timeout(300)
@@ -123,21 +125,29 @@ def check(address, ending, save):
         page.bring_to_front()
         page.evaluate("() => { setOn(navigator, 'share', realShare); sharesFiles = true; }")
 
-        # A picture that is late, then one that fails. The old round's picture must be gone, also when it comes after all.
+        # A picture that never comes in time, then one that fails. The old round's picture must be gone, also when it comes after all.
         page.evaluate('''() => { window.realMake = ShareCard.makePicture;
+          const real = setResultReady;
+          setResultReady = ready => { real(ready); if (ready) window.wokeAfter = (performance.now() - resultShownAt) / 1000; };
           ShareCard.makePicture = options => new Promise(done => { window.finishLate = () => realMake(options).then(done); }); }''')
-        next_round()
+        woke = next_round()
+        expect(2.5 <= woke < 2.9, f'without a picture the buttons wake after {woke:.2f} s')
         expect(page.evaluate('!!window.finishLate'), 'the late picture was never asked for')
         expect_text_alone(send(), 'picture not ready')
         page.evaluate("() => { ShareCard.makePicture = async () => { window.failed = true; throw new Error('no picture'); }; }")
-        next_round()
+        woke = next_round()
+        expect(1 <= woke < 1.4, f'after a failed picture the buttons wake after {woke:.2f} s')
         page.evaluate('finishLate()')
         page.wait_for_timeout(100)
         expect(page.evaluate('!!window.failed'), 'the failing picture was never asked for')
         expect_text_alone(send(), 'picture failed')
-        page.evaluate('() => { ShareCard.makePicture = realMake; }')
+        # A picture that comes about 0.5 s after the usual second, while the one of the round before fails late.
+        page.evaluate("() => { ShareCard.makePicture = () => new Promise((done, fail) => { window.failLate = () => fail(new Error('late')); }); }")
         next_round()
-        page.wait_for_function('!!sendPicture', timeout=10000)
+        page.evaluate('''() => { ShareCard.makePicture = async options => {
+          failLate(); await new Promise(done => setTimeout(done, 1100)); return realMake(options); }; }''')
+        woke = next_round(pause=0)
+        expect(1.4 < woke < 2.4, f'with a slow picture the buttons wake after {woke:.2f} s')
         shares = send()
         expect([(s['keys'], s['text']) for s in shares] == [(['files', 'text'], page.evaluate('messageFor(game, GAME_LINK)'))], 'the next round does not send its own')
         browser.close()

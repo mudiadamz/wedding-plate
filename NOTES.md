@@ -31,7 +31,8 @@ and automated touches has played it. The drawings are the final ones.
 - **"TERAKHIR!" waits at the edge of the screen**, as the dish turns golden while it is still partly outside.
 - **Result buttons wait, dimmed, for a second and for 0.7 s without a tap or a thumb still down**, because the thumb is
   still playing when the result comes. Half a second was not enough: in 4 of 4 playtests a new round or the share menu
-  opened by itself.
+  opened by itself. They also wait for the result picture, at most 2.5 s and not once it failed: on a fresh page it came up
+  to 0.5 s after the buttons, and a quick tap sent the text alone.
 - **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
   never take it. It stops 0.6 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
