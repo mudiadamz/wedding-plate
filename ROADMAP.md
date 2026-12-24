@@ -19,11 +19,19 @@ It has one whole round that is fun to play, a result picture that can be sent to
 picture. There are six dishes: crackers, rice, satay, meatballs, rendang and zuppa soup. It passes both release checks.
 Everything else comes after.
 
+## Where it stands (Fri 25 Dec, early morning)
+Checked with scripted players on simulated phones. No person has played it yet, and no real phone or real WhatsApp was used.
+- Step 1: open. A whole round works and slow taps count. Left: the first round that teaches itself, and playing with two
+  thumbs, where lifting one while the other holds still gets the player caught.
+- Step 2: drawings, words and titles are in. Left: the height lines, and a last check of every word.
+- Step 3: works. The result is a picture with the title and the address, and the text goes alone when the picture fails.
+- Steps 4 and 5: not started.
+
 ## Steps
 | Step | Dates | Done means |
 |---|---|---|
 | 1. The round is fun | Thu 24 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
-| 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. Height lines on the wall show how high the pile is. |
+| 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
 | 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec. The release version is up on Wed 30 Dec, 16:30 WIB. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
@@ -31,11 +39,11 @@ Everything else comes after.
 ## Day by day
 | Day | Build | Design and drawings | Test and tell |
 |---|---|---|---|
-| Fri 25 Dec | The final address piring.admuiux.com, final titles and messages, the result as a picture | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair |
-| Sat 26 Dec | The send button sends the picture, the first round teaches itself, fixes | | Is one round fun, yes or no. Does a first round explain itself |
-| Sun 27 Dec | Height lines on the wall, a count of visits and finished rounds without names or scores, wrong words and small-screen faults | | See what the first real players do, if there are any |
+| Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
+| Sat 26 Dec | A count of visits and finished rounds without names or scores, then faults found by the first real players | | Is one round fun, yes or no |
+| Sun 27 Dec | Kept free for what real players run into | | See what the first real players do, if there are any |
 | Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 show it before it is finished: pick look A or B. Is every dish known at a glance |
-| Tue 29 Dec | Spare time, faults in the result picture, both release checks | Check the result picture on small screens | Play on the public address |
+| Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -45,9 +53,8 @@ menu, the run of zuppa soups in the middle of a round, the pause when the phone 
 picture in the README. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
-1. The height lines.
+1. The height lines, if they are not in yet.
 2. The count of visits and rounds.
-3. The picture in the send button: the text is sent alone.
 
 Never cut: slow taps, the pause when the player leaves, a first round that explains itself, both release checks.
 The date moves last, and never past Sat 2 Jan.
@@ -98,3 +105,6 @@ Two weeks in which nothing moves: stop, and say why.
   was made smaller to keep the date: see what moved to after the release. Not tried by people yet.
   Early in a round the last portion now comes sooner, so who obeys "Ambil dulu!" has time to take it and hold again.
 - Thu 24 Dec, later that night: the final titles and the final message are in, a day ahead of the plan. Not tried by people yet.
+- Fri 25 Dec, early morning: the plan is made again, as the titles and the result picture came in a day or more early. The time
+  won is not filled with new content. The first round that teaches itself moves from Saturday to Friday, and the free time
+  from Saturday on is for what real players run into, because so far only scripts have played.
