@@ -37,6 +37,8 @@ and automated touches has played it. The drawings are the final ones.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
   as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
   second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
+- **With two thumbs, one that is still down takes over when the other lifts.** Before, a player who held with the second thumb
+  was filmed. `thumbs` in `src/main.js` also keeps the result's buttons asleep; `tests/two_thumbs_check.py` plays both.
 - **21 titles, 7 of them from what is on the plate.** With the old eight, one title came in up to 82% of the rounds of a
   scripted style (counted on slightly older rules); now 36% at most. They use only what a round already counted, so the rules did not change.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.

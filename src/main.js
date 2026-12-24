@@ -40,6 +40,9 @@ function handleEvents() {
 const STEP = 1 / 60, MAX_CATCH_UP = .25; // seconds; a slow phone runs more steps per frame, not a slower game
 const END_PAUSE = { toppled: 1.3, caught: .8, party: .8 }; // seconds to see what happened, before the result
 let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
+// Every thumb on the page, oldest first: pointer id -> { at: when it went down, onlyHolds: put down while the round stood
+// still, onCanvas }.
+const thumbs = new Map();
 let isStill = false;         // the wall behind the start and result screens is painted once
 function forgetStill() { isStill = false; }
 
@@ -54,8 +57,8 @@ function pauseRound() {
   if (touch) { Rules.release(game, null, true); touch = null; }
   paused = true; resumeIn = 0; isStill = false;
 }
-// Away from the page a lift can get lost: then the thumb must not count as down for ever.
-function leavePage() { thumbDown = false; pauseRound(); }
+// Away from the page a lift can get lost: then a thumb must not count as down for ever.
+function leavePage() { thumbs.clear(); pauseRound(); }
 function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; }
 
 function frame(now) {
@@ -155,7 +158,6 @@ function paintPictures() {
 const RESULT_READY = { shownSeconds: 1, quietSeconds: .7 };
 let resultShownAt = 0, lastTouchAt = 0; // performance.now(), milliseconds: goes on when frames do not
 let resultReady = false, tapBeganReady = false;
-let thumbDown = false;       // a thumb that still holds when the round ends keeps the buttons asleep
 
 function setResultReady(ready) {
   resultReady = ready;
@@ -164,12 +166,15 @@ function setResultReady(ready) {
   for (const button of element('result').querySelectorAll('button')) button.setAttribute('aria-disabled', String(!ready));
 }
 function openResultWhenQuiet() {
-  if (thumbDown) return;
+  if (thumbs.size) return; // a thumb that still holds when the round ends keeps the buttons asleep
   const now = performance.now();
   if (!resultReady && now - resultShownAt >= RESULT_READY.shownSeconds * 1000 && now - lastTouchAt >= RESULT_READY.quietSeconds * 1000) setResultReady(true);
 }
-window.addEventListener('pointerdown', () => { thumbDown = true; lastTouchAt = performance.now(); tapBeganReady = mode === 'end' && resultReady; }, true);
-for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { thumbDown = false; lastTouchAt = performance.now(); }, true);
+window.addEventListener('pointerdown', event => {
+  thumbs.set(event.pointerId, { at: event.timeStamp, onlyHolds: standsStill(), onCanvas: event.target === canvas });
+  lastTouchAt = performance.now(); tapBeganReady = mode === 'end' && resultReady;
+}, true);
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, event => { thumbs.delete(event.pointerId); lastTouchAt = performance.now(); }, true);
 element('result').addEventListener('click', event => {
   const byKeyboard = event.detail === 0; // no touch came before it
   if (resultReady && (tapBeganReady || byKeyboard)) return;
@@ -191,19 +196,25 @@ function toView(event) {
 canvas.addEventListener('pointerdown', event => {
   event.preventDefault();
   if (mode !== 'play') return;
+  const { onlyHolds } = thumbs.get(event.pointerId); // a thumb put down before the round goes on smiles, and never takes a dish
   if (paused) resumeRound();
-  const onlyHolds = standsStill(); // a thumb put down before the round goes on smiles, and never takes a dish
   if (!onlyHolds) ripples.push({ ...toView(event), at: clock });
   if (touch || game.over) return;
   canvas.setPointerCapture(event.pointerId);
-  touch = { id: event.pointerId, at: event.timeStamp, onlyHolds };
+  holdWith(event.pointerId, event.timeStamp, onlyHolds);
+});
+function holdWith(id, at, onlyHolds) {
+  touch = { id, at, onlyHolds };
   Rules.press(game);
   if (onlyHolds) game.press.dish = null; // so no tray lights up
-});
+}
 function lift(event) {
   if (!touch || touch.id !== event.pointerId) return;
   Rules.release(game, (event.timeStamp - touch.at) / 1000, touch.onlyHolds || event.type === 'pointercancel');
   touch = null;
+  // Another thumb still down takes over, so that a player with two thumbs keeps smiling.
+  const next = [...thumbs].find(([, thumb]) => thumb.onCanvas);
+  if (next && mode === 'play' && !game.over) holdWith(next[0], next[1].at, next[1].onlyHolds || standsStill());
   if (mode === 'play') handleEvents();
 }
 canvas.addEventListener('pointerup', lift);
