@@ -24,7 +24,7 @@ const GOLDEN_WARNING = `game = Rules.createGame(1); game.time = 20;
   Object.assign(game.camera, { phase: 'warning', from: 19, until: 21 });
   game.dishes = [{ id: 1, kind: 'nasi', x: 60, golden: true }];
   note = { message: WORDS.golden.first, color: '#fff', until: clock + 1 }`;
-const ORDERS = ['TAHAN!', 'Ambil dulu!', 'Ambil yang emas! Poin x3', 'Ketuk: ambil', 'Senyum...'];
+const ORDERS = ['TAHAN!', 'Ambil dulu!', 'Berani?', 'Lewat panah baru ketuk', 'Ketuk sebelum panah', 'Ambil yang emas! Poin x3', 'Ketuk: ambil', 'Senyum...'];
 const orders = words => words.filter(word => ORDERS.includes(word));
 
 test('during a round the player is told what to do', () => {
@@ -43,11 +43,36 @@ test('every height line has a word, and each is higher than the one before', () 
   });
 });
 
+test('late in a round the last portion is a dare', () => {
+  const draw = openScene();
+  assert.deepEqual(orders(draw(GOLDEN_WARNING + '; game.time = 45; game.camera.until = 46; note = null')), ['Berani?']);
+});
+
+test('the tap hint stays until two dishes are on the plate', () => {
+  const draw = openScene(), plate = n => `game = Rules.createGame(1); game.time = 20; game.pile = Array(${n}).fill({ kind: 'nasi' })`;
+  assert.deepEqual(orders(draw(plate(1))), ['Ketuk: ambil']);
+  assert.deepEqual(orders(draw(plate(2))), []);
+});
+
+test('a leaning plate says when to tap, each time, but not while the camera says to hold', () => {
+  for (const [moment, words] of [[30, 'Lewat panah baru ketuk'], [-30, 'Ketuk sebelum panah']]) {
+    const draw = openScene();
+    const lean = `game = Rules.createGame(1); game.time = 20; game.pile = [{ kind: 'nasi' }, { kind: 'nasi' }]; game.strain = .7; game.moment = ${moment}`;
+    assert.deepEqual(orders(draw(lean)), [words]);
+    assert.deepEqual(orders(draw('game.strain = 0; clock += .9')), [words]); // a second longer
+    assert.deepEqual(orders(draw('clock += .2')), []);
+    assert.deepEqual(orders(draw('game.strain = .7')), [words]); // again
+    assert.deepEqual(orders(draw(`Object.assign(game.camera, { phase: 'warning', from: 19, until: 21 })`)), ['TAHAN!']);
+  }
+});
+
 for (const reason of ['toppled', 'caught', 'party']) {
   test(`a round that is over (${reason}) no longer tells the player what to do`, () => {
     const draw = openScene(), over = `; Object.assign(game, { over: true, endReason: '${reason}' })`;
     assert.deepEqual(orders(draw(GOLDEN_WARNING + over)), []);
     assert.deepEqual(orders(draw(`game.camera.phase = 'beam'`)), []);
     assert.deepEqual(orders(draw(`game = Rules.createGame(1)${over}`)), []); // over within the first seconds
+    draw(`game = Rules.createGame(1); game.strain = .7; game.moment = 30`); // the lean hint has begun
+    assert.deepEqual(orders(draw(over)), []);
   });
 }

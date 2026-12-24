@@ -21,8 +21,8 @@ Everything else comes after.
 
 ## Where it stands (Fri 25 Dec, early morning)
 Checked with scripted players on simulated phones. No person has played it yet, and no real phone or real WhatsApp was used.
-- Step 1: open. A whole round works and slow taps count. Left: the first round that teaches itself, and playing with two
-  thumbs, where lifting one while the other holds still gets the player caught.
+- Step 1: open. A whole round works, slow taps count and two thumbs work. The hints that teach the first round are in: a leaning
+  plate says each time when to tap. Left: seeing whether people understand them.
 - Step 2: drawings, words, titles and the height lines are in. Left: a last check of every word.
 - Step 3: works. The result is a picture with the title and the address, and the text goes alone when the picture fails.
 - Steps 4 and 5: not started.
@@ -108,3 +108,7 @@ Two weeks in which nothing moves: stop, and say why.
 - Fri 25 Dec, early morning: the plan is made again, as the titles and the result picture came in a day or more early. The time
   won is not filled with new content. The first round that teaches itself moves from Saturday to Friday, and the free time
   from Saturday on is for what real players run into, because so far only scripts have played.
+- Fri 25 Dec, first-round hints: the hint under "Awas miring!" says when to tap instead of naming a side of the plate, and comes at
+  every lean. Late in a round "Ambil dulu!" became "Berani?". The rules did not change.
+  Scripted players on an emulated phone who obeyed the hint got the plate back under the warning in 17 of 20 rounds and never
+  spilled; those who tapped at the arrow instead got it back in none and spilled in 10. Not tried by people yet.

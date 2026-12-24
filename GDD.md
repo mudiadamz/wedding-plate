@@ -52,7 +52,9 @@ The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
 | over 100% | plate rim flashes red, the pile shakes 4 px; it spills only after `spillGraceSeconds: 0.35` over the limit |
 | over 125% (`spillAtOnce: 1.25`) | spills at once |
 
-First "Awas miring!" of a round adds a line: `moment > 0` "Taruh agak ke kiri", else "Taruh agak ke kanan".
+Under "Awas miring!" (y 220, size 22), every time and for 1 s after it: `moment > 0` "Lewat panah baru ketuk", else
+"Ketuk sebelum panah". The arrow over the pile is the middle; dishes come from the right, so later is further left. The words
+name what the thumb does, not a side of the plate. Not shown while the camera is about: then the screen says to hold.
 
 ## 5. Getting harder
 `leanLimit: [0.75, 0.50]` over the first 30 s (its own ramp), `rampSeconds: 60`, `partySeconds: 75`,
@@ -181,7 +183,7 @@ Picture not ready or failed, or a browser that shares no files: the text goes al
 | when | words |
 |---|---|
 | start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
-| playing | Ketuk: ambil (first 7 s) / Senyum... / Ambil dulu! (golden dish still to take, until 0.6 s before the beam) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
+| playing | Ketuk: ambil (until two dishes have landed) / Senyum... / Ambil dulu! (golden dish still to take, until 0.6 s before the beam) / Berani? (the same from second 40, `dareFromSeconds`: tapping at once is too early, waiting for it is a risk) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
 | paused | Ketuk buat lanjut (page left during a round) / Siap-siap... (the second before it goes on) |
 | camera | Kamera datang! / Ketahuan! / Aman! |
 | first golden dish of a round | Ambil yang emas! Poin x3 |
@@ -204,7 +206,7 @@ the player what to do any more.
 
 ## To look at in playtests
 Is the last portion tempting? Does obeying "Ambil dulu!" feel fair on a phone, and the late 0.15 s still a dare? Is the ring clear? Does a spill feel like your own fault?
-Does a first round teach itself from the hints alone?
+Does a first round teach itself from the hints alone? Is "panah" understood at once as the white triangle over the pile?
 
 ## Later (after the release)
 The same daily round for everyone needs three random sources from one seed (dishes, camera, drawing tilt).

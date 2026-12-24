@@ -223,13 +223,16 @@ function drawHud() {
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
   const urgent = watched && !calm && !filmed;
   const smiles = calm && (watched || !Rules.dishToTake(game)); // not yet while letting go still takes the dish
-  const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : !game.over && game.time < 7 ? WORDS.playing.tap : '';
-  if (Rules.canGrabGolden(game)) text(WORDS.playing.grab, 114, 690, 32, '#ffe14d', 'left');
+  const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : !game.over && game.pile.length < 2 ? WORDS.playing.tap : '';
+  if (Rules.canGrabGolden(game)) text(game.time < TUNING.dareFromSeconds ? WORDS.playing.grab : WORDS.playing.dare, 114, 690, 32, '#ffe14d', 'left');
   else if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
   if (leaning()) {
     text(WORDS.lean.warning, 180, 190, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
   }
-  if (leanHint && clock < leanHint.until && !game.over) text(leanHint.message, 180, 218, 18, '#fff');
+  // How to save the plate: every time it leans and a second longer. Dishes come from the right, so a later tap places
+  // further left. Silent under the camera, which says to hold, and until the cameraman has walked out of its way.
+  if (leaning()) leanHint = { message: game.moment > 0 ? WORDS.lean.placeLeft : WORDS.lean.placeRight, until: clock + 1 };
+  if (leanHint && clock < leanHint.until && !game.over && !watched && cameramanIn < .3) text(leanHint.message, 180, 220, 22, '#fff');
   if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
   if (note && clock < note.until && !game.over) text(note.message, 180, 112, 22, note.color);
 }

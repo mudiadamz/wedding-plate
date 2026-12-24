@@ -35,6 +35,14 @@ and automated touches has played it. The drawings are the final ones.
   to 0.5 s after the buttons, and a quick tap sent the text alone.
 - **"Ambil dulu!" while the golden dish can still be taken, then "TAHAN!"**, as "TAHAN!" alone made new players hold and
   never take it. It stops 0.6 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
+- **From second 40 "Ambil dulu!" becomes "Berani?"** (`dareFromSeconds`). By then the golden dish is still too far out to stay on
+  the plate at the last safe moment, so an order to take it at once was wrong advice. The rules did not change.
+- **The lean hint says when to tap, not where to place**: "Lewat panah baru ketuk" / "Ketuk sebelum panah". The old words named a
+  side of the plate ("Taruh agak ke kiri"), and a player had to work out that left means later. A scripted newcomer who misread
+  the side scored worse than one who ignored the hint (456 against 682), so the words had to be clear before they came more often.
+- **The lean hint comes with every "Awas miring!" and stays 1 s longer**, not once a round: that newcomer scored 1,081 instead of
+  737. It is silent while the camera is about, because "ketuk" and "TAHAN!" would be opposite orders.
+- **"Ketuk: ambil" stays until two dishes have landed**, not for 7 s: who has not tapped yet still needs it.
 - **Leaving the page pauses the round, and a tap goes on after 1 more second of standing still.** The thumb that taps counts
   as the hold at once and takes no dish; the second is for who lets go, or comes back under the camera. It is always the same
   second, camera or not, so that the player learns it once. Losing the window's focus pauses too: at worst it costs one tap.
@@ -69,6 +77,22 @@ and automated touches has played it. The drawings are the final ones.
 | taps at anything | 497 (497) | 29 s (29) | 24% (24) | 76% (76) |
 | first time, cannot balance | 681 (681) | 43 s (43) | 84% (84) | not in the design |
 
+## Does obeying the lean hint save the plate?
+
+Scripted players with real touches in Chrome, on an emulated phone (320x568 and 360x740), not people. Each leaned the plate until
+the hint came, then placed five more dishes: 10 to 35 px past or before the arrow, as the words say, or exactly at the arrow.
+Back = no spill and the warning off at the end. Upright = the lean also under half of where the warning starts. 10 rounds a cell.
+
+| plate heavy on the | player | back | upright | spilled |
+|---|---|---|---|---|
+| right ("Lewat panah baru ketuk") | obeys | 10 | 7 | 0 |
+| right | taps at the arrow | 0 | 0 | 0 |
+| left ("Ketuk sebelum panah") | obeys | 7 | 2 | 0 |
+| left | taps at the arrow | 0 | 0 | 10 |
+
+In the three rounds that were not back, the plate had lost about a third of its uneven weight, but the limit gets stricter during
+the first 30 s, so the warning was still on. A heavy lean takes more than five dishes to undo.
+
 ## What went wrong
 
 - The first drawing kept the plate flat while the pile leaned, so the bottom dish stood with one corner in the air.
@@ -100,5 +124,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 ## Left
 
 - A try on a real Android phone and an iPhone: the share menu with the picture, WhatsApp, vibration, and opening from inside other apps.
-- People: is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
+- People: is "panah" understood as the white triangle, is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
 - `docs/demo.gif` still shows the first drawings.

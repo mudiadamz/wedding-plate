@@ -226,14 +226,10 @@ test('a pile just over the limit spills only after the grace, far over it at onc
   assert.equal(far.endReason, 'toppled');
 });
 
-test('the first lean of a round says which side to use, once', () => {
-  for (const side of [-1, 1]) {
-    const game = Rules.createGame(1);
-    drop(game, 'nasi', 25 * side);
-    game.events.length = 0;
-    pushTo(game, 0.7 * side, 0.1); pushTo(game, 0, 0.1); pushTo(game, 0.7 * side, 0.1);
-    assert.deepEqual(game.events.filter(event => event.type === 'firstLean'), [{ type: 'firstLean', placeLeft: side > 0 }]);
-  }
+test('the last portion becomes a dare when it is still too far at the last safe moment', () => {
+  const missing = time => Rules.ramp(TUNING.dishSpeed, time) * (TUNING.grabUntilSeconds - Rules.ramp(TUNING.goldenLead, time));
+  assert.ok(missing(TUNING.dareFromSeconds - 1) < TUNING.support);
+  assert.ok(missing(TUNING.dareFromSeconds + 1) > TUNING.support);
 });
 
 test('the round gets harder as in the table of the design', () => {

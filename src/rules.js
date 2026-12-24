@@ -51,6 +51,7 @@ const TUNING = {
   goldenLead: [0.6, 0.15], goldenFactor: 3,
   goldenSteady: 0.4,           // taken off centre it pushes the pile only this much: who hurries is not punished with a spill
   grabUntilSeconds: 0.6,       // before the beam: a tap after this leaves too little time to hold again
+  dareFromSeconds: 40,         // from here on the last portion is still too far while a tap is safe: a dare, no longer an order
   goldenWindowSeconds: 0.05,   // how far past its line a dish may be and still turn golden
 };
 
@@ -75,7 +76,7 @@ const Rules = (() => {
     // Three sources, so that how a dish happens to lie never changes the food or the camera.
     const random = makeRandom(seed), cameraRandom = makeRandom(seed + 1), looksRandom = makeRandom(seed + 2);
     return { time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
-      dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, strain: 0, tipping: 0, leanWarned: false, travelled: 0,
+      dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, strain: 0, tipping: 0, travelled: 0,
       camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false, visits: 0, jitter: null },
       press: null, lost: 0, centred: 0, golden: 0, warned: false, nextId: 1, phaseShift: random() * 6,
       random, cameraRandom, looksRandom, events: [] };
@@ -208,10 +209,6 @@ const Rules = (() => {
     game.strain = game.pile.length ? Math.abs(game.lean) / leanLimit(game.time) : 0;
     game.tipping = game.strain > 1 ? game.tipping + dt : 0;
     if (game.strain > T.spillAtOnce || game.tipping > T.spillGraceSeconds) return finish(game, 'toppled');
-    if (!game.leanWarned && game.strain > T.leanWarnFrom) {
-      game.leanWarned = true;
-      emit(game, 'firstLean', { placeLeft: game.moment > 0 });
-    }
 
     stepCamera(game, dt);
     if (game.over) return;
