@@ -199,3 +199,13 @@ test('the first lean of a round says which side to use, once', () => {
     assert.deepEqual(game.events.filter(event => event.type === 'firstLean'), [{ type: 'firstLean', placeLeft: side > 0 }]);
   }
 });
+
+test('the round gets harder as in the table of the design', () => {
+  const pairs = [TUNING.dishSpeed, TUNING.dishEverySeconds, TUNING.cameraGapSeconds, TUNING.cameraWarningSeconds, TUNING.beamSeconds];
+  const table = { 0: [95, 1.45, 7.5, 2.0, 0.9, 0.75], 15: [115, 1.35, 6.5, 1.71, 0.95, 0.63], 30: [135, 1.25, 5.6, 1.43, 1.0, 0.5],
+    45: [155, 1.15, 4.6, 1.14, 1.05, 0.5], 60: [175, 1.05, 3.6, 0.85, 1.1, 0.5], 75: [175, 1.05, 3.6, 0.85, 1.1, 0.5] };
+  for (const [second, expected] of Object.entries(table)) {
+    const actual = [...pairs.map(pair => Rules.ramp(pair, Number(second))), Rules.leanLimit(Number(second))];
+    actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= (i === 2 ? 0.051 : 0.0051), `second ${second}, column ${i}: ${value}`));
+  }
+});

@@ -3,9 +3,9 @@
 // Pairs [early, late] move from the first to the second value during TUNING.rampSeconds.
 const TUNING = {
   strikes: 3,
-  partySeconds: 90,            // the round always ends here
-  partyWarningSeconds: 80,
-  rampSeconds: 70,
+  partySeconds: 75,            // the round always ends here
+  partyWarningSeconds: 65,
+  rampSeconds: 60,
 
   // A press shorter than this, let go = drop. Longer = calm, and letting go drops nothing.
   tapSeconds: 0.22,
@@ -30,7 +30,8 @@ const TUNING = {
 
   leanPerMoment: 0.0032,       // radians for weight 1 placed 1 pixel off centre
   leverHeight: 220,            // the pile bends like a banana, mostly in its lowest part
-  leanLimit: 0.42,             // radians
+  leanLimit: [0.75, 0.50],     // radians; its own, shorter ramp
+  leanLimitRampSeconds: 30,
   leanWarnFrom: 0.62,          // share of the limit from where the pile warns
   spillGraceSeconds: 0.35,     // over the limit for longer than this: it spills
   spillAtOnce: 1.25,           // this many times the limit: it spills at once
@@ -61,8 +62,8 @@ const Rules = (() => {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  const ramp = ([early, late], time) => early + (late - early) * Math.min(1, time / T.rampSeconds);
-  const leanLimit = () => T.leanLimit;
+  const ramp = ([early, late], time, seconds = T.rampSeconds) => early + (late - early) * Math.min(1, time / seconds);
+  const leanLimit = time => ramp(T.leanLimit, time, T.leanLimitRampSeconds);
   const lever = height => T.leverHeight * (1 - Math.exp(-height / T.leverHeight));
   const emit = (game, type, data) => game.events.push(Object.assign({ type }, data));
 
@@ -169,7 +170,7 @@ const Rules = (() => {
     const speed = ramp(T.dishSpeed, game.time);
     game.travelled += speed * dt;
     for (const dish of game.dishes) dish.x -= speed * dt;
-    game.dishes = game.dishes.filter(d => d.x > -260);
+    while (game.dishes.length && game.dishes[0].x <= -260) game.dishes.shift(); // always in order, the oldest first
     const last = game.dishes[game.dishes.length - 1], gap = speed * ramp(T.dishEverySeconds, game.time);
     if (!last || last.x < 260 - gap) {
       const x = last ? last.x + gap : game.time < 1 ? T.firstDishAt : 260;
