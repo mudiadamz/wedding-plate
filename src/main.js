@@ -22,6 +22,7 @@ function handleEvents() {
     }
     else if (event.type === 'caught') { flash = 1.1; say(WORDS.camera.caught, '#ff8c8c', 1.2); }
     else if (event.type === 'cameraGone' && !event.struck) say(WORDS.camera.safe, '#b8f5cf', .8);
+    else if (event.type === 'firstLean') leanHint = { message: event.placeLeft ? WORDS.lean.placeLeft : WORDS.lean.placeRight, until: clock + 2.2 };
     else if (event.type === 'partyWarning') say(WORDS.ending.soon, '#ffc08a', 1.4);
     else if (event.type === 'over') {
       endedAt = clock;
@@ -69,7 +70,7 @@ function toView(event) {
 const onButton = p => p.x > BUTTON.x - 10 && p.x < BUTTON.x + BUTTON.width + 10 && p.y > BUTTON.y - 10 && p.y < BUTTON.y + BUTTON.height + 16;
 function startRound() {
   game = Rules.createGame(Date.now());
-  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; tumbling = []; banner = null; note = null; goldenExplained = false; touch = null;
+  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; tumbling = []; banner = null; note = null; goldenExplained = false; leanHint = null; touch = null;
 }
 
 canvas.addEventListener('pointerdown', event => {

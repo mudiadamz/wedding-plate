@@ -30,7 +30,10 @@ const TUNING = {
 
   leanPerMoment: 0.0032,       // radians for weight 1 placed 1 pixel off centre
   leverHeight: 220,            // the pile bends like a banana, mostly in its lowest part
-  leanLimit: 0.42,             // beyond this it topples
+  leanLimit: 0.42,             // radians
+  leanWarnFrom: 0.62,          // share of the limit from where the pile warns
+  spillGraceSeconds: 0.35,     // over the limit for longer than this: it spills
+  spillAtOnce: 1.25,           // this many times the limit: it spills at once
   spring: 32, damping: 5,
   wobble: [0.012, 0.13],       // radians, for a tall pile
   landingKick: 0.012,
@@ -59,6 +62,7 @@ const Rules = (() => {
     };
   }
   const ramp = ([early, late], time) => early + (late - early) * Math.min(1, time / T.rampSeconds);
+  const leanLimit = () => T.leanLimit;
   const lever = height => T.leverHeight * (1 - Math.exp(-height / T.leverHeight));
   const emit = (game, type, data) => game.events.push(Object.assign({ type }, data));
 
@@ -66,7 +70,7 @@ const Rules = (() => {
     // Three sources, so that how a dish happens to lie never changes the food or the camera.
     const random = makeRandom(seed), cameraRandom = makeRandom(seed + 1), looksRandom = makeRandom(seed + 2);
     return { time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
-      dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, travelled: 0,
+      dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, strain: 0, tipping: 0, leanWarned: false, travelled: 0,
       camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false, visits: 0, jitter: null },
       press: null, lost: 0, centred: 0, golden: 0, warned: false, nextId: 1, phaseShift: random() * 6,
       random, cameraRandom, looksRandom, events: [] };
@@ -179,7 +183,14 @@ const Rules = (() => {
     const rest = game.moment * T.leanPerMoment * (.5 + tall) + wobble;
     game.leanSpeed += ((rest - game.lean) * T.spring - game.leanSpeed * T.damping) * dt;
     game.lean += game.leanSpeed * dt;
-    if (game.pile.length && Math.abs(game.lean) > T.leanLimit) return finish(game, 'toppled');
+    // strain: the lean as a share of the limit. tipping: seconds over the limit.
+    game.strain = game.pile.length ? Math.abs(game.lean) / leanLimit(game.time) : 0;
+    game.tipping = game.strain > 1 ? game.tipping + dt : 0;
+    if (game.strain > T.spillAtOnce || game.tipping > T.spillGraceSeconds) return finish(game, 'toppled');
+    if (!game.leanWarned && game.strain > T.leanWarnFrom) {
+      game.leanWarned = true;
+      emit(game, 'firstLean', { placeLeft: game.moment > 0 });
+    }
 
     stepCamera(game, dt);
     if (game.over) return;
@@ -193,6 +204,6 @@ const Rules = (() => {
     return { seconds, share: seconds && seconds / (camera.until - camera.from) };
   }
 
-  return { createGame, step, warningLeft, press, release, lever, makeRandom, ramp };
+  return { createGame, step, warningLeft, leanLimit, press, release, lever, makeRandom, ramp };
 })();
 if (typeof module !== 'undefined') module.exports = { Rules, TUNING };

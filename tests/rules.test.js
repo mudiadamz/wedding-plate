@@ -168,3 +168,34 @@ test('the six dishes have the numbers of the design', () => {
   assert.deepEqual(rows, [['kerupuk', 40, 10, 0.7, 10], ['nasi', 38, 21, 1.6, 12], ['sate', 46, 9, 1.1, 15],
     ['bakso', 33, 20, 1.5, 18], ['rendang', 36, 18, 2.1, 22], ['zuppa', 29, 30, 2.6, 30]]);
 });
+
+// Holds the pile at a share of the limit, as if somebody pushed it.
+function pushTo(game, share, seconds) {
+  for (const end = game.time + seconds; game.time < end && !game.over;) {
+    game.lean = share * Rules.leanLimit(game.time); game.leanSpeed = 0;
+    Rules.step(game, STEP);
+  }
+}
+
+test('a pile just over the limit spills only after the grace, far over it at once', () => {
+  const [short, long, far] = [0, 0, 0].map(() => { const game = Rules.createGame(1); drop(game, 'nasi'); return game; });
+  pushTo(short, 1.12, TUNING.spillGraceSeconds - 0.05);
+  assert.equal(short.over, false);
+  assert.ok(short.tipping > 0.2);
+  short.lean = 0; Rules.step(short, STEP);
+  assert.equal(short.tipping, 0);
+  pushTo(long, 1.12, TUNING.spillGraceSeconds + 0.05);
+  assert.equal(long.endReason, 'toppled');
+  pushTo(far, TUNING.spillAtOnce + 0.05, STEP);
+  assert.equal(far.endReason, 'toppled');
+});
+
+test('the first lean of a round says which side to use, once', () => {
+  for (const side of [-1, 1]) {
+    const game = Rules.createGame(1);
+    drop(game, 'nasi', 25 * side);
+    game.events.length = 0;
+    pushTo(game, 0.7 * side, 0.1); pushTo(game, 0, 0.1); pushTo(game, 0.7 * side, 0.1);
+    assert.deepEqual(game.events.filter(event => event.type === 'firstLean'), [{ type: 'firstLean', placeLeft: side > 0 }]);
+  }
+});

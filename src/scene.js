@@ -50,12 +50,21 @@ function settledPile(pile) {
 }
 
 const pileX = height => 180 + game.lean * Rules.lever(height);
+// The spill is seen coming: from the warning on the dishes jiggle, over the limit the whole pile shakes and the rim flashes.
+const leaning = () => !game.over && game.strain > TUNING.leanWarnFrom;
+const tipping = () => !game.over && game.tipping > 0;
+const pileShake = () => tipping() ? Math.sin(clock * 55) * 4 : 0;
+const dishJiggle = i => leaning() ? Math.sin(clock * 38 + i * 2.1) * 1.4 : 0;
+
 function drawPile() {
   const base = PLATE_Y + climb;
   if (base < viewBottom() + 30) {
     stamp('plate', [-72, -10, 144, 44], () => {
       roundRect(-16, 6, 32, 26, 10, '#e0a070'); oval(0, 4, 70, 12, '#cfd6e6'); oval(0, 1, 70, 11, '#ffffff'); oval(0, 0, 50, 6, '#e4e9f4');
     }, 180, base);
+    if (tipping() && Math.sin(clock * 30) > 0) {
+      stamp('red rim', [-80, -18, 160, 42], () => { ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 2, 72, 13, 0, 0, 7); ctx.stroke(); }, 180, base);
+    }
   }
   if (mode === 'play' && game.endReason === 'toppled') return; // the dishes are flying now
   const settled = settledPile(game.pile);
@@ -63,7 +72,7 @@ function drawPile() {
     const y = base - item.bottom;
     if (y > viewBottom() + 40) continue;
     const fresh = Math.max(0, 1 - (game.time - item.landedAt) / .15), x = settled[i] + (item.x - settled[i]) * fresh;
-    stampDish(item.kind, pileX(item.bottom) + x, y + fresh * 4, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
+    stampDish(item.kind, pileX(item.bottom) + x + pileShake() + dishJiggle(i), y + fresh * 4, item.tilt + game.lean * Math.exp(-item.bottom / TUNING.leverHeight));
   }
 }
 
@@ -156,6 +165,16 @@ function paintFace(mood) {
 }
 const stampFace = (mood, x, y) => stamp(`face ${mood}`, [-48, -48, 96, 96], () => paintFace(mood), x, y);
 
+function drawSweat(x, y) {
+  for (const [side, start] of [[-1, 0], [1, .5]]) {
+    const t = (clock * 1.6 + start) % 1;
+    stamp('sweat', [-8, -12, 16, 22], () => {
+      ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(7, 1, 0, 6); ctx.quadraticCurveTo(-7, 1, 0, -9);
+      ctx.fillStyle = '#6fc8ff'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }, x + side * 28, y - 14 + t * 30);
+  }
+}
+
 function drawHud() {
   text(game.score, 16, 32, 34, '#fff', 'left');
   text(fillWords(WORDS.playing.dishes, { n: game.pile.length }), 16, 62, 15, '#fff', 'left');
@@ -168,11 +187,15 @@ function drawHud() {
   }
   const watched = game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
+  if (leaning()) drawSweat(58, 680);
   const urgent = watched && !calm && !game.camera.struck;
   const hint = calm ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
   if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
-  if (!game.over && Math.abs(game.lean) > TUNING.leanLimit * .62) text('Awas miring!', 180, 150, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
-  else if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
+  if (leaning()) {
+    text(WORDS.lean.warning, 180, 190, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
+  }
+  if (leanHint && clock < leanHint.until && !game.over) text(leanHint.message, 180, 218, 18, '#fff');
+  if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
   if (note && clock < note.until) text(note.message, 180, 112, 22, note.color);
 }
 
