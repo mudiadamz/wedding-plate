@@ -96,3 +96,52 @@ test('the party ends on time for somebody who only smiles', () => {
   assert.ok(Math.abs(game.time - TUNING.partySeconds) < 0.1);
   assert.ok(types(game).includes('partyWarning'));
 });
+
+test('the first camera visit has no golden dish, the later ones have exactly one', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const game = Rules.createGame(seed), golden = [];
+    Rules.press(game); // smiles all the time, so nobody is filmed
+    while (!game.over) {
+      Rules.step(game, STEP);
+      for (const event of game.events.splice(0)) if (event.type === 'warning') golden.push(event.golden);
+    }
+    assert.ok(golden.length > 5);
+    assert.deepEqual(golden, golden.map((_, i) => i > 0));
+  }
+});
+
+test('the golden dish reaches the middle just before the beam', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const game = Rules.createGame(seed);
+    Rules.press(game);
+    let before = 'away', visits = 0;
+    while (!game.over) {
+      Rules.step(game, STEP);
+      if (game.camera.phase === 'beam' && before === 'warning' && ++visits > 1) {
+        const dish = game.dishes.find(d => d.golden && d.x < 60), speed = Rules.ramp(TUNING.dishSpeed, game.time);
+        const early = -dish.x / speed; // seconds since it was in the middle
+        assert.ok(early > 0.1 && early < TUNING.goldenLead + TUNING.goldenWindowSeconds + 0.04, `seed ${seed}: ${early}`);
+      }
+      before = game.camera.phase;
+    }
+  }
+});
+
+test('the camera never waits long for its golden dish', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const game = Rules.createGame(seed);
+    Rules.press(game);
+    while (!game.over) {
+      Rules.step(game, STEP);
+      if (game.camera.phase === 'away') assert.ok(game.time - game.camera.until < 1.6);
+    }
+  }
+});
+
+test('a golden dish is worth three times the points, and is counted when it lands', () => {
+  const [golden, centred, lost] = [20, 0, 60].map(offset => { const game = Rules.createGame(1); drop(game, 'rendang', offset, { golden: true }); return game; });
+  assert.equal(golden.score, 66);
+  assert.equal(golden.golden, 1);
+  assert.equal(centred.score, 99);
+  assert.equal(lost.golden, 0);
+});

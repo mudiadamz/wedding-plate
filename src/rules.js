@@ -40,6 +40,10 @@ const TUNING = {
   cameraWarningSeconds: [2.0, 0.85],
   beamSeconds: [1.3, 1.7],
   beamGraceSeconds: 0.15,
+
+  // From the second visit on, the dish that turns golden reaches the middle this long before the beam.
+  goldenLead: 0.15, goldenFactor: 3,
+  goldenWindowSeconds: 0.05,   // how far past its line a dish may be and still turn golden
 };
 
 const Rules = (() => {
@@ -59,11 +63,13 @@ const Rules = (() => {
   const emit = (game, type, data) => game.events.push(Object.assign({ type }, data));
 
   function createGame(seed) {
-    const random = makeRandom(seed);
+    // Three sources, so that how a dish happens to lie never changes the food or the camera.
+    const random = makeRandom(seed), cameraRandom = makeRandom(seed + 1), looksRandom = makeRandom(seed + 2);
     return { time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
       dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, travelled: 0,
-      camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false },
-      press: null, lost: 0, centred: 0, warned: false, nextId: 1, phaseShift: random() * 6, random, events: [] };
+      camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false, visits: 0, jitter: null },
+      press: null, lost: 0, centred: 0, golden: 0, warned: false, nextId: 1, phaseShift: random() * 6,
+      random, cameraRandom, looksRandom, events: [] };
   }
 
   function finish(game, reason) { game.over = true; game.endReason = reason; game.press = null; emit(game, 'over', { reason }); }
@@ -92,7 +98,7 @@ const Rules = (() => {
     if (game.camera.phase === 'beam') { if (!game.camera.struck) strike(game); return; }
     if (!held.dish || !game.dishes.includes(held.dish)) { emit(game, 'empty'); return; }
     game.dishes.splice(game.dishes.indexOf(held.dish), 1);
-    game.falling.push({ kind: held.dish.kind, x: held.x, landsAt: game.time + T.fallSeconds });
+    game.falling.push({ kind: held.dish.kind, golden: !!held.dish.golden, x: held.x, landsAt: game.time + T.fallSeconds });
     emit(game, 'drop', { kind: held.dish.kind });
   }
 
@@ -104,12 +110,30 @@ const Rules = (() => {
       return;
     }
     const centred = Math.abs(offset) <= T.centredPixels;
-    const points = Math.round((dish.points + Math.floor(game.height / T.heightPerPoint)) * (centred ? T.centredFactor : 1));
-    game.pile.push({ kind: falling.kind, x: offset, bottom: game.height, tilt: (game.random() - .5) * .24, landedAt: game.time });
+    const points = Math.round((dish.points + Math.floor(game.height / T.heightPerPoint))
+      * (centred ? T.centredFactor : 1) * (falling.golden ? T.goldenFactor : 1));
+    game.pile.push({ kind: falling.kind, x: offset, bottom: game.height, tilt: (game.looksRandom() - .5) * .24, landedAt: game.time });
     game.height += dish.height; game.moment += dish.weight * offset; game.score += points;
     if (centred) game.centred++;
+    if (falling.golden) game.golden++;
     game.leanSpeed += dish.weight * offset * T.landingKick;
-    emit(game, 'landed', { points, centred, x: falling.x });
+    emit(game, 'landed', { points, centred, golden: falling.golden, x: falling.x });
+  }
+
+  // The camera is due. The first visit just comes: it teaches the hold. Later ones wait (null) for a dish to cross
+  // the line from where it reaches the middle just before the beam; that dish turns golden.
+  function warningSeconds(game) {
+    const camera = game.camera;
+    if (camera.jitter === null) camera.jitter = .9 + game.cameraRandom() * .2;
+    const warning = ramp(T.cameraWarningSeconds, game.time) * camera.jitter;
+    if (camera.visits > 0) {
+      const speed = ramp(T.dishSpeed, game.time), line = speed * (warning - T.goldenLead);
+      const dish = game.dishes.find(d => d.x <= line && d.x > line - speed * T.goldenWindowSeconds);
+      if (!dish) return null;
+      dish.golden = true;
+    }
+    camera.visits++; camera.jitter = null;
+    return warning;
   }
 
   function stepCamera(game, dt) {
@@ -120,15 +144,17 @@ const Rules = (() => {
     }
     if (game.over || game.time < camera.until) return;
     if (camera.phase === 'away') {
-      camera.phase = 'warning'; camera.side = game.random() < .5 ? -1 : 1;
-      camera.from = game.time; camera.until = game.time + ramp(T.cameraWarningSeconds, game.time) * (.9 + game.random() * .2);
-      emit(game, 'warning');
+      const warning = warningSeconds(game);
+      if (warning === null) return;
+      camera.phase = 'warning'; camera.side = game.cameraRandom() < .5 ? -1 : 1;
+      camera.from = game.time; camera.until = game.time + warning;
+      emit(game, 'warning', { golden: game.dishes.some(d => d.golden) });
     } else if (camera.phase === 'warning') {
       camera.phase = 'beam'; camera.exposed = 0; camera.struck = false;
       camera.until = game.time + ramp(T.beamSeconds, game.time);
       emit(game, 'beam');
     } else {
-      camera.phase = 'away'; camera.until = game.time + ramp(T.cameraGapSeconds, game.time) * (.8 + game.random() * .4);
+      camera.phase = 'away'; camera.until = game.time + ramp(T.cameraGapSeconds, game.time) * (.8 + game.cameraRandom() * .4);
       emit(game, 'cameraGone', { struck: camera.struck });
     }
   }

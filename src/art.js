@@ -25,7 +25,7 @@ let mode = 'start';          // start | play | end
 let game = Rules.createGame(1);
 let clock = 0, lastFrame = 0, unspent = 0, endedAt = 0, still = '';
 let climb = 0, cameramanIn = 0, flash = 0;
-let floats = [], ripples = [], tumbling = [], banner = null, touch = null, pressedButton = false;
+let floats = [], ripples = [], tumbling = [], banner = null, note = null, goldenExplained = false, touch = null, pressedButton = false;
 
 function resize() {
   const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);

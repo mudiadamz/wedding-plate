@@ -2,25 +2,30 @@
 // The loop, the touch and the screens.
 // ----- effects -----
 function say(message, color = '#fff', seconds = 1.1) { banner = { message, color, until: clock + seconds }; }
+function sayGolden(message) { note = { message, color: '#ffe14d', until: clock + 1.6 }; } // above the banner: both can be up at once
 function rise(message, x, y, size, color) { floats.push({ message, x, y, size, color, at: clock }); }
 function handleEvents() {
   const top = PLATE_Y + climb - game.height;
   for (const event of game.events.splice(0)) {
     if (event.type === 'landed') {
       rise(`+${event.points}`, 180 + event.x + 62, top - 10, event.centred ? 26 : 21, event.centred ? '#ffe14d' : '#fff');
-      if (event.centred) rise('Pas!', 180 + event.x - 62, top - 10, 24, '#ffe14d');
+      if (event.golden) sayGolden(WORDS.golden.landed);
+      if (event.centred) rise(WORDS.playing.centred, 180 + event.x - 62, top - 10, 24, '#ffe14d');
     } else if (event.type === 'lost') {
       tumbling.push({ kind: event.kind, x: 180 + event.x, y: top, vx: event.side * 130, vy: -120, spin: event.side * 4, at: clock });
-      rise('Yah, jatuh!', 180, top - 30, 22, '#ffb3b3');
-    } else if (event.type === 'empty') rise('Kosong!', 180, top - 60, 20, '#fff');
-    else if (event.type === 'warning') say('Kamera datang!', '#ffe14d', .9);
-    else if (event.type === 'caught') { flash = 1.1; say('Ketahuan!', '#ff8c8c', 1.2); }
-    else if (event.type === 'cameraGone' && !event.struck) say('Aman!', '#b8f5cf', .8);
-    else if (event.type === 'partyWarning') say('Pestanya mau bubar!', '#ffc08a', 1.4);
+      rise(WORDS.playing.lost, 180, top - 30, 22, '#ffb3b3');
+    } else if (event.type === 'empty') rise(WORDS.playing.empty, 180, top - 60, 20, '#fff');
+    else if (event.type === 'warning') {
+      say(WORDS.camera.coming, '#ffe14d', .9);
+      if (event.golden && !goldenExplained) { goldenExplained = true; sayGolden(WORDS.golden.first); }
+    }
+    else if (event.type === 'caught') { flash = 1.1; say(WORDS.camera.caught, '#ff8c8c', 1.2); }
+    else if (event.type === 'cameraGone' && !event.struck) say(WORDS.camera.safe, '#b8f5cf', .8);
+    else if (event.type === 'partyWarning') say(WORDS.ending.soon, '#ffc08a', 1.4);
     else if (event.type === 'over') {
       endedAt = clock;
       if (event.reason !== 'toppled') continue;
-      say('BRUKK!', '#ff8c8c', 2);
+      say(WORDS.ending.spilled, '#ff8c8c', 2);
       const side = Math.sign(game.lean);
       for (const item of game.pile.slice(-22)) {
         tumbling.push({ kind: item.kind, x: pileX(item.bottom) + item.x, y: PLATE_Y + climb - item.bottom, at: clock,
@@ -63,7 +68,7 @@ function toView(event) {
 const onButton = p => p.x > BUTTON.x - 10 && p.x < BUTTON.x + BUTTON.width + 10 && p.y > BUTTON.y - 10 && p.y < BUTTON.y + BUTTON.height + 16;
 function startRound() {
   game = Rules.createGame(Date.now());
-  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; tumbling = []; banner = null; touch = null;
+  mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; tumbling = []; banner = null; note = null; goldenExplained = false; touch = null;
 }
 
 canvas.addEventListener('pointerdown', event => {

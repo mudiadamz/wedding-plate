@@ -55,6 +55,25 @@ function drawPile() {
   }
 }
 
+// The last portion: the dish itself stays the same, its tray, the sparkle and the word tell.
+function drawGoldenTray(x, y, aimed) {
+  stamp(`golden tray ${aimed}`, [-62, -52, 124, 74], () => {
+    oval(0, -16, 60, 34, 'rgba(255,225,77,.28)'); oval(0, -14, 46, 26, 'rgba(255,240,150,.4)');
+    oval(0, 5, 58, 10, INK); oval(0, 4, 56, 8, '#c98a12'); oval(0, 1, 55, 7, aimed ? '#fff3b0' : '#ffd23f'); oval(0, 0, 44, 4, '#ffeb99');
+    circle(-54, 2, 5, '#ffd23f'); circle(54, 2, 5, '#ffd23f');
+  }, x, y);
+}
+function drawGoldenShine(x, y) {
+  [[-46, -30], [44, -38], [50, -6], [-52, -6]].forEach(([dx, dy], i) => {
+    const size = Math.round(Math.abs(Math.sin(clock * 5 + i * 1.6)) * 4) / 4;
+    if (size) stamp(`sparkle ${size}`, [-12, -12, 24, 24], () => {
+      ctx.scale(size, size); shape('#fffbe0', [[0, -11], [2.5, -2.5], [11, 0], [2.5, 2.5], [0, 11], [-2.5, 2.5], [-11, 0], [-2.5, -2.5]]);
+    }, x + dx, y + dy);
+  });
+  const left = Math.max(viewLeft(), 0) + 62, right = Math.min(viewLeft() + viewWide(), 360) - 62;
+  text(WORDS.golden.label, Math.max(left, Math.min(right, x)), y - 56, 21, '#ffe14d');
+}
+
 function drawDishes() {
   const top = PLATE_Y + climb - game.height, hoverY = top - HOVER;
   const aimed = game.press && game.press.dish && game.time - game.press.at < TUNING.tapSeconds ? game.press.dish : null;
@@ -63,9 +82,12 @@ function drawDishes() {
   }
   for (const dish of game.dishes) {
     const x = 180 + dish.x;
-    if (x < -60 || x > 420) continue;
-    stamp(`tray ${dish === aimed}`, [-56, -8, 112, 20], () => { oval(0, 3, 54, 7, dish === aimed ? '#ffd23f' : '#9fb0c8'); oval(0, 1, 50, 5, '#eef3fa'); }, x, hoverY);
+    ctx.globalAlpha = Math.max(0, Math.min(1, (262 - Math.abs(dish.x)) / 24)); // only seen where the screen is wider than the view
+    if (dish.golden) drawGoldenTray(x, hoverY, dish === aimed);
+    else stamp(`tray ${dish === aimed}`, [-56, -8, 112, 20], () => { oval(0, 3, 54, 7, dish === aimed ? '#ffd23f' : '#9fb0c8'); oval(0, 1, 50, 5, '#eef3fa'); }, x, hoverY);
     stampDish(dish.kind, x, hoverY);
+    ctx.globalAlpha = 1;
+    if (dish.golden) drawGoldenShine(x, hoverY);
   }
   for (const falling of game.falling) {
     const t = 1 - Math.max(0, falling.landsAt - game.time) / TUNING.fallSeconds;
@@ -110,7 +132,7 @@ const stampFace = (mood, x, y) => stamp(`face ${mood}`, [-48, -48, 96, 96], () =
 
 function drawHud() {
   text(game.score, 16, 32, 34, '#fff', 'left');
-  text(`${game.pile.length} lauk`, 16, 62, 15, '#fff', 'left');
+  text(fillWords(WORDS.playing.dishes, { n: game.pile.length }), 16, 62, 15, '#fff', 'left');
   for (let i = 0; i < TUNING.strikes; i++) {
     const full = i < game.strikesLeft;
     stamp(`heart ${full}`, [-18, -18, 36, 34], () => {
@@ -121,10 +143,11 @@ function drawHud() {
   const watched = game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
   const urgent = watched && !calm && !game.camera.struck;
-  const hint = calm ? 'Senyum...' : urgent ? 'TAHAN!' : game.time < 7 ? 'Ketuk: ambil' : '';
+  const hint = calm ? WORDS.playing.smile : urgent ? WORDS.playing.hold : game.time < 7 ? WORDS.playing.tap : '';
   if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
   if (!game.over && Math.abs(game.lean) > TUNING.leanLimit * .62) text('Awas miring!', 180, 150, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
   else if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
+  if (note && clock < note.until) text(note.message, 180, 112, 22, note.color);
 }
 
 function drawEffects() {
