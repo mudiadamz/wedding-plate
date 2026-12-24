@@ -19,7 +19,7 @@ function tell(endReason, pile, values) { // the picture's words and the message 
 }
 
 test('the picture explains a title in the words of its message', () => {
-  for (const [values, words] of [[{ lost: 12 }, '43 lauk, yang jatuh aja 12'], [{ golden: 7 }, '43 lauk, porsi terakhirnya aja 7']]) {
+  for (const [values, words] of [[{ lost: 12 }, '43 lauk, 12 lagi buat kucing'], [{ golden: 7 }, '43 lauk, porsi terakhirnya aja 7']]) {
     const { card, message, special } = tell('toppled', mixed(43), values);
     assert.equal(card.fact, words);
     assert.ok(message.startsWith(`43 lauk di satu piring${special}. Terus tumpah`), message);

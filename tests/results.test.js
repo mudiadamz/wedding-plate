@@ -69,7 +69,7 @@ test('the message names what stands out on the plate', () => {
 test('the message explains a title that the plate alone does not', () => {
   const noRice = [...mixed(18), ...only('zuppa', 5)].filter(dish => dish.kind !== 'nasi');
   assert.equal(firstLine({ pile: noRice }), '20 lauk di satu piring, tapi nggak ada nasinya 😎'); // and not the zuppa: the title is Diet, Katanya
-  assert.equal(firstLine({ lost: 5, endReason: 'toppled' }), '12 lauk di satu piring, yang jatuh aja 5. Terus tumpah 😭');
+  assert.equal(firstLine({ lost: 5, endReason: 'toppled' }), '12 lauk di satu piring, 5 lagi buat kucing. Terus tumpah 😭');
   assert.equal(firstLine({ golden: 7, pile: mixed(43) }), '43 lauk di satu piring, porsi terakhirnya aja 7 😎');
   assert.equal(firstLine({ golden: 7, score: 2700 }), '12 lauk di satu piring, padahal dateng sendirian 😎'); // another title: nothing to explain
 });
