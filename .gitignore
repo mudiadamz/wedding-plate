@@ -5,3 +5,6 @@ node_modules/
 # the link to the project of the live page
 .vercel
 .env*
+
+# compiled Python
+__pycache__/
