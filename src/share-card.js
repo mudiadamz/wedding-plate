@@ -7,7 +7,7 @@ const ShareCard = (() => {
   const TITLE = { size: 136, outline: 30, one: [263], two: [200, 326] }; // the middle of each line
   const FONT_NAME = 'Lilita One'; // from styles.css
   const FONT = `"${FONT_NAME}", "Arial Black", sans-serif`;
-  const COLORS = { dark: '#2b1a38', ray: 'rgba(255,255,255,.28)', white: '#ffffff', lemon: '#fff07a', yellow: '#ffd23f' };
+  const COLORS = { dark: '#2b1a38', ray: 'rgba(255,255,255,.28)', white: '#ffffff', lemon: '#fff07a', yellow: '#ffd23f', maker: '#cbb8dc' };
 
   // Finds the letter size, and with maxLines 2 the way to break the text that allows the largest letters.
   function fitText(ctx, text, { width, maxSize, maxLines = 1 }) {
@@ -51,7 +51,7 @@ const ShareCard = (() => {
     }
   }
   // What matters stays between y 135 and 1215: a chat may cut off the top and the bottom.
-  function drawCard(ctx, { header, title, fact, score, address, color, drawArt }) {
+  function drawCard(ctx, { header, title, fact, score, address, maker, color, drawArt }) {
     drawBackground(ctx, color);
     ctx.save();
     ctx.beginPath(); ctx.rect(FRAME.x, FRAME.y, FRAME.width, FRAME.height); ctx.clip();
@@ -65,6 +65,7 @@ const ShareCard = (() => {
     drawText(ctx, fact, 985, 88, COLORS.white);
     drawText(ctx, score, 1085, 66, COLORS.yellow);
     drawText(ctx, address, 1175, 54, COLORS.white);
+    if (maker) drawText(ctx, maker, 1268, 40, COLORS.maker); // may be cut off by a chat: nothing else depends on it
   }
 
   async function makePicture(options) {

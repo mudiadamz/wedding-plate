@@ -102,7 +102,7 @@ const PiringCard = (() => {
       // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
       fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
       score: n >= 2 ? `${score}. ${words.dare}` : words.dare,
-      address: link.replace(/^https?:\/\//, ''), color: COLORS[round.endReason], drawArt: art(round),
+      address: link.replace(/^https?:\/\//, ''), maker: 'Dibuat oleh Adam Mudianto', color: COLORS[round.endReason], drawArt: art(round),
     };
   }
 

@@ -149,7 +149,7 @@ Counts: after a spill "Tadinya {n} lauk", else "{n} lauk di piring"; "Porsi tera
 
 ## The picture and the message (first version: no challenge link)
 Picture 1080x1350: "Piring Kondangan", the title very big, the player's own pile as a frame of the wedding video,
-"{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address.
+"{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address, and small under it "Dibuat oleh Adam Mudianto".
 
 Message: the plate and how the round ended, then the score, the link alone on the last line. Sent in the player's name to
 groups with parents in them, so it never says "gue".
