@@ -19,6 +19,47 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
+<script>
+// A script of the game did not arrive: load the page once more, and if that does not help, say so on the start screen.
+// Inline and before every other file, because any of them can be the missing one.
+{
+  const KEY = 'piring-kondangan.reloaded', RELOAD_SECONDS = 3;
+  let lost = false, reloading = false;
+  // Notes down that the page reloads itself. False when it did so just before, or when the note cannot be kept: then it must not.
+  const mayReload = () => {
+    try {
+      if (sessionStorage.getItem(KEY)) return false;
+      sessionStorage.setItem(KEY, '1');
+      return sessionStorage.getItem(KEY) === '1';
+    } catch { return false; }
+  };
+  const tell = () => {
+    const start = document.getElementById('start');
+    for (const id of ['result', 'picture']) document.getElementById(id).hidden = true; // a kept result may be up
+    start.hidden = false;
+    start.querySelector('.how').hidden = true; // its pictures may be empty
+    start.querySelector('.how + p').textContent = 'Sinyalnya putus, belum kebuka semua.';
+    document.getElementById('play').textContent = 'Coba lagi';
+  };
+  window.addEventListener('error', event => {
+    // The game plays and sends without these three, and an ad blocker may stop count.js for ever.
+    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card)\.js)[^/]*$/.test(event.target.src)) return;
+    lost = true; reloading = mayReload();
+    if (!reloading) return;
+    location.reload();
+    setTimeout(tell, RELOAD_SECONDS * 1000); // seen only when the new page is slow to come; Chrome sends no DOMContentLoaded meanwhile
+  }, true); // a file that fails to load tells only listeners that capture
+  document.addEventListener('DOMContentLoaded', () => { // every script has run or failed
+    if (lost) { if (!reloading) tell(); return; }
+    try { sessionStorage.removeItem(KEY); } catch { /* then there is no note */ }
+  });
+  // With a script lost every button loads the page again, and nothing of the game hears the tap.
+  window.addEventListener('click', event => {
+    if (!lost || !event.target.closest('button')) return;
+    event.stopImmediatePropagation(); location.reload();
+  }, true);
+}
+</script>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>

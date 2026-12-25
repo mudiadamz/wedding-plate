@@ -8,6 +8,12 @@ and automated touches has played it. The drawings are the final ones.
 ## Decided, and why
 
 - **Plain scripts, not modules.** Browsers refuse modules opened from disk, and the game has to open both ways.
+- **A script that does not arrive makes the page load once more by itself**, and if that does not help, the start screen says so, with
+  "Coba lagi". Before, "Main" could be dead without a word. The code is inline in `index.html`, before every other file, as `main.js`
+  can be the missing one. A note in `sessionStorage` keeps it to one reload in a row; a good load clears it, and without storage the
+  message comes at once. A file in `src/` counts as needed, except `count.js`, `card-art.js` and `share-card.js`: the game plays
+  without them, and an ad blocker may stop `count.js` for ever. A lost `styles.css` changes nothing either. When the reload itself is
+  slow, the message comes after 3 s: Chrome stops the old page before `DOMContentLoaded`, so this cannot wait for that event.
 - **Rules apart from drawing.** `src/rules.js` has no DOM. The tests, the scripted players and the page run the same file.
 - **Three random sources from one seed**: dishes, camera, and how a dish happens to lie. A detail of the drawing can then
   never change the food. The design lists this for later; it cost three lines now.

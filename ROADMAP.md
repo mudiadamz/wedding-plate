@@ -113,3 +113,8 @@ Two weeks in which nothing moves: stop, and say why.
   Scripted players on an emulated phone who obeyed the hint got the plate back under the warning in 16 of 20 rounds with 1 spill,
   and in a second set, after a fault in the scripted player was mended, in 17 of 20 with none (see NOTES.md). Those who tapped at
   the arrow instead got it back in 1 of 20 and 0 of 20, and spilled in 9 and 10. Not tried by people yet.
+- Fri 25 Dec, a file that does not arrive: when one script failed to download, "Main" could be dead, the result could stay away or
+  "Kirim ke grup" could do nothing, all without a word. Now the page loads once more by itself, and if the file is still missing it says
+  so, with a button to try again. Without the counter, the result picture or the styles the game goes on as before. Checked by losing
+  each file in turn on an emulated phone, not by people yet. Not checked: a file that hangs for long without failing, and the
+  browsers inside Threads and WhatsApp.
