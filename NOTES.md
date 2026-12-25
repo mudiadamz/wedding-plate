@@ -31,6 +31,10 @@ and automated touches has played it. The drawings are the final ones.
   the height the rules give. The rules did not change.
 - **The party fades and sinks as the pile climbs**, into the sky with balloons and stars. All of it is kept as
   one opaque picture of the screen: with a see-through wall in every frame, up to 1 in 3 frames came late on a slow phone.
+- **The bridal couple sits on both sides of the plate** (`pelaminan()` in `src/drawings.js`), so the pile never hides them, and their
+  outlines are softer than those of the food. They are part of the wall's picture and do not move, so a frame costs nothing more.
+  Not on the start screen, where the words and "Main" would lie over their faces. In the result picture only when the party is over:
+  after a spill or the third time on camera there is no free place.
 - **In the beam the wall gets darker and the light falls behind the pile.** Over the light wall a yellow beam could hardly
   be seen, and in front it took the color out of the dishes.
 - **The ring fills in 24 steps**, each a picture, and turns red for the last 0.3 s. "Ambil dulu!" ends earlier, at 0.6 s.

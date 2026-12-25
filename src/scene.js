@@ -40,7 +40,8 @@ function drawParty() {
   if (!shown) return;
   const extra = Math.ceil(PARTY.goneAt * PARTY.sink), box = [viewLeft(), viewTop() - extra, viewWide(), viewBottom() - viewTop() + extra];
   ctx.globalAlpha = shown;
-  stamp('party', box, () => ART.wall(ctx, ...box), 0, climb * PARTY.sink);
+  const hasCouple = mode !== 'start'; // there the words and the button would lie over their faces
+  stamp(`party ${hasCouple}`, box, () => { ART.wall(ctx, ...box); if (hasCouple) ART.pelaminan(ctx); }, 0, climb * PARTY.sink);
   ctx.globalAlpha = 1;
 }
 
@@ -49,7 +50,7 @@ function drawParty() {
 const backdrop = document.createElement('canvas'), backdropContext = backdrop.getContext('2d', { alpha: false });
 let backdropKey = '';
 function drawBackdrop() {
-  const key = `${Math.round(climb)} ${canvas.width} ${canvas.height}`;
+  const key = `${mode === 'start'} ${Math.round(climb)} ${canvas.width} ${canvas.height}`;
   if (key !== backdropKey) {
     backdropKey = key;
     if (backdrop.width !== canvas.width || backdrop.height !== canvas.height) { backdrop.width = canvas.width; backdrop.height = canvas.height; }

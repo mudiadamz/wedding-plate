@@ -12,7 +12,7 @@ const PiringCard = (() => {
   }
   const dish = (c, kind, x, y, scale, turn) => put(c, x, y, scale, turn, d => { d.scale(1, FLATTEN[kind] || 1); ART.dishes[kind](d); });
 
-  function room(c, w, h) { // the wedding behind: warm light, curtains, jasmine, the buffet table
+  function room(c, w, h, hasCouple) { // the wedding behind: warm light, curtains, jasmine, the bridal couple, the buffet table
     const light = c.createRadialGradient(w / 2, h * .55, 40, w / 2, h * .55, w * .62);
     light.addColorStop(0, '#FFF7DA'); light.addColorStop(.6, '#FBDFA6'); light.addColorStop(1, '#EE9F62');
     c.fillStyle = light; c.fillRect(0, 0, w, h);
@@ -26,6 +26,7 @@ const PiringCard = (() => {
       const t = i / 26, x = 60 + (w - 120) * t, y = 26 + Math.abs(Math.sin(t * Math.PI * 2)) * 34;
       c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = ART.INK; c.stroke();
     }
+    if (hasCouple) { put(c, 168, 340, 1.45, 0, ART.bride); put(c, 290, 340, 1.45, 0, ART.groom); }
     c.fillStyle = '#A31C3E'; c.fillRect(0, PLATE_Y + 38, w, h);
     c.fillStyle = '#FFF7EA'; c.fillRect(0, PLATE_Y + 38, w, 22);
     c.strokeStyle = ART.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(0, PLATE_Y + 38); c.lineTo(w, PLATE_Y + 38); c.stroke();
@@ -49,8 +50,8 @@ const PiringCard = (() => {
     return (c, slot) => {
       const w = slot.width, h = slot.height, pile = round.pile, lean = round.lean;
       c.save(); c.translate(slot.x, slot.y);
-      room(c, w, h);
       const spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
+      room(c, w, h, !spilled && !caught); // else the cameraman or the spill needs their place
       // after a spill the lower half stays, leaning hard, and the rest is in the air above it
       const stays = !spilled ? pile.length : pile.length < 2 ? 0 : Math.ceil(pile.length * .45); // a single dish does not stay
       const tall = (stays < pile.length ? pile[stays].bottom : round.height) + 40, space = spilled ? SPILL_ROOM : PILE_ROOM;

@@ -200,6 +200,65 @@ const ART = (() => {
   }
   const GARLAND_Y = 92; // free of the score above it
 
+  // ----- the bridal couple on their pelaminan, behind the buffet: softer lines than the food, which must stand out -----
+  // bride and groom are drawn around the middle of their face and sit; their clothes go on down to y = 200.
+  const SOFT_INK = '#6B3340', GOLD = '#F2BE45', JASMINE = '#FFFDF2';
+  function flower(c, x, y, r, color) {
+    for (let i = 0; i < 5; i++) dot(c, x + r * Math.cos(i * 1.2566 - .3), y + r * Math.sin(i * 1.2566 - .3), r * .8, color, SOFT_INK, 1.1);
+    dot(c, x, y, r * .6, GOLD);
+  }
+  function jasmine(c, points) { for (const [x, y] of points) dot(c, x, y, 3.3, JASMINE, SOFT_INK, 1); }
+  function happyFace(c, blush) {
+    for (const x of [-9, 9]) { line(c, `M${x - 5} 2q5 -6 10 0`, SOFT_INK, 2.4); oval(c, x * 1.5, 9, 4, 2.6, blush); }
+  }
+  function bride(c) { // white kebaya, golden siger, strings of jasmine, a bouquet
+    path(c, 'M-34 96Q-36 40 -18 30H18Q36 40 34 96L40 200H-40Z', '#FFF6EA', SOFT_INK, 2);
+    path(c, 'M-36 118Q0 104 36 118L40 200H-40Z', '#C98A3B', SOFT_INK, 2);
+    for (const [x, y] of [[-22, 136], [0, 132], [22, 136], [-12, 156], [12, 156], [-24, 178], [0, 178], [24, 178]]) dot(c, x, y, 3.4, '#F6D99A');
+    path(c, 'M-9 18H9V30Q0 42 -9 30Z', '#EDB27F', SOFT_INK, 1.6);
+    line(c, 'M-12 33Q0 50 12 33', GOLD, 3.4);
+    dot(c, 0, -4, 25, '#2B1A26', SOFT_INK, 2);
+    path(c, 'M-20 -4Q-20 -20 0 -20Q20 -20 20 -4V4Q19 23 0 24Q-19 23 -20 4Z', '#F2BC8B', SOFT_INK, 1.8);
+    path(c, 'M-21 -4Q-19 -19 0 -13Q19 -19 21 -4Q24 -24 0 -24Q-24 -24 -21 -4Z', '#2B1A26');
+    happyFace(c, '#F08A7A');
+    path(c, 'M-7 11Q0 14 7 11Q4 19 0 19Q-4 19 -7 11Z', '#D92F45');
+    path(c, 'M-25 -13Q-33 -29 -25 -37Q-19 -33 -15 -31Q-13 -43 -7 -44Q-3 -41 0 -53Q3 -41 7 -44Q13 -43 15 -31Q19 -33 25 -37Q33 -29 25 -13Q0 -27 -25 -13Z', GOLD, SOFT_INK, 2);
+    for (const [x, y, r] of [[0, -31, 3.6], [-12, -27, 2.6], [12, -27, 2.6], [-22, -24, 2.2], [22, -24, 2.2]]) dot(c, x, y, r, '#E8455F', '#FFF3C4', 1.2);
+    for (const side of [-1, 1]) {
+      jasmine(c, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [side * (25 + Math.sin(i * .5) * 1.5), -4 + i * 6.4]));
+      dot(c, side * 21, 9, 2.6, GOLD, SOFT_INK, 1);
+    }
+    line(c, 'M-30 62Q-26 86 -5 80M30 62Q26 86 5 80', SOFT_INK, 2);
+    for (const [x, y, color] of [[-12, 72, '#FF9FBB'], [12, 72, '#FF9FBB'], [0, 80, '#FFFFFF'], [0, 66, '#E8455F']]) flower(c, x, y, 5.5, color);
+  }
+  function groom(c) { // white beskap with gold, a bendo on his head, a jasmine necklace
+    path(c, 'M-37 96Q-39 40 -20 30H20Q39 40 37 96L38 200H-38Z', '#FFF6EA', SOFT_INK, 2);
+    path(c, 'M-38 114Q0 104 38 114L39 200H-39Z', '#C98A3B', SOFT_INK, 2);
+    for (const [x, y] of [[-22, 134], [0, 130], [22, 134], [-12, 156], [12, 156], [-24, 178], [0, 178], [24, 178]]) dot(c, x, y, 3.4, '#F6D99A');
+    path(c, 'M-10 17H10V32H-10Z', '#D9925F', SOFT_INK, 1.6);
+    path(c, 'M-13 28L0 35L13 28L15 36L0 42L-15 36Z', GOLD, SOFT_INK, 1.4);
+    line(c, 'M0 42V106', GOLD, 3);
+    oval(c, -21, 4, 4, 6, '#D9925F', SOFT_INK, 1.6); oval(c, 21, 4, 4, 6, '#D9925F', SOFT_INK, 1.6);
+    path(c, 'M-20 -6Q-20 -22 0 -22Q20 -22 20 -6V5Q19 23 0 24Q-19 23 -20 5Z', '#DF9C69', SOFT_INK, 1.8);
+    happyFace(c, '#E97F5F');
+    line(c, 'M-8 12Q0 20 8 12', SOFT_INK, 2.4);
+    path(c, 'M-24 -7Q-27 -34 0 -36Q27 -34 24 -7Q0 -19 -24 -7Z', '#7A3B22', SOFT_INK, 2);
+    line(c, 'M-22 -12Q0 -23 22 -12', GOLD, 2.6);
+    path(c, 'M0 -34L6 -25L0 -16L-6 -25Z', GOLD, SOFT_INK, 1.4); dot(c, 0, -25, 2.2, '#E8455F');
+    jasmine(c, Array.from({ length: 15 }, (_, i) => { const t = i / 14 * Math.PI; return [-23 * Math.cos(t), 36 + 38 * Math.sin(t)]; }));
+    flower(c, 0, 77, 4.5, '#E8455F');
+    for (const x of [-7, 7]) oval(c, x, 95, 8, 5.5, '#DF9C69', SOFT_INK, 1.6);
+  }
+  // Seated on both sides of x = 180, clear of the plate; COUPLE_Y: the middle of their faces.
+  const COUPLE_Y = 517;
+  function pelaminan(c) {
+    path(c, 'M22 760V420Q22 268 180 268Q338 268 338 420V760Z', '#FFF3D2', '#EBC27A', 5);
+    path(c, 'M34 760V424Q34 281 180 281Q326 281 326 424V760Z', null, '#F3D79E', 2);
+    path(c, 'M26 760V520Q28 474 72 472Q116 474 138 500Q180 482 222 500Q244 474 288 472Q332 474 334 520V760Z', '#D9687C', '#D9A03F', 5);
+    for (const [paintOne, x] of [[bride, 74], [groom, 286]]) { c.save(); c.translate(x, COUPLE_Y); paintOne(c); c.restore(); }
+    for (const side of [-1, 1]) for (const [x, y, r, color] of [[126, 322, 7, '#FF9FBB'], [110, 306, 7, '#FFFFFF'], [138, 341, 6, '#FFFFFF'], [94, 294, 5.5, '#FF9FBB']]) flower(c, 180 + side * x, y, r, color);
+  }
+
   // ----- the buffet table: its top edge at y = 0; the pattern repeats every TABLE_REPEAT -----
   const TABLE_REPEAT = 48;
   function table(c, left, width, height) {
@@ -221,5 +280,5 @@ const ART = (() => {
   }
 
   return { INK, FONT, words, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
-    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, wall, table, TABLE_REPEAT, heart };
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();
