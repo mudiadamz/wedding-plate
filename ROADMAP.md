@@ -19,13 +19,16 @@ It has one whole round that is fun to play, a result picture that can be sent to
 picture. There are six dishes: crackers, rice, satay, meatballs, rendang and zuppa soup. It passes both release checks.
 Everything else comes after.
 
-## Where it stands (Fri 25 Dec, early morning)
-Checked with scripted players on simulated phones. No person has played it yet, and no real phone or real WhatsApp was used.
-- Step 1: open. A whole round works, slow taps count and two thumbs work. The hints that teach the first round are in: a leaning
-  plate says each time when to tap. Left: seeing whether people understand them.
-- Step 2: drawings, words, titles and the height lines are in. Left: a last check of every word.
-- Step 3: works. The result is a picture with the title and the address, and the text goes alone when the picture fails.
-- Steps 4 and 5: not started.
+## Where it stands (Fri 25 Dec, evening)
+Everything planned for the first version is live at https://piring.admuiux.com, ahead of the plan. Checked with scripted
+players on emulated phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used.
+- Step 1: works, but stays open until real people show that it is fun and that they understand the first round.
+- Step 2: drawings, words, titles and height lines are in. Left: the look at every dish on Mon 28 Dec and at the result
+  picture on small screens on Tue 29 Dec.
+- Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
+- Step 4: not started as a whole; the playtest of the live version passed this evening (0.8 s to open, 60 fps, 0 errors, nine
+  whole rounds at three widths). The film and picture for the launch post are made.
+- Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
 
 ## Steps
 | Step | Dates | Done means |
@@ -40,9 +43,9 @@ Checked with scripted players on simulated phones. No person has played it yet, 
 | Day | Build | Design and drawings | Test and tell |
 |---|---|---|---|
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
-| Sat 26 Dec | A count of visits and finished rounds without names or scores, then faults found by the first real players | | Is one round fun, yes or no |
+| Sat 26 Dec | Faults found by the first real players | | Is one round fun, yes or no |
 | Sun 27 Dec | Kept free for what real players run into | | See what the first real players do, if there are any |
-| Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 show it before it is finished: pick look A or B. Is every dish known at a glance |
+| Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 look for ten people to try it. Is every dish known at a glance |
 | Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
@@ -62,7 +65,7 @@ Not in the first version: a leaderboard, accounts, a server.
 
 ## Launch days
 From how three Indonesian browser games spread. They are the ones that worked, so this is a hint, not proof.
-1. 28 Dec: show it before it is finished, a picture and one easy question.
+1. 28 Dec: look for ten people to try it before the release.
 2. 30 Dec: open the link from inside Threads, WhatsApp and Instagram on a phone, if a phone is at hand.
 3. 31 Dec, 12:00 WIB: one post with a video or picture, one line on how it feels. The link goes in the first reply under the
    post, not in the post itself.
@@ -118,3 +121,9 @@ Two weeks in which nothing moves: stop, and say why.
   so, with a button to try again. Without the counter, the result picture or the styles the game goes on as before. Checked by losing
   each file in turn on an emulated phone, not by people yet. Not checked: a file that hangs for long without failing, and the
   browsers inside Threads and WhatsApp.
+- Fri 25 Dec, evening: a tap on "Main" while the game is still loading on a slow connection is kept, and the round starts by
+  itself when it is ready. The result picture says who made the game. From here to the release only proven faults are mended;
+  the days left are for real players.
+- Fri 25 Dec, evening: the count of visits and rounds is in, but its server dropped 3 of 11 requests when we read it at 21:30
+  WIB. A player's count is sent once, so the numbers may be too low: read them as "at least". The game itself does not wait
+  for the counter.
