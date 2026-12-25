@@ -111,7 +111,7 @@ def check(width, height, address, careless):
         page.evaluate('''() => { window.shared = []; Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared.push(data); } }); }''')
         page.tap('#send')
         message = page.evaluate('window.shared[0]?.text') or ''
-        expect(message.split('\n')[-1] == 'https://piring-kondangan.vercel.app' and message.startswith(f"{shown['dishes']} lauk"), f'shared: {message!r}')
+        expect(message.split('\n')[-1] == 'https://piring.admuiux.com' and message.startswith(f"{shown['dishes']} lauk"), f'shared: {message!r}')
         page.evaluate("Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })")
         page.tap('#send')
         page.wait_for_timeout(700)
@@ -128,7 +128,7 @@ def check(width, height, address, careless):
         page.evaluate("copyText = async () => false")
         page.tap('#copy')
         page.wait_for_timeout(100)
-        expect(page.text_content('#copied') == 'Salin link ini: https://piring-kondangan.vercel.app', 'no link to copy by hand')
+        expect(page.text_content('#copied') == 'Salin link ini: https://piring.admuiux.com', 'no link to copy by hand')
 
         page.tap('#again')
         again = page.evaluate('[mode, game.score, game.strikesLeft]')

@@ -1,6 +1,6 @@
 'use strict';
 // Sending the result: the phone's own share menu, else WhatsApp. Nothing is sent by the page itself.
-const GAME_LINK = 'https://piring-kondangan.vercel.app';
+const GAME_LINK = 'https://piring.admuiux.com';
 
 // beforeLeaving is called when WhatsApp is about to open, maybe in the game's own window.
 async function shareMessage(message, beforeLeaving) {

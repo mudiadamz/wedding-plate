@@ -2,11 +2,11 @@
 
 **Tumpuk lauk setinggi mungkin di kondangan, dan tetap senyum kalem tiap kamera lewat.**
 
-<h3 align="center"><a href="https://piring-kondangan.vercel.app">Main sekarang, gratis</a></h3>
+<h3 align="center"><a href="https://piring.admuiux.com">Main sekarang, gratis</a></h3>
 <p align="center">Langsung jalan di HP. Tanpa download, tanpa akun. Satu ronde sekitar semenit.</p>
 
 <p align="center">
-  <a href="https://piring-kondangan.vercel.app"><img src="docs/demo.gif" width="300" alt="Satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, lalu tumpukannya miring dan tumpah. Hasilnya 1.431 poin, gelar Pemburu Porsi Terakhir"></a>
+  <a href="https://piring.admuiux.com"><img src="docs/demo.gif" width="300" alt="Satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, lalu tumpukannya miring dan tumpah. Hasilnya 1.431 poin, gelar Pemburu Porsi Terakhir"></a>
 </p>
 
 ## Cara mainnya
@@ -22,7 +22,7 @@
 - **21 gelar.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*.
 - **Tinggal kirim ke grup.** Hasilmu jadi gambar dan pesan yang siap dikirim. Biar temanmu yang panas.
 
-<h3 align="center"><a href="https://piring-kondangan.vercel.app">Coba, bisa dapat gelar apa?</a></h3>
+<h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
 
 ---
 
