@@ -23,8 +23,9 @@
 // A script of the game did not arrive: load the page once more, and if that does not help, say so on the start screen.
 // Inline and before every other file, because any of them can be the missing one.
 {
-  const KEY = 'piring-kondangan.reloaded', RELOAD_SECONDS = 3;
+  const KEY = 'piring-kondangan.reloaded', RELOAD_SECONDS = 3, TAP_COUNTS_SECONDS = 5;
   let lost = false, reloading = false;
+  let ready = false, tappedAt = null; // the last tap on "Main" before the game was ready, performance.now()
   // Notes down that the page reloads itself. False when it did so just before, or when the note cannot be kept: then it must not.
   const mayReload = () => {
     try {
@@ -52,9 +53,18 @@
   document.addEventListener('DOMContentLoaded', () => { // every script has run or failed
     if (lost) { if (!reloading) tell(); return; }
     try { sessionStorage.removeItem(KEY); } catch { /* then there is no note */ }
+    ready = true;
+    if (tappedAt === null) return;
+    const play = document.getElementById('play');
+    play.textContent = 'Main';
+    // The start screen is gone when a kept result is up, or when main.js already heard the tap itself.
+    if (performance.now() - tappedAt < TAP_COUNTS_SECONDS * 1000 && !document.getElementById('start').hidden) play.click();
   });
+  // A tap on "Main" before the game is ready is answered and kept.
   // With a script lost every button loads the page again, and nothing of the game hears the tap.
   window.addEventListener('click', event => {
+    const play = event.target.closest('#play');
+    if (play && !ready && !lost) { tappedAt = performance.now(); play.textContent = 'Sebentar...'; return; }
     if (!lost || !event.target.closest('button')) return;
     event.stopImmediatePropagation(); location.reload();
   }, true);

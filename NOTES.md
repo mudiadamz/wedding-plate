@@ -14,6 +14,8 @@ and automated touches has played it. The drawings are the final ones.
   message comes at once. A file in `src/` counts as needed, except `count.js`, `card-art.js` and `share-card.js`: the game plays
   without them, and an ad blocker may stop `count.js` for ever. A lost `styles.css` changes nothing either. When the reload itself is
   slow, the message comes after 3 s: Chrome stops the old page before `DOMContentLoaded`, so this cannot wait for that event.
+- **A tap on "Main" while the scripts still load is kept**: the button says "Sebentar...", and the round starts by itself when they are
+  there, if the last tap was less than 5 s ago and the start screen is still up. Later the button says "Main" again. Also inline.
 - **Rules apart from drawing.** `src/rules.js` has no DOM. The tests, the scripted players and the page run the same file.
 - **Three random sources from one seed**: dishes, camera, and how a dish happens to lie. A detail of the drawing can then
   never change the food. The design lists this for later; it cost three lines now.
