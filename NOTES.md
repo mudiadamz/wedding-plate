@@ -57,8 +57,11 @@ and automated touches has played it. The drawings are the final ones.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
 - **The maker's line under the result sleeps with the buttons** (`#result.waiting #maker`): a thumb still tapping must not open Threads.
 - **"Kirim ke grup" sends the result picture with the message** (`src/share-card.js`, `src/card-art.js`). It is made 0.35 s after
-  the result shows, while the buttons still sleep, as a phone opens its share menu only right inside the tap. Not ready, failed,
-  or no files shared here: the text goes alone, by the share menu, else WhatsApp with the text filled in.
+  the result shows, while the buttons still sleep, as a phone opens its share menu only right inside the tap. Not ready or
+  failed: the text goes alone, by the share menu, else WhatsApp with the text filled in.
+- **A browser that shares no files shows the picture first** (`#picture`, `openCover()` in `src/main.js`), as some browsers inside other
+  apps may do: the player takes a screenshot, then "Kirim teksnya" sends the text alone. The words say screenshot, not long press:
+  that works in any app. The buttons do nothing for 0.6 s, as they lie where the thumb has just tapped. Not seen on a real phone yet.
 - **On iPhone and iPad the message is copied and the picture goes alone**: they drop the picture when text comes with it
   (WebKit bug 251500). The player is told to paste, but not after closing the menu.
 - **The picture is a JPEG**, about 230 KB: a third of the PNG, and faster on a slow phone.
@@ -141,6 +144,10 @@ It also measures that REC, "BRUKK!" and the guest do not touch, whichever way th
 
 `python tests/return_check.py [address] [--shots folder]` sends from a stand-in for an app's own browser, presses Back and compares the
 whole result, its plate, the message and the picture. Also: a page the browser kept whole, a share menu, refused storage, old or broken JSON.
+
+`python tests/picture_check.py [address] [--shots folder] [--base folder]` looks at the cover with the picture at three screen sizes:
+layout, double taps, sending, closing, the next round, and share menus that refuse, fail or are closed. `--base` takes a copy of the
+game from before the cover and compares what a phone that shares files gets.
 
 ## Making the pictures again
 

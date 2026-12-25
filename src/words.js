@@ -16,6 +16,7 @@ const WORDS = {
     send: 'Kirim ke grup', again: 'Main lagi', copyLink: 'Salin link',
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:', copiedForPicture: 'Teksnya udah disalin. Tempel di bawah gambar, ya.' },
+  cover: { line: 'Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!', send: 'Kirim teksnya', close: 'Tutup' },
   picture: { dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
   message: {
     plate: '{n} lauk di satu piring',

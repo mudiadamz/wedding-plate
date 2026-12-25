@@ -115,6 +115,9 @@ def check(width, height, address, careless):
         page.evaluate("Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })")
         page.tap('#send')
         page.wait_for_timeout(700)
+        expect(page.is_visible('#picture') and page.evaluate(fits), 'the cover with the picture is not there, or does not fit')
+        page.tap('#picture-send')
+        page.wait_for_timeout(700)
         sent = [url for url in outside if url.startswith('https://wa.me/')]
         expect(len(sent) == 1 and parse_qs(urlparse(sent[0]).query)['text'][0] == message, f'WhatsApp fallback: {outside}')
         page.bring_to_front()

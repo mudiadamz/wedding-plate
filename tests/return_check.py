@@ -51,9 +51,10 @@ RESULT = '''async () => {
     ownPile: await hash(new TextEncoder().encode(document.getElementById('own-pile').toDataURL())),
     picture: await hash(await blob.arrayBuffer()), message: messageFor(game, GAME_LINK), keptBest: readBest() };
 }'''
-SCREEN = "() => ({ mode, start: !document.getElementById('start').hidden, result: !document.getElementById('result').hidden })"
-START = {'mode': 'start', 'start': True, 'result': False}
-END = {'mode': 'end', 'start': False, 'result': True}
+SCREEN = """() => ({ mode, start: !document.getElementById('start').hidden, result: !document.getElementById('result').hidden,
+  cover: !document.getElementById('picture').hidden })"""
+START = {'mode': 'start', 'start': True, 'result': False, 'cover': False}
+END = {'mode': 'end', 'start': False, 'result': True, 'cover': False}
 
 
 class Visit:
@@ -103,9 +104,14 @@ class Visit:
         self.page.wait_for_function("mode === 'end' && resultReady")
 
     def send(self, message, what):
-        """Kirim ke grup: the page leaves for the stand-in, with this message."""
+        """Kirim ke grup, the cover with the picture, Kirim teksnya: the page leaves for the stand-in, with this message."""
         self.sent.clear()
+        self.page.wait_for_function('!!sendPicture')
         self.page.tap('#send')
+        self.page.wait_for_timeout(700)
+        self.expect_screen({**END, 'cover': True}, f'{what}, before Kirim teksnya')
+        self.expect(self.sent == [], f'{what} sends before Kirim teksnya: {self.sent}')
+        self.page.tap('#picture-send')
         self.page.wait_for_url('https://wa.me/**', timeout=5000)
         texts = [parse_qs(urlparse(url).query).get('text') for url in self.sent if url.startswith('https://wa.me/')]
         self.expect(texts == [[message]], f'{what} sends: {texts}')

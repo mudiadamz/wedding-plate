@@ -5,7 +5,7 @@
 Needs Playwright for Python and Chrome. Without an address the game comes from this folder, through a local server.
 The share menu, the clipboard and WhatsApp are stand-ins: nothing is sent. How the round is meant to end decides how it is
 played; "caught" is the default, "party" takes 75 seconds and can still end in a spill. Then, on the same page: an
-iPhone, a closed menu, a browser that shares no files or nothing at all, and a picture that never comes, fails or is slow:
+iPhone, a closed menu, a browser that shares no files or nothing at all (the cover, then "Kirim teksnya"), and a picture that never comes, fails or is slow:
 when the buttons wake, and what goes.
 """
 import argparse
@@ -79,9 +79,18 @@ def check(address, ending, save):
         page.on('pageerror', lambda error: problems.append(f'error: {error}'))
         page.add_init_script(f'({STAND_INS})()')
 
-        def send():
+        def send(covered=False):
+            """Kirim ke grup. covered: the picture must come up first, with nothing sent, and the text goes from there."""
             page.tap('#send')
             page.wait_for_timeout(300)
+            expect(page.is_visible('#picture') == covered, f"the cover is {'not ' if covered else ''}there")
+            if covered:
+                early = page.evaluate(TAKE_SHARES)
+                expect(early == [] and not [url for url in outside if url.startswith('https://wa.me/')], 'something went before "Kirim teksnya"')
+                page.wait_for_timeout(400)
+                page.tap('#picture-send')
+                page.wait_for_timeout(300)
+                expect(not page.is_visible('#picture'), 'the cover stays after "Kirim teksnya"')
             return page.evaluate(TAKE_SHARES)
 
         def expect_text_alone(shares, what):
@@ -146,10 +155,10 @@ def check(address, ending, save):
 
         # No files, then no share menu at all.
         page.evaluate('() => { sharesFiles = false; }')
-        expect_text_alone(send(), 'no files')
+        expect_text_alone(send(covered=True), 'no files')
         expect(outside == [], f'requests to other hosts: {outside}')
         page.evaluate("() => { window.realShare = navigator.share; setOn(navigator, 'share', undefined); }")
-        send()
+        send(covered=True)
         page.wait_for_timeout(500)
         expect([parse_qs(urlparse(url).query).get('text') for url in outside if url.startswith('https://wa.me/')] == [[text]], f'WhatsApp: {outside}')
         page.bring_to_front()

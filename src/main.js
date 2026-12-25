@@ -106,7 +106,7 @@ function keepBest(score) {
 }
 
 function startRound() {
-  sendPicture = null; pictureFailed = false;
+  sendPicture = null; pictureFile = null; pictureFailed = false;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -146,8 +146,8 @@ function openResult(isBest) {
 }
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
-// Without a picture (not ready, failed, or this browser shares no files) the text goes alone.
-let sendPicture = null, pictureFailed = false; // both of this round
+// Without a picture (not ready, or failed) the text goes alone. A picture that cannot be shared from here is shown first.
+let sendPicture = null, pictureFile = null, pictureFailed = false; // all of this round
 async function prepareResultPicture() {
   const round = game, text = messageFor(round, GAME_LINK);
   try {
@@ -157,16 +157,37 @@ async function prepareResultPicture() {
     if (game !== round) return;
     sendPicture = ShareCard.createSender({ file, text, nav: navigator, copy: copyText,
       onTextCopied: () => { element('copied').textContent = WORDS.sending.copiedForPicture; } });
+    pictureFile = file;
   } catch (error) {
     if (game === round) pictureFailed = true;
     console.info('No result picture:', error);
   }
 }
 async function sendResult() {
-  const text = messageFor(game, GAME_LINK), outcome = sendPicture ? await sendPicture() : 'failed', note = element('copied');
+  const round = game, outcome = sendPicture ? await sendPicture() : 'failed', note = element('copied');
+  if (game !== round) return; // the next round has begun
   // no picture went out: nothing to paste under
   if ((outcome === 'cancelled' || outcome === 'failed') && note.textContent === WORDS.sending.copiedForPicture) note.textContent = '';
-  if (outcome === 'failed') shareMessage(text, () => keepResult(game, !element('best').hidden));
+  if (outcome !== 'failed') return;
+  if (pictureFile) openCover(); else sendText();
+}
+function sendText() { shareMessage(messageFor(game, GAME_LINK), () => keepResult(game, !element('best').hidden)); }
+
+// The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.
+const COVER_DEAF_SECONDS = .6; // its buttons lie where the thumb has just tapped
+let coverOpenedAt = 0; // performance.now()
+function openCover() {
+  element('picture-image').src = URL.createObjectURL(pictureFile);
+  element('picture').hidden = false; element('result').inert = true;
+  element('picture-send').focus();
+  coverOpenedAt = performance.now();
+}
+function closeCover() {
+  const image = element('picture-image');
+  element('picture').hidden = true; element('result').inert = false;
+  URL.revokeObjectURL(image.src); image.removeAttribute('src');
+  element('send').focus();
+  setResultReady(false); // until the thumb is quiet: a second tap must not hit what lies beneath
 }
 
 function paintPictures() {
@@ -211,6 +232,12 @@ element('play').addEventListener('click', startRound);
 element('again').addEventListener('click', startRound);
 element('send').addEventListener('click', sendResult);
 element('send').addEventListener('click', () => count('send')); // apart and after: without count.js the share menu still opens
+element('picture').addEventListener('click', event => {
+  if (performance.now() - coverOpenedAt < COVER_DEAF_SECONDS * 1000) event.stopImmediatePropagation();
+}, true);
+element('picture-send').addEventListener('click', () => { closeCover(); sendText(); }); // closed first: WhatsApp may take over this window
+element('picture-close').addEventListener('click', closeCover);
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !element('picture').hidden) closeCover(); });
 element('copy').addEventListener('click', async () => {
   element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
 });
@@ -246,7 +273,7 @@ function lift(event) {
 }
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
-document.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('contextmenu', event => { if (event.target !== element('picture-image')) event.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') leavePage();
   else forgetStill(); // a phone may have thrown the picture away meanwhile

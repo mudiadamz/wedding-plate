@@ -183,7 +183,9 @@ In the picture, "{n} lauk di satu piring" is left out with fewer than 2 dishes. 
 
 Sending words: "Teksnya udah disalin. Tempel di bawah gambar, ya." / "Link disalin." / "Salin link ini:"
 Android shares picture and text together; iPhone: copy the text first, share the picture alone.
-Picture not ready or failed, or a browser that shares no files: the text goes alone, and nothing is said about it.
+Picture not ready or failed: the text goes alone, and nothing is said about it.
+A browser that shares no files: a cover shows the picture, "Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!", with
+**Kirim teksnya** (the text goes alone) and "Tutup" (back to the result).
 
 ## All words while playing
 | when | words |
