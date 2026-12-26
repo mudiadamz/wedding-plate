@@ -19,21 +19,43 @@ It has one whole round that is fun to play, a result picture that can be sent to
 picture. There are six dishes: crackers, rice, satay, meatballs, rendang and zuppa soup. It passes both release checks.
 Everything else comes after.
 
-## Where it stands (Fri 25 Dec, evening)
-Everything planned for the first version is live at https://piring.admuiux.com, ahead of the plan. Checked with scripted
-players on emulated phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used.
-- Step 1: works, but stays open until real people show that it is fun and that they understand the first round.
-- Step 2: drawings, words, titles and height lines are in. Left: the look at every dish on Mon 28 Dec and at the result
-  picture on small screens on Tue 29 Dec.
+## Parts to the release
+Ticked when it is made and tried. Tried so far means scripted players on emulated phones; real people are a part of their own.
+- [x] One whole round: start, stack, score, play again
+- [x] The plate shows it is tipping before it spills
+- [x] The wedding camera, and the last portion that tempts you just before it
+- [x] A first round that teaches itself, with no text page
+- [x] Taps that are not lost: slow taps, a tap while loading, the pause when the player leaves
+- [x] Final drawings: six dishes, plate, table, camera and the bridal couple
+- [x] Final words, the titles and the height lines
+- [x] The result picture, with a title, the game's address and who made it
+- [x] Sending the result to a group, also where files cannot be shared
+- [x] Its own address, piring.admuiux.com, and the picture of the link
+- [x] The anonymous count of visits and rounds
+- [x] The film and the picture for the launch post
+- [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
+- [ ] The last look: every dish known at a glance, the result picture on small screens (Mon 28 - Tue 29 Dec)
+- [ ] A rehearsal of both release checks on the public address (Tue 29 Dec)
+- [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
+- [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
+
+## Where it stands (Sat 26 Dec, evening)
+Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
+phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used.
+- Step 1: late. It was due today and stays open, because only real people can say that the round is fun. New date: Tue 29 Dec,
+  after ten people are asked on Mon 28 Dec at 12:00 WIB.
+- Step 2: drawings, words, titles and height lines are in, and since the early hours of today the bridal couple too. Left: the
+  look at every dish on Mon 28 Dec and at the result picture on small screens on Tue 29 Dec.
 - Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
-- Step 4: not started as a whole; the playtest of the live version passed this evening (0.8 s to open, 60 fps, 0 errors, nine
-  whole rounds at three widths). The film and picture for the launch post are made.
+- Step 4: not started as a whole; the scripted playtest of the live version passed today at about 16:10 WIB (1.5 s to open,
+  60 fps, 0 errors, three whole rounds to three different endings). The film and picture for the launch post were made again
+  with the couple in them.
 - Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
 
 ## Steps
 | Step | Dates | Done means |
 |---|---|---|
-| 1. The round is fun | Thu 24 - Sat 26 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
+| 1. The round is fun | Thu 24 - Tue 29 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
 | 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
 | 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec. The release version is up on Wed 30 Dec, 16:30 WIB. |
@@ -43,10 +65,10 @@ players on emulated phones only. Nobody has told us yet that they played it, and
 | Day | Build | Design and drawings | Test and tell |
 |---|---|---|---|
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
-| Sat 26 Dec | Faults found by the first real players | | Is one round fun, yes or no |
+| Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | | See what the first real players do, if there are any |
 | Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 look for ten people to try it. Is every dish known at a glance |
-| Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address |
+| Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -127,3 +149,6 @@ Two weeks in which nothing moves: stop, and say why.
 - Fri 25 Dec, evening: the count of visits and rounds is in, but its server dropped 3 of 11 requests when we read it at 21:30
   WIB. A player's count is sent once, so the numbers may be too low: read them as "at least". The game itself does not wait
   for the counter.
+- Sat 26 Dec, evening: the bridal couple now sits on the pelaminan behind the buffet; the rules and scores did not change. The
+  scripted playtest passed twice and found no fault, so nothing else was changed. The counter shows visits today but no new
+  player; its numbers are "at least" numbers. Step 1 moved to Tue 29 Dec for want of real players; the release date did not move.
