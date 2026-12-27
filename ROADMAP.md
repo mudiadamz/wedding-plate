@@ -36,11 +36,11 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
 - [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done Sun 27 Dec, at 360 and 320 wide)
 - [ ] The last look at the result picture on small screens, on the public address (Tue 29 Dec)
-- [ ] A rehearsal of both release checks on the public address (Tue 29 Dec)
+- [x] A rehearsal of both release checks on the public address (done Sun 27 Dec, two days early)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Sun 27 Dec, morning)
+## Where it stands (Sun 27 Dec, evening)
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
 asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
@@ -51,9 +51,10 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
   and nothing needed mending. Left: the result picture on small screens on the public address on Tue 29 Dec (a local copy
   already looked right).
 - Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
-- Step 4: not started as a whole; the scripted playtest of the live version passed on Sat 26 Dec at about 16:10 WIB (1.5 s to open,
-  60 fps, 0 errors, three whole rounds to three different endings). The film and picture for the launch post were made again
-  with the couple in them.
+- Step 4: the release checks were rehearsed on Sun 27 Dec at about 20:20 WIB on the live version (98198c7). All six points
+  passed on a local copy, and the version, the playtest, the freeze/tap check and sending the result passed on the public
+  address too (1.2 s to open, 60 fps, 0 errors). Scripted players on emulated phones only. Left: the same on the release
+  version on Wed 30 Dec. The film and picture for the launch post were made again with the couple in them.
 - Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
 
 ## Steps
@@ -72,7 +73,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
 | Mon 28 Dec | Only faults that testers run into. No new content after this day | | 12:00 look for ten people to try it. In the evening, repeat only what they report as broken |
-| Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address. Is one round fun, yes or no, from real players |
+| Tue 29 Dec | Faults only, from real players and in the result picture | Check the result picture on small screens | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -158,3 +159,7 @@ Two weeks in which nothing moves: stop, and say why.
   player; its numbers are "at least" numbers. Step 1 moved to Tue 29 Dec for want of real players; the release date did not move.
 - Sun 27 Dec, morning: the look at the dishes, the height lines and the first-round hints was moved from Monday to Sunday, so that
   faults would show before the testers come; it found none. Not tried by people yet; the release date did not move.
+- Sun 27 Dec, evening: the release checks had last run in full on the version before the bridal couple, so the rehearsal moved
+  from Tuesday to Sunday; it found no fault. From now on the full check runs on a local copy, and only the short part on the
+  public address, because many scripted visits may make the host put up a check page for visitors (suspected, not proven).
+  Nobody has told us yet that they played; the release date did not move.
