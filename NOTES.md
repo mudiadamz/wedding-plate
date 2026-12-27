@@ -7,6 +7,27 @@ and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
+- **In 3D, under the words (27 Dec).** Adam found the flat game too basic, not addictive and not Indonesian enough. The round is drawn
+  with three.js on its own canvas (`#world`), under the old canvas, which now only has the words, lines, hints and rings. The 3D
+  camera's sharp plane is laid exactly over the 360 x 740 view (a perspective with its centre moved, not a turned camera), so a
+  point of the pile is where the 2D code thinks it is, and none of the words had to move. `src/rules.js` did not change, so the
+  scores and the scripted players stay as they were.
+- **Sharp at the front, blurred behind**, as a phone films: the party is drawn at a third of the size, blurred, and stretched behind
+  the sharp table, plate, dishes, trays and videographer. It also makes the far scene cheap.
+- **One draw for each kind of dish** (instanced), with its own small painted texture, so a pile of 50 costs 6 draws. The far
+  scene is merged into a few meshes for the same reason.
+- **A slow phone gets less**: fewer pixels, then no shadows, decided from the frame times. Measured on a laptop's Intel UHD 620:
+  57 fps through a whole round, also with the processor slowed 4 times; the worst frame 54 ms. Not measured on a real phone.
+- **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
+  later. A result that comes back from WhatsApp stays on the flat drawing until the next round: building the world first made
+  its picture late (`tests/return_check.py` caught it).
+- **The game plays without the 3D files and without sound**: `food3d.js`, `set3d.js`, `world3d.js` and `sound.js` count like
+  `count.js` for the inline loader. Without `vendor/three.min.js` or WebGL the round is the flat one.
+- **Sound with Web Audio, no files**: nothing more to download, and the beat can speed up with the round. It starts with the tap on
+  "Main" (browsers allow nothing sooner), stops when the page is left, and "Suara: mati" is kept.
+- **Pas! in a row and the collection change no points.** They give a reason for one more round: the next title is named with what
+  to do for it (`src/collection.js`, its hints in GDD.md part 7).
+
 - **Plain scripts, not modules.** Browsers refuse modules opened from disk, and the game has to open both ways.
 - **A script that does not arrive makes the page load once more by itself**, and if that does not help, the start screen says so, with
   "Coba lagi". Before, "Main" could be dead without a word. The code is inline in `index.html`, before every other file, as `main.js`
@@ -131,6 +152,12 @@ the first 30 s, so the warning was still on. A heavy lean takes more than five d
 
 ## What went wrong
 
+- The first hints for the titles were written from memory and were wrong for seven of them (a dish title needs 5 of that dish
+  and the most of any; *Tamu Pihak Siapa?* is a score under 400). They are now checked against `src/results.js`, and the test
+  wants each in GDD.md.
+- Coming back from WhatsApp lost "Gelar baru!": the result came back, its new title did not. It is kept in `sessionStorage` now.
+- Displacing a three.js sphere or extrusion tore it open: their corners are separate points. They are welded first (`welded`).
+
 - The first drawing kept the plate flat while the pile leaned, so the bottom dish stood with one corner in the air.
 - "TERAKHIR!" stayed at the left edge after its dish had left. It now goes when the dish can no longer be taken.
 - After being filmed once, the next warning came without "TAHAN!": the mark of the last beam was still set.
@@ -176,4 +203,7 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 - The counter has not yet been seen counting at the real Abacus: so far every call was answered on this computer.
 - A try on a real Android phone and an iPhone: the share menu with the picture, WhatsApp, vibration, and opening from inside other apps.
 - People: is "panah" understood as the white triangle, is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
-- `docs/demo.gif` still shows the first drawings.
+- `docs/demo.gif` still shows the first drawings, and the flat round: it needs filming again in 3D.
+- The 3D round on a real phone: frame rate, heat, and whether the blur and the lamp read on a small screen.
+- Sound on a real phone: an iPhone on silent plays no Web Audio; the beat's loudness against the effects.
+- The result picture and its pile are still the flat drawing; a 3D picture of the pile would match the round better.

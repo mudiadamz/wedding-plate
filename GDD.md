@@ -116,25 +116,30 @@ a dish that falls, BRUKK and breaking plates for a spill. It starts with Main an
 "Rapi banget!", "Tangan arsitek!", "Nggak masuk akal!".
 
 **The collection.** Every title a player gets is kept on the phone. The result says "Gelar baru!" for a first time, how many of the 21
-("{n}/{total} gelar"), and which to go for next: "Incar berikutnya: {title}, {hint}", or "Semua gelar sudah kamu kumpulkan!". Under
+("{n}/{total} gelar"), and which to go for next: "Incar berikutnya: {title} ({hint})", or "Semua gelar sudah kamu kumpulkan!". Under
 Main: "Skor terbaik {score} · {n}/{total} gelar". Close to the best score (within 30%): "Kurang {n} poin dari skor terbaikmu".
-The next title is the first not had in this order, with its hint:
+The next title is the first not had in this order, with its hint (a hint is short: an earlier title in results.js can still come first):
 
 | title | hint |
 |---|---|
-| Tamu Pihak Siapa? | main satu ronde |
+| Tamu Pihak Siapa? | skor di bawah 400 |
 | Anak Kos Naik Level | skor 400 |
 | Piringnya Kaget | tumpah sebelum detik ke-20 |
 | Pejuang Prasmanan | skor 1.000 |
 | Artis Video Nikahan | ketahuan kamera 3x |
-| Donatur Kucing | jatuhkan 4 lauk buat kucing |
-| Karbo Garis Keras, Juragan Kerupuk, Bos Sate, Tim Bakso, Sultan Rendang, Mafia Zuppa | piring penuh nasi / kerupuk / sate / bakso / rendang / zuppa |
+| Donatur Kucing | jatuhkan 4 lauk atau lebih buat kucing |
+| Karbo Garis Keras | paling banyak nasi, minimal 5 |
+| Juragan Kerupuk | paling banyak kerupuk, minimal 5 |
+| Bos Sate | paling banyak sate, minimal 5 |
+| Tim Bakso | paling banyak bakso, minimal 5 |
+| Sultan Rendang | paling banyak rendang, minimal 5 |
+| Mafia Zuppa | paling banyak zuppa, minimal 5 |
 | Kesayangan Katering | skor 1.700 |
 | Muka Tanpa Dosa | 20 lauk sampai bubar, tanpa ketahuan |
 | Arsitek Prasmanan | 15 kali Pas! |
 | Dikit Lagi Padahal | tumpah setelah detik ke-60 |
 | Pemburu Porsi Terakhir | ambil 6 porsi terakhir |
-| Diet, Katanya | semua lauk ada, kecuali nasi |
+| Diet, Katanya | 10 lauk, semua jenis ada kecuali nasi |
 | Viral di Grup Keluarga | ketahuan kamera 3x, padahal sudah 18 lauk |
 | Numpang Senyum | sampai pesta bubar, tapi lauknya kurang dari 3 |
 | Legenda Kondangan | skor 2.700 |

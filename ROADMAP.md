@@ -56,6 +56,8 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
   address too (1.2 s to open, 60 fps, 0 errors). Scripted players on emulated phones only. Left: the same on the release
   version on Wed 30 Dec. The film and picture for the launch post were made again with the couple in them.
 - Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
+- Sun 27 Dec, late: at Adam's word the round is now 3D, with sound, Pas! in a row and a title collection (see the log). The
+  rules did not change. The release checks rehearsed on 98198c7 have to run again on this version; they run on Wed 30 Dec anyway.
 
 ## Steps
 | Step | Dates | Done means |
@@ -167,3 +169,10 @@ Two weeks in which nothing moves: stop, and say why.
   days early: 7 sample rounds with 5 different titles, the result screen at 360x740 and 320x568. Nothing was cut off, all 7
   pictures to send were whole, and the maker's name could still be read at 240 px wide, so nothing needed mending. It was an
   emulated Chrome, not a real phone or real WhatsApp. Still nobody has told us they played; the release date did not move.
+- Sun 27 Dec, late: Adam asked for the game to be more 3D and realistic, more addictive, and more Indonesian to hook Indonesian
+  players. This comes before "no new content after Mon 28 Dec", as it is his. The round is drawn in 3D (three.js): modelled
+  dishes, the buffet with chafing dishes and a kerupuk tin, the tent with guests, pelaminan, organ tunggal and janur kuning, the
+  kampung with its power poles above the roof, a videographer on foot and later a drone. A dangdut koplo beat and a sound for
+  everything, Pas! in a row, and the 21 titles kept with the next one to go for (GDD.md part 7). The rules and the scores did
+  not change; without WebGL the round is the flat one. All tests and the seven browser checks passed, on an emulated phone with a
+  laptop's GPU (57 fps). Not on a real phone, and still not played by people.

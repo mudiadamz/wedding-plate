@@ -19,7 +19,10 @@
 
 - **Porsi terakhir.** Pas kamera hampir menyorot, lewat satu lauk di nampan emas. Poinnya tiga kali lipat. Diambil, atau senyum aja?
 - **Enam lauk, enam sifat.** Kerupuk ringan dan aman. Rendang berat. Zuppa soup paling tinggi, paling berat, dan paling banyak poinnya.
-- **21 gelar.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*.
+- **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, tenda biru, janur kuning, pelaminan, organ tunggal, tamu berbatik dan berkebaya. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
+- **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
+- **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
+- **21 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
 - **Tinggal kirim ke grup.** Hasilmu jadi gambar dan pesan yang siap dikirim. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
@@ -28,7 +31,8 @@
 
 ## Buat developer
 
-- Halaman statis: HTML, CSS, JavaScript biasa, dan canvas. Tanpa dependency, tanpa build step.
+- Halaman statis: HTML, CSS, JavaScript biasa, dan canvas. Tanpa build step. Satu dependency, [three.js](https://threejs.org) r180 (MIT), sudah ada di `vendor/` (cara membuatnya lagi: [tools/README.md](tools/README.md)). Tanpa WebGL, atau dengan `?flat` di alamatnya, gamenya digambar datar seperti dulu.
+- Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
 - Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.
 
@@ -52,7 +56,7 @@ python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwrig
 
 ## English summary
 
-A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Plain JavaScript and canvas, no dependencies, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
+A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, and 21 titles to collect. Plain JavaScript, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
 
 ## Pembuatnya
 

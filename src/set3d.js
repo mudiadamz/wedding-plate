@@ -61,7 +61,7 @@ const Set3D = (() => {
     }
     add(cyl(woman ? 56 : 64, woman ? 48 : 54, 200, 10), top, [0, hip + 100, 0], [0, 0, 0], [1, 1, .66]);
     const arms = o.arms || (random() < .45 ? 'plate' : 'down');
-    for (const side of [-1, 1]) {
+    for (const side of arms === 'none' ? [] : [-1, 1]) { // none: the arms are made by whoever asks
       if (arms === 'plate' && side < 0 || arms === 'wave' && side > 0) { // forearm forward with a plate, or raised
         add(cyl(15, 13, 110, 6), top, [side * 64, hip + 150, 10], [.2, 0, side * .15]);
         const up = arms === 'wave';
@@ -381,20 +381,36 @@ const Set3D = (() => {
   function videographer() {
     const group = new T.Group(), p = pieces(), random = Rules.makeRandom(4);
     // made facing +z, then turned towards the plate
-    person(p, random, 0, 0, { woman: false, facing: 0, arms: 'down', top: '#1d1d22', hair: 'short', height: 1 });
+    person(p, random, 0, 0, { woman: false, facing: 0, arms: 'none', top: '#1d1d22', hair: 'short', height: 1 });
     const body = p.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .7 }));
-    const hands = new T.Group();
+    // The camera on a gimbal at his chest, held in both hands, so that his face shows above it; the lamp on top.
+    const hands = new T.Group(), Y = FLOOR + 392, Z = 92;
     const dark = new T.MeshStandardMaterial({ color: '#202026', roughness: .45, metalness: .3 });
-    const cam = new T.Mesh(box(46, 50, 110), dark); cam.position.set(-58, FLOOR + 545, 60);
-    const lens = new T.Mesh(cyl(20, 24, 34, 16), new T.MeshStandardMaterial({ color: '#101014', roughness: .2, metalness: .5 })); lens.rotation.x = Math.PI / 2; lens.position.set(-58, FLOOR + 540, 128);
-    const glass = new T.Mesh(new T.CircleGeometry(17, 16), new T.MeshStandardMaterial({ color: '#335a88', roughness: .05, metalness: .8 })); glass.position.set(-58, FLOOR + 540, 146);
-    const panel = new T.Mesh(box(62, 40, 10), new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff4d6', emissiveIntensity: 0, toneMapped: false })); panel.position.set(-58, FLOOR + 600, 96);
-    const rec = new T.Mesh(ball(4, 8, 6), new T.MeshBasicMaterial({ color: '#ff2020', toneMapped: false })); rec.position.set(-34, FLOOR + 570, 110);
-    const arm = new T.Mesh(cyl(14, 12, 150, 6), new T.MeshStandardMaterial({ color: '#1d1d22', roughness: .7 })); arm.position.set(-62, FLOOR + 470, 30); arm.rotation.set(-.4, 0, .2);
-    hands.add(cam, lens, glass, panel, rec, arm);
+    const sleeve = new T.MeshStandardMaterial({ color: '#1d1d22', roughness: .7 }), skin = new T.MeshStandardMaterial({ color: '#b07a52', roughness: .6 });
+    const between = (a, b, radius, material) => { // a cylinder from a to b
+      const from = new T.Vector3(...a), to = new T.Vector3(...b), mesh = new T.Mesh(cyl(radius, radius * .9, from.distanceTo(to), 7), material);
+      mesh.position.copy(from).lerp(to, .5); mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+      return mesh;
+    };
+    const cam = new T.Mesh(box(40, 44, 84), dark); cam.position.set(0, Y, Z);
+    const lens = new T.Mesh(cyl(17, 20, 30, 16), new T.MeshStandardMaterial({ color: '#101014', roughness: .2, metalness: .5 })); lens.rotation.x = Math.PI / 2; lens.position.set(0, Y - 2, Z + 56);
+    const glass = new T.Mesh(new T.CircleGeometry(14, 16), new T.MeshStandardMaterial({ color: '#335a88', roughness: .05, metalness: .8 })); glass.position.set(0, Y - 2, Z + 72);
+    const grip = new T.Mesh(box(90, 10, 10), dark); grip.position.set(0, Y - 40, Z - 8);
+    const stick = new T.Mesh(box(10, 30, 10), dark); stick.position.set(0, Y - 26, Z - 8);
+    const panel = new T.Mesh(box(52, 30, 8), new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff4d6', emissiveIntensity: 0, toneMapped: false })); panel.position.set(0, Y + 42, Z + 22);
+    const rec = new T.Mesh(ball(4, 8, 6), new T.MeshBasicMaterial({ color: '#ff2020', toneMapped: false })); rec.position.set(16, Y + 18, Z + 30);
+    hands.add(cam, lens, glass, grip, stick, panel, rec);
+    for (const x of [-1, 1]) { // upper arm down from the shoulder, forearm forward to the grip
+      const shoulder = [x * 64, FLOOR + 448, 0], elbow = [x * 70, FLOOR + 335, 22], hand = [x * 40, Y - 40, Z - 8];
+      hands.add(between(shoulder, elbow, 14, sleeve), between(elbow, hand, 12, sleeve));
+      const fist = new T.Mesh(ball(11, 8, 6), skin); fist.position.set(...hand); hands.add(fist);
+    }
+    for (const x of [-1, 1]) { const eye = new T.Mesh(ball(4.5, 8, 6), new T.MeshBasicMaterial({ color: '#1a1210' })); eye.position.set(x * 13, FLOOR + 532, 33); hands.add(eye); }
+    const card = new T.Mesh(box(22, 30, 3), new T.MeshStandardMaterial({ color: '#f4f1ea', roughness: .6 })); card.position.set(10, FLOOR + 372, 46); hands.add(card); // his crew card
     group.add(body, hands);
-    for (const m of [body, cam, lens, arm]) m.castShadow = true;
-    return { group, panel, rec, lamp: new T.Vector3(-58, FLOOR + 600, 104) };
+    group.scale.setScalar(.88);
+    for (const m of [body, cam, lens]) m.castShadow = true;
+    return { group, panel, rec, lamp: new T.Vector3(0, Y + 42, Z + 28) };
   }
   function drone() {
     const group = new T.Group(), dark = new T.MeshStandardMaterial({ color: '#2a2c31', roughness: .35, metalness: .4 });
@@ -453,7 +469,7 @@ const Set3D = (() => {
         rig.rec.visible = blink;
         rig.panel.material.emissiveIntensity = beam ? 4 : warning ? .6 : .2;
         if (rig === walker) {
-          rig.group.position.set(side * (420 - cameramanIn * 230), 0, -330); // behind the passing dishes, the table hides his legs
+          rig.group.position.set(side * (470 - cameramanIn * 255), FLOOR * .12, -480); // behind the passing dishes, the table hides his legs
           rig.group.rotation.y = side > 0 ? -1.0 : 1.0; // towards the plate, and a little towards us
         } else {
           rig.group.position.set(side * (300 - cameramanIn * 165), climb + 330 + Math.sin(clock * 3) * 6, 40);

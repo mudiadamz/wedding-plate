@@ -29,6 +29,7 @@ test('the next title is the first not had yet, and none once all are had', () =>
   assert.equal(Collection.next(have).title, 'Tamu Pihak Siapa?');
   assert.equal(Collection.next(['Tamu Pihak Siapa?']).title, 'Anak Kos Naik Level');
   assert.equal(Collection.next(['Tamu Pihak Siapa?']).hint, 'skor 400');
+  assert.equal(Collection.next(['Tamu Pihak Siapa?', 'Anak Kos Naik Level', 'Piringnya Kaget']).title, 'Pejuang Prasmanan');
   assert.equal(Collection.next(Collection.ALL), null);
 });
 
@@ -45,8 +46,5 @@ test('a broken, foreign or unstorable note stops nothing', () => {
 
 test('the hints stand in the design', () => {
   const design = fs.readFileSync(path.join(__dirname, '..', 'GDD.md'), 'utf8');
-  for (const hint of Object.values(Collection.HINTS)) {
-    const piece = hint.startsWith('piring penuh') ? 'piring penuh' : hint;
-    assert.ok(design.includes(piece), hint);
-  }
+  for (const [title, hint] of Object.entries(Collection.HINTS)) assert.ok(design.includes(`| ${title} | ${hint} |`), title);
 });

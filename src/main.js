@@ -17,7 +17,8 @@ function handleEvents() {
       // One line on the right: the left belongs to the names of the heights.
       if (event.centred) {
         const words = streak >= 2 ? fillWords(WORDS.streak.more, { n: streak }) : WORDS.playing.centred;
-        rise(`+${event.points} ${words}`, Math.min(VIEW.width - 74, 180 + event.x + 100), top - 10, Math.min(32, 23 + streak), '#ffe14d');
+        const message = `+${event.points} ${words}`, size = Math.min(32, 23 + streak), half = textWidth(message, size) / 2 + 10;
+        rise(message, Math.max(half, Math.min(VIEW.width - half, 180 + event.x + 100)), top - 10, size, '#ffe14d'); // whole on the screen
         sound('streak', { n: streak });
         const cheer = WORDS.streak.cheers[streak];
         if (cheer) { rise(cheer, 180, top - 72, 32, '#ffe14d'); buzz(20); }
@@ -141,6 +142,8 @@ function showResult() {
   if (isBest) keepBest(game.score);
   const title = describeRound(game).title, kept = Collection.add(titleStore, title);
   lastCollected = { title, isNew: kept.isNew };
+  // So that the result comes back the same after WhatsApp: which title was new in the round just finished.
+  try { if (kept.isNew) sessionStorage.setItem(FRESH_KEY, title); else sessionStorage.removeItem(FRESH_KEY); } catch { /* then it comes back without */ }
   openResult(isBest, before);
   if (isBest) sound('best');
   count('finished');
@@ -148,6 +151,7 @@ function showResult() {
 // The titles had so far, on the phone; in memory when the browser keeps nothing.
 const titleStore = (() => { try { localStorage.getItem(Collection.KEY); return localStorage; } catch { return memoryStorage(); } })();
 let lastCollected = null; // { title, isNew } of the round just finished
+const FRESH_KEY = 'piring-kondangan.fresh';
 // What the result says about the collection, and how close the score came to the best.
 function showProgress(isBest, best) {
   const have = Collection.read(titleStore), next = Collection.next(have), words = WORDS.collection;
@@ -177,7 +181,10 @@ function reopenResult() {
   const kept = readKeptResult();
   if (!kept) return false;
   game = kept.round; climb = climbFor(game);
-  lastCollected = null;
+  const title = describeRound(game).title;
+  let fresh = null;
+  try { fresh = sessionStorage.getItem(FRESH_KEY); } catch { /* none kept */ }
+  lastCollected = { title, isNew: fresh === title };
   openResult(kept.isBest, readBest());
   return true;
 }
@@ -341,12 +348,13 @@ window.addEventListener('keydown', event => {
 window.addEventListener('resize', () => { resize(); if (in3d()) World3D.resize(); paintPictures(); });
 resize();
 // The 3D world is built once the start screen is up (it takes about half a second), or at once when Main is tapped before.
+// A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, the world with the next round.
 function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
   World3D.resize(); forgetStill();
 }
-requestAnimationFrame(() => setTimeout(start3d, 30));
 const reopened = reopenResult();
+if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice();
 // Until the game's own font has arrived, words are measured and drawn in another one.
