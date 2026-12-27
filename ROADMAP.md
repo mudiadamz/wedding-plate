@@ -179,3 +179,6 @@ Two weeks in which nothing moves: stop, and say why.
 - Sun 27 Dec, later: at Adam's word, a cuter young guest to choose (cowok, cewek or hijab) and a new result picture: an invitation
   with a 3D photo of the player's own pile and their guest as a sticker (GDD.md part 8). The rules did not change. All tests and
   the seven browser checks passed on an emulated phone. Not on a real phone, and still not played by people.
+- Sun 27 Dec, night: at Adam's word, a rival with an Indonesian name who fills a plate beside the player at the same buffet,
+  on the same rules, about as good as the player, and a ladder of heights without end: Monas, Eiffel, Everest, the moon and
+  on (GDD.md part 9). The rules did not change. Scripted players and emulated phones only.

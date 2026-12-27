@@ -63,9 +63,27 @@ const PiringCard = (() => {
         const k = w / WIDE;
         c.save(); c.scale(k, k); flat(c, round, h / k); c.restore();
       }
-      viewfinder(c, w, h, spilled && way < 0 ? w - 190 : 64); // not where the dishes fly
+      const recX = spilled && way < 0 ? w - 190 : 64; // not where the dishes fly
+      viewfinder(c, w, h, recX);
+      heightTag(c, w, round, recX === 64);
       c.restore();
     };
+  }
+  // How high the pile came, on the ladder: its picture and name at the top, across from REC.
+  function heightTag(c, w, round, onRight) {
+    const reached = reachedLine(round);
+    if (!reached) return;
+    const word = reached.word.toUpperCase();
+    let size = 38;
+    c.font = `bold ${size}px ${ART.FONT}`;
+    const room = w - 300, wide = c.measureText(word).width;
+    if (wide > room) size = Math.floor(size * room / wide);
+    c.font = `bold ${size}px ${ART.FONT}`;
+    const textWide = c.measureText(word).width, iconX = onRight ? w - 70 - textWide - 34 : 70;
+    const left = onRight ? iconX - 34 : 36, right = onRight ? w - 40 : 70 + 40 + textWide + 22; // a dark band, over a tall pile too
+    c.fillStyle = 'rgba(30,14,34,.55)'; c.beginPath(); c.arc(left + 32, 72, 32, Math.PI / 2, Math.PI * 1.5); c.arc(right - 32, 72, 32, -Math.PI / 2, Math.PI / 2); c.fill();
+    put(c, iconX, 72, 1.7, 0, d => ART.landmark(d, reached.i));
+    ART.words(c, word, onRight ? w - 60 : 70 + 40, 76, size, '#FFE14D', onRight ? 'right' : 'left');
   }
   function flat(c, round, h) {
     {

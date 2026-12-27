@@ -34,13 +34,25 @@ test('during a round the player is told what to do', () => {
   assert.deepEqual(orders(draw('game = Rules.createGame(1)')), ['Ketuk: ambil']);
 });
 
-test('every height line has a word, and each is higher than the one before', () => {
-  const read = openScene().read, lines = read('HEIGHT_LINES');
-  assert.equal(lines.length, read('WORDS.heights.length'));
-  lines.forEach(({ height, word }, i) => {
+test('the ladder of heights has no end: every line a word of its own, each higher than the one before', () => {
+  const read = openScene().read, lines = read('Array.from({ length: 60 }, (_, i) => heightLine(i))'), named = read('WORDS.heights');
+  assert.deepEqual(lines.slice(0, named.length).map(line => line.word), named);
+  assert.equal(lines[named.length].word, 'Semesta ke-2');
+  assert.equal(new Set(lines.map(line => line.word)).size, lines.length);
+  lines.forEach(({ height, word, i }, n) => {
+    assert.equal(i, n);
     assert.ok(word, `the line at ${height} has no word`);
-    assert.ok(height > (i ? lines[i - 1].height : 0), `${height} is not higher than the line before`);
+    assert.ok(height > (n ? lines[n - 1].height : 0), `${height} is not higher than the line before`);
+    assert.equal(read(`linesPassed(${height})`), n + 1, `at ${height}`);
+    assert.equal(read(`linesPassed(${height - .5})`), n, `just under ${height}`);
   });
+});
+
+test('the ladder is placed so that the moon is a great round and Monas a good first one', () => {
+  const read = openScene().read, at = word => read(`heightLine(WORDS.heights.indexOf(${JSON.stringify(word)})).height`);
+  // the scripted players' piles (npm test): a first round reaches about 380, a careful one 750, a bold one 815, its best 925
+  assert.ok(at('Setinggi Monas') > 380 && at('Setinggi Monas') < 480);
+  assert.ok(at('Sampai bulan') > 850 && at('Sampai bulan') <= 925);
 });
 
 test('late in a round the last portion is a dare', () => {

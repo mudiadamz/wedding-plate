@@ -58,7 +58,7 @@ def check():
                    (page.evaluate('resultReady'), 'the buttons stay asleep without a thumb'))
 
         page.evaluate("""() => { startRound(); game.camera.until = 1e9; window.presses = 0;
-          const real = Rules.press; Rules.press = g => { presses++; real(g); }; window.restore = () => { Rules.press = real; }; }""")
+          const real = Rules.press; Rules.press = g => { if (g === game) presses++; real(g); }; /* the rival presses too */ window.restore = () => { Rules.press = real; }; }""")
         for i in range(8):
             first, second = (LEFT, RIGHT) if i % 2 == 0 else (RIGHT, LEFT)
             send('touchStart', first); page.wait_for_timeout(70)

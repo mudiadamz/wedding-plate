@@ -2,7 +2,7 @@
 // The loop, the touch and the screens around a round.
 // ----- effects -----
 function say(message, color = '#fff', seconds = 1.1) { banner = { message, color, until: clock + seconds }; }
-function sayGolden(message) { note = { message, color: '#ffe14d', until: clock + 1.6 }; } // above the banner: both can be up at once
+function sayGolden(message, landmark) { note = { message, color: '#ffe14d', until: clock + 1.6, landmark }; } // above the banner: both can be up at once
 function rise(message, x, y, size, color) { floats.push({ message, x, y, size, color, at: clock }); }
 // Sound is a file of its own, and the game plays without it.
 const sound = (name, data) => { if (typeof Sound !== 'undefined') Sound.play(name, data); };
@@ -24,12 +24,12 @@ function handleEvents() {
         if (cheer) { rise(cheer, 180, top - 72, 32, '#ffe14d'); buzz(20); }
       } else rise(`+${event.points}`, 180 + event.x + 62, top - 10, 21, '#fff');
       if (event.golden) sound('golden');
-      const line = HEIGHT_LINES[linesPassed];
-      if (line && game.height >= line.height) {
-        linesPassed++;
+      const line = heightLine(linesAnnounced);
+      if (game.height >= line.height) {
+        linesAnnounced++;
         sound('height');
         if (navigator.vibrate) navigator.vibrate(30);
-        if (!note || clock >= note.until || note.message !== WORDS.golden.first) sayGolden(`${line.word}!`);
+        if (!note || clock >= note.until || note.message !== WORDS.golden.first) sayGolden(`${line.word}!`, line.i);
       } else if (event.golden) sayGolden(WORDS.golden.landed);
     } else if (event.type === 'lost') {
       streak = 0; sound('lost');
@@ -58,13 +58,41 @@ function handleEvents() {
   }
 }
 
+// The other guest: what it says now and then, and its dishes when it spills.
+const RIVAL_TALK_GAP = 5; // seconds between two things it says
+let rivalTalkAt = -99, rivalLead = 0;
+const anyOf = list => list[Math.floor(Math.random() * list.length)];
+function rivalSays(list, always = false) {
+  if (!always && clock - rivalTalkAt < RIVAL_TALK_GAP) return;
+  rivalTalkAt = clock; rivalSaid = { message: anyOf(list), until: clock + 1.8 };
+}
+function handleRival() {
+  if (!rival) return;
+  const g = rival.game, words = WORDS.rival;
+  for (const event of g.events.splice(0)) {
+    if (event.type === 'caught' && !g.over) rivalSays(words.caught);
+    else if (event.type === 'over') {
+      rivalSays(event.reason === 'toppled' ? words.spilled : words.caught, true);
+      if (event.reason !== 'toppled') continue;
+      const side = Math.sign(g.lean) || 1, k = RIVAL.size, top = rivalTop();
+      for (const item of g.pile.slice(-14)) {
+        tumbling.push({ kind: item.kind, x: RIVAL.x + item.x * k, y: top + (g.height - item.bottom) * k, at: clock,
+          vx: side * (40 + Math.random() * 160), vy: -60 - Math.random() * 220, spin: side * (2 + Math.random() * 5) });
+      }
+    }
+  }
+  if (game.over || game.time < 4) return;
+  const lead = Math.sign(g.score - game.score); // who leads now: 1 the other guest, -1 the player
+  if (lead && lead !== rivalLead) { if (rivalLead) rivalSays(lead > 0 ? words.ahead : words.behind); rivalLead = lead; }
+}
+
 const STEP = 1 / 60, MAX_CATCH_UP = .25; // seconds; a slow phone runs more steps per frame, not a slower game
 const END_PAUSE = { toppled: 1.3, caught: .8, party: .8 }; // seconds to see what happened, before the result
 let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
 // Every thumb on the page, oldest first: pointer id -> { at: when it went down, onlyHolds: put down while the round stood
 // still, onCanvas }.
 const thumbs = new Map();
-let linesPassed = 0;         // of HEIGHT_LINES, in this round
+let linesAnnounced = 0;      // lines of the ladder passed and said, in this round
 let isStill = false;         // the wall behind the start and result screens is painted once
 let startFrames = 0;
 function forgetStill() { isStill = false; }
@@ -91,8 +119,8 @@ function frame(now) {
   lastFrame = now; clock += dt;
   if (!paused) resumeIn = Math.max(0, resumeIn - elapsed);
   if (mode === 'play') {
-    for (unspent += dt; unspent >= STEP; unspent -= STEP) Rules.step(game, STEP);
-    handleEvents();
+    for (unspent += dt; unspent >= STEP; unspent -= STEP) { Rules.step(game, STEP); if (rival) Rival.step(rival, STEP); }
+    handleEvents(); handleRival();
     if (typeof Sound !== 'undefined') Sound.setPace(game.time, game.camera.phase === 'beam' && !game.over);
     if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
   }
@@ -106,7 +134,7 @@ function frame(now) {
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
-  drawHeightLines(); drawBeam(); drawPile(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  drawRivalPile(); drawHeightLines(); drawBeam(); drawPile(); drawHeightLines(true); drawRival(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
   if (standsStill()) drawPauseCover(paused);
   isStill = paused;
 }
@@ -129,15 +157,35 @@ function startRound() {
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
   sendPicture = null; pictureFile = null; pictureFailed = false; resultPhoto = null;
-  game = Rules.createGame(Date.now());
+  const seed = Date.now();
+  game = Rules.createGame(seed);
+  if (typeof Rival !== 'undefined') { // the other guest: same buffet, about as good as this player has been lately
+    rival = Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), Rival.identity(Math.random));
+    if (in3d()) World3D.setRivalLook(rival.look);
+  }
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
-  banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
+  banner = null; note = null; leanHint = null; linesAnnounced = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true;
+  rivalTalkAt = -99; rivalLead = 0; rivalSaid = null;
+  if (rival) { say(fillWords(WORDS.rival.meet, rival), '#fff', 2); rivalSays(WORDS.rival.hello); }
   forgetResult();
   countPlayer();
 }
 
+// The player's last scores, on the phone: how good the next rival is.
+const SCORES_KEY = 'piring-kondangan.scores';
+let scoresInMemory = [];
+function readScores() {
+  try { const kept = JSON.parse(localStorage.getItem(SCORES_KEY)); if (Array.isArray(kept)) return kept.filter(Number.isFinite); } catch { /* none kept */ }
+  return scoresInMemory;
+}
+function keepScore(score) {
+  scoresInMemory = [...readScores(), score].slice(-10);
+  try { localStorage.setItem(SCORES_KEY, JSON.stringify(scoresInMemory)); } catch { /* kept while the page is open */ }
+}
 function showResult() {
+  if (rival) { Rival.finish(rival); game.rival = { name: rival.name, score: rival.game.score }; } // it plays its round to the end
+  keepScore(game.score);
   const before = readBest(), isBest = game.score > before;
   if (isBest) keepBest(game.score);
   const title = describeRound(game).title, kept = Collection.add(titleStore, title);
@@ -207,6 +255,13 @@ function openResult(isBest, best = readBest()) {
   element('score').textContent = result.score;
   element('best').hidden = !isBest;
   element('line').textContent = result.line;
+  const versus = game.rival, words = WORDS.rival;
+  element('versus').hidden = !versus;
+  if (versus) {
+    const which = game.score > versus.score ? words.won : game.score < versus.score ? words.lost : words.tie;
+    element('versus').textContent = fillWords(which, { name: versus.name, score: formatScore(versus.score) });
+    element('versus').classList.toggle('won', game.score > versus.score);
+  }
   element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
   element('copied').textContent = '';
   showProgress(isBest, best); showSoundChoice();

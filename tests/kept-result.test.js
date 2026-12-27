@@ -45,6 +45,16 @@ for (const isBest of [true, false]) {
   });
 }
 
+test('the other guest comes back with the result; a strange one is left out, not the result', () => {
+  const page = openPage();
+  page(`${PLAY}; round.rival = { name: 'Dimas P.', score: 812 }; keepResult(round, false)`);
+  assert.equal(openPage(page.store)('JSON.stringify(readKeptResult().round.rival)'), '{"name":"Dimas P.","score":812}');
+  for (const rival of [null, { name: 'Dimas' }, { name: 7, score: 1 }, { name: 'x'.repeat(40), score: 1 }, 'Dimas']) {
+    const store = changed(kept => { kept.rival = rival; });
+    assert.equal(openPage(store)('readKeptResult().round.rival'), undefined, JSON.stringify(rival));
+  }
+});
+
 test('nothing kept, or forgotten: nothing is read', () => {
   assert.equal(isRead(new Map()), false);
   const store = keptStore();
@@ -64,7 +74,7 @@ test('broken or foreign JSON is not read', () => {
   for (const value of ['', '{', whole.slice(0, -9), 'null', '7', '"result"', '[]', '{}', '{"score":1}']) {
     assert.equal(isRead(new Map([[KEY, value]])), false, value);
   }
-  for (const name of Object.keys(JSON.parse(whole))) {
+  for (const name of Object.keys(JSON.parse(whole)).filter(name => name !== 'rival')) { // a round may have had no rival
     assert.equal(isRead(changed(kept => { delete kept[name]; })), false, `without ${name}`);
     assert.equal(isRead(changed(kept => { kept[name] = 'x'; })), false, `strange ${name}`);
   }

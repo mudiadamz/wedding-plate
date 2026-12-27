@@ -12,6 +12,7 @@ const World3D = (() => {
   const YAW = { kerupuk: 3.14, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, zuppa: 3.14 }; // how far a dish may turn about itself
   let ready = false, renderer = null, ratio = 1;
   let fg, bg, cam, quadScene, quadCam, quad, blur, copy, bgTarget, blurTarget;
+  let rivalGroup, rivalPlate, rivalArm; // the other guest's plate and hand, a step behind on the left
   let key, rim, hemi, bgLights, spot, plate, arm, thumb, trays, trayPool = [], goldGlow, dishes = {}, set = null;
   const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1), sc = new T.Vector3();
 
@@ -57,6 +58,9 @@ const World3D = (() => {
     }
     plate = Food3D.plate(); thumb = Food3D.thumb(); plate.group.add(thumb); arm = Food3D.arm();
     fg.add(plate.group, arm);
+    rivalGroup = new T.Group(); rivalPlate = Food3D.plate(); rivalArm = Food3D.arm();
+    rivalArm.scale.x = -1; // a left hand: the arm goes out of the screen on the left
+    rivalGroup.add(rivalPlate.group, rivalArm); rivalGroup.visible = false; fg.add(rivalGroup);
     trays = Food3D.trays();
     for (let i = 0; i < 8; i++) { const t = new T.Mesh(trays.geometry, trays.silver); t.castShadow = true; t.visible = false; trayPool.push(t); fg.add(t); }
     goldGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture('255,224,90'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
@@ -171,6 +175,24 @@ const World3D = (() => {
     });
   }
 
+  // The other guest's pile, made bigger as far as it stands behind, and raised or lowered with the camera, so that it is seen
+  // as large as the player's and every height of it at the height of the same line of the ladder.
+  function drawRival() {
+    const g = rival && rival.game;
+    rivalGroup.visible = mode === 'play' && !!g;
+    if (!rivalGroup.visible) return;
+    const s = 1 / RIVAL.size, x0 = (RIVAL.x - 180) / RIVAL.size, y0 = (climb + EYE) * (1 - s), z0 = -RIVAL.depth;
+    rivalGroup.position.set(x0, y0, z0); rivalGroup.scale.setScalar(s);
+    rivalPlate.group.rotation.z = -g.lean;
+    if (g.endReason === 'toppled') return; // its dishes are flying
+    const settled = settledPile(g.pile);
+    g.pile.forEach((item, i) => {
+      if (item.bottom < climb - 300) return;
+      const place = placeOnPile(item.bottom, settled[i], g.lean);
+      putDish(item.kind, x0 + place.x * s, y0 - place.y * s, z0 + Math.sin(i * 2.3) * 3 * s, -(item.tilt + place.angle), yawOf(item), s);
+    });
+  }
+
   function drawPassing() {
     const hoverY = game.height + HOVER, aimed = Rules.dishToTake(game);
     let t = 0;
@@ -227,7 +249,7 @@ const World3D = (() => {
     const shake = mode === 'play' && game.over && game.endReason === 'toppled' ? Math.max(0, 1 - (clock - endedAt) * 1.5) * 7 : 0;
     placeCamera(Math.sin(clock * 47) * shake, Math.cos(clock * 39) * shake);
     lightUp();
-    startDishes(); drawPile(); drawPassing(); drawTumbling(); endDishes();
+    startDishes(); drawPile(); drawRival(); drawPassing(); drawTumbling(); endDishes();
     if (set) set.update({ cam, toView, spot });
 
     renderer.setRenderTarget(bgTarget); renderer.setClearColor('#20142a'); renderer.clear(); renderer.render(bg, cam);
@@ -247,6 +269,7 @@ const World3D = (() => {
   const lampView = () => (set && set.lamp() ? toView(set.lamp()) : null);
 
   function setLook(look) { if (arm && arm.userData.setLook) arm.userData.setLook(look); }
+  function setRivalLook(look) { if (rivalArm) rivalArm.userData.setLook(look); }
 
   // ----- the photo for the result picture: the player's own pile as the round ended, framed to fit -----
   // Drawn on the screen's own canvas at the size of the photo, with the shaders the round already has, then copied: the screen
@@ -287,6 +310,7 @@ const World3D = (() => {
       });
     }
     endDishes();
+    rivalGroup.visible = false; // the photo is the player's own plate
     plate.group.rotation.z = -lean * (spilled ? .5 : 1); plate.red.visible = false;
     for (const tray of trayPool) tray.visible = false;
     trays.goldTray.visible = false;
@@ -334,6 +358,6 @@ const World3D = (() => {
     return canvas;
   }
 
-  return { init, resize, render, toView, lampView, setLook, photo, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  return { init, resize, render, toView, lampView, setLook, setRivalLook, photo, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();

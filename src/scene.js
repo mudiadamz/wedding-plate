@@ -6,8 +6,8 @@ const WALL = [ // [pile height, top color, bottom color]: higher and higher abov
   [0, '#f3b377', '#fbe3b0'], [350, '#f2a7a0', '#fbd9b8'], [700, '#7f6fc0', '#f0a9b4'], [1100, '#1f2a5c', '#6a5bb0'],
 ];
 
-// Lines on the wall that say how high the pile is. The result shows the next ones above a small plate.
-const HEIGHT_LINES = [150, 350, 550, 750, 850].map((height, i) => ({ height, word: WORDS.heights[i] }));
+// Lines on the wall that say how high the pile is: heightLine() in results.js, without end. The result shows the next above a small plate.
+const stampLandmark = (i, x, y) => stamp(`landmark ${Math.min(i, 21)}`, ART.LANDMARK_BOX, () => ART.landmark(ctx, i), x, y);
 
 let mode = 'start';          // start | play | end
 let game = Rules.createGame(1);
@@ -85,16 +85,19 @@ function drawWall() {
 }
 
 const HINTS_END = 252; // above this the banner, the lean warning and its hint have the screen
-// Behind the pile: the lines it has passed, in gold, and the next one to reach.
-function drawHeightLines() {
-  const next = HEIGHT_LINES.findIndex(line => line.height > game.height);
+// Behind the pile: the lines it has passed, in gold, and the next one to reach. Their names come after the piles (names = true),
+// so that no pile covers them.
+function drawHeightLines(names = false) {
+  const next = linesPassed(game.height);
   const goldenWordY = game.dishes.some(dish => dish.golden && dish.x > -TUNING.reach) ? PLATE_Y + climb - game.height - HOVER - 56 : -99;
-  for (const [i, { height, word }] of HEIGHT_LINES.entries()) {
-    const y = PLATE_Y + climb - height, passed = height <= game.height;
-    if (!passed && i !== next || y < HINTS_END || y > 610) continue; // clear of the hints and of the face
+  for (let i = Math.max(0, next - 8); i <= next; i++) {
+    const { height, word } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
+    if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
     const left = viewLeft(), wide = viewWide();
-    stamp(`height line ${passed}`, [left, -4, wide, 8], () => dashedLine(left, left + wide, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
-    if (Math.abs(y - 14 - goldenWordY) > 18) text(word, 14, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
+    if (!names) stamp(`height line ${passed}`, [left, -4, wide, 8], () => dashedLine(left, left + wide, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
+    else if (Math.abs(y - 14 - goldenWordY) > 18 && !nearRivalTag(y - 14)) {
+      stampLandmark(i, 24, y - 17); text(word, 42, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
+    }
   }
 }
 function dashedLine(from, to, y, color, unit) {
@@ -219,6 +222,38 @@ function drawCameraman() {
 }
 
 let look = 'cowok'; // the guest the player chose: one of ART.LOOKS
+
+// ----- the other guest, beside the player: its pile stands on the left, a step behind, its top as high on the screen as its
+// height says, so that the lines of the ladder measure both. World3D draws it in 3D; here its name, its face, what it says.
+const RIVAL = { x: 30, depth: 60, size: 900 / (900 + 60) }; // in front of the buffet table, which begins 115 behind // size: how small it would look that far behind, without help
+let rival = null, rivalSaid = null; // Rival.create(...) of this round; rivalSaid: { message, until }
+const rivalTop = () => PLATE_Y + climb - rival.game.height;
+const rivalTagY = () => Math.max(96, Math.min(600, rivalTop() - 30));
+const nearRivalTag = y => !!rival && mode === 'play' && Math.abs(y - (rivalTagY() - 9)) < 26; // its name, and what it says above
+function rivalMood() {
+  const g = rival.game;
+  if (g.endReason === 'toppled' || g.endReason === 'caught' || g.camera.phase === 'beam' && g.camera.struck) return 'shock';
+  return g.press ? 'calm' : 'hungry';
+}
+function drawRival() {
+  if (!rival || mode !== 'play') return;
+  const y = rivalTagY(), mood = rivalMood();
+  stamp(`rival face ${mood} ${rival.look}`, [-17, -17, 34, 34], () => { ctx.scale(.31, .31); ART.face(ctx, mood, rival.look); }, 20, y);
+  text(rival.name, 40, y + 1, 13, '#fff', 'left');
+  if (rivalSaid && clock < rivalSaid.until) text(rivalSaid.message, 40, y - 19, 14, INK, 'left', '#ffffff');
+}
+// Drawn flat: smaller, as it would look a step behind, pressed towards its top so that the top stays true.
+function drawRivalPile() {
+  if (!rival || in3d()) return;
+  const g = rival.game, k = RIVAL.size, top = rivalTop();
+  ctx.save(); ctx.translate(RIVAL.x, top + g.height * k); ctx.scale(k, k);
+  stampTurned('plate', ART.PLATE_BOX, g.lean, () => { ART.plate(ctx); ART.fingers(ctx); }, 0, 0);
+  if (g.endReason !== 'toppled') {
+    const settled = settledPile(g.pile);
+    g.pile.forEach((item, i) => { const place = placeOnPile(item.bottom, settled[i], g.lean); stampDish(item.kind, place.x, place.y, item.tilt + place.angle); });
+  }
+  ctx.restore();
+}
 const stampFace = (mood, x, y) => stamp(`face ${mood} ${look}`, ART.FACE_BOX, () => ART.face(ctx, mood, look), x, y);
 
 function drawSweat(x, y) {
@@ -238,6 +273,10 @@ function drawHud() {
     const full = i < game.strikesLeft;
     stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
   }
+  if (rival) { // the race: the other guest's score under the hearts, gold while it leads
+    const leads = rival.game.score > game.score;
+    text(fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) }), 344, 64, 15, leads ? '#ffe14d' : '#fff', 'right');
+  }
   const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
   if (leaning()) drawSweat(58, 680);
@@ -254,8 +293,14 @@ function drawHud() {
   // further left. Silent under the camera, which says to hold, and until the cameraman has walked out of its way.
   if (leaning()) leanHint = { message: game.moment > 0 ? WORDS.lean.placeLeft : WORDS.lean.placeRight, until: clock + 1 };
   if (leanHint && clock < leanHint.until && !game.over && !watched && cameramanIn < .3) text(leanHint.message, 180, 220, 22, '#fff');
-  if (banner && clock < banner.until) text(banner.message, 180, 150, 28, banner.color);
-  if (note && clock < note.until && !game.over) text(note.message, 180, 112, 22, note.color);
+  if (banner && clock < banner.until) { // made smaller when it would not fit across
+    const size = Math.min(28, Math.floor(28 * 336 / textWidth(banner.message, 28)));
+    text(banner.message, 180, 150, size, banner.color);
+  }
+  if (note && clock < note.until && !game.over) {
+    text(note.message, 180, 112, 22, note.color);
+    if (note.landmark !== undefined) stampLandmark(note.landmark, 180 - textWidth(note.message, 22) / 2 - 22, 108);
+  }
 }
 
 function drawEffects() {
@@ -309,9 +354,12 @@ function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm', look); }
 // The empty room above a small plate says what to reach next; a full frame has none.
 function paintNextHeights(reached, below, scale, wide, high) {
   const pixel = 120 / ctx.canvas.getBoundingClientRect().width, size = 12 * pixel; // 12 pixels on the page, whatever the frame
-  for (const { height, word } of HEIGHT_LINES) {
-    const y = -(height + below) * scale, [first, ...rest] = word.split(' ');
-    if (height <= reached + 20 / scale || y - 2.6 * size < -high) continue;
+  let last = Infinity, shown = 0; // y of the last line drawn: the next is drawn only with room for its words
+  for (let i = linesPassed(reached); shown < 2; i++) { // the next two, no more: something to reach, not a list
+    const { height, word } = heightLine(i), y = -(height + below) * scale, [first, ...rest] = word.split(' ');
+    if (y - 2.6 * size < -high) break;
+    if (height <= reached + 20 / scale || last - y < 2.8 * size) continue;
+    last = y; shown++;
     dashedLine(-wide / 2, wide / 2, y, '#ffffff', pixel);
     ART.words(ctx, first, 0, y - 1.75 * size, size, INK, 'center', null); ART.words(ctx, rest.join(' '), 0, y - .75 * size, size, INK, 'center', null);
   }

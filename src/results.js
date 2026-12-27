@@ -39,6 +39,16 @@ const TITLES = [ // the first that fits
   { fits: () => true, title: 'Tamu Pihak Siapa?', line: 'Makan dulu, kenalan belakangan.' },
 ];
 
+// The ladder of heights: a line every LADDER.step pixels of pile from LADDER.first on, named by WORDS.heights, then without end.
+const LADDER = { first: 50, step: 60 };
+function heightLine(i) {
+  const named = WORDS.heights;
+  return { i, height: LADDER.first + i * LADDER.step, word: i < named.length ? named[i] : fillWords(WORDS.heightsBeyond, { n: i - named.length + 2 }) };
+}
+const linesPassed = height => (height < LADDER.first ? 0 : Math.floor((height - LADDER.first) / LADDER.step) + 1);
+const reachedLine = round => (linesPassed(round.height) ? heightLine(linesPassed(round.height) - 1) : null); // the highest passed
+
+const lowerFirst = words => words[0].toLowerCase() + words.slice(1); // in the middle of a sentence: Piring setinggi Monas
 const formatScore = score => String(score).replace(/\B(?=(\d{3})+$)/g, '.'); // 1.337
 
 const titleFor = game => TITLES.find(entry => entry.fits(game));
@@ -50,6 +60,7 @@ function describeRound(game) {
       fillWords(game.endReason === 'toppled' ? words.dishesBeforeSpill : words.dishes, { n: game.pile.length }),
       fillWords(words.golden, { n: game.golden }),
       fillWords(words.caught, { n: game.caught }),
+      ...(reachedLine(game) ? [fillWords(words.reached, { height: lowerFirst(reachedLine(game).word) })] : []),
     ],
   };
 }
@@ -75,4 +86,4 @@ function messageFor(game, link) {
   return fillWords(`${happened}\n${words.rest}`, { n, title: describeRound(game).title, score: formatScore(game.score), link });
 }
 
-if (typeof module !== 'undefined') module.exports = { TITLES, formatScore, describeRound, standsOut, messageFor };
+if (typeof module !== 'undefined') module.exports = { TITLES, LADDER, heightLine, linesPassed, reachedLine, formatScore, describeRound, standsOut, messageFor };

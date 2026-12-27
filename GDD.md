@@ -162,6 +162,50 @@ with BRUKK!, or under the videographer's lamp), or drawn flat when the round was
 it, and the dishes line is its subtitle. The guest the player chose is stuck on its corner as a sticker, smiling or shocked,
 away from where the dishes flew. Under it the score and the dare on a gold ribbon, then the address, then the maker.
 
+## 9. A rival beside you, and heights without end (27 Dec 2026)
+Adam asked for a race against another guest with an Indonesian name, who plays like a person, and for heights that go on:
+gedung, Monas, Gedung BRI, Menara Eiffel, Petronas, Burj Khalifa, Jaya Wijaya, Everest, awan, the moon, and so on.
+
+**The ladder.** A line every 60 px of pile from 50 px on (`LADDER` in results.js), each with its own small picture. The first
+five are the wedding, then the town, the world's towers, the mountains, the sky and space; after the last name it goes on as
+"Semesta ke-2", "Semesta ke-3" and so on, for ever. Placed on the scripted players' piles: a first round reaches about Setinggi
+gedung, a careful one Puncak Jaya Wijaya, a bold one Puncak Everest, the best rounds the moon.
+
+| line | words |
+|---|---|
+| 1-5 | Setinggi kue, Setinggi pengantin, Setinggi tenda, Lewat janur kuning, Nyampe tiang listrik |
+| 6-10 | Setinggi gedung, Setinggi Monas, Setinggi Gedung BRI, Setinggi Menara Eiffel, Setinggi Petronas |
+| 11-15 | Setinggi Burj Khalifa, Puncak Jaya Wijaya, Puncak Everest, Tembus awan, Sampai bulan |
+| 16-21 | Sampai Mars, Lewat Jupiter, Lewat Saturnus, Keluar tata surya, Sampai Andromeda, Ujung semesta |
+| then | Semesta ke-{n} |
+
+Passing a line says its name with its picture in the second line from the top, as before. The result lists
+"Piring {height}" (Piring Setinggi Monas), and the result picture shows the highest line passed, with its picture, across from REC.
+
+**The rival.** Each round brings another guest: a name as people write their own (Dimas, Dimas P., dimas_pratama, dimas27,
+Dimas Pratama), a town, and the look of the name: cowok for a man, cewek or hijab for a woman. "Lawanmu: {name} dari {city}"
+opens the round. It fills its own plate a step behind the player on the left, on the same rules, from the same buffet: the
+same dishes and the same wedding camera (rival.js plays it with the round's seed). Its pile is drawn as large as the player's
+and its top as high on the screen as its height, so the lines measure both. Its face and name stand over its pile; its score
+stands under the hearts ("{name} {score}"), gold while it leads.
+
+It plays as a person: it sees the camera late, its taps are early or late, it balances only some dishes, it looks away now and
+then; it can spill or be filmed out. How well is chosen each round from the player's last five scores, now a little above,
+now a little below, so either may win; a first round meets a weak one. It says a few words now and then, at most every five
+seconds:
+
+| when | words |
+|---|---|
+| the round starts | semangat!, gas!, laper bgt, halo!, yuk!, siap! |
+| it takes the lead | duluan ya, kejar dong, hehe |
+| the player takes the lead | eh cepet amat, tunggu!!, wkwk jago |
+| it spills | yahhh, tanganku licin, NOOO |
+| the camera films it | ketahuan, aduh kamera |
+
+When the player's round ends first, the rival's is played to its end at once. The result says
+"Menang lawan {name} ({score})", "Kalah dari {name} ({score})" or "Seri sama {name} ({score})". Nothing says the rival is online or was found for the
+player, and the message and the picture that are sent do not name it: friends see the player's own plate.
+
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|

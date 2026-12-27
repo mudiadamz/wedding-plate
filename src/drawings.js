@@ -338,6 +338,76 @@ const ART = (() => {
     if (full) oval(c, -6, -6, 3, 2.2, '#FFC4CB');
   }
 
-  return { INK, FONT, words, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
+  // ----- the heights: a small picture for each name on the ladder, standing on y = 13, about 30 wide -----
+  const LANDMARK_BOX = [-17, -17, 34, 34];
+  const W = 1.6; // their outline
+  const LANDMARKS = [
+    c => { // a wedding cake
+      path(c, 'M-11 13V5H11V13Z', '#FFF3E0', INK, W); path(c, 'M-8 5V-2H8V5Z', '#FFD6E0', INK, W); path(c, 'M-5 -2V-8H5V-2Z', '#FFF3E0', INK, W);
+      dot(c, 0, -11, 2.4, '#FF5C7A', INK, 1.2);
+    },
+    c => { // the couple
+      path(c, 'M-12 13L-8 0H-1L2 13Z', '#FFFFFF', INK, W); dot(c, -4.5, -5, 4, '#F1C29A', INK, W);
+      path(c, 'M1 13V1H12V13Z', '#3A2A5A', INK, W); dot(c, 6.5, -5, 4, '#F1C29A', INK, W);
+    },
+    c => { path(c, 'M-14 13L0 -10L14 13Z', '#FFE08A', INK, W); path(c, 'M-4 13L0 3L4 13Z', '#B5214A', INK, W); }, // the tent
+    c => { // janur kuning: a bent pole with hanging leaves
+      line(c, 'M-6 13V-6Q-6 -13 4 -12Q10 -11 10 -4', '#E8B300', 3);
+      for (const x of [-2, 2, 6, 10]) line(c, `M${x} -11Q${x + 1} -3 ${x - 1} 3`, '#F7D23A', 1.6);
+    },
+    c => { line(c, 'M0 13V-13M-10 -9H10M-7 -4H7', INK, 2.6); line(c, 'M-10 -9Q0 -3 10 -9', '#666', 1); }, // a power pole
+    c => { // a building
+      path(c, 'M-10 13V-10H10V13Z', '#9FB6C8', INK, W);
+      for (let y = -6; y < 10; y += 5) for (const x of [-6, 0, 6]) c.fillRect(x - 1.5, y - 1.5, 3, 3);
+    },
+    c => { // Monas: a white column on its base, the gold flame on top
+      path(c, 'M-12 13V9H12V13Z', '#F4F0E6', INK, W); path(c, 'M-2.5 9L-1.5 -7H1.5L2.5 9Z', '#F4F0E6', INK, W);
+      path(c, 'M-3 -7H3L2 -9H-2Z', '#F4F0E6', INK, 1.2); path(c, 'M0 -16Q4 -12 0 -9Q-4 -12 0 -16Z', '#F6C453', INK, 1.2);
+    },
+    c => { // a tall blue tower of glass
+      path(c, 'M-7 13V-11L0 -15L7 -11V13Z', '#4E8FD8', INK, W); line(c, 'M0 -14V13', 'rgba(255,255,255,.7)', 1.4);
+      for (let y = -8; y < 12; y += 4) line(c, `M-6 ${y}H6`, 'rgba(255,255,255,.45)', 1);
+    },
+    c => { // the Eiffel tower
+      path(c, 'M-11 13Q-4 2 -2 -12H2Q4 2 11 13H6Q2 7 0 7Q-2 7 -6 13Z', '#A0785A', INK, W); line(c, 'M-6 2H6M0 -12V-16', INK, 1.4);
+    },
+    c => { // Petronas: twin towers and their bridge
+      for (const x of [-6, 6]) path(c, `M${x - 4} 13V-6L${x} -15L${x + 4} -6V13Z`, '#C9D2DC', INK, W);
+      line(c, 'M-2 -1H2', INK, 2);
+    },
+    c => { path(c, 'M-8 13L-5 0L-3 -8L-1 -13L0 -17L1 -13L3 -8L5 0L8 13Z', '#B8C8D8', INK, W); }, // Burj Khalifa
+    c => { path(c, 'M-15 13L-4 -8L1 -2L5 -11L15 13Z', '#7A8F6A', INK, W); path(c, 'M-6 -4L-4 -8L-1 -4ZM3 -7L5 -11L7 -7Z', '#FFFFFF', null); }, // Jaya Wijaya
+    c => { // Everest, with a flag on top
+      path(c, 'M-15 13L0 -12L15 13Z', '#8A8FA0', INK, W); path(c, 'M-5 -4L0 -12L5 -4L2 -6L0 -3L-2 -6Z', '#FFFFFF', null);
+      line(c, 'M0 -12V-18', INK, 1.2); path(c, 'M0 -18L6 -16L0 -14Z', '#FF4D4D', null);
+    },
+    c => { // a cloud
+      const p = new Path2D('M-12 6Q-16 6 -15 1Q-14 -4 -9 -3Q-8 -10 -1 -10Q6 -10 7 -4Q13 -6 14 0Q16 6 10 6Z'); paint(c, p, '#FFFFFF', INK, W);
+    },
+    c => { path(c, 'M3 -13A13 13 0 1 0 12 7A10 10 0 1 1 3 -13Z', '#FFF2A8', INK, W); }, // the moon
+    c => { dot(c, 0, 0, 11, '#D9583A', INK, W); dot(c, -3, -3, 2.4, '#B23E26', null); dot(c, 4, 3, 1.8, '#B23E26', null); }, // Mars
+    c => { // Jupiter
+      dot(c, 0, 0, 13, '#E3B98A', INK, W);
+      for (const y of [-6, 0, 6]) line(c, `M-11 ${y}Q0 ${y + 2} 11 ${y}`, '#B07A4A', 1.6);
+      oval(c, 4, 3, 3, 1.8, '#C0503A');
+    },
+    c => { // Saturn and its ring
+      oval(c, 0, 0, 16, 4.5, null, '#E8CF8E', 2.2, -.3); dot(c, 0, 0, 9, '#EBD49A', INK, W); oval(c, 0, 0, 16, 4.5, null, INK, .8, -.3);
+    },
+    c => { // the sun, left behind
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line(c, `M${Math.cos(a) * 11} ${Math.sin(a) * 11}L${Math.cos(a) * 15} ${Math.sin(a) * 15}`, '#FFB020', 2); }
+      dot(c, 0, 0, 9, '#FFD23F', INK, W);
+    },
+    c => { // a spiral galaxy
+      for (let k = 0; k < 2; k++) { c.save(); c.rotate(k * Math.PI); line(c, 'M0 0Q8 -2 9 -8Q8 -14 0 -14', '#C7A8FF', 2.6); c.restore(); }
+      dot(c, 0, 0, 3.4, '#FFFFFF', null);
+    },
+  ];
+  function landmark(c, i) { // i: the line's place on the ladder; past the last picture, a star
+    if (LANDMARKS[i]) { LANDMARKS[i](c); return; }
+    path(c, 'M0 -14L4 -4L14 -3L6 3L9 13L0 7L-9 13L-6 3L-14 -3L-4 -4Z', '#FFE14D', INK, W);
+  }
+
+  return { INK, FONT, words, landmark, LANDMARK_BOX, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
     cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, LOOKS, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();

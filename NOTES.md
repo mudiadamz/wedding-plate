@@ -7,6 +7,20 @@ and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
+- **A rival beside the player (27 Dec, Adam's word):** another guest with an Indonesian name plays the same round on the same
+  rules (src/rival.js), with the round's seed, so the dishes and the camera are the same: a fair race at one buffet. It plays
+  as a person: late to see the camera, taps early or late, balances only some dishes, looks away; it can spill or be filmed
+  out. Its skill is chosen from the player's last five scores (`piring-kondangan.scores`), from a table measured with the
+  same rules (`node tests/rival.test.js calibrate`): run it again after any change to TUNING. It looks like a person (a name
+  as people write it, a town, a face, a few words), but nothing claims it is online or was matched for the player, and the
+  message and picture that are sent leave it out: who believes they raced a stranger finds nothing that says so.
+- **Its pile in 3D** stands 60 behind the player's plane, in front of the buffet table (which begins 115 behind: at 280 the
+  table hid it), made 1/size larger and moved up or down with the camera, so it is seen as large as the player's and every
+  height of it at its line of the ladder. Flat, it is drawn smaller and pressed towards its top, so its top stays true.
+- **The ladder of heights has no end:** a line every 60 px from 50 on, 21 names (Adam's list, the wedding before it, space
+  after it), then "Semesta ke-{n}". Placed on the scripted players' piles so that a first round passes about six lines and
+  only the best reach the moon. A line comes about every four seconds of good play: each a name, a picture, a sound.
+
 - **The player chooses the guest (27 Dec):** cowok, cewek or hijab, drawn young and round, as Adam asked for a cuter guest and a
   choice of a man or a woman. Hijab is the third choice because many young women who would play wear one. The choice is kept in
   `localStorage` and changes the face, the start picture, the 3D sleeve (batik or a lace kebaya with a gold bangle) and the sticker
@@ -221,4 +235,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 - The 3D round on a real phone: frame rate, heat, and whether the blur and the lamp read on a small screen.
 - Sound on a real phone: an iPhone on silent plays no Web Audio; the beat's loudness against the effects.
 - The 3D photo on a real phone: how long it takes, and whether the picture stays under 400 KB with a very tall pile.
+- People: do they race the rival, and does losing to it bring them back or put them off?
 - People: do they choose a guest, and does the new picture make friends tap the link?
