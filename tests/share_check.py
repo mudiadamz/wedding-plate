@@ -39,26 +39,29 @@ TAKE_SHARES = '''async () => Promise.all(shares.splice(0).map(async data => ({ k
   })) })))'''
 
 
-# The boxes of the painted pixels of REC, "BRUKK!" and the guest in the picture of a spill: [left, top, right, bottom].
-SPILL_BOXES = '''way => {
-  const pile = Array.from({ length: 12 }, (_, i) => ({ kind: 'nasi', x: 0, bottom: i * 21, tilt: 0 })), boxes = {}, { words, face } = ART;
+# The boxes of the painted pixels of REC and "BRUKK!" in the photo of a spill, drawn flat or over a 3D photo: [left, top, right,
+# bottom]; and the side the guest's sticker goes to.
+SPILL_BOXES = '''([way, withPhoto]) => {
+  const W = ShareCard.PHOTO.width, H = ShareCard.PHOTO.height;
+  const pile = Array.from({ length: 12 }, (_, i) => ({ kind: 'nasi', x: 0, bottom: i * 21, tilt: 0 })), boxes = {}, { words } = ART;
   const round = Object.assign(Rules.createGame(1), { over: true, endReason: 'toppled', lean: way * .6, pile, height: 252 });
-  const blank = () => Object.assign(document.createElement('canvas'), { width: 1080, height: 525 }).getContext('2d', { willReadFrequently: true });
+  const blank = () => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true });
   const measure = (name, c, paint) => {
     const alone = blank(); alone.setTransform(c.getTransform()); paint(alone);
-    const { data } = alone.getImageData(0, 0, 1080, 525), box = [1080, 525, 0, 0];
-    for (let i = 0; i < 1080 * 525; i++) if (data[i * 4 + 3] > 20) {
-      const x = i % 1080, y = Math.floor(i / 1080);
+    const { data } = alone.getImageData(0, 0, W, H), box = [W, H, 0, 0];
+    for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] > 20) {
+      const x = i % W, y = Math.floor(i / W);
       box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
     }
     boxes[name] = box;
   };
+  const photo = withPhoto ? Object.assign(document.createElement('canvas'), { width: W, height: H }) : null;
+  const options = PiringCard.options(round, GAME_LINK, 'cowok', photo);
   try {
     ART.words = (c, value, ...rest) => measure(value, c, alone => words(alone, value, ...rest));
-    ART.face = (c, mood) => measure('guest', c, alone => face(alone, mood));
-    PiringCard.options(round, GAME_LINK).drawArt(blank(), { x: 0, y: 0, width: 1080, height: 525 });
-  } finally { Object.assign(ART, { words, face }); }
-  return boxes;
+    options.drawArt(blank(), { x: 0, y: 0, width: W, height: H });
+  } finally { Object.assign(ART, { words }); }
+  return { ...boxes, side: options.stickerSide, middle: W / 2 };
 }'''
 
 
@@ -133,12 +136,15 @@ def check(address, ending, save):
                 save.write_bytes(data)
         shown['text'] = text
 
-        # Whichever way it spills: REC, "BRUKK!" and the guest stand under each other on the empty side, and none touches the next.
+        # Whichever way it spills, flat or in 3D: REC and "BRUKK!" stand under each other on the empty side without touching,
+        # and the guest's sticker goes to that side too.
         for way in (-1, 1):
-            boxes = page.evaluate(SPILL_BOXES, way)
-            rec, crash, guest = boxes['REC'], boxes['BRUKK!'], boxes['guest']
-            expect(crash[1] - rec[3] >= 6 and guest[1] - crash[3] >= 6, f'words touch in a spill: {boxes}')
-            expect(all((box[0] + box[2]) / 2 * way < 540 * way for box in (rec, crash, guest)), f'not on the empty side of a spill: {boxes}')
+            for with_photo in (False, True):
+                boxes = page.evaluate(SPILL_BOXES, [way, with_photo])
+                rec, crash, middle = boxes['REC'], boxes['BRUKK!'], boxes['middle']
+                expect(crash[1] - rec[3] >= 6, f'words touch in a spill: {boxes}')
+                expect(all((box[0] + box[2]) / 2 * way < middle * way for box in (rec, crash)), f'not on the empty side of a spill: {boxes}')
+                expect(boxes['side'] == ('left' if way > 0 else 'right'), f'the guest is where the dishes fly: {boxes}')
 
         # iPhone: the text is copied, the picture goes alone, the player is told. A closed menu says nothing.
         own_agent = page.evaluate('navigator.userAgent')

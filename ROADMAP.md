@@ -176,3 +176,6 @@ Two weeks in which nothing moves: stop, and say why.
   everything, Pas! in a row, and the 21 titles kept with the next one to go for (GDD.md part 7). The rules and the scores did
   not change; without WebGL the round is the flat one. All tests and the seven browser checks passed, on an emulated phone with a
   laptop's GPU (57 fps). Not on a real phone, and still not played by people.
+- Sun 27 Dec, later: at Adam's word, a cuter young guest to choose (cowok, cewek or hijab) and a new result picture: an invitation
+  with a 3D photo of the player's own pile and their guest as a sticker (GDD.md part 8). The rules did not change. All tests and
+  the seven browser checks passed on an emulated phone. Not on a real phone, and still not played by people.

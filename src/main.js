@@ -128,7 +128,7 @@ function startRound() {
   start3d();
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
-  sendPicture = null; pictureFile = null; pictureFailed = false;
+  sendPicture = null; pictureFile = null; pictureFailed = false; resultPhoto = null;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesPassed = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -168,6 +168,16 @@ function showRecord() { // under Main: the best score and the titles so far, onc
   element('record').hidden = !best;
   element('record').textContent = fillWords(WORDS.record, { score: formatScore(best), n: have.length, total: Collection.ALL.length });
 }
+// The guest the player chose, kept on the phone.
+const LOOK_KEY = 'piring-kondangan.look';
+function setLook(chosen, keep = true) {
+  look = ART.LOOKS.includes(chosen) ? chosen : ART.LOOKS[0];
+  if (keep) try { localStorage.setItem(LOOK_KEY, look); } catch { /* chosen for this visit */ }
+  for (const button of document.querySelectorAll('.look')) button.setAttribute('aria-checked', String(button.dataset.look === look));
+  if (in3d()) World3D.setLook(look);
+  paintPictures(); forgetStill();
+}
+function keptLook() { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } }
 function showSoundChoice() {
   const off = typeof Sound === 'undefined' || Sound.muted;
   for (const id of ['sound-start', 'sound-end']) {
@@ -207,13 +217,16 @@ function openResult(isBest, best = readBest()) {
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
 // Without a picture (not ready, or failed) the text goes alone. A picture that cannot be shared from here is shown first.
-let sendPicture = null, pictureFile = null, pictureFailed = false; // all of this round
+let sendPicture = null, pictureFile = null, pictureFailed = false, resultPhoto = null; // all of this round
+// What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
+const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto);
 async function prepareResultPicture() {
   const round = game, text = messageFor(round, GAME_LINK);
   try {
     await new Promise(done => setTimeout(done, 350)); // the result slides in first
     if (game !== round) return; // the next round has begun
-    const file = await ShareCard.makePicture(PiringCard.options(round, GAME_LINK));
+    resultPhoto = in3d() ? World3D.photo(round, ShareCard.PHOTO.width, ShareCard.PHOTO.height) : null; // the pile in 3D, or drawn flat
+    const file = await ShareCard.makePicture(pictureOptions(round));
     if (game !== round) return;
     sendPicture = ShareCard.createSender({ file, text, nav: navigator, copy: copyText,
       onTextCopied: () => { element('copied').textContent = WORDS.sending.copiedForPicture; } });
@@ -253,6 +266,9 @@ function closeCover() {
 function paintPictures() {
   if (mode === 'start') {
     paintOn(element('pile-picture'), 160, 114, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
+    for (const button of document.querySelectorAll('.look')) {
+      paintOn(button.querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', button.dataset.look); });
+    }
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }
@@ -289,6 +305,7 @@ element('result').addEventListener('click', event => {
 }, true);
 
 element('play').addEventListener('click', startRound);
+for (const button of document.querySelectorAll('.look')) button.addEventListener('click', () => setLook(button.dataset.look));
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
 element('send').addEventListener('click', sendResult);
@@ -351,8 +368,9 @@ resize();
 // A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, the world with the next round.
 function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
-  World3D.resize(); forgetStill();
+  World3D.resize(); World3D.setLook(look); forgetStill();
 }
+setLook(keptLook(), false);
 const reopened = reopenResult();
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();

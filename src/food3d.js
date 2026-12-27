@@ -368,15 +368,39 @@ const Food3D = (() => {
     mesh.castShadow = true;
     return mesh;
   }
+  function kebayaTexture() { // pink brocade with white lace flowers
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#f2a2b6'; x.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+      const cx = col * 32 + (row % 2) * 16 + 8, cy = row * 32 + 16;
+      x.fillStyle = 'rgba(255,255,255,.85)';
+      for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(cx + 5 * Math.cos(i * 1.2566), cy + 5 * Math.sin(i * 1.2566), 3.4, 0, 7); x.fill(); }
+      x.fillStyle = '#f7d36b'; x.beginPath(); x.arc(cx, cy, 2, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.2; x.beginPath(); x.arc(cx + 16, cy + 16, 7, 0, 7); x.stroke();
+    }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2);
+    return t;
+  }
   function arm() {
-    const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: '#c68657', roughness: .58 });
-    const sleeve = new T.MeshStandardMaterial({ map: batikTexture(), roughness: .82 });
+    const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: '#cf9064', roughness: .58 });
+    const batik = batikTexture(), sleeve = new T.MeshStandardMaterial({ map: batik, roughness: .82 });
+    let kebaya = null;
     const wrist = [34, -60, 62], elbow = [190, -300, 300]; // a right hand: the arm comes in from the lower right
     const palm = new T.Mesh(new T.SphereGeometry(30, 18, 10), skin); palm.scale.set(1.05, .32, 1.25); palm.position.set(4, -11, 10);
     group.add(palm, limb([4, -12, 12], wrist, 15, 18, skin), limb(wrist, elbow, 26, 30, sleeve));
-    const cuff = new T.Mesh(new T.TorusGeometry(25, 3.4, 8, 20), new T.MeshStandardMaterial({ color: '#3a1d0c', roughness: .7 }));
+    const cuffMaterial = new T.MeshStandardMaterial({ color: '#3a1d0c', roughness: .7 });
+    const cuff = new T.Mesh(new T.TorusGeometry(25, 3.4, 8, 20), cuffMaterial);
     cuff.position.set(...wrist); cuff.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(...elbow).sub(new T.Vector3(...wrist)).normalize());
     group.add(cuff);
+    // the player's look: a batik shirt, or a kebaya with a gold bangle
+    group.userData.setLook = look => {
+      const lace = look === 'cewek' || look === 'hijab';
+      if (lace && !kebaya) kebaya = kebayaTexture();
+      sleeve.map = lace ? kebaya : batik; sleeve.roughness = lace ? .6 : .82; sleeve.needsUpdate = true;
+      cuffMaterial.color.set(lace ? '#f2be45' : '#3a1d0c'); cuffMaterial.metalness = lace ? .9 : 0; cuffMaterial.roughness = lace ? .25 : .7;
+      cuff.scale.setScalar(lace ? 1.06 : 1);
+    };
     return group;
   }
   function thumb() { return new T.Group(); } // the fingers are under the plate, out of sight

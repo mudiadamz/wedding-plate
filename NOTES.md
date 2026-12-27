@@ -7,6 +7,17 @@ and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
+- **The player chooses the guest (27 Dec):** cowok, cewek or hijab, drawn young and round, as Adam asked for a cuter guest and a
+  choice of a man or a woman. Hijab is the third choice because many young women who would play wear one. The choice is kept in
+  `localStorage` and changes the face, the start picture, the 3D sleeve (batik or a lace kebaya with a gold bangle) and the sticker
+  on the result picture. The rules know nothing of it.
+- **The result picture is an invitation with a photo in it.** Gold border, kawung batik, the title, a photo set askew with the
+  dishes as its subtitle, the guest as a sticker, the score on a gold ribbon. The photo is the pile in 3D as the round ended
+  (`World3D.photo`), or the flat drawing when the round was flat. The text a chat may cut still stays between y 135 and 1215.
+- **The photo is drawn on the screen's own canvas**, made the size of the photo for a moment, then copied and the screen drawn
+  again in the same task. Drawn into a render target instead, every material compiled again for it (three.js makes other shaders
+  without tone mapping): 0.9 s for the first photo. Now 25 to 45 ms, and its colours are the round's.
+
 - **In 3D, under the words (27 Dec).** Adam found the flat game too basic, not addictive and not Indonesian enough. The round is drawn
   with three.js on its own canvas (`#world`), under the old canvas, which now only has the words, lines, hints and rings. The 3D
   camera's sharp plane is laid exactly over the 360 x 740 view (a perspective with its centre moved, not a turned camera), so a
@@ -152,6 +163,9 @@ the first 30 s, so the warning was still on. A heavy lean takes more than five d
 
 ## What went wrong
 
+- `tests/picture_check.py` and `tests/share_check.py` made the picture again in their own way, without the guest or the photo, so
+  the new picture looked like "another picture". `pictureOptions(round)` in main.js is now the one way to make it, for both.
+
 - The first hints for the titles were written from memory and were wrong for seven of them (a dish title needs 5 of that dish
   and the most of any; *Tamu Pihak Siapa?* is a score under 400). They are now checked against `src/results.js`, and the test
   wants each in GDD.md.
@@ -206,4 +220,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 - `docs/demo.gif` still shows the first drawings, and the flat round: it needs filming again in 3D.
 - The 3D round on a real phone: frame rate, heat, and whether the blur and the lamp read on a small screen.
 - Sound on a real phone: an iPhone on silent plays no Web Audio; the beat's loudness against the effects.
-- The result picture and its pile are still the flat drawing; a 3D picture of the pile would match the round better.
+- The 3D photo on a real phone: how long it takes, and whether the picture stays under 400 KB with a very tall pile.
+- People: do they choose a guest, and does the new picture make friends tap the link?

@@ -34,13 +34,15 @@ test('"Dikit Lagi" stays together in the picture, and the message has plain spac
 
 test("the maker's line is drawn under the address, and a card without a maker still draws", async () => {
   const drawn = [], noop = () => {};
-  const ctx = new Proxy({ measureText: () => ({ width: 100 }), fillText: (text, x, y) => drawn.push({ text, y }) }, { get: (own, name) => own[name] ?? noop });
+  const gradient = () => ({ addColorStop: noop });
+  const ctx = new Proxy({ measureText: () => ({ width: 100 }), fillText: (text, x, y) => drawn.push({ text, y }), createLinearGradient: gradient, createRadialGradient: gradient },
+    { get: (own, name) => own[name] ?? noop });
   const canvas = { getContext: () => ctx, toBlob: done => done(new Blob(['x'])) };
   const browser = vm.createContext({ File, document: { fonts: { load: async () => {} }, createElement: () => canvas } });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'share-card.js'), 'utf8'), browser, { filename: 'share-card.js' });
   const draw = async card => {
     drawn.length = 0;
-    browser.card = { ...card, drawArt: noop };
+    browser.card = { ...card, drawArt: noop, drawSticker: noop }; // the drawings need a browser
     await vm.runInContext('ShareCard.makePicture(card)', browser);
     return [...drawn];
   };

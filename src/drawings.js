@@ -146,29 +146,88 @@ const ART = (() => {
     dot(c, x, y, 10, lit ? '#FF2E3E' : '#7A1F2A', INK, 2); if (lit) dot(c, x - 3, y - 3, 3, '#FFD6D6');
   }
 
-  // ----- the guest's face (hud): hungry | calm | shock -----
+  // ----- the guest's face (hud): hungry | calm | shock, for each look the player can choose -----
+  // Young and round: a big head, big shining eyes low on the face, blush. Dressed for a kondangan: a batik shirt, or a kebaya.
   const FACE_BOX = [-52, -52, 104, 104];
-  function face(c, mood = 'hungry') {
-    dot(c, 0, 0, 46, { hungry: '#FFE09A', calm: '#A8E6C5', shock: '#FF9D9D' }[mood], INK, 5);
+  const LOOKS = ['cowok', 'cewek', 'hijab'];
+  const MOOD_COLOR = { hungry: '#FFE09A', calm: '#A8E6C5', shock: '#FF9D9D' };
+  const SKIN = '#F1C29A', SKIN_SHADE = '#DE9F76', BLUSH = 'rgba(255, 120, 140, .55)';
+  function batik(c) { // the shirt under the cowok, with little kawung flowers
+    path(c, 'M-42 50Q-40 27 -14 25H14Q40 27 42 50Z', '#8C4A2C');
+    for (const [x, y] of [[-26, 38], [-12, 44], [12, 44], [26, 38], [-30, 48], [30, 48]]) {
+      for (let i = 0; i < 4; i++) oval(c, x + 2.6 * Math.cos(i * 1.5708), y + 2.6 * Math.sin(i * 1.5708), 2.2, 1.4, '#F2BE45', null, 0, i * 1.5708);
+    }
+    path(c, 'M-12 25L0 37L12 25L7 24L0 30L-7 24Z', '#F7E7C8', INK, 2); // the collar
+  }
+  function kebaya(c, color) { // a kebaya with a lace edge and a brooch
+    path(c, 'M-42 50Q-40 27 -14 25H14Q40 27 42 50Z', color);
+    for (let x = -11; x <= 11; x += 5.5) dot(c, x, 28 + Math.abs(x) * .5, 2.6, '#FFFFFF', INK, 1.2);
+    path(c, 'M-12 26L0 42L12 26', null, INK, 2);
+    dot(c, 0, 41, 3.6, '#F2BE45', INK, 1.6);
+  }
+  function eyes(c, mood, y) {
+    if (mood === 'calm') { for (const x of [-11, 11]) line(c, `M${x - 6.5} ${y + 1}q6.5 -8 13 0`, INK, 3.4); return; }
+    if (mood === 'shock') {
+      for (const x of [-11, 11]) { oval(c, x, y, 7.5, 8.5, '#FFFFFF', INK, 2.2); dot(c, x, y + 1, 2.4, INK); }
+      return;
+    }
+    for (const x of [-11, 11]) { // hungry: big, dark, and shining at the food
+      oval(c, x, y, 6.8, 8.2, '#3A1E2E', INK, 1.6);
+      oval(c, x, y + 3.5, 5, 3.6, '#7B4A5E');
+      dot(c, x - 2.3, y - 3, 2.8, '#FFFFFF'); dot(c, x + 2.6, y + 3, 1.3, '#FFFFFF');
+    }
+  }
+  function mouth(c, mood) {
+    if (mood === 'calm') { path(c, 'M-8 15Q0 24 8 15Q0 18.5 -8 15Z', '#FFFFFF', INK, 2.4); return; }
+    if (mood === 'shock') { oval(c, 0, 20, 4.2, 5.4, '#7A2235', INK, 2); return; }
+    path(c, 'M-8 14Q0 28 8 14Z', '#7A2235', INK, 2.2);
+    oval(c, 1.5, 20.5, 4, 3.2, '#FF7A8C');
+    path(c, 'M9 19q4 5 1 9q-4 -1 -1 -9Z', '#9BDCFF', INK, 1.4); // drool
+  }
+  function features(c, mood, y = 4) {
+    oval(c, -17, 13, 5.5, 3.4, BLUSH); oval(c, 17, 13, 5.5, 3.4, BLUSH);
+    eyes(c, mood, y);
+    line(c, 'M-1 10.5q1 1.6 2 0', SKIN_SHADE, 2);
+    mouth(c, mood);
+  }
+  function face(c, mood = 'hungry', look = 'cowok') {
+    dot(c, 0, 0, 46, MOOD_COLOR[mood] || MOOD_COLOR.hungry, INK, 5);
     c.save(); const clip = new Path2D(); clip.arc(0, 0, 43.5, 0, 6.2832); c.clip(clip);
-    path(c, 'M-36 46Q-34 24 -12 23H12Q34 24 36 46Z', '#23407A');
-    oval(c, -27, 4, 6, 8, '#C98050', INK); oval(c, 27, 4, 6, 8, '#C98050', INK);
-    path(c, 'M-26 -6Q-26 -30 0 -30Q26 -30 26 -6V6Q28 30 0 31Q-28 30 -26 6Z', '#D9925F');
-    path(c, 'M-27 -4Q-34 -30 -16 -32Q-14 -42 -2 -37Q8 -46 17 -36Q30 -34 28 -20Q34 -12 28 -2L23 -6Q24 -18 16 -22Q6 -14 -4 -21Q-12 -12 -22 -16Q-24 -10 -23 -2Z', '#1E1A2B');
-    if (mood === 'calm') {
-      for (const x of [-11, 11]) line(c, `M${x - 7} 3q7 -9 14 0`, INK, 3.2);
-      line(c, 'M-12 13Q0 26 12 13', INK, 3.4);
-      oval(c, -18, 12, 5, 3.5, '#F0705A'); oval(c, 18, 12, 5, 3.5, '#F0705A');
-    } else if (mood === 'shock') {
-      for (const x of [-11, 11]) { dot(c, x, 0, 9, '#FFFFFF', INK); dot(c, x, 0, 2.6, INK); }
-      oval(c, 0, 19, 7, 9, INK);
+    if (look === 'hijab') {
+      const cloth = '#E9A3B4', fold = '#D98399', inner = '#F8D9E0';
+      path(c, 'M-36 52Q-40 2 -31 -18Q-22 -39 0 -39Q22 -39 31 -18Q40 2 36 52Z', cloth, INK, 2.4);
+      path(c, 'M-13 22H13V32H-13Z', SKIN_SHADE);
+      oval(c, 0, 5, 24.5, 23, SKIN, INK, 2.4);
+      path(c, 'M-25 2Q-26 -26 0 -27Q26 -26 25 2Q20 -15 0 -16Q-20 -15 -25 2Z', inner, INK, 2);
+      path(c, 'M-26 12Q-22 31 0 32Q22 31 26 12L38 52H-38Z', cloth, INK, 2.4);
+      line(c, 'M-22 36Q-10 43 2 41M7 39Q19 35 27 26', fold, 2.6);
+      dot(c, 17, 33, 3.8, '#FFFFFF', INK, 1.6); dot(c, 17, 33, 1.5, '#F2BE45');
+      features(c, mood, 6);
+    } else if (look === 'cewek') {
+      const hair = '#3B2230', shine = '#6E4458';
+      path(c, 'M-31 -2Q-35 -36 0 -36Q35 -36 31 -2L35 52H-35Z', hair, INK, 2.4);
+      kebaya(c, '#F6A6B9');
+      path(c, 'M-7 18H7V28H-7Z', SKIN_SHADE);
+      oval(c, 0, 3, 25, 24.5, SKIN, INK, 2.4);
+      path(c, 'M-27 4Q-30 -29 0 -30Q30 -29 27 4Q24 -9 17 -13Q13 -6 5 -10Q-1 -4 -8 -11Q-14 -5 -20 -9Q-24 -4 -27 4Z', hair, INK, 2.2);
+      line(c, 'M-26 2Q-29 16 -24 26M26 2Q29 16 24 26', hair, 5);
+      line(c, 'M-12 -25Q0 -30 12 -25', shine, 2.6);
+      for (let i = 0; i < 5; i++) dot(c, 21 + 5 * Math.cos(i * 1.2566 - 1.5708), -22 + 5 * Math.sin(i * 1.2566 - 1.5708), 3.6, '#FFFFFF', INK, 1.2);
+      dot(c, 21, -22, 2.2, '#F2BE45');
+      features(c, mood, 5);
     } else {
-      for (const x of [-11, 11]) { dot(c, x, 0, 8, '#FFFFFF', INK); dot(c, x + 2, -1, 3.6, INK); }
-      path(c, 'M-12 12Q0 32 12 12Z', '#FFFFFF', INK, 2.4);
-      oval(c, 4, 20, 5, 6, '#FF6F7D', INK, 1.8);
+      const hair = '#2C2030', shine = '#5B4660';
+      batik(c);
+      path(c, 'M-7 18H7V27H-7Z', SKIN_SHADE);
+      oval(c, -25, 6, 5, 7, SKIN, INK, 2); oval(c, 25, 6, 5, 7, SKIN, INK, 2);
+      oval(c, 0, 3, 24, 24.5, SKIN, INK, 2.4);
+      path(c, 'M-26 6Q-31 -24 -6 -32Q16 -37 27 -20Q31 -10 26 6Q24 -4 20 -10Q14 -2 4 -6Q8 -10 6 -15Q-2 -4 -12 -7Q-8 -11 -8 -14Q-16 -6 -22 -4Q-23 0 -22 4Z', hair, INK, 2.2);
+      line(c, 'M-14 -25Q-4 -31 8 -28', shine, 2.6);
+      features(c, mood, 5);
     }
     c.restore();
-    if (mood !== 'calm') path(c, 'M34 -34q10 14 0 18q-10 -4 0 -18Z', '#8FD8FF', INK, 2);
+    if (mood === 'shock') path(c, 'M34 -34q10 14 0 18q-10 -4 0 -18Z', '#8FD8FF', INK, 2);
+    if (mood === 'calm') for (const [x, y, r] of [[-34, -30, 6], [36, -22, 4]]) path(c, `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`, '#FFF3A8', INK, 1.4);
   }
 
   // ----- the party: wall with curtains, janur and jasmine garlands -----
@@ -280,5 +339,5 @@ const ART = (() => {
   }
 
   return { INK, FONT, words, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
-    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, LOOKS, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();

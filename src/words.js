@@ -14,6 +14,7 @@ const WORDS = {
   near: 'Kurang {n} poin dari skor terbaikmu',
   record: 'Skor terbaik {score} · {n}/{total} gelar',
   sound: { on: 'Suara: nyala', off: 'Suara: mati' },
+  looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',

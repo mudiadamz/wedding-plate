@@ -40,7 +40,7 @@ SHARE = '''({ takesFiles, error }) => {
 }'''
 TAKE_SHARES = '''async () => { %s return Promise.all(shares.splice(0).map(async ({ files = [], ...rest }) => ({ ...rest,
   files: await Promise.all(files.map(async file => [file.name, file.type, file.size, await hash(file)])) }))); }''' % HASH
-OWN_PICTURE = 'async () => { %s return hash(await ShareCard.makePicture(PiringCard.options(game, GAME_LINK))); }' % HASH
+OWN_PICTURE = 'async () => { %s return hash(await ShareCard.makePicture(pictureOptions(game))); }' % HASH
 SHOWN_PICTURE = "async () => { %s return hash(await (await fetch(document.getElementById('picture-image').src)).blob()); }" % HASH
 MESSAGE = 'messageFor(game, GAME_LINK)'
 

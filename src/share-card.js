@@ -2,12 +2,17 @@
 // The result picture (1080x1350) and its way to the group. No words of its own: card-art.js passes them in.
 const ShareCard = (() => {
   const CARD = { width: 1080, height: 1350 };
-  const FRAME = { x: 0, y: 390, width: 1080, height: 525 }; // drawArt paints here
+  // The photo, set a little askew like a print, with the guest stuck on its corner. drawArt paints inside it.
+  const PHOTO = { x: 150, y: 330, width: 780, height: 650, border: 16, turn: -.02 };
+  const CAPTION = { fromBottom: 56, width: 480, size: 58, outline: 14, shift: 46 }; // the dishes, as the subtitle of the video, clear of the sticker
+  const STICKER = { y: 966, radius: 90, left: 168, right: 912 };
   const TEXT_WIDTH = 960;
-  const TITLE = { size: 136, outline: 30, one: [263], two: [200, 326] }; // the middle of each line
+  const TITLE = { size: 110, outline: 26, one: [196], two: [146, 254] }; // the middle of each line
   const FONT_NAME = 'Lilita One'; // from styles.css
   const FONT = `"${FONT_NAME}", "Arial Black", sans-serif`;
-  const COLORS = { dark: '#2b1a38', ray: 'rgba(255,255,255,.28)', white: '#ffffff', lemon: '#fff07a', yellow: '#ffd23f', maker: '#cbb8dc' };
+  const COLORS = { dark: '#2b1a38', white: '#ffffff', cream: '#fff6e3', lemon: '#fff07a', gold: '#f6c453', goldDeep: '#c98a1d', maker: '#e8d9f2' };
+  // the deep colour of each card behind its own colour, as the evening behind a tent
+  const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
   // Finds the letter size, and with maxLines 2 the way to break the text that allows the largest letters.
   function fitText(ctx, text, { width, maxSize, maxLines = 1 }) {
@@ -22,50 +27,106 @@ const ShareCard = (() => {
     }
     return best;
   }
-  function drawLine(ctx, line, y, size, color, outline = 0) { // y: the middle of the capitals
+  function drawLine(ctx, line, y, size, color, outline = 0, x = CARD.width / 2) { // y: the middle of the capitals
     ctx.save();
     ctx.font = `${size}px ${FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    if (outline) { ctx.lineWidth = outline; ctx.strokeStyle = COLORS.dark; ctx.strokeText(line, CARD.width / 2, y + size * .35); }
+    if (outline) { ctx.lineWidth = outline; ctx.strokeStyle = COLORS.dark; ctx.strokeText(line, x, y + size * .35); }
     ctx.fillStyle = color;
-    ctx.fillText(line, CARD.width / 2, y + size * .35);
+    ctx.fillText(line, x, y + size * .35);
     ctx.restore();
   }
-  function drawText(ctx, text, y, maxSize, color) {
-    const { lines: [line], size } = fitText(ctx, text, { width: TEXT_WIDTH, maxSize });
+  function drawText(ctx, text, y, maxSize, color, width = TEXT_WIDTH) {
+    const { lines: [line], size } = fitText(ctx, text, { width, maxSize });
     drawLine(ctx, line, y, size, color);
+    return size;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
+  // The colour of how the round ended, deepening outwards, with kawung batik over it and a gold border, as on an invitation.
   function drawBackground(ctx, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, CARD.width, CARD.height);
-    ctx.fillStyle = COLORS.ray;
-    const rays = 16, length = CARD.width + CARD.height, x = FRAME.x + FRAME.width / 2, y = FRAME.y + FRAME.height / 2;
-    for (let i = 0; i < rays; i++) {
-      const from = i * 2 * Math.PI / rays, to = from + Math.PI / rays;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + length * Math.cos(from), y + length * Math.sin(from));
-      ctx.lineTo(x + length * Math.cos(to), y + length * Math.sin(to));
-      ctx.fill();
+    const glow = ctx.createRadialGradient(540, 620, 80, 540, 620, 900);
+    glow.addColorStop(0, color); glow.addColorStop(.55, shade(color, .62)); glow.addColorStop(1, shade(color, .3));
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, CARD.width, CARD.height);
+    ctx.save(); ctx.globalAlpha = .09; ctx.fillStyle = COLORS.white;
+    for (let row = 0; row < 17; row++) for (let col = 0; col < 13; col++) { // kawung: four petals round a point
+      const x = col * 90 + (row % 2) * 45, y = row * 84;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath(); ctx.ellipse(x + 17 * Math.cos(i * Math.PI / 2), y + 17 * Math.sin(i * Math.PI / 2), 15, 8, i * Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+      }
     }
+    ctx.restore();
+    ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 5; roundRect(ctx, 24, 24, CARD.width - 48, CARD.height - 48, 34); ctx.stroke();
+    ctx.lineWidth = 2; roundRect(ctx, 38, 38, CARD.width - 76, CARD.height - 76, 26); ctx.stroke();
+    for (const [x, y] of [[38, 38], [CARD.width - 38, 38], [38, CARD.height - 38], [CARD.width - 38, CARD.height - 38]]) diamond(ctx, x, y, 14);
   }
-  // What matters stays between y 135 and 1215: a chat may cut off the top and the bottom.
-  function drawCard(ctx, { header, title, fact, score, address, maker, color, drawArt }) {
-    drawBackground(ctx, color);
+  function diamond(ctx, x, y, r) {
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * .7, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * .7, y); ctx.closePath();
+    ctx.fillStyle = COLORS.gold; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = COLORS.dark; ctx.stroke();
+  }
+  function drawHeader(ctx, header) { // the game's name between two gold flourishes
+    ctx.font = `46px ${FONT}`;
+    const half = Math.min(300, ctx.measureText(header).width / 2 || 190) + 34;
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(540 + side * half, 66); ctx.lineTo(540 + side * (half + 110), 66); ctx.stroke();
+      diamond(ctx, 540 + side * (half + 124), 66, 11);
+    }
+    drawLine(ctx, header, 66, 46, COLORS.gold);
+  }
+  function drawPhoto(ctx, drawArt, caption, stickerSide) {
+    const { x, y, width, height, border, turn } = PHOTO;
     ctx.save();
-    ctx.beginPath(); ctx.rect(FRAME.x, FRAME.y, FRAME.width, FRAME.height); ctx.clip();
-    try { drawArt(ctx, { ...FRAME }); } finally { ctx.restore(); }
-    drawText(ctx, header, 78, 46, COLORS.dark);
+    ctx.translate(x + width / 2, y + height / 2); ctx.rotate(turn); ctx.translate(-width / 2, -height / 2);
+    ctx.save(); ctx.shadowColor = 'rgba(20, 6, 18, .45)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
+    ctx.fillStyle = COLORS.cream; roundRect(ctx, -border, -border, width + border * 2, height + border * 2, 18); ctx.fill();
+    ctx.restore();
+    ctx.save(); roundRect(ctx, 0, 0, width, height, 8); ctx.clip();
+    try { drawArt(ctx, { x: 0, y: 0, width, height }); } finally { ctx.restore(); }
+    const band = ctx.createLinearGradient(0, height - 150, 0, height);
+    band.addColorStop(0, 'rgba(20, 6, 18, 0)'); band.addColorStop(1, 'rgba(20, 6, 18, .55)');
+    ctx.fillStyle = band; ctx.fillRect(0, height - 150, width, 150);
+    const { lines: [line], size } = fitText(ctx, caption, { width: CAPTION.width, maxSize: CAPTION.size });
+    const middle = width / 2 + (stickerSide === 'left' ? CAPTION.shift : stickerSide ? -CAPTION.shift : 0);
+    drawLine(ctx, line, height - CAPTION.fromBottom, size, COLORS.white, CAPTION.outline * size / CAPTION.size, middle);
+    ctx.restore();
+  }
+  function drawSticker(ctx, paint, side) { // the guest, cut out with a white edge
+    const x = STICKER[side] || STICKER.right, y = STICKER.y, r = STICKER.radius;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(side === 'left' ? -.12 : .12);
+    ctx.save(); ctx.shadowColor = 'rgba(20, 6, 18, .5)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+    ctx.beginPath(); ctx.arc(0, 0, r + 14, 0, Math.PI * 2); ctx.fillStyle = COLORS.white; ctx.fill();
+    ctx.restore();
+    try { paint(ctx, r); } finally { ctx.restore(); }
+  }
+  function drawDare(ctx, score, y) { // the score and the dare on a gold ribbon
+    const { lines: [line], size } = fitText(ctx, score, { width: 720, maxSize: 56 });
+    ctx.font = `${size}px ${FONT}`;
+    const w = Math.min(980, (ctx.measureText(line).width || 600) + 110), h = 92;
+    const ribbon = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+    ribbon.addColorStop(0, '#ffe27a'); ribbon.addColorStop(1, COLORS.gold);
+    ctx.save(); ctx.shadowColor = 'rgba(20, 6, 18, .4)'; ctx.shadowOffsetY = 8; ctx.shadowBlur = 0;
+    ctx.fillStyle = ribbon; roundRect(ctx, 540 - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 5; ctx.strokeStyle = COLORS.dark; roundRect(ctx, 540 - w / 2, y - h / 2, w, h, h / 2); ctx.stroke();
+    drawLine(ctx, line, y, size, COLORS.dark);
+  }
+
+  // What matters stays between y 135 and 1215: a chat may cut off the top and the bottom.
+  function drawCard(ctx, { header, title, fact, score, address, maker, color, drawArt, drawSticker: paintSticker, stickerSide = 'right' }) {
+    drawBackground(ctx, color);
+    drawPhoto(ctx, drawArt, fact, paintSticker ? stickerSide : null);
+    if (paintSticker) drawSticker(ctx, paintSticker, stickerSide);
+    drawHeader(ctx, header);
     const { lines, size } = fitText(ctx, title.toUpperCase(), { width: TEXT_WIDTH, maxSize: TITLE.size, maxLines: 2 });
     const middles = lines.length === 2 ? TITLE.two : TITLE.one;
     lines.forEach((line, i) => drawLine(ctx, line, middles[i], size, i ? COLORS.lemon : COLORS.white, TITLE.outline * size / TITLE.size));
-    ctx.fillStyle = COLORS.dark;
-    ctx.fillRect(0, FRAME.y + FRAME.height, CARD.width, CARD.height);
-    drawText(ctx, fact, 985, 88, COLORS.white);
-    drawText(ctx, score, 1085, 66, COLORS.yellow);
-    drawText(ctx, address, 1175, 54, COLORS.white);
-    if (maker) drawText(ctx, maker, 1268, 40, COLORS.maker); // may be cut off by a chat: nothing else depends on it
+    drawDare(ctx, score, 1128);
+    drawText(ctx, address, 1210, 50, COLORS.white);
+    if (maker) drawText(ctx, maker, 1274, 34, COLORS.maker); // may be cut off by a chat: nothing else depends on it
   }
 
   async function makePicture(options) {
@@ -107,6 +168,6 @@ const ShareCard = (() => {
     };
   }
 
-  return { fitText, makePicture, createSender };
+  return { fitText, makePicture, createSender, PHOTO };
 })();
 if (typeof module !== 'undefined') module.exports = { ShareCard };

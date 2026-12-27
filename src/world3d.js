@@ -246,6 +246,94 @@ const World3D = (() => {
   // Where the cameraman's lamp is seen, for the ring scene.js draws over it; null while he is away.
   const lampView = () => (set && set.lamp() ? toView(set.lamp()) : null);
 
-  return { init, resize, render, toView, lampView, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  function setLook(look) { if (arm && arm.userData.setLook) arm.userData.setLook(look); }
+
+  // ----- the photo for the result picture: the player's own pile as the round ended, framed to fit -----
+  // Drawn on the screen's own canvas at the size of the photo, with the shaders the round already has, then copied: the screen
+  // is drawn again right after, in the same task, so nobody sees it. Given back as a 2D canvas; null when it fails.
+  let photoCam = null;
+  function photo(round, width, height) {
+    if (!ready) return null;
+    let made = null;
+    try { made = takePhoto(round, Math.round(width), Math.round(height)); } catch (error) { console.info('No 3D photo:', error); }
+    renderer.setRenderTarget(null);
+    resize(); // the screen's own size again
+    render(); // everything back as the round left it
+    return made;
+  }
+  function takePhoto(round, width, height) {
+    const pile = round.pile, n = pile.length, spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
+    const way = round.lean >= 0 ? 1 : -1;
+    const stays = !spilled ? n : n < 2 ? 0 : Math.ceil(n * .45); // after a spill the lower half stays, the rest is in the air
+    const top = stays ? pile[stays - 1].bottom + TUNING.dishes[pile[stays - 1].kind].height : 0;
+    // a very tall pile is pressed together a little, so that its dishes stay large enough to tell apart in a chat
+    const squash = Math.max(.55, Math.min(1, height * .96 / (top + 80)));
+    const lean = spilled ? way * .3 : round.lean, xs = settledPile(pile);
+    let minX = -120, maxX = 120, maxY = top * squash + 40;
+    startDishes();
+    for (let i = 0; i < stays; i++) {
+      const item = pile[i], place = placeOnPile(item.bottom, xs[i], lean);
+      e.set(0, yawOf(item), -(item.tilt + place.angle), 'ZYX'); q.setFromEuler(e);
+      const d = dishes[item.kind]; if (!d || d.n >= MAX_DISHES) continue;
+      d.mesh.setMatrixAt(d.n++, m.compose(v.set(place.x, -place.y * squash, Math.sin(i * 2.3) * 3), q, sc.set(1, squash, 1)));
+      minX = Math.min(minX, place.x - 70); maxX = Math.max(maxX, place.x + 70);
+    }
+    if (spilled) { // the rest flies off to the side it fell to
+      const flying = pile.slice(stays).slice(-9), from = top * squash;
+      flying.forEach((item, k) => {
+        const t = (k + 1) / flying.length, x = way * (80 + 330 * t), y = Math.max(-10, from + 60 + 240 * Math.sin(t * 2.3) - 300 * t * t);
+        putDish(item.kind, x, y, 40 + 70 * t, -way * (.5 + 2.2 * t), k * 1.7, 1, (t - .4) * 1.4);
+        minX = Math.min(minX, x - 75); maxX = Math.max(maxX, x + 75); maxY = Math.max(maxY, y + 70);
+      });
+    }
+    endDishes();
+    plate.group.rotation.z = -lean * (spilled ? .5 : 1); plate.red.visible = false;
+    for (const tray of trayPool) tray.visible = false;
+    trays.goldTray.visible = false;
+
+    // the camera: a little above, looking down at the food, everything from the hand to the top in the frame
+    // the bottom fifth is the hand, the table and the caption; a little air above the top
+    const aspect = width / height, fov = 30, tan = Math.tan(fov * Math.PI / 360), low = -30, BELOW = .24, ABOVE = .05;
+    const spanY = maxY - low, spanX = maxX - minX, need = Math.max(spanY / (1 - BELOW - ABOVE), spanX / aspect * 1.08);
+    const distance = need / 2 / tan, cx = (minX + maxX) / 2, cy = low - need * BELOW + need / 2, bottomY = low - need * BELOW;
+    if (!photoCam) photoCam = new T.PerspectiveCamera(fov, aspect, 20, FAR);
+    photoCam.aspect = aspect; photoCam.updateProjectionMatrix();
+    photoCam.position.set(cx, cy + distance * .14, distance); photoCam.lookAt(cx, cy, 0); photoCam.updateMatrixWorld(true);
+
+    // light as in the round, around this pile; under the lamp when the camera caught the player
+    const lit = cy;
+    key.position.set(cx - 320, lit + 620, 700); key.target.position.set(cx, lit - 120, 0);
+    rim.position.set(cx + 260, lit + 300, -600); rim.target.position.set(cx, lit - 100, 0);
+    const shadow = key.shadow.camera, before = [shadow.left, shadow.right, shadow.top, shadow.bottom];
+    Object.assign(shadow, { left: -spanX * .6 - 60, right: spanX * .6 + 60, top: spanY * .6 + 60, bottom: -spanY * .6 - 60 }); shadow.updateProjectionMatrix();
+    const dim = caught ? .35 : 1;
+    hemi.intensity = 1.1 * dim; key.intensity = 2.6 * dim; rim.intensity = 1.6 * dim;
+    for (const light of bgLights) light.intensity = (light.isHemisphereLight ? 1.3 : 1.2) * (caught ? .35 : 1);
+    if (caught) { spot.position.set(cx - 560, lit + 200, 520); spot.target.position.set(cx, lit, 0); spot.intensity = 11; }
+    else spot.intensity = 0;
+    spot.target.updateMatrixWorld(); key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
+
+    // the passes, as on the screen, at the size of the photo
+    const small = [Math.max(4, Math.round(width / BLUR_DIVIDE)), Math.max(4, Math.round(height / BLUR_DIVIDE))];
+    renderer.setPixelRatio(1); renderer.setSize(width, height, false);
+    bgTarget.setSize(...small); blurTarget.setSize(...small);
+    renderer.setRenderTarget(bgTarget); renderer.setClearColor('#20142a'); renderer.clear(); renderer.render(bg, photoCam);
+    quad.material = blur;
+    for (let pass = 0; pass < 2; pass++) { // twice: the photo is larger than the screen
+      blur.uniforms.tex.value = bgTarget.texture; blur.uniforms.step.value.set(1 / small[0], 0);
+      renderer.setRenderTarget(blurTarget); renderer.render(quadScene, quadCam);
+      blur.uniforms.tex.value = blurTarget.texture; blur.uniforms.step.value.set(0, 1 / small[1]);
+      renderer.setRenderTarget(bgTarget); renderer.render(quadScene, quadCam);
+    }
+    renderer.setRenderTarget(null); renderer.clear();
+    quad.material = copy; copy.map = bgTarget.texture; renderer.render(quadScene, quadCam);
+    renderer.render(fg, photoCam);
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, width, height);
+    Object.assign(shadow, { left: before[0], right: before[1], top: before[2], bottom: before[3] }); shadow.updateProjectionMatrix();
+    return canvas;
+  }
+
+  return { init, resize, render, toView, lampView, setLook, photo, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();

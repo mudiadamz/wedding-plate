@@ -23,7 +23,8 @@
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
 - **21 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
-- **Tinggal kirim ke grup.** Hasilmu jadi gambar dan pesan yang siap dikirim. Biar temanmu yang panas.
+- **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
+- **Tinggal kirim ke grup.** Hasilmu jadi gambar ala undangan: foto 3D tumpukanmu sendiri, tamumu sebagai stiker, gelar, dan skor buat ditantang. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
 

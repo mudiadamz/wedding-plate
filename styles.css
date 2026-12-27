@@ -30,6 +30,14 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
 .how { display: flex; justify-content: center; gap: 12px; align-items: end; font-size: 18px; }
 .how canvas { display: block; height: clamp(110px, 20vh, 150px); width: 132px; margin: 0 auto 8px; }
 #start p { font-size: 17px; text-wrap: balance; }
+/* who the player is: three faces to choose from */
+#looks { display: flex; justify-content: center; gap: 14px; }
+.look { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px 3px; border: 3px solid transparent; border-radius: 18px;
+  font: inherit; font-size: 14px; color: #fff; background: rgba(42, 16, 32, .35); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.look canvas { display: block; width: clamp(46px, 8.4vh, 60px); height: clamp(46px, 8.4vh, 60px); opacity: .7; transition: opacity .15s, transform .15s; }
+.look[aria-checked="true"] { border-color: #ffe14d; background: rgba(42, 16, 32, .6); color: #ffe14d; }
+.look[aria-checked="true"] canvas { opacity: 1; transform: scale(1.08); }
+@media (max-height: 640px) { #start > p:first-of-type { display: none; } } /* small phones: the pictures say it already */
 #record { margin-top: -6px; font-size: 15px !important; color: #ffe14d; }
 #start .sound { margin-top: -10px; color: #fff; }
 

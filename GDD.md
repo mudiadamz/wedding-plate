@@ -144,6 +144,24 @@ The next title is the first not had in this order, with its hint (a hint is shor
 | Numpang Senyum | sampai pesta bubar, tapi lauknya kurang dari 3 |
 | Legenda Kondangan | skor 2.700 |
 
+## 8. Your own guest, and a picture worth sending (27 Dec 2026)
+Adam, 27 Dec: the guest should be cuter and young enough to draw young players, they should choose a man or a woman, and the
+picture they send should look better and invite more.
+
+**The guest.** Drawn round and young: a big head, big shining eyes low on the face, blush, a small mouth. The player chooses on
+the start screen ("Pilih tamumu"): "Cowok" (a modern fringe, a batik shirt), "Cewek" (long hair with a fringe and a jasmine clip,
+a pink kebaya with lace) or "Hijab" (a dusty pink hijab with a brooch). The choice is kept on the phone, and the guest is the same
+everywhere: the face in the corner of the round (hungry, smiling for the camera, shocked), the picture under "Tahan: senyum",
+the hand that holds the plate in 3D (a batik sleeve, or a lace kebaya sleeve with a gold bangle), and the sticker on the result
+picture. Nobody is the joke for how they look or dress: the guest is funny for what they put on their plate.
+
+**The result picture** (1080 x 1350) is made like a wedding invitation: the colour of how the round ended, deepening outwards,
+with kawung batik over it and a gold border with diamonds at its corners. On it: the game's name between gold flourishes, the
+title large, then a photo of the player's own pile, set a little askew like a print: in 3D as the round ended (standing, falling
+with BRUKK!, or under the videographer's lamp), or drawn flat when the round was flat. REC and the corners of a viewfinder are on
+it, and the dishes line is its subtitle. The guest the player chose is stuck on its corner as a sticker, smiling or shocked,
+away from where the dishes flew. Under it the score and the dare on a gold ribbon, then the address, then the maker.
+
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|

@@ -218,7 +218,8 @@ function drawCameraman() {
   drawLamp(x + side * ART.LAMP.x, y + ART.LAMP.y, lit);
 }
 
-const stampFace = (mood, x, y) => stamp(`face ${mood}`, ART.FACE_BOX, () => ART.face(ctx, mood), x, y);
+let look = 'cowok'; // the guest the player chose: one of ART.LOOKS
+const stampFace = (mood, x, y) => stamp(`face ${mood} ${look}`, ART.FACE_BOX, () => ART.face(ctx, mood, look), x, y);
 
 function drawSweat(x, y) {
   for (const [side, start] of [[-1, 0], [1, .5]]) {
@@ -303,7 +304,7 @@ function paintExamplePile() {
   ctx.save(); ctx.translate(0, -22); ART.plate(ctx); ctx.restore();
   EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -22);
 }
-function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm'); }
+function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm', look); }
 
 // The empty room above a small plate says what to reach next; a full frame has none.
 function paintNextHeights(reached, below, scale, wide, high) {
