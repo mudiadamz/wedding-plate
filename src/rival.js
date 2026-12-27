@@ -35,7 +35,7 @@ const Rival = (() => {
   }
 
   // The median score of 400 rounds at each skill (0, .1, ... 1), measured with tests/rival.test.js: `node tests/rival.test.js calibrate`.
-  const SKILL_SCORES = [481, 570, 646, 795, 952, 1212, 1813, 2062, 2229, 2441, 2565];
+  const SKILL_SCORES = [526, 667, 781, 942, 1076, 1223, 1883, 2043, 2264, 2403, 2527];
   function skillFor(target) { // the skill whose median score is the target, between the ends of the table
     const table = SKILL_SCORES;
     if (target <= table[0]) return 0;
@@ -99,7 +99,7 @@ const Rival = (() => {
 
   // The name the player's own box starts with, until they write their own: a first name for the guest they chose, and a number.
   function defaultName(look, random) {
-    return `${one(look === 'cowok' ? MEN : WOMEN, random).toLowerCase()}${10 + Math.floor(random() * 90)}`;
+    return `${one(look.startsWith('cowok') ? MEN : WOMEN, random).toLowerCase()}${10 + Math.floor(random() * 90)}`;
   }
 
   // What the other guest writes to the player once the round is over, as a chat comes in: to have them play once more.

@@ -11,8 +11,8 @@ const World3D = (() => {
   const MAX_DISHES = 140;                           // of one kind on screen at once
   const STEAM = 9;                                  // puffs of steam at once
   const CLOSE_UP = 6;                               // dishes of a tall pile in the result's photo
-  const HOT = { nasi: 1, bakso: 1.3, rendang: .8, zuppa: 1.2 }; // how much each dish steams; kerupuk and sate do not
-  const YAW = { kerupuk: 3.14, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, zuppa: 3.14 }; // how far a dish may turn about itself
+  const HOT = { nasi: 1, bakso: 1.3, rendang: .8, ayam: .9, mie: 1.1, telur: .6, martabak: .7 }; // how much each dish steams; es campur is cold
+  const YAW = { kerupuk: 3.14, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, ayam: .7, telur: .6, mie: 3.14, pete: .35, martabak: .5, escampur: 3.14 }; // how far a dish may turn about itself
   let ready = false, renderer = null, ratio = 1;
   let fg, bg, cam, quadScene, quadCam, quad, blur, copy, bgTarget, blurTarget;
   let rivalGroup, rivalPlate, rivalArm; // the other guest's plate and hand, a step behind on the left
@@ -162,7 +162,7 @@ const World3D = (() => {
   function endDishes() { for (const kind in dishes) { const d = dishes[kind]; d.mesh.count = d.n; d.mesh.instanceMatrix.needsUpdate = true; } }
   const yawOf = item => (item.tilt || 0) / .12 * YAW[item.kind];
 
-  const EXAMPLE = [['nasi', 0, 0], ['rendang', 5, .06], ['zuppa', -5, -.06], ['kerupuk', 3, .1]];
+  const EXAMPLE = [['nasi', 0, 0], ['rendang', 5, .06], ['martabak', -5, -.06], ['telur', 3, .1]];
   function drawPile() {
     plate.group.rotation.z = -game.lean;
     plate.red.visible = tipping() && Math.sin(clock * 30) > 0;
@@ -205,7 +205,7 @@ const World3D = (() => {
     let t = 0;
     trays.goldTray.visible = false;
     if (mode === 'play') for (const dish of game.dishes) {
-      const fade = Math.max(0, Math.min(1, (262 - Math.abs(dish.x)) / 24)), size = .6 + .4 * fade;
+      const fade = dishShown(dish), size = .6 + .4 * fade; // seen in the column only (scene.js)
       if (!fade) continue;
       const bob = Math.sin(clock * 2.2 + dish.id) * 1.5;
       if (dish.golden) {

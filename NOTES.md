@@ -90,8 +90,8 @@ and automated touches has played it. The drawings are the final ones.
 - **The plate tilts with the pile.** On a tall pile the plate is below the screen, so there the shake, the sweat and
   "Awas miring!" have to tell alone.
 - **One source for the look**: `src/drawings.js` paints each thing around its own (0, 0). `src/art.js` keeps the pictures of
-  them, `src/scene.js` puts them in place. It also has a chicken and a pudding, which are not in the game yet.
-- **Kerupuk, sate and zuppa are drawn flatter** than in `drawings.js` (`FLATTEN`), so that the dish above stands on them at
+  them, `src/scene.js` puts them in place. It also has a pudding, which is not in the game.
+- **Kerupuk, sate, pete and es campur are drawn flatter** than in `drawings.js` (`FLATTEN`), so that the dish above stands on them at
   the height the rules give. The rules did not change.
 - **The party fades and sinks as the pile climbs**, into the sky with balloons and stars. All of it is kept as
   one opaque picture of the screen: with a see-through wall in every frame, up to 1 in 3 frames came late on a slow phone.
@@ -113,7 +113,8 @@ and automated touches has played it. The drawings are the final ones.
   never take it. It stops 0.6 s before the beam, not when the dish is in the middle: a tap after that got the player filmed.
 - **From second 40 "Ambil dulu!" becomes "Berani?"** (`dareFromSeconds`). By then the golden dish is still too far out to stay on
   the plate at the last safe moment, so an order to take it at once was wrong advice. The rules did not change.
-- **The lean hint says when to tap, not where to place**: "Lewat panah baru ketuk" / "Ketuk sebelum panah". The old words named a
+- **The lean hint says when to tap, not where to place**: "Lewat piring baru ketuk" / "Ketuk sebelum piring" (it said "panah",
+  the white arrow over the pile, until that was taken out on 28 Dec; the table below was measured then). The old words named a
   side of the plate ("Taruh agak ke kiri"), and a player had to work out that left means later. A scripted newcomer who misread
   the side scored worse than one who ignored the hint (456 against 682), so the words had to be clear before they came more often.
 - **The lean hint comes with every "Awas miring!" and stays 1 s longer**, not once a round: that newcomer scored 1,081 instead of
@@ -248,7 +249,7 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 
 - The counter has not yet been seen counting at the real Abacus: so far every call was answered on this computer.
 - A try on a real Android phone and an iPhone: the share menu with the picture, WhatsApp, vibration, and opening from inside other apps.
-- People: is "panah" understood as the white triangle, is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
+- People: is "piring" in the lean hint understood as the plate's middle, is the last portion tempting, is 0.15 s fair, does a spill feel like your own fault?
 - `docs/demo.gif` still shows the first drawings, and the flat round: it needs filming again in 3D.
 - The 3D round on a real phone: frame rate, heat, and whether the blur and the lamp read on a small screen.
 - Sound on a real phone: an iPhone on silent plays no Web Audio; the beat's loudness against the effects.

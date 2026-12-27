@@ -40,7 +40,12 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
 | sate | 46 | 9 | 1.1 | 15 | widest and thinnest |
 | bakso | 33 | 20 | 1.5 | 18 | a small bowl, middling |
 | rendang | 36 | 18 | 2.1 | 22 | heavy: tips fast when off-centre |
-| zuppa | 29 | 30 | 2.6 | 30 | tall and heaviest, most points |
+| ayam | 34 | 16 | 1.6 | 16 | ayam goreng: knobbly, middling |
+| telur | 30 | 15 | 1.4 | 17 | telur balado: small and round |
+| mie | 37 | 16 | 1.5 | 14 | mie goreng: soft, a good middle |
+| pete | 34 | 8 | 0.6 | 25 | thin and light, many points for so little |
+| martabak | 40 | 15 | 2.0 | 24 | wide and heavy |
+| escampur | 26 | 30 | 2.4 | 30 | es campur: a tall glass, the narrowest, most points |
 
 `height` is the stacking height, a little smaller than the drawing, so the dish above sinks in and nothing floats.
 The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
@@ -52,8 +57,8 @@ The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
 | over 100% | plate rim flashes red, the pile shakes 4 px; it spills only after `spillGraceSeconds: 0.35` over the limit |
 | over 125% (`spillAtOnce: 1.25`) | spills at once |
 
-Under "Awas miring!" (y 220, size 22), every time and for 1 s after it: `moment > 0` "Lewat panah baru ketuk", else
-"Ketuk sebelum panah". The arrow over the pile is the middle; dishes come from the right, so later is further left. The words
+Under "Awas miring!" (y 220, size 22), every time and for 1 s after it: `moment > 0` "Lewat piring baru ketuk", else
+"Ketuk sebelum piring" (until 28 Dec "panah", for a white arrow over the pile, now gone: part 12). The plate is the middle; dishes come from the right, so later is further left. The words
 name what the thumb does, not a side of the plate. Not shown while the camera is about: then the screen says to hold.
 
 ## 5. Getting harder
@@ -133,7 +138,12 @@ The next title is the first not had in this order, with its hint (a hint is shor
 | Bos Sate | paling banyak sate, minimal 5 |
 | Tim Bakso | paling banyak bakso, minimal 5 |
 | Sultan Rendang | paling banyak rendang, minimal 5 |
-| Mafia Zuppa | paling banyak zuppa, minimal 5 |
+| Pemburu Paha Ayam | paling banyak ayam goreng, minimal 5 |
+| Pecinta Balado | paling banyak telur balado, minimal 5 |
+| Tim Mie Goreng | paling banyak mie goreng, minimal 5 |
+| Duta Pete | paling banyak pete, minimal 5 |
+| Bos Martabak | paling banyak martabak, minimal 5 |
+| Tim Es Campur | paling banyak es campur, minimal 5 |
 | Kesayangan Katering | skor 1.700 |
 | Muka Tanpa Dosa | 20 lauk sampai bubar, tanpa ketahuan |
 | Arsitek Prasmanan | 15 kali Pas! |
@@ -166,7 +176,7 @@ away from where the dishes flew. Under it the score and the dare on a gold ribbo
 Adam asked for a race against another guest with an Indonesian name, who plays like a person, and for heights that go on:
 gedung, Monas, Gedung BRI, Menara Eiffel, Petronas, Burj Khalifa, Jaya Wijaya, Everest, awan, the moon, and so on.
 
-**The ladder.** A line every 60 px of pile from 50 px on (`LADDER` in results.js), each with its own small picture. The first
+**The ladder.** (Since 28 Dec longer, with growing gaps: part 12.) A line every 60 px of pile from 50 px on (`LADDER` in results.js), each with its own small picture. The first
 five are the wedding, then the town, the world's towers, the mountains, the sky and space; after the last name it goes on as
 "Semesta ke-2", "Semesta ke-3" and so on, for ever. Placed on the scripted players' piles: a first round reaches about Setinggi
 gedung, a careful one Puncak Jaya Wijaya, a bold one Puncak Everest, the best rounds the moon.
@@ -263,12 +273,15 @@ back as the address. The link in the message stays: in WhatsApp it is the way in
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|
-| careful (leaves the last portion) | 1,678 | 75 s | 15% |
-| bold (takes it early) | 2,481 | 75 s | 15% |
-| greedy (waits for the middle) | 2,480 | 75 s | 15%, filmed out 2% (at least once in half of its rounds) |
-| bold, slow reactions | 2,209 | 75 s | 23% |
-| taps at anything | 497 | 29 s | 24%, filmed out 76% |
-| first time, cannot balance | 681 | 43 s | 84% (9% over before second 20) |
+| careful (leaves the last portion) | 1,648 | 75 s | 7% |
+| bold (takes it early) | 2,437 | 75 s | 7% |
+| greedy (waits for the middle) | 2,428 | 75 s | 7%, filmed out 1% |
+| bold, slow reactions | 2,207 | 75 s | 12% |
+| taps at anything | 508 | 29 s | 20%, filmed out 80% |
+| first time, cannot balance | 752 | 46 s | 78% (6% over before second 20) |
+
+Measured again on 28 Dec with the eleven dishes of part 12 (before: 1,678 / 2,481 / 2,480 / 2,209 / 497 / 681, spilling 15%
+for the good players): the light, flat pete makes piles a little steadier.
 
 The sketch had good players spilling in 76% of rounds; the goal was at most half. People will likely do worse than
 scripts: if first rounds often end before second 20, raise the 0.75 first.
@@ -307,7 +320,12 @@ Count the dishes that stayed on the plate; in a round that ended in a spill, the
 | sate | Bos Sate | Abang satenya sampai pegel ngipas. |
 | bakso | Tim Bakso | Salaman bisa nanti, bakso keburu abis. |
 | rendang | Sultan Rendang | Ibu katering udah ngelirik dari tadi. |
-| zuppa | Mafia Zuppa | Antre zuppa berkali-kali, muka tetap polos. |
+| ayam | Pemburu Paha Ayam | Paha atas habis, semua curiga ke kamu. |
+| telur | Pecinta Balado | Pedesnya sampai keringetan di foto keluarga. |
+| mie | Tim Mie Goreng | Jauh-jauh kondangan, tetap makan mie. |
+| pete | Duta Pete | Salaman sama pengantin, pengantinnya mundur. |
+| martabak | Bos Martabak | Martabak di kondangan? Cuma kamu yang nemu. |
+| escampur | Tim Es Campur | Panas-panas kondangan, yang dicari esnya. |
 
 Scripted players, 9 styles of 2,000 rounds: no title comes in more than 36% of the rounds of any style. People have not
 been counted yet; look first at the limits of Donatur Kucing and Viral di Grup Keluarga then.
@@ -386,7 +404,51 @@ the player what to do any more.
 
 ## To look at in playtests
 Is the last portion tempting? Does obeying "Ambil dulu!" feel fair on a phone, and the late 0.15 s still a dare? Is the ring clear? Does a spill feel like your own fault?
-Does a first round teach itself from the hints alone? Is "panah" understood at once as the white triangle over the pile?
+Does a first round teach itself from the hints alone? Is "piring" understood at once as the plate's middle, over the pile?
 
 ## Later (after the release)
 The same daily round for everyone needs three random sources from one seed (dishes, camera, drawing tilt).
+
+## 12. Indonesian food only, a ladder that never ends, more guests (28 Dec 2026, later)
+
+Adam: more Indonesian dishes, and only Indonesian ones; the heights came too quickly and did not feel endless; more guests to
+choose; a plate too wide for one dish; on a wide screen the play should stay in its column; no white triangle; Main and Main
+lagi should call to be pressed. So:
+
+**Indonesian food only.** The zuppa is gone. New: ayam goreng, telur balado, mie goreng, pete, martabak and es campur, each
+drawn in 3D as the rest (food3d.js) and flat (drawings.js): two drumsticks and a thigh with kremesan and sambal, three eggs in
+red balado, a nest of glossy noodles with a fried egg, two pete pods with sambal and prawns, slices of martabak manis with
+their filling and sprinkles, a footed glass of shaved ice, syrup and milk over jelly and avocado. The dish table above has
+their numbers; the names the player reads are in `dishNames` (words.js): ayam goreng, telur balado, mie goreng, es campur.
+Each has its title and line (table above): Pemburu Paha Ayam, Pecinta Balado, Tim Mie Goreng, Duta Pete, Bos Martabak, Tim
+Es Campur, so there are 26 titles. The food's own glow is now its colour, so that plain parts no longer shine white. The
+rival's skill table was measured again on the new dishes.
+
+**A ladder that never ends.** The gaps grow: the first line at 60 px of pile, then 75, 80, 85 px more and so on (`LADDER`:
+first 60, step 75, grow 5), so a first round passes three or four lines, a great one reaches Monas, and each line after
+is a little further than the last. 34 names, Indonesia first, then the world, the sky and space; then "Semesta ke-{n}" for
+ever. The next one to reach always stands under the score, in gold with its picture: "Berikutnya: {height}". New pictures:
+a palm, Jam Gadang, GWK, the Suramadu bridge, Autograph Tower, a volcano, a plane, a space station, Palapa.
+
+| line | words |
+|---|---|
+| 1-5 | Setinggi kue, Setinggi pengantin, Setinggi tenda, Lewat janur kuning, Nyampe tiang listrik |
+| 6-10 | Setinggi pohon kelapa, Setinggi Jam Gadang, Setinggi Patung GWK, Setinggi Monas, Setinggi Jembatan Suramadu |
+| 11-16 | Setinggi Gedung BRI, Setinggi Wisma 46, Setinggi Menara Eiffel, Setinggi Autograph Tower, Setinggi Petronas, Setinggi Burj Khalifa |
+| 17-23 | Puncak Bromo, Puncak Merapi, Puncak Semeru, Puncak Rinjani, Puncak Kerinci, Puncak Jaya Wijaya, Puncak Everest |
+| 24-28 | Tembus awan, Sejajar pesawat, Sampai stasiun luar angkasa, Sampai satelit Palapa, Sampai bulan |
+| 29-34 | Sampai Mars, Lewat Jupiter, Lewat Saturnus, Keluar tata surya, Sampai Andromeda, Ujung semesta |
+| then | Semesta ke-{n} |
+
+**More guests.** Thirteen, in a grid four to a row that scrolls up and down under "Pilih tamumu"; the second row shows its
+top, faded, so it is plain there are more. Each is a cowok, a cewek or a hijab (for the arm in 3D and the name given): Cowok,
+Cewek, Hijab, Kacamata, Bob, Navy, Gondrong, Sanggul, Sage, Peci, Kuncir, Turban, Jas. Two skin tones. The rival is dressed as
+one of its kind, so the guests are not all alike.
+
+**The plate** is for one dish: about a third narrower, a little wider than the widest dish.
+
+**A wide screen** keeps the play in its column: the passing dishes come in and go out just past its edges, and the height
+ticks stand at its left edge; the party behind still fills the window.
+
+**No triangle** over the pile: the lean hints now name the plate, "Lewat piring baru ketuk" and "Ketuk sebelum piring". **Main and Main lagi** beat like a heart, with a glint running across now and then; Main
+lagi also glows gold. Not while the result is still coming in, and still for those who ask for less motion.

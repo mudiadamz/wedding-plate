@@ -18,7 +18,9 @@
 ## Yang bikin nagih
 
 - **Porsi terakhir.** Pas kamera hampir menyorot, lewat satu lauk di nampan emas. Poinnya tiga kali lipat. Diambil, atau senyum aja?
-- **Enam lauk, enam sifat.** Kerupuk ringan dan aman. Rendang berat. Zuppa soup paling tinggi, paling berat, dan paling banyak poinnya.
+- **Sebelas lauk Nusantara.** Nasi, kerupuk, sate, bakso, rendang, ayam goreng, telur balado, mie goreng, pete, martabak, es campur. Kerupuk ringan dan aman, martabak berat, pete tipis tapi poinnya gede, es campur paling tinggi.
+- **Tingginya nggak ada ujungnya.** Dari janur kuning ke Monas, Gunung Semeru, Everest, bulan, sampai ujung semesta, lalu Semesta ke-2, ke-3, dan seterusnya.
+- **13 tamu buat dipilih.** Batik, kebaya, peci, sanggul, pashmina, turban.
 - **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, tenda biru, janur kuning, pelaminan, organ tunggal, tamu berbatik dan berkebaya. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*

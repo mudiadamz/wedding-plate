@@ -3,16 +3,20 @@
 const WORDS = {
   start: { name: 'Piring Kondangan', yourName: 'Namamu', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
     keys: 'Di laptop: Spasi = ketuk, tahan Spasi = senyum' },
-  playing: { mine: '{name} · {n} lauk', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
+  playing: { mine: '{name} · {n} lauk', next: 'Berikutnya: {height}', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
-  lean: { warning: 'Awas miring!', placeLeft: 'Lewat panah baru ketuk', placeRight: 'Ketuk sebelum panah' },
+  lean: { warning: 'Awas miring!', placeLeft: 'Lewat piring baru ketuk', placeRight: 'Ketuk sebelum piring' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },
   golden: { label: 'TERAKHIR!', first: 'Ambil yang emas! Poin x3', landed: 'Porsi terakhir aman!' },
-  // The heights the pile passes, for ever: the wedding, the town, the world's towers, the mountains, the sky and space.
+  // The heights the pile passes, for ever.
+  // Indonesia first: its landmarks, its towers and its volcanoes, then the world's, the sky and space.
   heights: ['Setinggi kue', 'Setinggi pengantin', 'Setinggi tenda', 'Lewat janur kuning', 'Nyampe tiang listrik',
-    'Setinggi gedung', 'Setinggi Monas', 'Setinggi Gedung BRI', 'Setinggi Menara Eiffel', 'Setinggi Petronas',
-    'Setinggi Burj Khalifa', 'Puncak Jaya Wijaya', 'Puncak Everest', 'Tembus awan', 'Sampai bulan',
-    'Sampai Mars', 'Lewat Jupiter', 'Lewat Saturnus', 'Keluar tata surya', 'Sampai Andromeda', 'Ujung semesta'],
+    'Setinggi pohon kelapa', 'Setinggi Jam Gadang', 'Setinggi Patung GWK', 'Setinggi Monas', 'Setinggi Jembatan Suramadu',
+    'Setinggi Gedung BRI', 'Setinggi Wisma 46', 'Setinggi Menara Eiffel', 'Setinggi Autograph Tower', 'Setinggi Petronas',
+    'Setinggi Burj Khalifa', 'Puncak Bromo', 'Puncak Merapi', 'Puncak Semeru', 'Puncak Rinjani', 'Puncak Kerinci',
+    'Puncak Jaya Wijaya', 'Puncak Everest', 'Tembus awan', 'Sejajar pesawat', 'Sampai stasiun luar angkasa',
+    'Sampai satelit Palapa', 'Sampai bulan', 'Sampai Mars', 'Lewat Jupiter', 'Lewat Saturnus', 'Keluar tata surya',
+    'Sampai Andromeda', 'Ujung semesta'],
   heightsBeyond: 'Semesta ke-{n}',
   ending: { soon: 'Pestanya mau bubar!', spilled: 'BRUKK!' },
   streak: { more: 'Pas! x{n}', cheers: { 3: 'Mantap!', 5: 'Rapi banget!', 8: 'Tangan arsitek!', 12: 'Nggak masuk akal!' } },
@@ -34,7 +38,10 @@ const WORDS = {
     tie: ['Seri?! 😳 Tanding ulang yuk', 'Sama persis {score}, kok bisa. Lagi!'],
     toppled: ['Yah tumpah 😂 padahal udah tinggi. Lagi?', 'Piringnya ambruk wkwk. Coba lagi, aku tungguin'],
     caught: ['Ketahuan kamera mulu wkwk 📸 Lagi yuk', 'Kamu masuk video nikahan 😂 sekali lagi?'] },
-  looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab' },
+  // The dishes by name, in a sentence: "{dish}nya aja 6".
+  dishNames: { kerupuk: 'kerupuk', nasi: 'nasi', sate: 'sate', bakso: 'bakso', rendang: 'rendang', ayam: 'ayam goreng', telur: 'telur balado',
+    mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur' },
+  looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab', 'cowok-ikal': 'Kacamata', 'cewek-bob': 'Bob', 'hijab-navy': 'Navy', 'cowok-gondrong': 'Gondrong', 'cewek-sanggul': 'Sanggul', 'hijab-sage': 'Sage', 'cowok-peci': 'Peci', 'cewek-kuncir': 'Kuncir', 'hijab-turban': 'Turban', 'cowok-ash': 'Jas' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',

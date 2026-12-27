@@ -7,7 +7,7 @@ const WALL = [ // [pile height, top color, bottom color]: higher and higher abov
 ];
 
 // Lines on the wall that say how high the pile is: heightLine() in results.js, without end. The result shows the next above a small plate.
-const stampLandmark = (i, x, y) => stamp(`landmark ${Math.min(i, 21)}`, ART.LANDMARK_BOX, () => ART.landmark(ctx, i), x, y);
+const stampLandmark = (i, x, y) => stamp(`landmark ${Math.min(i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX, () => ART.landmark(ctx, i), x, y);
 
 let mode = 'start';          // start | play | end
 let game = Rules.createGame(1);
@@ -87,18 +87,15 @@ function drawWall() {
 const HINTS_END = 252; // above this the banner, the lean warning and its hint have the screen
 // Behind the pile: the lines it has passed, in gold, and the next one to reach. Their names come after the piles (names = true),
 // so that no pile covers them.
-// The heights, kept to the left edge so that the middle stays the food's: a short tick for each, and the name of the next one
-// to reach only. Reaching one is told by the note in the middle (sayGolden), with its landmark.
+// The heights, kept to the left edge so that the middle stays the food's: a short tick for each. The next one to reach is named
+// under the score (drawHud), always, however far; reaching one is told by the note in the middle (sayGolden), with its landmark.
 function drawHeightLines(names = false) {
   const next = linesPassed(game.height);
   for (let i = Math.max(0, next - 8); i <= next; i++) {
     const { height, word } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
     if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
-    const left = viewLeft();
-    if (!names) stamp(`height tick ${passed}`, [left, -4, 30, 8], () => dashedLine(left, left + 22, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
-    else if (!passed && !nearRivalTag(y - 12)) {
-      stampLandmark(i, left + 14, y - 15); text(word, left + 28, y - 13, 12, 'rgba(255,255,255,.92)', 'left');
-    }
+    const left = Math.max(viewLeft(), -2); // the edge of the screen, or of the column on a wide one
+    if (!names) stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#ffe14d' : '#ffffff', 1), left, y);
   }
 }
 function dashedLine(from, to, y, color, unit) {
@@ -112,7 +109,7 @@ function dashedLine(from, to, y, color, unit) {
 
 // Where the dishes of the pile are drawn, sideways. The rules only count weight; here a dish that landed past the edge
 // of the one below slides back until its middle is held, so nothing hangs in the air.
-const REST_HALF_WIDTH = { kerupuk: 34, nasi: 26, sate: 38, bakso: 24, rendang: 26, zuppa: 20 };
+const REST_HALF_WIDTH = { kerupuk: 34, nasi: 26, sate: 38, bakso: 24, rendang: 26, ayam: 26, telur: 22, mie: 28, pete: 24, martabak: 30, escampur: 18 };
 function settledPile(pile) {
   let below = 0, hold = 44;
   return pile.map(item => {
@@ -164,19 +161,20 @@ function drawGoldenShine(x, y) {
   text(WORDS.golden.label, Math.min(VIEW.width - 62, x), y - 56, 21, '#ffe14d'); // read before the dish is all in sight
 }
 
+// The game is played in its column, VIEW.width wide, whatever the width of the screen (the party behind fills the rest): a dish
+// passing is seen from just outside it, and fades in and out there.
+const COLUMN_FADE = { edge: 204, over: 28 };
+const dishShown = dish => Math.max(0, Math.min(1, (COLUMN_FADE.edge - Math.abs(dish.x)) / COLUMN_FADE.over));
 function drawDishes() {
   const top = PLATE_Y + climb - game.height, hoverY = top - HOVER;
   const aimed = Rules.dishToTake(game);
-  if (!game.over) { // where the top of the pile is now
-    stamp('arrow', [-12, -8, 24, 20], () => { shape(INK, [[-11, -6], [11, -6], [0, 10]]); shape('#ffffff', [[-7, -4], [7, -4], [0, 6]]); }, pileX(game.height), top - 46);
-  }
   if (in3d()) { // the trays and dishes are 3D; the sparkle and the word of the last portion stay
     for (const dish of game.dishes) if (dish.golden && dish.x > -TUNING.reach) drawGoldenShine(180 + dish.x, hoverY);
     return;
   }
   for (const dish of game.dishes) {
     const x = 180 + dish.x;
-    ctx.globalAlpha = Math.max(0, Math.min(1, (262 - Math.abs(dish.x)) / 24)); // only seen where the screen is wider than the view
+    ctx.globalAlpha = dishShown(dish); // on a wide screen, the dishes come in and go out at the edges of the column
     if (dish.golden) stamp(`golden tray ${dish === aimed}`, ART.GOLD_BOX, () => ART.goldTray(ctx, dish === aimed), x, hoverY);
     else stamp(`tray ${dish === aimed}`, ART.TRAY_BOX, () => ART.tray(ctx, dish === aimed), x, hoverY);
     stampDish(dish.kind, x, hoverY);
@@ -277,6 +275,9 @@ function drawSweat(x, y) {
 function drawHud() {
   text(formatScore(game.score), 16, 32, 34, '#fff', 'left');
   text(fillWords(WORDS.playing.mine, { name: playerName, n: game.pile.length }), 16, 62, 15, '#fff', 'left');
+  const next = heightLine(linesPassed(game.height)); // always one more to reach
+  stamp(`small landmark ${Math.min(next.i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .62), () => { ctx.scale(.62, .62); ART.landmark(ctx, next.i); }, 26, 88);
+  text(fillWords(WORDS.playing.next, { height: next.word }), 38, 88, 12.5, '#ffe14d', 'left');
   for (let i = 0; i < TUNING.strikes; i++) {
     const full = i < game.strikesLeft;
     stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
@@ -354,7 +355,7 @@ function paintDish(kind, x, y, tilt = 0) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); paintDishShape(kind); ctx.restore();
 }
 
-const EXAMPLE_PILE = [['nasi', 0, 0], ['rendang', 5, .06], ['zuppa', -5, -.06], ['kerupuk', 3, .1]];
+const EXAMPLE_PILE = [['nasi', 0, 0], ['rendang', 5, .06], ['martabak', -5, -.06], ['telur', 3, .1]];
 function paintExamplePile() {
   ctx.save(); ctx.translate(0, -22); ART.plate(ctx); ctx.restore();
   EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -22);

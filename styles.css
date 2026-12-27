@@ -25,6 +25,19 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
 .big:active { transform: scale(.97); }
 .second { min-height: 48px; border-radius: 999px; font-size: 17px; color: var(--cream); background: rgba(255, 244, 226, .08); border: 1.5px solid var(--line); }
 .second:active { transform: scale(.97); }
+/* Main and Main lagi call to be pressed: a beat like a heart and a glint that runs across, now and then. Not while the result
+   is still coming in (its buttons cannot be pressed then), and still for those who ask for less motion. */
+#play, #again { position: relative; overflow: hidden; isolation: isolate; }
+#play::after, #again::after { content: ''; position: absolute; inset: -20% auto -20% -60%; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .65), transparent); transform: skewX(-18deg) translateX(-120%); }
+#play { animation: beat 1.6s ease-in-out infinite; }
+#play::after { z-index: 1; animation: glint 3.2s ease-in-out 1s infinite; }
+#result:not(.waiting) #again { border-color: rgba(255, 225, 77, .7); color: #ffe9a8; animation: beat 1.6s ease-in-out .8s infinite, glow 1.6s ease-in-out .8s infinite; }
+#result:not(.waiting) #again::after { animation: glint 3.2s ease-in-out 1.8s infinite; }
+@keyframes beat { 0%, 100% { scale: 1; } 12% { scale: 1.06; } 24% { scale: 1; } 36% { scale: 1.035; } 48% { scale: 1; } }
+@keyframes glint { 0%, 55% { transform: skewX(-18deg) translateX(-120%); } 85%, 100% { transform: skewX(-18deg) translateX(520%); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 225, 77, 0); } 20% { box-shadow: 0 0 22px 2px rgba(255, 225, 77, .45); } }
+@media (prefers-reduced-motion: reduce) { #play, #again, #play::after, #again::after, #result:not(.waiting) #again, #result:not(.waiting) #again::after { animation: none !important; } }
 .plain { min-height: 44px; font-weight: 600; color: var(--cream); background: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
 .plain:active { opacity: .5; }
 
@@ -34,17 +47,21 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .55)); }
 #start h1 small { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .32em; -webkit-text-fill-color: var(--cream); opacity: .8; }
 .how { display: flex; justify-content: center; gap: 12px; align-items: end; font-size: 18px; }
-.how canvas { display: block; height: clamp(110px, 20vh, 150px); width: 132px; margin: 0 auto 8px; }
+.how canvas { display: block; height: clamp(72px, 12vh, 140px); width: 132px; margin: 0 auto 6px; }
 #start p { font-size: 17px; text-wrap: balance; }
-/* who the player is: three faces to choose from */
-#looks { display: flex; justify-content: center; gap: 14px; }
-.look { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 7px 4px; border: 1.5px solid transparent; border-radius: 18px;
+/* who the player is: a grid of faces, four to a row; the second row shows its top, so that it is plain there are more to scroll to */
+#looks { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; width: min(100%, 320px); margin-inline: auto; padding: 4px 6px;
+  max-height: calc(1.42 * (clamp(44px, 7vh, 60px) + 32px)); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 225, 77, .5) transparent; border-radius: 18px;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+#looks.at-end { -webkit-mask-image: none; mask-image: none; }
+.look { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px 4px; border: 1.5px solid transparent; border-radius: 18px;
   font: inherit; font-size: 13px; color: var(--cream); background: rgba(28, 10, 28, .5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.look canvas { display: block; width: clamp(46px, 8.4vh, 60px); height: clamp(46px, 8.4vh, 60px); opacity: .7; transition: opacity .15s, transform .15s; }
+.look canvas { display: block; width: clamp(44px, 7vh, 60px); height: clamp(44px, 7vh, 60px); opacity: .7; transition: opacity .15s, transform .15s; }
 .look[aria-checked="true"] { border-color: var(--gold); background: rgba(28, 10, 28, .75); color: var(--gold); }
 .look[aria-checked="true"] canvas { opacity: 1; transform: scale(1.08); }
 @media (max-height: 640px) { #start > p:first-of-type { display: none; } #name-row { padding-block: 2px; } #name { padding-block: 5px; }
-  #start { gap: 11px; } .how canvas { height: 96px; } } /* small phones: the pictures say it already */
+  #start { gap: 10px; } .how canvas { height: 80px; } } /* small phones: the pictures say it already */
 /* the player's name: filled in already, theirs to change */
 #name-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; border-radius: 999px; background: rgba(28, 10, 28, .6); border: 1.5px solid var(--line); }
 #name-row span { font-size: 13px; opacity: .8; }

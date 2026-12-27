@@ -7,8 +7,8 @@ const path = require('node:path');
 const { Collection, memoryStorage } = require('../src/collection.js');
 const { TITLES } = require('../src/results.js');
 
-test('there are 21 titles, each with a hint, each once in the order to go for', () => {
-  assert.equal(Collection.ALL.length, 21);
+test('there are 26 titles, each with a hint, each once in the order to go for', () => {
+  assert.equal(Collection.ALL.length, 26);
   assert.deepEqual([...Collection.ORDER].sort(), [...Collection.ALL].sort());
   for (const title of Collection.ALL) assert.ok(Collection.HINTS[title], title);
   assert.deepEqual(Collection.ALL, TITLES.map(entry => entry.title));
@@ -18,7 +18,7 @@ test('a title is new only the first time, and the count goes up once', () => {
   const store = memoryStorage();
   assert.deepEqual(Collection.read(store), []);
   const first = Collection.add(store, 'Sultan Rendang');
-  assert.deepEqual([first.isNew, first.count, first.total], [true, 1, 21]);
+  assert.deepEqual([first.isNew, first.count, first.total], [true, 1, 26]);
   const again = Collection.add(store, 'Sultan Rendang');
   assert.deepEqual([again.isNew, again.count], [false, 1]);
   assert.equal(Collection.add(store, 'Tamu Pihak Siapa?').count, 2);

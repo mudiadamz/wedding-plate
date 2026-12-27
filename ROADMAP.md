@@ -188,3 +188,7 @@ Two weeks in which nothing moves: stop, and say why.
 - Mon 28 Dec: at Adam's word, grown up (night colours, Plus Jakarta Sans, young-adult guests, jokes with a crush and an ex), a
   name filled in and changeable, the rival online with a chat after the round, heights at the edge, a QR code on the
   share picture and on a computer's start screen (GDD.md part 11).
+- Mon 28 Dec, later: at Adam's word, Indonesian food only (zuppa out; ayam goreng, telur balado, mie goreng, pete, martabak,
+  es campur in), a ladder of 34 heights with growing gaps that goes on for ever and names the next one under the score,
+  13 guests in a scrolling grid, a plate for one dish, the play kept in its column on a wide screen, no arrow, and Main and
+  Main lagi that beat (GDD.md part 12).

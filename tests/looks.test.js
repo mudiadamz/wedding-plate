@@ -1,5 +1,5 @@
 'use strict';
-// The guests a player can choose: the same three in the drawings, the words and the page.
+// The guests a player can choose: the same in the drawings, the words and the page.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,8 +12,12 @@ for (const name of ['src/words.js', 'src/drawings.js']) vm.runInContext(read(nam
 const { looks, LOOKS } = vm.runInContext('({ looks: WORDS.looks, LOOKS: ART.LOOKS })', page);
 const html = read('index.html');
 
-test('three guests to choose from, the first the one a new player has', () => {
-  assert.deepEqual([...LOOKS], ['cowok', 'cewek', 'hijab']);
+test('many guests to choose from, each a cowok, a cewek or a hijab, the first the one a new player has', () => {
+  assert.ok(LOOKS.length >= 12);
+  assert.deepEqual([...LOOKS.slice(0, 3)], ['cowok', 'cewek', 'hijab']);
+  const base = vm.runInContext('ART.baseLook', page), like = vm.runInContext('ART.lookLike', page);
+  for (const look of LOOKS) assert.ok(['cowok', 'cewek', 'hijab'].includes(base(look)), look);
+  for (const kind of ['cowok', 'cewek', 'hijab']) for (const r of [0, .5, .99]) assert.equal(base(like(kind, () => r)), kind);
 });
 
 test('each guest has its word, and a button on the start screen with that word', () => {

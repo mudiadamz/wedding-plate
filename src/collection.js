@@ -16,7 +16,12 @@ const Collection = (() => {
     'Bos Sate': 'paling banyak sate, minimal 5',
     'Tim Bakso': 'paling banyak bakso, minimal 5',
     'Sultan Rendang': 'paling banyak rendang, minimal 5',
-    'Mafia Zuppa': 'paling banyak zuppa, minimal 5',
+    'Pemburu Paha Ayam': 'paling banyak ayam goreng, minimal 5',
+    'Pecinta Balado': 'paling banyak telur balado, minimal 5',
+    'Tim Mie Goreng': 'paling banyak mie goreng, minimal 5',
+    'Duta Pete': 'paling banyak pete, minimal 5',
+    'Bos Martabak': 'paling banyak martabak, minimal 5',
+    'Tim Es Campur': 'paling banyak es campur, minimal 5',
     'Donatur Kucing': 'jatuhkan 4 lauk atau lebih buat kucing',
     'Viral di Grup Keluarga': 'ketahuan kamera 3x, padahal sudah 18 lauk',
     'Artis Video Nikahan': 'ketahuan kamera 3x',
@@ -32,7 +37,8 @@ const Collection = (() => {
   };
   // The next one to go for: about from easy to hard, so that there is always one within reach.
   const ORDER = ['Tamu Pihak Siapa?', 'Anak Kos Naik Level', 'Piringnya Kaget', 'Pejuang Prasmanan', 'Artis Video Nikahan', 'Donatur Kucing',
-    'Karbo Garis Keras', 'Juragan Kerupuk', 'Bos Sate', 'Tim Bakso', 'Sultan Rendang', 'Mafia Zuppa', 'Kesayangan Katering', 'Muka Tanpa Dosa',
+    'Karbo Garis Keras', 'Juragan Kerupuk', 'Bos Sate', 'Tim Bakso', 'Sultan Rendang', 'Tim Mie Goreng', 'Pemburu Paha Ayam',
+    'Pecinta Balado', 'Bos Martabak', 'Tim Es Campur', 'Duta Pete', 'Kesayangan Katering', 'Muka Tanpa Dosa',
     'Arsitek Prasmanan', 'Dikit Lagi Padahal', 'Pemburu Porsi Terakhir', 'Diet, Katanya', 'Viral di Grup Keluarga', 'Numpang Senyum', 'Legenda Kondangan'];
 
   // storage: localStorage, or anything with getItem and setItem. A broken or foreign note counts as none.

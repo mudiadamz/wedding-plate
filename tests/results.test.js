@@ -7,8 +7,8 @@ const { TITLES, formatScore, describeRound, messageFor } = require('../src/resul
 const { WORDS } = require('../src/words.js');
 const { Rules } = require('../src/rules.js');
 
-const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'zuppa'];
-const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % 6] }));
+const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'ayam', 'telur', 'mie', 'pete', 'martabak', 'escampur'];
+const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % KINDS.length] }));
 const only = (kind, n) => Array.from({ length: n }, () => ({ kind }));
 const round = values => ({ score: 500, endReason: 'party', golden: 0, time: 75, caught: 0, lost: 0, centred: 0, pile: mixed(12), ...values });
 const titleOf = values => describeRound(round(values)).title;
@@ -18,7 +18,8 @@ test('the first title that fits is given', () => {
   assert.equal(titleOf({ score: 2700, pile: only('sate', 40) }), 'Legenda Kondangan');
   assert.equal(titleOf({ pile: mixed(18).filter(dish => dish.kind !== 'nasi') }), 'Diet, Katanya');
   assert.equal(titleOf({ pile: only('kerupuk', 12) }), 'Juragan Kerupuk'); // no nasi either, but nothing else was taken
-  assert.equal(titleOf({ pile: [...mixed(6), ...only('zuppa', 4)] }), 'Mafia Zuppa');
+  assert.equal(titleOf({ pile: [...mixed(5), ...only('escampur', 5)] }), 'Tim Es Campur');
+  assert.equal(titleOf({ pile: [...mixed(5), ...only('pete', 5)] }), 'Duta Pete');
   assert.equal(titleOf({ lost: 4, endReason: 'caught' }), 'Donatur Kucing');
   assert.equal(titleOf({ endReason: 'caught', pile: mixed(18) }), 'Viral di Grup Keluarga');
   assert.equal(titleOf({ endReason: 'caught', pile: mixed(12) }), 'Artis Video Nikahan');
@@ -59,16 +60,17 @@ test('the message tells how the round ended', () => {
 });
 
 test('the message names what stands out on the plate', () => {
-  const zuppa = [...mixed(6), ...only('zuppa', 4)], noRice = mixed(18).filter(dish => dish.kind !== 'nasi');
-  assert.equal(firstLine({ pile: zuppa }), '10 lauk di satu piring, zuppanya aja 5 😎');
-  assert.equal(firstLine({ pile: zuppa, endReason: 'toppled' }), '10 lauk di satu piring, zuppanya aja 5. Terus tumpah 😭');
+  const ice = [...mixed(5), ...only('escampur', 5)], noRice = mixed(18).filter(dish => dish.kind !== 'nasi');
+  assert.equal(firstLine({ pile: ice }), '10 lauk di satu piring, es campurnya aja 5 😎');
+  assert.equal(firstLine({ pile: ice, endReason: 'toppled' }), '10 lauk di satu piring, es campurnya aja 5. Terus tumpah 😭');
+  assert.equal(firstLine({ pile: [...mixed(5), ...only('ayam', 6)] }), '11 lauk di satu piring, ayam gorengnya aja 6 😎');
   assert.equal(firstLine({ pile: only('kerupuk', 7) }), '7 lauk di satu piring, kerupuk semua 😎');
-  assert.equal(firstLine({ pile: noRice, endReason: 'caught' }), '15 lauk di satu piring, tapi nggak ada nasinya. Kerekam kamera juga 😭');
+  assert.equal(firstLine({ pile: noRice, endReason: 'caught' }), '16 lauk di satu piring, tapi nggak ada nasinya. Kerekam kamera juga 😭');
 });
 
 test('the message explains a title that the plate alone does not', () => {
-  const noRice = [...mixed(18), ...only('zuppa', 5)].filter(dish => dish.kind !== 'nasi');
-  assert.equal(firstLine({ pile: noRice }), '20 lauk di satu piring, tapi nggak ada nasinya 😎'); // and not the zuppa: the title is Diet, Katanya
+  const noRice = [...mixed(18), ...only('escampur', 5)].filter(dish => dish.kind !== 'nasi');
+  assert.equal(firstLine({ pile: noRice }), '21 lauk di satu piring, tapi nggak ada nasinya 😎'); // and not the es campur: the title is Diet, Katanya
   assert.equal(firstLine({ lost: 5, endReason: 'toppled' }), '12 lauk di satu piring, 5 lagi buat kucing. Terus tumpah 😭');
   assert.equal(firstLine({ golden: 7, pile: mixed(43) }), '43 lauk di satu piring, porsi terakhirnya aja 7 😎');
   assert.equal(firstLine({ golden: 7, score: 2700 }), '12 lauk di satu piring, padahal dateng sendirian 😎'); // another title: nothing to explain

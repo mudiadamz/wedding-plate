@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 function openScene() {
   const written = [];
-  const page = vm.createContext({ written, document: { createElement: () => ({ getContext: () => ({}) }) }, ART: {},
+  const page = vm.createContext({ written, document: { createElement: () => ({ getContext: () => ({}) }) }, ART: { LADDER_PICTURES: [], LANDMARK_BOX: [-16, -16, 32, 32] },
     stamp() {}, text: message => written.push(message) });
   for (const name of ['rules', 'words', 'results', 'scene']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', `${name}.js`), 'utf8'), page, { filename: `${name}.js` });
@@ -24,7 +24,7 @@ const GOLDEN_WARNING = `game = Rules.createGame(1); game.time = 20;
   Object.assign(game.camera, { phase: 'warning', from: 19, until: 21 });
   game.dishes = [{ id: 1, kind: 'nasi', x: 60, golden: true }];
   note = { message: WORDS.golden.first, color: '#fff', until: clock + 1 }`;
-const ORDERS = ['TAHAN!', 'Ambil dulu!', 'Berani?', 'Lewat panah baru ketuk', 'Ketuk sebelum panah', 'Ambil yang emas! Poin x3', 'Ketuk: ambil', 'Senyum...'];
+const ORDERS = ['TAHAN!', 'Ambil dulu!', 'Berani?', 'Lewat piring baru ketuk', 'Ketuk sebelum piring', 'Ambil yang emas! Poin x3', 'Ketuk: ambil', 'Senyum...'];
 const orders = words => words.filter(word => ORDERS.includes(word));
 
 test('during a round the player is told what to do', () => {
@@ -48,11 +48,16 @@ test('the ladder of heights has no end: every line a word of its own, each highe
   });
 });
 
-test('the ladder is placed so that the moon is a great round and Monas a good first one', () => {
+test('the ladder is earned: the gaps grow, a first round passes a few, a great one reaches Monas', () => {
   const read = openScene().read, at = word => read(`heightLine(WORDS.heights.indexOf(${JSON.stringify(word)})).height`);
-  // the scripted players' piles (npm test): a first round reaches about 380, a careful one 750, a bold one 815, its best 925
-  assert.ok(at('Setinggi Monas') > 380 && at('Setinggi Monas') < 480);
-  assert.ok(at('Sampai bulan') > 850 && at('Sampai bulan') <= 925);
+  const gaps = read('Array.from({ length: 40 }, (_, i) => heightLine(i + 1).height - heightLine(i).height)');
+  gaps.slice(1).forEach((gap, i) => assert.ok(gap > gaps[i], `gap ${i + 1} is not wider than the one before`));
+  // the scripted players' piles (npm test): a first round reaches about 350, a careful one 700, a bold one 760, its best 850
+  assert.ok(read('linesPassed(350)') >= 3 && read('linesPassed(350)') <= 4);
+  assert.ok(at('Setinggi Monas') > 760 && at('Setinggi Monas') < 860);
+  const drawings = fs.readFileSync(path.join(__dirname, '..', 'src', 'drawings.js'), 'utf8');
+  const pictures = drawings.match(/const LADDER_PICTURES = \[([^\]]*)\]/)[1].split(',').filter(name => name.trim());
+  assert.equal(read('WORDS.heights.length'), pictures.length + 1); // the last, the end of the universe, is a star
 });
 
 test('late in a round the last portion is a dare', () => {
@@ -67,7 +72,7 @@ test('the tap hint stays until two dishes are on the plate', () => {
 });
 
 test('a leaning plate says when to tap, each time, but not while the camera says to hold', () => {
-  for (const [moment, words] of [[30, 'Lewat panah baru ketuk'], [-30, 'Ketuk sebelum panah']]) {
+  for (const [moment, words] of [[30, 'Lewat piring baru ketuk'], [-30, 'Ketuk sebelum piring']]) {
     const draw = openScene();
     const lean = `game = Rules.createGame(1); game.time = 20; game.pile = [{ kind: 'nasi' }, { kind: 'nasi' }]; game.strain = .7; game.moment = ${moment}`;
     assert.deepEqual(orders(draw(lean)), [words]);

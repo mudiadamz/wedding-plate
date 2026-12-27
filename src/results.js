@@ -8,7 +8,12 @@ const ONE_DISH_TITLES = { // in the order of the dish table: on a tie the later 
   sate: { title: 'Bos Sate', line: 'Abang satenya sampai pegel ngipas.' },
   bakso: { title: 'Tim Bakso', line: 'Salaman bisa nanti, bakso keburu abis.' },
   rendang: { title: 'Sultan Rendang', line: 'Ibu katering udah ngelirik dari tadi.' },
-  zuppa: { title: 'Mafia Zuppa', line: 'Antre zuppa berkali-kali, muka tetap polos.' },
+  ayam: { title: 'Pemburu Paha Ayam', line: 'Paha atas habis, semua curiga ke kamu.' },
+  telur: { title: 'Pecinta Balado', line: 'Pedesnya sampai keringetan di foto keluarga.' },
+  mie: { title: 'Tim Mie Goreng', line: 'Jauh-jauh kondangan, tetap makan mie.' },
+  pete: { title: 'Duta Pete', line: 'Salaman sama pengantin, pengantinnya mundur.' },
+  martabak: { title: 'Bos Martabak', line: 'Martabak di kondangan? Cuma kamu yang nemu.' },
+  escampur: { title: 'Tim Es Campur', line: 'Panas-panas kondangan, yang dicari esnya.' },
 };
 const countOf = (game, kind) => game.pile.filter(dish => dish.kind === kind).length;
 function mostTaken(game) { // the kind that fills the plate, or null
@@ -39,13 +44,22 @@ const TITLES = [ // the first that fits
   { fits: () => true, title: 'Tamu Pihak Siapa?', line: 'Makan dulu, kenalan belakangan.' },
 ];
 
-// The ladder of heights: a line every LADDER.step pixels of pile from LADDER.first on, named by WORDS.heights, then without end.
-const LADDER = { first: 50, step: 60 };
+// The ladder of heights: the first line at LADDER.first pixels of pile, then gaps that start at LADDER.step and grow by LADDER.grow
+// each time, so that each height is earned and there is always one more; named by WORDS.heights, then without end.
+const LADDER = { first: 60, step: 75, grow: 5 };
+const lineHeight = i => LADDER.first + LADDER.step * i + LADDER.grow * i * (i - 1) / 2;
 function heightLine(i) {
   const named = WORDS.heights;
-  return { i, height: LADDER.first + i * LADDER.step, word: i < named.length ? named[i] : fillWords(WORDS.heightsBeyond, { n: i - named.length + 2 }) };
+  return { i, height: lineHeight(i), word: i < named.length ? named[i] : fillWords(WORDS.heightsBeyond, { n: i - named.length + 2 }) };
 }
-const linesPassed = height => (height < LADDER.first ? 0 : Math.floor((height - LADDER.first) / LADDER.step) + 1);
+function linesPassed(height) { // how many lines are at or under this height
+  if (height < LADDER.first) return 0;
+  const a = LADDER.grow / 2, b = LADDER.step - LADDER.grow / 2, c = LADDER.first - height;
+  let i = Math.floor((-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a)); // the last line under it, then put right against rounding
+  while (lineHeight(i + 1) <= height) i++;
+  while (i > 0 && lineHeight(i) > height) i--;
+  return i + 1;
+}
 const reachedLine = round => (linesPassed(round.height) ? heightLine(linesPassed(round.height) - 1) : null); // the highest passed
 
 const lowerFirst = words => words[0].toLowerCase() + words.slice(1); // in the middle of a sentence: Piring setinggi Monas
@@ -72,7 +86,7 @@ const hasNoRice = game => game.pile.length >= 10 && !countOf(game, 'nasi');
 function standsOut(game) {
   const kind = mostTaken(game), words = WORDS.message.standsOut, { tells } = titleFor(game);
   if (tells) return fillWords(words[tells], { lost: game.lost, golden: game.golden });
-  if (kind) return fillWords(countOf(game, kind) === game.pile.length ? words.oneKind : words.mostKind, { dish: kind, most: countOf(game, kind) });
+  if (kind) return fillWords(countOf(game, kind) === game.pile.length ? words.oneKind : words.mostKind, { dish: WORDS.dishNames[kind] || kind, most: countOf(game, kind) });
   return hasNoRice(game) ? words.noRice : '';
 }
 

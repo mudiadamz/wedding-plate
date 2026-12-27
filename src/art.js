@@ -89,6 +89,6 @@ function stampTurned(name, box, angle, paint, x, y) {
   stamp(`${name} ${turn}`, turnedBox(box, turn * TILT_STEP), () => { ctx.rotate(turn * TILT_STEP); paint(); }, x, y);
 }
 // A flat dish is drawn flatter than in drawings.js, so that the one above, which the rules put at its height, stands on it.
-const FLATTEN = { kerupuk: .62, sate: .72, zuppa: .9 };
+const FLATTEN = { kerupuk: .62, sate: .72, escampur: .9, pete: .7 };
 function paintDishShape(kind) { ctx.scale(1, FLATTEN[kind] || 1); ART.dishes[kind](ctx); }
 const stampDish = (kind, x, y, tilt = 0) => stampTurned(kind, ART.DISH_BOX, tilt, () => paintDishShape(kind), x, y);

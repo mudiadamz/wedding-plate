@@ -114,7 +114,7 @@ test('three times filmed ends the round', () => {
 
 test('a lopsided pile spills', () => {
   const game = Rules.createGame(1);
-  while (!game.over && game.time < 30) drop(game, 'zuppa', 30);
+  while (!game.over && game.time < 30) drop(game, 'escampur', 30);
   assert.equal(game.endReason, 'toppled');
 });
 
@@ -199,10 +199,11 @@ test('the warning ring runs from full to nothing, then the beam is short', () =>
   assert.ok(game.time - from > 0.88 && game.time - from < 1);
 });
 
-test('the six dishes have the numbers of the design', () => {
+test('the dishes have the numbers of the design', () => {
   const rows = Object.entries(TUNING.dishes).map(([kind, d]) => [kind, d.halfWidth, d.height, d.weight, d.points]);
   assert.deepEqual(rows, [['kerupuk', 40, 10, 0.7, 10], ['nasi', 38, 21, 1.6, 12], ['sate', 46, 9, 1.1, 15],
-    ['bakso', 33, 20, 1.5, 18], ['rendang', 36, 18, 2.1, 22], ['zuppa', 29, 30, 2.6, 30]]);
+    ['bakso', 33, 20, 1.5, 18], ['rendang', 36, 18, 2.1, 22], ['ayam', 34, 16, 1.6, 16], ['telur', 30, 15, 1.4, 17], ['mie', 37, 16, 1.5, 14],
+    ['pete', 34, 8, 0.6, 25], ['martabak', 40, 15, 2, 24], ['escampur', 26, 30, 2.4, 30]]);
 });
 
 // Holds the pile at a share of the limit, as if somebody pushed it.

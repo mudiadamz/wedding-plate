@@ -7,12 +7,12 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 
 const DESIGN = {
-  careful: { score: 1678, seconds: 75, spilled: 15, filmedOut: 0 },
-  bold: { score: 2481, seconds: 75, spilled: 15, filmedOut: 0 },
-  greedy: { score: 2480, seconds: 75, spilled: 15, filmedOut: 2 },
-  slowBold: { score: 2209, seconds: 75, spilled: 23, filmedOut: 0 },
-  tapsAtAnything: { score: 497, seconds: 29, spilled: 24, filmedOut: 76 },
-  firstTime: { score: 681, seconds: 43, spilled: 84, beforeSecond20: 9 },
+  careful: { score: 1648, seconds: 75, spilled: 7, filmedOut: 0 },
+  bold: { score: 2437, seconds: 75, spilled: 7, filmedOut: 0 },
+  greedy: { score: 2428, seconds: 75, spilled: 7, filmedOut: 1 },
+  slowBold: { score: 2207, seconds: 75, spilled: 12, filmedOut: 0 },
+  tapsAtAnything: { score: 508, seconds: 29, spilled: 20, filmedOut: 80 },
+  firstTime: { score: 752, seconds: 46, spilled: 78, beforeSecond20: 6 },
 };
 const MEDIAN_TOLERANCE = 0.05, PERCENT_TOLERANCE = 4; // the second in percentage points
 

@@ -11,8 +11,8 @@ for (const name of ['words', 'results', 'card-art']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', `${name}.js`), 'utf8'), page, { filename: `${name}.js` });
 }
 const LINK = 'https://example.com';
-const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'zuppa'];
-const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % 6] }));
+const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'ayam', 'telur', 'mie', 'pete', 'martabak', 'escampur'];
+const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % KINDS.length] }));
 function tell(endReason, pile, values) { // the picture's words and the message of one round
   page.round = { score: 1337, golden: 0, time: 40, caught: 0, lost: 0, centred: 0, endReason, pile, ...values };
   return vm.runInContext(`({ card: PiringCard.options(round, '${LINK}'), message: messageFor(round, '${LINK}'), special: standsOut(round) })`, page);
@@ -54,7 +54,7 @@ test("the maker's line is drawn under the address, and a card without a maker st
 
 for (const endReason of ['toppled', 'caught', 'party']) {
   test(`the picture agrees with its message (${endReason})`, () => {
-    for (const pile of [mixed(2), mixed(5), mixed(12), mixed(43), Array(7).fill({ kind: 'sate' }), [...mixed(6), ...Array(4).fill({ kind: 'zuppa' })],
+    for (const pile of [mixed(2), mixed(5), mixed(12), mixed(43), Array(7).fill({ kind: 'sate' }), [...mixed(5), ...Array(5).fill({ kind: 'escampur' })],
       mixed(18).filter(dish => dish.kind !== 'nasi')]) {
       const { card, message, special } = tell(endReason, pile), dishes = `${pile.length} lauk`;
       assert.equal(card.fact, dishes + (special || ' di satu piring'));

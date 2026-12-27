@@ -134,7 +134,7 @@ function frame(now) {
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
-  drawRivalPile(); drawHeightLines(); drawBeam(); drawPile(); drawHeightLines(true); drawRival(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  drawRivalPile(); drawHeightLines(); drawBeam(); drawPile(); drawRival(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
   if (standsStill()) drawPauseCover(paused);
   isStill = paused;
 }
@@ -160,8 +160,9 @@ function startRound() {
   const seed = Date.now();
   game = Rules.createGame(seed);
   if (typeof Rival !== 'undefined') { // the other guest: same buffet, about as good as this player has been lately
-    rival = Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), Rival.identity(Math.random));
-    if (in3d()) World3D.setRivalLook(rival.look);
+    const who = Rival.identity(Math.random);
+    rival = Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { ...who, look: ART.lookLike(who.look, Math.random) });
+    if (in3d()) World3D.setRivalLook(ART.baseLook(rival.look));
   }
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesAnnounced = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -222,7 +223,9 @@ function setLook(chosen, keep = true) {
   look = ART.LOOKS.includes(chosen) ? chosen : ART.LOOKS[0];
   if (keep) try { localStorage.setItem(LOOK_KEY, look); } catch { /* chosen for this visit */ }
   for (const button of document.querySelectorAll('.look')) button.setAttribute('aria-checked', String(button.dataset.look === look));
-  if (in3d()) World3D.setLook(look);
+  const chosenButton = document.querySelector('.look[aria-checked="true"]'), grid = element('looks');
+  if (!keep && chosenButton && grid) grid.scrollTop = chosenButton.offsetTop - grid.offsetTop - 4; // a kept guest far down the grid is shown
+  if (in3d()) World3D.setLook(ART.baseLook(look));
   if (!nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen
   paintPictures(); forgetStill();
 }
@@ -401,6 +404,10 @@ element('result').addEventListener('click', event => {
 element('play').addEventListener('click', startRound);
 element('chat').addEventListener('click', () => { element('chat').hidden = true; startRound(); });
 for (const button of document.querySelectorAll('.look')) button.addEventListener('click', () => setLook(button.dataset.look));
+{ // the fade at the foot of the grid says there is more; gone at its end
+  const grid = element('looks'), atEnd = () => grid.classList.toggle('at-end', grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 2);
+  grid.addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', atEnd); requestAnimationFrame(atEnd);
+}
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
 element('send').addEventListener('click', sendResult);
@@ -483,7 +490,7 @@ resize();
 // A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, the world with the next round.
 function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
-  World3D.resize(); World3D.setLook(look); forgetStill();
+  World3D.resize(); World3D.setLook(ART.baseLook(look)); forgetStill();
 }
 setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), false);
 setLook(keptLook(), false);
