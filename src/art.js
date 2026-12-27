@@ -5,7 +5,8 @@ const { INK, FONT } = ART;
 const MAX_PIXEL_RATIO = 2;
 
 const canvas = document.getElementById('screen');
-const screenContext = canvas.getContext('2d', { alpha: false });
+// See-through when the round may be 3D, underneath it: opaque is cheaper when it is drawn flat.
+const screenContext = canvas.getContext('2d', { alpha: typeof THREE !== 'undefined' });
 let ctx = screenContext;     // points at a sprite's canvas while that sprite is painted
 const camera = { scale: 1, x: 0, y: 0, width: 0, height: 0, ratio: 1, unit: 1 }; // unit: canvas pixels per view unit
 function resize() {

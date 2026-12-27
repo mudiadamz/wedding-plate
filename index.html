@@ -44,7 +44,8 @@
   };
   window.addEventListener('error', event => {
     // The game plays and sends without these three, and an ad blocker may stop count.js for ever.
-    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card)\.js)[^/]*$/.test(event.target.src)) return;
+    // Nor without the 3D files: then the round is drawn flat, as before.
+    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card|food3d|set3d|world3d|sound)\.js)[^/]*$/.test(event.target.src)) return;
     lost = true; reloading = mayReload();
     if (!reloading) return;
     location.reload();
@@ -73,6 +74,7 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <canvas id="screen"></canvas>
 
 <main id="start" class="screen">
@@ -83,6 +85,8 @@
   </div>
   <p>Tumpuk lauk, senyum pas ada kamera!</p>
   <button id="play" class="big" type="button">Main</button>
+  <p id="record" hidden></p>
+  <button id="sound-start" class="plain sound" type="button">Suara: nyala</button>
 </main>
 
 <section id="result" class="screen" hidden>
@@ -93,14 +97,16 @@
         <h2 id="title"></h2>
         <p id="score"></p>
         <p id="best" hidden>Skor terbaikmu!</p>
+        <p id="near" hidden></p>
         <p id="line"></p>
         <ul id="counts"></ul>
       </div>
       <canvas id="own-pile" aria-hidden="true"></canvas>
     </div>
+    <p id="collection"><span id="fresh" hidden>Gelar baru!</span> <span id="count"></span> <span id="goal"></span></p>
     <button id="send" class="big" type="button">Kirim ke grup</button>
     <button id="again" class="second" type="button">Main lagi</button>
-    <button id="copy" class="plain" type="button">Salin link</button>
+    <div class="row"><button id="copy" class="plain" type="button">Salin link</button><button id="sound-end" class="plain sound" type="button">Suara: nyala</button></div>
     <p id="copied" role="status"></p>
   </div>
   <a id="maker" href="https://www.threads.com/@adm.uiux" target="_blank" rel="noopener">Dibuat oleh Adam Mudianto</a>
@@ -113,10 +119,14 @@
   <button id="picture-close" class="plain" type="button">Tutup</button>
 </section>
 
-<!-- Plain scripts, not modules: the page also opens straight from disk. -->
+<!-- Plain scripts, not modules: the page also opens straight from disk. three.js first, so that art.js knows whether to keep the
+     canvas of words see-through. Without it, or without WebGL, the round is drawn flat. -->
+<script src="./vendor/three.min.js"></script>
 <script src="./src/rules.js"></script>
 <script src="./src/words.js"></script>
 <script src="./src/results.js"></script>
+<script src="./src/collection.js"></script>
+<script src="./src/sound.js"></script>
 <script src="./src/share.js"></script>
 <script src="./src/drawings.js"></script>
 <script src="./src/art.js"></script>
@@ -125,6 +135,9 @@
 <script src="./src/card-art.js"></script>
 <script src="./src/kept-result.js"></script>
 <script src="./src/count.js"></script>
+<script src="./src/food3d.js"></script>
+<script src="./src/set3d.js"></script>
+<script src="./src/world3d.js"></script>
 <script src="./src/main.js"></script>
 </body>
 </html>

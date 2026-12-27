@@ -88,6 +88,57 @@ the same height. "Pas!" stands behind the points, on the right ("+22 Pas!"): the
 The result shows the lines still ahead in the empty room above a small plate: a first round ends with something to reach.
 A plate that fills its frame has none.
 
+## 7. In 3D, with sound, and a reason for one more round (27 Dec 2026)
+Adam, 27 Dec: the flat drawing was too basic, not addictive, and not Indonesian enough to hook Indonesian players. The rules
+did not change (the scripted players score the same); how the round looks and sounds did, and what the result gives to go for.
+
+**The look.** The round is 3D (three.js, `src/food3d.js`, `src/set3d.js`, `src/world3d.js`), under the canvas of words. The
+camera's sharp plane is the old 360 x 740 view, so every word, line and hint stands where it stood. Behind the plate, sharp: the
+buffet table with chafing dishes, a stack of plates, flowers and a kerupuk tin with its glass front. Behind that, blurred as by a
+phone camera: the tent (tenda) with its satin ceiling, string lights and valance, guests in batik, kebaya and hijab (some with
+plates, a queue to shake hands with the couple), round tables, the organ tunggal with its singer and coloured lamps, the couple
+on their pelaminan before a carved gold wall, janur kuning at the entrance. Climbing past the tent: its roof of white and light
+blue peaks (tenda biru), the kampung, a mosque, coconut palms, power poles with their tangle of cables, an evening sky.
+- The six dishes are modelled: a dome of rice with fried shallots, a white and a pink kerupuk, three skewers of sate in peanut
+  sauce, bakso in the bowl with the red rooster (ayam jago), dark rendang with a chilli and a lime leaf, a zuppa cup under its
+  pastry. The plate is porcelain with a gold rim, held by a hand in a batik sleeve.
+- The videographer comes on foot (behind the passing dishes, the table hides his legs) while the pile is low, as a drone once
+  it is high. His lamp lights the pile in the beam, and the party goes dark around it.
+- Without WebGL, without three.js, or with `?flat` in the address, the round is drawn flat as before.
+- A slow phone gets fewer pixels, then no shadows: measured over two seconds of play.
+
+**Sound** (`src/sound.js`, made with Web Audio, no files): a dangdut koplo beat (kendang, bass, organ, suling) from 116 to 138 beats a
+minute over the round, muffled under the beam. A thud for each dish (crunch for kerupuk, a ring for a bowl), a note higher for each
+Pas! in a row, a sparkle for the last portion, "suit suit" whistles at each height line, the shutter's "cekrek" when filmed, a cat for
+a dish that falls, BRUKK and breaking plates for a spill. It starts with Main and can be turned off: "Suara: nyala" / "Suara: mati".
+
+**Pas! in a row** changes no points. From the second: "Pas! x{n}", larger each time. At 3, 5, 8 and 12 in a row: "Mantap!",
+"Rapi banget!", "Tangan arsitek!", "Nggak masuk akal!".
+
+**The collection.** Every title a player gets is kept on the phone. The result says "Gelar baru!" for a first time, how many of the 21
+("{n}/{total} gelar"), and which to go for next: "Incar berikutnya: {title}, {hint}", or "Semua gelar sudah kamu kumpulkan!". Under
+Main: "Skor terbaik {score} · {n}/{total} gelar". Close to the best score (within 30%): "Kurang {n} poin dari skor terbaikmu".
+The next title is the first not had in this order, with its hint:
+
+| title | hint |
+|---|---|
+| Tamu Pihak Siapa? | main satu ronde |
+| Anak Kos Naik Level | skor 400 |
+| Piringnya Kaget | tumpah sebelum detik ke-20 |
+| Pejuang Prasmanan | skor 1.000 |
+| Artis Video Nikahan | ketahuan kamera 3x |
+| Donatur Kucing | jatuhkan 4 lauk buat kucing |
+| Karbo Garis Keras, Juragan Kerupuk, Bos Sate, Tim Bakso, Sultan Rendang, Mafia Zuppa | piring penuh nasi / kerupuk / sate / bakso / rendang / zuppa |
+| Kesayangan Katering | skor 1.700 |
+| Muka Tanpa Dosa | 20 lauk sampai bubar, tanpa ketahuan |
+| Arsitek Prasmanan | 15 kali Pas! |
+| Dikit Lagi Padahal | tumpah setelah detik ke-60 |
+| Pemburu Porsi Terakhir | ambil 6 porsi terakhir |
+| Diet, Katanya | semua lauk ada, kecuali nasi |
+| Viral di Grup Keluarga | ketahuan kamera 3x, padahal sudah 18 lauk |
+| Numpang Senyum | sampai pesta bubar, tapi lauknya kurang dari 3 |
+| Legenda Kondangan | skor 2.700 |
+
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|

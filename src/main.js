@@ -4,35 +4,50 @@
 function say(message, color = '#fff', seconds = 1.1) { banner = { message, color, until: clock + seconds }; }
 function sayGolden(message) { note = { message, color: '#ffe14d', until: clock + 1.6 }; } // above the banner: both can be up at once
 function rise(message, x, y, size, color) { floats.push({ message, x, y, size, color, at: clock }); }
+// Sound is a file of its own, and the game plays without it.
+const sound = (name, data) => { if (typeof Sound !== 'undefined') Sound.play(name, data); };
+const buzz = pattern => { if (navigator.vibrate) navigator.vibrate(pattern); };
+let streak = 0, bestStreak = 0; // Pas! in a row, in this round: it changes no points, only how it looks and sounds
 function handleEvents() {
   const top = PLATE_Y + climb - game.height;
   for (const event of game.events.splice(0)) {
     if (event.type === 'landed') {
+      sound('land', { kind: game.pile[game.pile.length - 1].kind });
+      streak = event.centred ? streak + 1 : 0; bestStreak = Math.max(bestStreak, streak);
       // One line on the right: the left belongs to the names of the heights.
-      if (event.centred) rise(`+${event.points} ${WORDS.playing.centred}`, Math.min(VIEW.width - 58, 180 + event.x + 92), top - 10, 24, '#ffe14d');
-      else rise(`+${event.points}`, 180 + event.x + 62, top - 10, 21, '#fff');
+      if (event.centred) {
+        const words = streak >= 2 ? fillWords(WORDS.streak.more, { n: streak }) : WORDS.playing.centred;
+        rise(`+${event.points} ${words}`, Math.min(VIEW.width - 74, 180 + event.x + 100), top - 10, Math.min(32, 23 + streak), '#ffe14d');
+        sound('streak', { n: streak });
+        const cheer = WORDS.streak.cheers[streak];
+        if (cheer) { rise(cheer, 180, top - 72, 32, '#ffe14d'); buzz(20); }
+      } else rise(`+${event.points}`, 180 + event.x + 62, top - 10, 21, '#fff');
+      if (event.golden) sound('golden');
       const line = HEIGHT_LINES[linesPassed];
       if (line && game.height >= line.height) {
         linesPassed++;
+        sound('height');
         if (navigator.vibrate) navigator.vibrate(30);
         if (!note || clock >= note.until || note.message !== WORDS.golden.first) sayGolden(`${line.word}!`);
       } else if (event.golden) sayGolden(WORDS.golden.landed);
     } else if (event.type === 'lost') {
+      streak = 0; sound('lost');
       tumbling.push({ kind: event.kind, x: 180 + event.x, y: top, vx: event.side * 130, vy: -120, spin: event.side * 4, at: clock });
       rise(WORDS.playing.lost, 180, top - 30, 22, '#ffb3b3');
-    } else if (event.type === 'empty') rise(WORDS.playing.empty, 180, top - 60, 20, '#fff');
+    } else if (event.type === 'empty') { rise(WORDS.playing.empty, 180, top - 60, 20, '#fff'); sound('empty'); }
     else if (event.type === 'warning') {
-      say(WORDS.camera.coming, '#ffe14d', .9);
+      say(WORDS.camera.coming, '#ffe14d', .9); sound('warning');
       if (navigator.vibrate) navigator.vibrate(30);
       if (event.golden && !goldenExplained) { goldenExplained = true; sayGolden(WORDS.golden.first); }
     }
-    else if (event.type === 'caught') { flash = 1.1; say(WORDS.camera.caught, '#ff8c8c', 1.2); }
-    else if (event.type === 'cameraGone' && !event.struck) say(WORDS.camera.safe, '#b8f5cf', .8);
+    else if (event.type === 'caught') { flash = 1.1; say(WORDS.camera.caught, '#ff8c8c', 1.2); sound('caught'); buzz(80); }
+    else if (event.type === 'cameraGone' && !event.struck) { say(WORDS.camera.safe, '#b8f5cf', .8); sound('safe'); }
     else if (event.type === 'partyWarning') say(WORDS.ending.soon, '#ffc08a', 1.4);
     else if (event.type === 'over') {
       endedAt = clock;
-      if (event.reason !== 'toppled') continue;
-      say(WORDS.ending.spilled, '#ff8c8c', 2);
+      if (typeof Sound !== 'undefined') Sound.stopMusic();
+      if (event.reason !== 'toppled') { sound('end'); continue; }
+      say(WORDS.ending.spilled, '#ff8c8c', 2); sound('spill'); buzz([60, 40, 120]);
       const side = Math.sign(game.lean);
       for (const item of game.pile.slice(-22)) {
         tumbling.push({ kind: item.kind, x: pileX(item.bottom) + item.x, y: PLATE_Y + climb - item.bottom, at: clock,
@@ -50,6 +65,7 @@ let lastFrame = 0, unspent = 0, endedAt = 0, touch = null;
 const thumbs = new Map();
 let linesPassed = 0;         // of HEIGHT_LINES, in this round
 let isStill = false;         // the wall behind the start and result screens is painted once
+let startFrames = 0;
 function forgetStill() { isStill = false; }
 
 // Leaving the page pauses the round; a tap goes on. The rules and the effects wait RESUME_SECONDS more, so that a player
@@ -64,8 +80,8 @@ function pauseRound() {
   paused = true; resumeIn = 0; isStill = false;
 }
 // Away from the page a lift can get lost: then a thumb must not count as down for ever.
-function leavePage() { thumbs.clear(); pauseRound(); }
-function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; }
+function leavePage() { thumbs.clear(); pauseRound(); if (typeof Sound !== 'undefined') Sound.pause(); }
+function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; if (typeof Sound !== 'undefined') Sound.resume(); }
 
 const climbFor = round => Math.max(0, round.height - (PLATE_Y - PILE_TOP_Y));
 function frame(now) {
@@ -76,10 +92,12 @@ function frame(now) {
   if (mode === 'play') {
     for (unspent += dt; unspent >= STEP; unspent -= STEP) Rules.step(game, STEP);
     handleEvents();
+    if (typeof Sound !== 'undefined') Sound.setPace(game.time, game.camera.phase === 'beam' && !game.over);
     if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
   }
   if (mode === 'end') openResultWhenQuiet();
-  if ((mode !== 'play' || paused) && isStill) return;
+  // The start screen keeps moving in 3D, at half the frames: the rest stands still once it is painted.
+  if ((mode !== 'play' || paused) && isStill && !(mode === 'start' && in3d() && (startFrames++ & 1))) return;
   climb += (climbFor(game) - climb) * Math.min(1, dt * 5);
   cameramanIn += ((game.camera.phase === 'away' ? 0 : 1) - cameramanIn) * Math.min(1, dt * 9);
   flash = Math.max(0, flash - dt * 2);
@@ -106,6 +124,9 @@ function keepBest(score) {
 }
 
 function startRound() {
+  start3d();
+  if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
+  streak = 0; bestStreak = 0;
   sendPicture = null; pictureFile = null; pictureFailed = false;
   game = Rules.createGame(Date.now());
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
@@ -116,20 +137,51 @@ function startRound() {
 }
 
 function showResult() {
-  const isBest = game.score > readBest();
+  const before = readBest(), isBest = game.score > before;
   if (isBest) keepBest(game.score);
-  openResult(isBest);
+  const title = describeRound(game).title, kept = Collection.add(titleStore, title);
+  lastCollected = { title, isNew: kept.isNew };
+  openResult(isBest, before);
+  if (isBest) sound('best');
   count('finished');
+}
+// The titles had so far, on the phone; in memory when the browser keeps nothing.
+const titleStore = (() => { try { localStorage.getItem(Collection.KEY); return localStorage; } catch { return memoryStorage(); } })();
+let lastCollected = null; // { title, isNew } of the round just finished
+// What the result says about the collection, and how close the score came to the best.
+function showProgress(isBest, best) {
+  const have = Collection.read(titleStore), next = Collection.next(have), words = WORDS.collection;
+  const fresh = !!lastCollected && lastCollected.isNew && lastCollected.title === describeRound(game).title;
+  element('fresh').hidden = !fresh;
+  element('count').textContent = fillWords(words.count, { n: have.length, total: Collection.ALL.length });
+  element('goal').textContent = next ? fillWords(words.next, next) : words.all;
+  const short = best - game.score;
+  element('near').hidden = isBest || !(short > 0 && short <= best * .3);
+  element('near').textContent = fillWords(WORDS.near, { n: formatScore(short) });
+}
+function showRecord() { // under Main: the best score and the titles so far, once there are any
+  const have = Collection.read(titleStore), best = readBest();
+  element('record').hidden = !best;
+  element('record').textContent = fillWords(WORDS.record, { score: formatScore(best), n: have.length, total: Collection.ALL.length });
+}
+function showSoundChoice() {
+  const off = typeof Sound === 'undefined' || Sound.muted;
+  for (const id of ['sound-start', 'sound-end']) {
+    element(id).hidden = typeof Sound === 'undefined';
+    element(id).textContent = off ? WORDS.sound.off : WORDS.sound.on;
+    element(id).setAttribute('aria-pressed', String(!off));
+  }
 }
 // The result kept before the page left for WhatsApp, if there is one. It was counted and measured against the best score then.
 function reopenResult() {
   const kept = readKeptResult();
   if (!kept) return false;
   game = kept.round; climb = climbFor(game);
-  openResult(kept.isBest);
+  lastCollected = null;
+  openResult(kept.isBest, readBest());
   return true;
 }
-function openResult(isBest) {
+function openResult(isBest, best = readBest()) {
   mode = 'end'; isStill = false; touch = null;
   resultShownAt = performance.now(); setResultReady(false);
   const result = describeRound(game);
@@ -140,6 +192,7 @@ function openResult(isBest) {
   element('line').textContent = result.line;
   element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
   element('copied').textContent = '';
+  showProgress(isBest, best); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false;
   paintPictures();
   prepareResultPicture();
@@ -229,6 +282,7 @@ element('result').addEventListener('click', event => {
 }, true);
 
 element('play').addEventListener('click', startRound);
+for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
 element('send').addEventListener('click', sendResult);
 element('send').addEventListener('click', () => count('send')); // apart and after: without count.js the share menu still opens
@@ -284,10 +338,17 @@ window.addEventListener('keydown', event => {
   if (!paused || event.repeat || event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault(); resumeRound();
 });
-window.addEventListener('resize', () => { resize(); paintPictures(); });
+window.addEventListener('resize', () => { resize(); if (in3d()) World3D.resize(); paintPictures(); });
 resize();
+// The 3D world is built once the start screen is up (it takes about half a second), or at once when Main is tapped before.
+function start3d() {
+  if (typeof World3D === 'undefined' || !World3D.init()) return;
+  World3D.resize(); forgetStill();
+}
+requestAnimationFrame(() => setTimeout(start3d, 30));
 const reopened = reopenResult();
 if (!reopened) paintPictures();
+showRecord(); showSoundChoice();
 // Until the game's own font has arrived, words are measured and drawn in another one.
 document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); paintPictures(); }, () => {});
 requestAnimationFrame(frame);

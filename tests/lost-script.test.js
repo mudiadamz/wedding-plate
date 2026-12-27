@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const inline = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const files = [...html.matchAll(/<script src="\.\/(src\/[^"]+)"/g)].map(found => found[1]);
-const PLAYS_WITHOUT = ['src/card-art.js', 'src/count.js', 'src/share-card.js'];
+const PLAYS_WITHOUT = ['src/card-art.js', 'src/count.js', 'src/food3d.js', 'src/set3d.js', 'src/share-card.js', 'src/sound.js', 'src/world3d.js'];
 
 // Loads the page with one file lost; says how often it reloads itself. The store lives on from one load to the next.
 function reloadsWithout(file, store = new Map(), setItem = (key, value) => store.set(key, value)) {
@@ -22,7 +22,7 @@ test('every file in src is on the page, after the inline script', () => {
   assert.deepEqual([...files].sort(), fs.readdirSync(path.join(root, 'src')).map(name => `src/${name}`).sort());
   assert.ok(html.indexOf('<script>') < html.search(/<script src|<link rel="stylesheet"/));
 });
-test('the page reloads for every script but the three the game plays without', () => {
+test('the page reloads for every script but those the game plays without', () => {
   assert.deepEqual(files.filter(file => !reloadsWithout(file)).sort(), PLAYS_WITHOUT);
 });
 test('it reloads itself once in a row, and again only after a good load', () => {

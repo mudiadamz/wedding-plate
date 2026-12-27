@@ -61,7 +61,14 @@ function drawBackdrop() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(backdrop, 0, 0); ctx.restore();
 }
 
+// In 3D the wall, the table, the pile, the dishes and the cameraman are World3D's; this canvas keeps only the words over them.
+const in3d = () => typeof World3D !== 'undefined' && World3D.ready;
 function drawWall() {
+  if (in3d()) {
+    World3D.render();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+    return;
+  }
   drawBackdrop();
   const slide = game.travelled * .35, rise = climb * .6;
   for (let i = 0; i < 9; i++) { // balloons, then stars, as the pile climbs
@@ -123,6 +130,7 @@ const pileShake = () => tipping() ? Math.sin(clock * 55) * 4 : 0;
 const dishJiggle = i => leaning() ? Math.sin(clock * 38 + i * 2.1) * 1.4 : 0;
 
 function drawPile() {
+  if (in3d()) return;
   const base = PLATE_Y + climb;
   if (base < viewBottom() + 30) {
     const down = Math.ceil(viewBottom() - PLATE_Y);
@@ -158,6 +166,10 @@ function drawDishes() {
   if (!game.over) { // where the top of the pile is now
     stamp('arrow', [-12, -8, 24, 20], () => { shape(INK, [[-11, -6], [11, -6], [0, 10]]); shape('#ffffff', [[-7, -4], [7, -4], [0, 6]]); }, pileX(game.height), top - 46);
   }
+  if (in3d()) { // the trays and dishes are 3D; the sparkle and the word of the last portion stay
+    for (const dish of game.dishes) if (dish.golden && dish.x > -TUNING.reach) drawGoldenShine(180 + dish.x, hoverY);
+    return;
+  }
   for (const dish of game.dishes) {
     const x = 180 + dish.x;
     ctx.globalAlpha = Math.max(0, Math.min(1, (262 - Math.abs(dish.x)) / 24)); // only seen where the screen is wider than the view
@@ -185,7 +197,7 @@ const CAMERAMAN_Y = 238;
 const cameramanX = () => 180 + game.camera.side * (242 - cameramanIn * 112);
 // Behind the pile, so that the dishes keep their colors. The wall is light already: the party goes darker around the beam.
 function drawBeam() {
-  if (game.camera.phase !== 'beam' || game.over) return;
+  if (game.camera.phase !== 'beam' || game.over || in3d()) return;
   const side = game.camera.side, x = cameramanX() - side * 45, low = viewBottom();
   coverScreen(game.press ? 'rgba(42,16,32,.25)' : 'rgba(42,16,32,.45)');
   ctx.globalAlpha = game.press ? .6 : .85;
@@ -194,6 +206,11 @@ function drawBeam() {
 }
 function drawCameraman() {
   if (cameramanIn < .01) return;
+  if (in3d()) { // only the ring round his lamp, where the 3D lamp is seen
+    const lamp = World3D.lampView(), lit = game.camera.phase === 'beam' || game.camera.phase === 'warning' && Math.sin(clock * 26) > 0;
+    if (lamp) drawLamp(lamp.x, Math.max(40, lamp.y - 34), lit);
+    return;
+  }
   const side = game.camera.side, x = cameramanX(), y = CAMERAMAN_Y;
   const lit = game.camera.phase === 'beam' || game.camera.phase === 'warning' && Math.sin(clock * 26) > 0;
   const box = side > 0 ? ART.CAMERA_BOX : [-ART.CAMERA_BOX[0] - ART.CAMERA_BOX[2], ...ART.CAMERA_BOX.slice(1)];
@@ -242,7 +259,7 @@ function drawHud() {
 
 function drawEffects() {
   tumbling = tumbling.filter(d => clock - d.at < 1.5);
-  for (const d of tumbling) {
+  if (!in3d()) for (const d of tumbling) {
     const t = clock - d.at;
     stampDish(d.kind, d.x + d.vx * t, d.y + d.vy * t + 620 * t * t, Math.round(d.spin * t / .24) * .24 % 6.24);
   }

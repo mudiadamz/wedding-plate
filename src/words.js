@@ -9,6 +9,11 @@ const WORDS = {
   golden: { label: 'TERAKHIR!', first: 'Ambil yang emas! Poin x3', landed: 'Porsi terakhir aman!' },
   heights: ['Setinggi kue', 'Setinggi pengantin', 'Setinggi tenda', 'Lewat janur kuning', 'Nyampe tiang listrik'],
   ending: { soon: 'Pestanya mau bubar!', spilled: 'BRUKK!' },
+  streak: { more: 'Pas! x{n}', cheers: { 3: 'Mantap!', 5: 'Rapi banget!', 8: 'Tangan arsitek!', 12: 'Nggak masuk akal!' } },
+  collection: { fresh: 'Gelar baru!', count: '{n}/{total} gelar', next: 'Incar berikutnya: {title}, {hint}', all: 'Semua gelar sudah kamu kumpulkan!' },
+  near: 'Kurang {n} poin dari skor terbaikmu',
+  record: 'Skor terbaik {score} · {n}/{total} gelar',
+  sound: { on: 'Suara: nyala', off: 'Suara: mati' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',
