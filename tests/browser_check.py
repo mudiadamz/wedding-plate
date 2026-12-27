@@ -84,7 +84,7 @@ def check(width, height, address, careless):
         shoot = lambda name: SHOTS and page.screenshot(path=str(SHOTS / f'{name}-{width}.png'))
         # Every button and the maker's line in sight without scrolling.
         fits = '''() => [...document.querySelectorAll('.screen:not([hidden])')].every(e => e.scrollTop === 0 && e.scrollWidth <= e.clientWidth)
-          && [...document.querySelectorAll('.screen:not([hidden]) button')].every(b => b.offsetHeight >= 44 && b.getBoundingClientRect().bottom <= innerHeight)
+          && [...document.querySelectorAll('.screen:not([hidden]) button')].filter(b => b.getClientRects().length).every(b => b.offsetHeight >= 44 && b.getBoundingClientRect().bottom <= innerHeight)
           && [...document.querySelectorAll('.screen:not([hidden]) #maker')].every(e => e.getBoundingClientRect().bottom <= innerHeight)'''
 
         page.goto(address)

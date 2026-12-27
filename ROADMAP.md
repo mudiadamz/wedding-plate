@@ -185,3 +185,6 @@ Two weeks in which nothing moves: stop, and say why.
 - Sun 27 Dec, late night: at Adam's word, the space bar plays on a computer, the song is a fuller dangdut (verse, reff in
   koplo, guitar and suling), and the food is made to look good to eat, with the result's photo close on the top of the pile
   (GDD.md part 10). The team was asked to research the share picture and the avatar (T841, Galih, by Wed 30 Dec).
+- Mon 28 Dec: at Adam's word, grown up (night colours, Plus Jakarta Sans, young-adult guests, jokes with a crush and an ex), a
+  name filled in and changeable, the rival online with a chat after the round, heights at the edge, a QR code on the
+  share picture and on a computer's start screen (GDD.md part 11).

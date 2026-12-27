@@ -7,6 +7,12 @@ and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
+- **Grown up (28 Dec, Adam):** night colours, Plus Jakarta Sans, faces of young adults; the jokes may have a crush and an ex
+  in them, never a body, the couple, a custom or a religion (the ROADMAP rule stands). GDD part 11.
+- **The QR code is fixed:** the address does not change, so src/qr.js holds the code itself and no QR library is loaded.
+  Made with segno once; tests/qr.test.js checks its shape, and its reading was checked with OpenCV on the result picture.
+- **A name, given before asked:** a box nobody fills stops nobody; the name is filled in and the player may change it.
+
 - **Space bar = thumb (27 Dec, Adam):** it goes through the same `holdWith`/`lift` as a finger, as a thumb named 'space' in
   `thumbs`, so the result's sleeping buttons and the pause treat it alike. Enter alone still goes on after a pause.
 - **The song stays made in the page:** no recording, so nothing to license and nothing to download; dangdut by its
@@ -22,8 +28,10 @@ and automated touches has played it. The drawings are the final ones.
   as a person: late to see the camera, taps early or late, balances only some dishes, looks away; it can spill or be filmed
   out. Its skill is chosen from the player's last five scores (`piring-kondangan.scores`), from a table measured with the
   same rules (`node tests/rival.test.js calibrate`): run it again after any change to TUNING. It looks like a person (a name
-  as people write it, a town, a face, a few words), but nothing claims it is online or was matched for the player, and the
-  message and picture that are sent leave it out: who believes they raced a stranger finds nothing that says so.
+  as people write it, a town, a face, a few words). The message and picture that are sent leave it out. **Changed 28 Dec,
+  Adam's call:** it now wears a green "online" dot and writes a chat after the round to bring the player back. That says
+  more than before about a computer player; if players or a store ever ask, a line in the game ("lawanmu dimainkan
+  komputer") is the honest fix, and costs little.
 - **Its pile in 3D** stands 60 behind the player's plane, in front of the buffet table (which begins 115 behind: at 280 the
   table hid it), made 1/size larger and moved up or down with the camera, so it is seen as large as the player's and every
   height of it at its line of the ladder. Flat, it is drawn smaller and pressed towards its top, so its top stays true.

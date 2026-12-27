@@ -25,6 +25,9 @@
 - **21 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
 - **Ada lawannya.** Tiap ronde ada tamu lain di sebelahmu yang ikut numpuk di prasmanan yang sama. Siapa yang lebih tinggi?
 - **Setinggi apa piringmu?** Dari setinggi kue, Monas, Menara Eiffel, Puncak Everest, sampai bulan, dan terus lagi.
+- **Pakai namamu.** Udah diisiin, ganti sesukamu.
+- **Lawanmu online.** Habis main, dia nge-chat ngajak tanding lagi.
+- **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
 - **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
 - **Tinggal kirim ke grup.** Hasilmu jadi gambar ala undangan: foto 3D tumpukanmu sendiri, tamumu sebagai stiker, gelar, dan skor buat ditantang. Biar temanmu yang panas.

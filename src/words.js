@@ -1,9 +1,9 @@
 'use strict';
 // Every word the player reads. {curly} is filled in by fillWords().
 const WORDS = {
-  start: { name: 'Piring Kondangan', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
+  start: { name: 'Piring Kondangan', yourName: 'Namamu', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
     keys: 'Di laptop: Spasi = ketuk, tahan Spasi = senyum' },
-  playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
+  playing: { mine: '{name} · {n} lauk', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
   lean: { warning: 'Awas miring!', placeLeft: 'Lewat panah baru ketuk', placeRight: 'Ketuk sebelum panah' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },
@@ -22,9 +22,18 @@ const WORDS = {
   sound: { on: 'Suara: nyala', off: 'Suara: mati' },
   // The other guest. What it says is short, as a person types in a game.
   rival: { meet: 'Lawanmu: {name} dari {city}', badge: '{name} {score}',
-    hello: ['semangat!', 'gas!', 'laper bgt', 'halo!', 'yuk!', 'siap!'], ahead: ['duluan ya', 'kejar dong', 'hehe'],
+    hello: ['gas!', 'laper parah', 'halo!', 'jangan kalah ya', 'siap!', 'mabar yuk'], ahead: ['duluan ya', 'kejar dong', 'hehe'],
     behind: ['eh cepet amat', 'tunggu!!', 'wkwk jago'], spilled: ['yahhh', 'tanganku licin', 'NOOO'], caught: ['ketahuan', 'aduh kamera'],
     won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})' },
+  // The chat it sends after the round, from its own point of view: won (it beat the player), lost, tie; toppled and caught
+  // are added when it won and the player spilled or was filmed out. {you}: the player's name; {score}: theirs; {theirs}: its.
+  chat: { now: 'baru saja', reply: 'Bales: main lagi',
+    won: ['Cuma {score}? 😏 Aku {theirs}. Berani lagi?', 'Hehe menang 😜 Sekali lagi, {you}?', 'Aku tunggu revans-nya ya 😎',
+      '{theirs} vs {score}. Kurang dikit tuh, gas lagi!'],
+    lost: ['Gila {score} 😳 Sekali lagi, aku pasti bales!', 'Curang ya?? 😤 Rematch, {you}!', 'Oke kamu jago. Tapi sekali lagi dong 🙏'],
+    tie: ['Seri?! 😳 Tanding ulang yuk', 'Sama persis {score}, kok bisa. Lagi!'],
+    toppled: ['Yah tumpah 😂 padahal udah tinggi. Lagi?', 'Piringnya ambruk wkwk. Coba lagi, aku tungguin'],
+    caught: ['Ketahuan kamera mulu wkwk 📸 Lagi yuk', 'Kamu masuk video nikahan 😂 sekali lagi?'] },
   looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
@@ -34,7 +43,7 @@ const WORDS = {
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:', copiedForPicture: 'Teksnya udah disalin. Tempel di bawah gambar, ya.' },
   cover: { line: 'Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!', send: 'Kirim teksnya', close: 'Tutup' },
-  picture: { dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
+  picture: { by: '{game} · {name}', scan: 'SCAN & MAIN', dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
   message: {
     plate: '{n} lauk di satu piring',
     standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya',

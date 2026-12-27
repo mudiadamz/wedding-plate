@@ -51,7 +51,7 @@ function textWidth(value, size) {
   const key = size + ' ' + value;
   if (!measured.has(key)) {
     if (measured.size > 600) measured.clear();
-    ctx.font = `bold ${size}px ${FONT}`; measured.set(key, ctx.measureText(value).width);
+    ctx.font = `800 ${size}px ${FONT}`; measured.set(key, ctx.measureText(value).width);
   }
   return measured.get(key);
 }

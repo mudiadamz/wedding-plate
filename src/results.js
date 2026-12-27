@@ -20,21 +20,21 @@ const filmedOut = game => game.endReason === 'caught', spilled = game => game.en
 
 // tells: what the message and the picture say about the plate, so that friends who never saw the round get the joke
 const TITLES = [ // the first that fits
-  { fits: game => stayed(game) && game.pile.length < 3, title: 'Numpang Senyum', line: 'Senyum doang, lupa ngisi piring.' },
+  { fits: game => stayed(game) && game.pile.length < 3, title: 'Numpang Senyum', line: 'Sibuk senyum ke gebetan, lupa ngisi piring.' },
   { fits: game => game.score >= 2700, title: 'Legenda Kondangan', line: 'Pengantinnya sampai hafal mukamu.' },
   { fits: game => game.pile.length >= 10 && Object.keys(ONE_DISH_TITLES).every(kind => (kind === 'nasi') === !countOf(game, kind)),
     title: 'Diet, Katanya', line: 'Nggak ambil nasi. Yang lain diambil semua.', tells: 'noRice' },
   ...Object.entries(ONE_DISH_TITLES).map(([kind, words]) => ({ fits: game => mostTaken(game) === kind, ...words })),
   { fits: game => game.lost >= 4 && game.lost >= .18 * (game.lost + game.pile.length), title: 'Donatur Kucing', line: 'Yang jatuh banyak, kucingnya kenyang.', tells: 'lost' },
   { fits: game => filmedOut(game) && game.pile.length >= 18, title: 'Viral di Grup Keluarga', line: 'Piringmu lebih sering disorot daripada pengantin.' },
-  { fits: filmedOut, title: 'Artis Video Nikahan', line: 'Masuk video tiga kali, sekali pun nggak senyum.' },
+  { fits: filmedOut, title: 'Artis Video Nikahan', line: 'Masuk video tiga kali. Gebetan nonton semua.' },
   { fits: game => game.centred >= 15, title: 'Arsitek Prasmanan', line: 'Numpuk lauknya rapi, kayak pakai penggaris.' },
   { fits: game => game.golden >= 6, title: 'Pemburu Porsi Terakhir', line: 'Yang antre di belakang tinggal dapet kuahnya.', tells: 'golden' },
   { fits: game => spilled(game) && game.time >= 60, title: 'Dikit Lagi Padahal', line: 'Pestanya udah mau bubar, piringnya duluan.' },
   { fits: game => game.score >= 1700, title: 'Kesayangan Katering', line: 'Masakannya laku gara-gara kamu.' },
-  { fits: game => stayed(game) && game.caught === 0 && game.pile.length >= 20, title: 'Muka Tanpa Dosa', line: 'Piringnya segunung, di video senyum terus.' },
+  { fits: game => stayed(game) && game.caught === 0 && game.pile.length >= 20, title: 'Muka Tanpa Dosa', line: 'Piringnya segunung, papasan mantan tetap kalem.' },
   { fits: game => game.score >= 1000, title: 'Pejuang Prasmanan', line: 'Antre sekali, piringnya udah kayak gunung.' },
-  { fits: game => spilled(game) && game.time < 20, title: 'Piringnya Kaget', line: 'Belum juga duduk, udah tumpah.' },
+  { fits: game => spilled(game) && game.time < 20, title: 'Piringnya Kaget', line: 'Belum sempet nyapa gebetan, udah tumpah.' },
   { fits: game => game.score >= 400, title: 'Anak Kos Naik Level', line: 'Hari ini nggak makan mie dulu.' },
   { fits: () => true, title: 'Tamu Pihak Siapa?', line: 'Makan dulu, kenalan belakangan.' },
 ];

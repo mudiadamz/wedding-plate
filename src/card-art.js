@@ -75,10 +75,10 @@ const PiringCard = (() => {
     if (!reached) return;
     const word = reached.word.toUpperCase();
     let size = 38;
-    c.font = `bold ${size}px ${ART.FONT}`;
+    c.font = `800 ${size}px ${ART.FONT}`;
     const room = w - 300, wide = c.measureText(word).width;
     if (wide > room) size = Math.floor(size * room / wide);
-    c.font = `bold ${size}px ${ART.FONT}`;
+    c.font = `800 ${size}px ${ART.FONT}`;
     const textWide = c.measureText(word).width, iconX = onRight ? w - 70 - textWide - 34 : 70;
     const left = onRight ? iconX - 34 : 36, right = onRight ? w - 40 : 70 + 40 + textWide + 22; // a dark band, over a tall pile too
     c.fillStyle = 'rgba(30,14,34,.55)'; c.beginPath(); c.arc(left + 32, 72, 32, Math.PI / 2, Math.PI * 1.5); c.arc(right - 32, 72, 32, -Math.PI / 2, Math.PI / 2); c.fill();
@@ -129,18 +129,20 @@ const PiringCard = (() => {
 
   // What ShareCard.makePicture needs. link: the game's address, written on the picture without https://
   // look: the guest the player chose; photo: the 3D picture of the pile, or null
-  function options(round, link, look = 'cowok', photo = null) {
+  // name: the player's, beside the game's name at the top
+  function options(round, link, look = 'cowok', photo = null, name = '') {
     const spilled = round.endReason === 'toppled', mood = spilled || round.endReason === 'caught' ? 'shock' : 'calm';
     const n = round.pile.length, result = describeRound(round), words = WORDS.picture;
     const score = fillWords(words.score, { score: result.score });
     return {
-      fileName: 'piring-kondangan.jpg', header: WORDS.start.name, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
+      fileName: 'piring-kondangan.jpg', header: name ? fillWords(words.by, { game: WORDS.start.name, name }) : WORDS.start.name, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
       // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
       fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
       score: n >= 2 ? `${score}. ${words.dare}` : words.dare,
       address: link.replace(/^https?:\/\//, ''), maker: 'Dibuat oleh Adam Mudianto', color: COLORS[round.endReason], drawArt: art(round, photo),
       drawSticker: (c, radius) => { c.scale(radius / 46, radius / 46); ART.face(c, mood, look); },
       stickerSide: spilled && round.lean >= 0 ? 'left' : 'right', // away from where the dishes flew
+      drawCode: typeof QR === 'undefined' ? null : (c, x, y, size) => QR.draw(c, x, y, size), scan: words.scan,
     };
   }
 

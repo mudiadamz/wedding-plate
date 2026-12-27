@@ -87,16 +87,17 @@ function drawWall() {
 const HINTS_END = 252; // above this the banner, the lean warning and its hint have the screen
 // Behind the pile: the lines it has passed, in gold, and the next one to reach. Their names come after the piles (names = true),
 // so that no pile covers them.
+// The heights, kept to the left edge so that the middle stays the food's: a short tick for each, and the name of the next one
+// to reach only. Reaching one is told by the note in the middle (sayGolden), with its landmark.
 function drawHeightLines(names = false) {
   const next = linesPassed(game.height);
-  const goldenWordY = game.dishes.some(dish => dish.golden && dish.x > -TUNING.reach) ? PLATE_Y + climb - game.height - HOVER - 56 : -99;
   for (let i = Math.max(0, next - 8); i <= next; i++) {
     const { height, word } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
     if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
-    const left = viewLeft(), wide = viewWide();
-    if (!names) stamp(`height line ${passed}`, [left, -4, wide, 8], () => dashedLine(left, left + wide, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
-    else if (Math.abs(y - 14 - goldenWordY) > 18 && !nearRivalTag(y - 14)) {
-      stampLandmark(i, 24, y - 17); text(word, 42, y - 14, 15, passed ? '#ffe14d' : '#fff', 'left');
+    const left = viewLeft();
+    if (!names) stamp(`height tick ${passed}`, [left, -4, 30, 8], () => dashedLine(left, left + 22, 0, passed ? '#ffe14d' : '#ffffff', 1), 0, y);
+    else if (!passed && !nearRivalTag(y - 12)) {
+      stampLandmark(i, left + 14, y - 15); text(word, left + 28, y - 13, 12, 'rgba(255,255,255,.92)', 'left');
     }
   }
 }
@@ -222,6 +223,7 @@ function drawCameraman() {
 }
 
 let look = 'cowok'; // the guest the player chose: one of ART.LOOKS
+let playerName = 'tamu'; // the name the player goes by, filled in for them until they write their own
 
 // ----- the other guest, beside the player: its pile stands on the left, a step behind, its top as high on the screen as its
 // height says, so that the lines of the ladder measure both. World3D draws it in 3D; here its name, its face, what it says.
@@ -239,10 +241,16 @@ function drawRival() {
   if (!rival || mode !== 'play') return;
   const y = rivalTagY(), mood = rivalMood();
   stamp(`rival face ${mood} ${rival.look}`, [-17, -17, 34, 34], () => { ctx.scale(.31, .31); ART.face(ctx, mood, rival.look); }, 20, y);
+  onlineDot(31, y + 11, 4.5);
   text(rival.name, 40, y + 1, 13, '#fff', 'left');
   if (rivalSaid && clock < rivalSaid.until) text(rivalSaid.message, 40, y - 19, 14, INK, 'left', '#ffffff');
 }
 // Drawn flat: smaller, as it would look a step behind, pressed towards its top so that the top stays true.
+// A green dot on the other guest: they are here, now.
+function onlineDot(x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r + 1.6, 0, Math.PI * 2); ctx.fillStyle = '#1c0a1c'; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#31d158'; ctx.fill();
+}
 function drawRivalPile() {
   if (!rival || in3d()) return;
   const g = rival.game, k = RIVAL.size, top = rivalTop();
@@ -268,14 +276,16 @@ function drawSweat(x, y) {
 
 function drawHud() {
   text(formatScore(game.score), 16, 32, 34, '#fff', 'left');
-  text(fillWords(WORDS.playing.dishes, { n: game.pile.length }), 16, 62, 15, '#fff', 'left');
+  text(fillWords(WORDS.playing.mine, { name: playerName, n: game.pile.length }), 16, 62, 15, '#fff', 'left');
   for (let i = 0; i < TUNING.strikes; i++) {
     const full = i < game.strikesLeft;
     stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
   }
   if (rival) { // the race: the other guest's score under the hearts, gold while it leads
     const leads = rival.game.score > game.score;
-    text(fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) }), 344, 64, 15, leads ? '#ffe14d' : '#fff', 'right');
+    const badge = fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) });
+    text(badge, 344, 64, 15, leads ? '#ffe14d' : '#fff', 'right');
+    onlineDot(344 - textWidth(badge, 15) - 10, 64, 4.5);
   }
   const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
   stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
@@ -361,7 +371,7 @@ function paintNextHeights(reached, below, scale, wide, high) {
     if (height <= reached + 20 / scale || last - y < 2.8 * size) continue;
     last = y; shown++;
     dashedLine(-wide / 2, wide / 2, y, '#ffffff', pixel);
-    ART.words(ctx, first, 0, y - 1.75 * size, size, INK, 'center', null); ART.words(ctx, rest.join(' '), 0, y - .75 * size, size, INK, 'center', null);
+    ART.words(ctx, first, 0, y - 1.75 * size, size, '#F2C14E', 'center', null); ART.words(ctx, rest.join(' '), 0, y - .75 * size, size, '#F2C14E', 'center', null);
   }
 }
 

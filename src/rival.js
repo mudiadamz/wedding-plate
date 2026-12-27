@@ -4,7 +4,7 @@
 // its hands are a person's: it notices the camera late, taps a little early or late, now and then looks away, and it can
 // spill or be filmed out. How good it is follows the player's own last rounds, so that either may win.
 // No drawing and no browser here: the tests play it in Node.
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./rules.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./rules.js'), require('./words.js'));
 
 const Rival = (() => {
   const MEN = ['Dimas', 'Rizky', 'Bayu', 'Fajar', 'Agus', 'Andi', 'Yoga', 'Reza', 'Galih', 'Ilham', 'Arif', 'Rendy', 'Asep', 'Joko',
@@ -97,6 +97,22 @@ const Rival = (() => {
     for (let n = 0; !r.game.over && n < 100000; n++) { step(r, 1 / 60); r.game.events.length = 0; }
   }
 
-  return { identity, style, skillFor, targetFor, create, step, finish, SKILL_SCORES, MEN, WOMEN, CITIES };
+  // The name the player's own box starts with, until they write their own: a first name for the guest they chose, and a number.
+  function defaultName(look, random) {
+    return `${one(look === 'cowok' ? MEN : WOMEN, random).toLowerCase()}${10 + Math.floor(random() * 90)}`;
+  }
+
+  // What the other guest writes to the player once the round is over, as a chat comes in: to have them play once more.
+  // round: the player's (score, endReason); theirs: its score.
+  function chatLine(round, theirs, you, random) {
+    const words = WORDS.chat;
+    const list = round.score < theirs ? words.won : round.score > theirs ? words.lost : words.tie;
+    const extra = round.endReason === 'toppled' ? words.toppled : round.endReason === 'caught' ? words.caught : [];
+    const pool = round.score < theirs ? [...list, ...extra] : list;
+    const dots = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.'); // 1.337, as formatScore in results.js
+    return fillWords(one(pool, random), { you, score: dots(round.score), theirs: dots(theirs) });
+  }
+
+  return { identity, style, skillFor, targetFor, create, step, finish, defaultName, chatLine, SKILL_SCORES, MEN, WOMEN, CITIES };
 })();
 if (typeof module !== 'undefined') module.exports = { Rival };

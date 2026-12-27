@@ -184,7 +184,7 @@ function keepScore(score) {
   try { localStorage.setItem(SCORES_KEY, JSON.stringify(scoresInMemory)); } catch { /* kept while the page is open */ }
 }
 function showResult() {
-  if (rival) { Rival.finish(rival); game.rival = { name: rival.name, score: rival.game.score }; } // it plays its round to the end
+  if (rival) { Rival.finish(rival); game.rival = { name: rival.name, score: rival.game.score, look: rival.look }; } // it plays its round to the end
   keepScore(game.score);
   const before = readBest(), isBest = game.score > before;
   if (isBest) keepBest(game.score);
@@ -223,9 +223,20 @@ function setLook(chosen, keep = true) {
   if (keep) try { localStorage.setItem(LOOK_KEY, look); } catch { /* chosen for this visit */ }
   for (const button of document.querySelectorAll('.look')) button.setAttribute('aria-checked', String(button.dataset.look === look));
   if (in3d()) World3D.setLook(look);
+  if (!nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen
   paintPictures(); forgetStill();
 }
 function keptLook() { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } }
+// The player's name: filled in for them, kept on the phone once they wrote their own.
+const NAME_KEY = 'piring-kondangan.name', OWN_NAME_KEY = 'piring-kondangan.name-own';
+const keptName = () => { try { return localStorage.getItem(NAME_KEY); } catch { return null; } };
+const nameIsOwn = () => { try { return localStorage.getItem(OWN_NAME_KEY) === '1'; } catch { return false; } };
+const cleanName = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+function setName(value, own) {
+  playerName = cleanName(value) || Rival.defaultName(look, Math.random);
+  if (document.activeElement !== element('name')) element('name').value = playerName;
+  try { localStorage.setItem(NAME_KEY, playerName); if (own) localStorage.setItem(OWN_NAME_KEY, '1'); } catch { /* for this visit */ }
+}
 function showSoundChoice() {
   const off = typeof Sound === 'undefined' || Sound.muted;
   for (const id of ['sound-start', 'sound-end']) {
@@ -266,6 +277,7 @@ function openResult(isBest, best = readBest()) {
   element('copied').textContent = '';
   showProgress(isBest, best); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false;
+  showChat(versus);
   paintPictures();
   prepareResultPicture();
 }
@@ -274,7 +286,7 @@ function openResult(isBest, best = readBest()) {
 // Without a picture (not ready, or failed) the text goes alone. A picture that cannot be shared from here is shown first.
 let sendPicture = null, pictureFile = null, pictureFailed = false, resultPhoto = null; // all of this round
 // What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
-const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto);
+const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto, playerName);
 async function prepareResultPicture() {
   const round = game, text = messageFor(round, GAME_LINK);
   try {
@@ -299,6 +311,33 @@ async function sendResult() {
   if (outcome !== 'failed') return;
   if (pictureFile) openCover(); else sendText();
 }
+// The other guest writes once the round is over, as a chat comes in: a tap on it is a rematch.
+let chatTimer = null;
+function showChat(versus) {
+  clearTimeout(chatTimer); element('chat').hidden = true;
+  if (!versus) return;
+  const round = game;
+  chatTimer = setTimeout(() => {
+    if (game !== round || mode !== 'end' || element('result').hidden) return;
+    element('chat-name').textContent = versus.name;
+    element('chat-when').textContent = WORDS.chat.now;
+    element('chat-reply').textContent = WORDS.chat.reply;
+    element('chat-line').textContent = Rival.chatLine(round, versus.score, playerName, Math.random);
+    element('chat').classList.remove('head');
+    element('chat').hidden = false; // shown first: a hidden canvas has no size to paint at
+    paintOn(element('chat').querySelector('canvas'), 104, 104, () => {
+      ctx.translate(0, -52); ART.face(ctx, round.score < versus.score ? 'calm' : 'shock', versus.look || 'cowok');
+      onlineDot(34, 34, 8);
+    });
+    sound('land');
+    chatTimer = setTimeout(() => {
+      if (game !== round) return;
+      element('chat').classList.add('head');
+      paintOn(element('chat').querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', versus.look || 'cowok'); onlineDot(34, 34, 8); });
+    }, CHAT_STAYS * 1000);
+  }, CHAT_SECONDS * 1000);
+}
+const CHAT_SECONDS = 2.2, CHAT_STAYS = 6; // after the buttons wake; then it folds into a chat head
 function sendText() { shareMessage(messageFor(game, GAME_LINK), () => keepResult(game, !element('best').hidden)); }
 
 // The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.
@@ -360,6 +399,7 @@ element('result').addEventListener('click', event => {
 }, true);
 
 element('play').addEventListener('click', startRound);
+element('chat').addEventListener('click', () => { element('chat').hidden = true; startRound(); });
 for (const button of document.querySelectorAll('.look')) button.addEventListener('click', () => setLook(button.dataset.look));
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
@@ -445,14 +485,22 @@ function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
   World3D.resize(); World3D.setLook(look); forgetStill();
 }
+setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), false);
 setLook(keptLook(), false);
+element('name').addEventListener('input', event => { if (cleanName(event.target.value)) setName(event.target.value, true); });
+element('name').addEventListener('change', event => setName(event.target.value, !!cleanName(event.target.value)));
+element('name').addEventListener('keydown', event => { if (event.key === 'Enter') event.target.blur(); });
 const reopened = reopenResult();
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice();
 // A computer with a mouse is told about the space bar; a phone is not.
 element('keys').hidden = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+// and, on a screen wide enough for it, how to play on a phone: the QR code of the game
+if (typeof QR !== 'undefined' && !element('keys').hidden && innerWidth >= 700) {
+  const code = element('phone-code'); QR.draw(code.querySelector('canvas').getContext('2d'), 0, 0, 132); code.hidden = false;
+}
 // Until the game's own font has arrived, words are measured and drawn in another one.
-document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); paintPictures(); }, () => {});
+document.fonts.load(`800 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); paintPictures(); }, () => {});
 requestAnimationFrame(frame);
 if (!reopened) count('opened');

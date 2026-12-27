@@ -203,8 +203,8 @@ seconds:
 | the camera films it | ketahuan, aduh kamera |
 
 When the player's round ends first, the rival's is played to its end at once. The result says
-"Menang lawan {name} ({score})", "Kalah dari {name} ({score})" or "Seri sama {name} ({score})". Nothing says the rival is online or was found for the
-player, and the message and the picture that are sent do not name it: friends see the player's own plate.
+"Menang lawan {name} ({score})", "Kalah dari {name} ({score})" or "Seri sama {name} ({score})". The message and the picture that are sent do not
+name it: friends see the player's own plate. (Since 28 Dec it wears a green dot and writes after the round: part 11.)
 
 ## 10. The space bar, a fuller dangdut, food that looks delicious (27 Dec 2026)
 At Adam's word. On a computer the space bar is the thumb: a short press takes a dish, a held one is the smile, as a tap and a
@@ -222,6 +222,43 @@ the kecap on the sate, the butter on the zuppa's pastry, the broth); the food's 
 painted and glow a little of their own, so they stay rich in shade; a warm lamp lights the top of the pile; the hot dishes
 steam. The result's photo of a pile taller than six dishes shows its top six up close, large enough to want to eat; the tag
 on the picture tells how high it went.
+
+## 11. Grown up, a name, the rival who writes, a QR code (28 Dec 2026)
+
+Adam: the game looked childish; it is for young adults, and it can have attraction in it. So:
+
+**The look.** A kondangan at night: deep plum, gold and warm light instead of pastel and orange. The letters are Plus Jakarta
+Sans (made in Jakarta, by Tokotype; OFL), heavy and tight, instead of the round Lilita One. Buttons are slim gold pills, the
+result is a dark glass card. The three guests are drawn as young adults dressed up for a wedding, an illustration rather
+than a sticker: true proportions, brows that carry the mood, almond eyes. The cowok has a textured cut with a side fringe and
+a deep blue batik shirt; the cewek long dark waves, a gold clip and a sage kebaya; the hijab a dusty-rose pashmina pinned at
+the side. Hungry is a smirk with the tongue at its corner and one brow up; calm, the smile for the camera with the eyes
+closed; shock, brows up and an open mouth. The ring round the face still says the mood: gold, green, red. The share
+picture's title is clean white and gold on a soft shadow, without the thick outline. Attraction comes in the jokes: the
+crush and the ex are at the same wedding: "Sibuk senyum ke gebetan, lupa ngisi piring.", "Belum sempet nyapa gebetan, udah tumpah."
+, "Masuk video tiga kali. Gebetan nonton semua.", "Piringnya segunung, papasan mantan tetap kalem."
+
+**A name.** The start screen asks "Namamu", already filled in: a first name for the guest chosen and a number (yoga77),
+changed with the guest until the player writes their own, then kept on the phone. It stands under the score in the round,
+"{name} · {n} lauk", and at the top of the share picture: "{game} · {name}".
+
+**The rival is there.** A green dot by its face and by its score in the round. A little after the result comes up, it writes,
+as a chat comes in on the phone, from the top: its face with the green dot, its name, "baru saja", a line, and "Bales: main lagi"
+. A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
+"Hehe menang 😜 Sekali lagi, {you}?", "Aku tunggu revans-nya ya 😎", "{theirs} vs {score}. Kurang dikit tuh, gas lagi!", and
+when the player spilled "Yah tumpah 😂 padahal udah tinggi. Lagi?", "Piringnya ambruk wkwk. Coba lagi, aku tungguin", or was
+filmed out "Ketahuan kamera mulu wkwk 📸 Lagi yuk", "Kamu masuk video nikahan 😂 sekali lagi?". The player won: 
+"Gila {score} 😳 Sekali lagi, aku pasti bales!", "Curang ya?? 😤 Rematch, {you}!", "Oke kamu jago. Tapi sekali lagi dong 🙏". A tie:
+"Seri?! 😳 Tanding ulang yuk", "Sama persis {score}, kok bisa. Lagi!". It greets with "gas!", "laper parah", "halo!",
+"jangan kalah ya", "siap!", "mabar yuk".
+
+**The heights stay at the edge.** No more dashed lines across the screen: a short tick at the left edge for each height,
+and the name of the next one only, small, with its landmark. Reaching one is still told in the middle.
+
+**A QR code.** Many people here do not type an address. The share picture has the game's QR code at the bottom right on a
+white card, "SCAN & MAIN"; the score, the address and the maker move left of it. On a computer the start screen shows it in
+the corner: "Lebih seru di HP. Scan, langsung main." The code is made once (src/qr.js: version 2, M) and is checked to read
+back as the address. The link in the message stays: in WhatsApp it is the way in.
 
 ## What the scripts scored
 | style | median score | median length | ends by spilling |

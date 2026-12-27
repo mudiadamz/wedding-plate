@@ -6,7 +6,7 @@
 <title>Piring Kondangan: Game Tumpuk Lauk Tanpa Download</title>
 <meta name="description" content="Game kondangan gratis di HP: tumpuk lauk setinggi mungkin, lalu senyum kalem tiap kamera lewat. Sekitar semenit, tanpa download dan tanpa akun.">
 <link rel="canonical" href="https://piring.admuiux.com/">
-<meta name="theme-color" content="#f2a7a0">
+<meta name="theme-color" content="#1c0a1c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:url" content="https://piring.admuiux.com/">
@@ -45,7 +45,7 @@
   window.addEventListener('error', event => {
     // The game plays and sends without these three, and an ad blocker may stop count.js for ever.
     // Nor without the 3D files: then the round is drawn flat, as before.
-    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card|food3d|set3d|world3d|sound)\.js)[^/]*$/.test(event.target.src)) return;
+    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card|food3d|set3d|world3d|sound|qr)\.js)[^/]*$/.test(event.target.src)) return;
     lost = true; reloading = mayReload();
     if (!reloading) return;
     location.reload();
@@ -78,7 +78,7 @@
 <canvas id="screen"></canvas>
 
 <main id="start" class="screen">
-  <h1>Piring<br>Kondangan</h1>
+  <h1><small>GAME KONDANGAN</small>Piring<br>Kondangan</h1>
   <div class="how">
     <figure><canvas id="pile-picture" aria-hidden="true"></canvas><figcaption>Ketuk: ambil</figcaption></figure>
     <figure><canvas id="smile-picture" aria-hidden="true"></canvas><figcaption>Tahan: senyum</figcaption></figure>
@@ -88,14 +88,17 @@
     <button class="look" type="button" role="radio" aria-checked="false" data-look="cewek"><canvas aria-hidden="true"></canvas><span>Cewek</span></button>
     <button class="look" type="button" role="radio" aria-checked="false" data-look="hijab"><canvas aria-hidden="true"></canvas><span>Hijab</span></button>
   </div>
+  <label id="name-row"><span>Namamu</span><input id="name" type="text" maxlength="18" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
   <p>Tumpuk lauk, senyum pas ada kamera!</p>
   <button id="play" class="big" type="button">Main</button>
   <p id="keys" hidden>Di laptop: Spasi = ketuk, tahan Spasi = senyum</p>
+  <p id="phone-code" hidden><canvas width="132" height="132" aria-hidden="true"></canvas><span>Lebih seru di HP.<br>Scan, langsung main.</span></p>
   <p id="record" hidden></p>
   <button id="sound-start" class="plain sound" type="button">Suara: nyala</button>
 </main>
 
 <section id="result" class="screen" hidden>
+  <button id="chat" type="button" hidden><canvas aria-hidden="true"></canvas><span class="who"><b id="chat-name"></b> <i id="chat-when">baru saja</i></span><span id="chat-line"></span><span id="chat-reply">Bales: main lagi</span></button>
   <div class="card">
     <p id="heading"></p>
     <div class="outcome">
@@ -140,6 +143,7 @@
 <script src="./src/art.js"></script>
 <script src="./src/scene.js"></script>
 <script src="./src/share-card.js"></script>
+<script src="./src/qr.js"></script>
 <script src="./src/card-art.js"></script>
 <script src="./src/kept-result.js"></script>
 <script src="./src/count.js"></script>
