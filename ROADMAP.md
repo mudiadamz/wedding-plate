@@ -34,20 +34,24 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The anonymous count of visits and rounds
 - [x] The film and the picture for the launch post
 - [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
-- [ ] The last look: every dish known at a glance, the result picture on small screens (Mon 28 - Tue 29 Dec)
+- [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done Sun 27 Dec, at 360 and 320 wide)
+- [ ] The last look at the result picture on small screens, on the public address (Tue 29 Dec)
 - [ ] A rehearsal of both release checks on the public address (Tue 29 Dec)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Sat 26 Dec, evening)
+## Where it stands (Sun 27 Dec, morning)
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
-phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used.
-- Step 1: late. It was due today and stays open, because only real people can say that the round is fun. New date: Tue 29 Dec,
+phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
+asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
+- Step 1: late. It was due on Sat 26 Dec and stays open, because only real people can say that the round is fun. New date: Tue 29 Dec,
   after ten people are asked on Mon 28 Dec at 12:00 WIB.
-- Step 2: drawings, words, titles and height lines are in, and since the early hours of today the bridal couple too. Left: the
-  look at every dish on Mon 28 Dec and at the result picture on small screens on Tue 29 Dec.
+- Step 2: drawings, words, titles and height lines are in, and since Sat 26 Dec the bridal couple too. The look at the dishes,
+  the height lines and the first-round hints was done on Sun 27 Dec, a day early, with scripted players on emulated phones,
+  and nothing needed mending. Left: the result picture on small screens on the public address on Tue 29 Dec (a local copy
+  already looked right).
 - Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
-- Step 4: not started as a whole; the scripted playtest of the live version passed today at about 16:10 WIB (1.5 s to open,
+- Step 4: not started as a whole; the scripted playtest of the live version passed on Sat 26 Dec at about 16:10 WIB (1.5 s to open,
   60 fps, 0 errors, three whole rounds to three different endings). The film and picture for the launch post were made again
   with the couple in them.
 - Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
@@ -66,8 +70,8 @@ phones only. Nobody has told us yet that they played it, and no real phone or re
 |---|---|---|---|
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
-| Sun 27 Dec | Kept free for what real players run into | | See what the first real players do, if there are any |
-| Mon 28 Dec | Spare time, then the last fixes. No new content after this day | | 12:00 look for ten people to try it. Is every dish known at a glance |
+| Sun 27 Dec | Kept free for what real players run into | | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
+| Mon 28 Dec | Only faults that testers run into. No new content after this day | | 12:00 look for ten people to try it. In the evening, repeat only what they report as broken |
 | Tue 29 Dec | Faults only: from real players and in the result picture, then both release checks | Check the result picture on small screens | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
@@ -152,3 +156,5 @@ Two weeks in which nothing moves: stop, and say why.
 - Sat 26 Dec, evening: the bridal couple now sits on the pelaminan behind the buffet; the rules and scores did not change. The
   scripted playtest passed twice and found no fault, so nothing else was changed. The counter shows visits today but no new
   player; its numbers are "at least" numbers. Step 1 moved to Tue 29 Dec for want of real players; the release date did not move.
+- Sun 27 Dec, morning: the look at the dishes, the height lines and the first-round hints was moved from Monday to Sunday, so that
+  faults would show before the testers come; it found none. Not tried by people yet; the release date did not move.
