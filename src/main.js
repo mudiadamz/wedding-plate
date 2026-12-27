@@ -414,8 +414,28 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', leavePage);
 window.addEventListener('blur', leavePage);
 window.addEventListener('keydown', event => {
-  if (!paused || event.repeat || event.key !== 'Enter' && event.key !== ' ') return;
+  if (!paused || event.repeat || event.key !== 'Enter') return;
   event.preventDefault(); resumeRound();
+});
+// On a computer the space bar is the thumb: pressed and let go soon takes a dish, held is the smile. As a thumb, it goes on a
+// paused round, and while it is down the result's buttons sleep.
+const SPACE = 'space';
+const isSpace = event => event.code === 'Space' || event.key === ' ';
+window.addEventListener('keydown', event => {
+  if (!isSpace(event) || mode !== 'play') return;
+  event.preventDefault(); // no scrolling, and no button under the focus pressed
+  if (event.repeat || thumbs.has(SPACE)) return;
+  const onlyHolds = standsStill();
+  thumbs.set(SPACE, { at: event.timeStamp, onlyHolds, onCanvas: true }); lastTouchAt = performance.now();
+  if (paused) resumeRound();
+  if (touch || game.over) return;
+  holdWith(SPACE, event.timeStamp, onlyHolds);
+});
+window.addEventListener('keyup', event => {
+  if (!isSpace(event) || !thumbs.has(SPACE)) return;
+  if (mode === 'play') event.preventDefault();
+  thumbs.delete(SPACE); lastTouchAt = performance.now();
+  lift({ pointerId: SPACE, timeStamp: event.timeStamp, type: 'keyup' });
 });
 window.addEventListener('resize', () => { resize(); if (in3d()) World3D.resize(); paintPictures(); });
 resize();
@@ -430,6 +450,8 @@ const reopened = reopenResult();
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice();
+// A computer with a mouse is told about the space bar; a phone is not.
+element('keys').hidden = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 // Until the game's own font has arrived, words are measured and drawn in another one.
 document.fonts.load(`bold 20px ${FONT}`).then(() => { measured.clear(); sprites.clear(); forgetStill(); paintPictures(); }, () => {});
 requestAnimationFrame(frame);

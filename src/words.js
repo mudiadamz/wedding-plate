@@ -1,7 +1,8 @@
 'use strict';
 // Every word the player reads. {curly} is filled in by fillWords().
 const WORDS = {
-  start: { name: 'Piring Kondangan', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main' },
+  start: { name: 'Piring Kondangan', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
+    keys: 'Di laptop: Spasi = ketuk, tahan Spasi = senyum' },
   playing: { tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
   lean: { warning: 'Awas miring!', placeLeft: 'Lewat panah baru ketuk', placeRight: 'Ketuk sebelum panah' },

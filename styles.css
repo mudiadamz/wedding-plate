@@ -50,6 +50,7 @@ button:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
 #score { font-size: clamp(42px, 14vw, 56px); line-height: 1; color: var(--orange-dark); }
 #best { align-self: flex-start; padding: 2px 10px; border-radius: 99px; font-size: 15px; color: var(--ink); background: #ffe14d; }
 #line { font-size: 15px; font-weight: normal; text-wrap: balance; }
+#keys { font-size: 13px; font-weight: normal; opacity: .85; }
 #near { align-self: flex-start; padding: 2px 10px; border-radius: 99px; font-size: 13px; color: var(--ink); background: #ffd9a8; }
 #versus { align-self: flex-start; padding: 2px 10px; border-radius: 99px; font-size: 13px; color: #fff; background: #6b4a8a; }
 #versus.won { color: var(--ink); background: #ffe14d; }

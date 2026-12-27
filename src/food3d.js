@@ -169,12 +169,12 @@ const Food3D = (() => {
 
   KINDS.sate = () => { // three skewers of chicken satay in peanut sauce, with sliced shallots
     const a = atlas(512, region => {
-      region('meat', 0, 0, 512, 256, .5, (c, w, h) => {
+      region('meat', 0, 0, 512, 256, .34, (c, w, h) => {
         gradient(c, w, h, [[0, '#7a3114'], [.5, '#a2501f'], [1, '#6e2b10']]);
         speckle(c, w, h, 900, ['#4b1a08', '#5c220a', '#2e0f04'], [2, 7], 4);
         speckle(c, w, h, 500, ['#c4692c', '#d98a45'], [1.5, 4], 5);
       });
-      region('sauce', 0, 256, 256, 160, .32, (c, w, h) => {
+      region('sauce', 0, 256, 256, 160, .2, (c, w, h) => {
         c.fillStyle = '#8d5a26'; c.fillRect(0, 0, w, h);
         speckle(c, w, h, 600, ['#a87336', '#6e4219', '#b88445'], [1, 3.5], 8);
       });
@@ -229,7 +229,7 @@ const Food3D = (() => {
         g.addColorStop(0, '#c99a5b'); g.addColorStop(1, '#9e7037'); c.fillStyle = g; c.fillRect(0, 0, w, h);
         speckle(c, w, h, 120, ['rgba(255,220,140,.55)'], [2, 7], 3); // drops of fat
       });
-      region('ball', 256, 208, 256, 180, .62, (c, w, h) => {
+      region('ball', 256, 208, 256, 180, .48, (c, w, h) => {
         c.fillStyle = '#a99382'; c.fillRect(0, 0, w, h);
         speckle(c, w, h, 1400, ['#8b7563', '#c4b2a3', '#7a6352', '#d3c4b6'], [1, 3], 6);
       });
@@ -259,7 +259,7 @@ const Food3D = (() => {
 
   KINDS.rendang = () => { // dark, dry beef rendang with a chilli and a lime leaf
     const a = atlas(512, region => {
-      region('meat', 0, 0, 512, 360, .42, (c, w, h) => {
+      region('meat', 0, 0, 512, 360, .28, (c, w, h) => {
         gradient(c, w, h, [[0, '#4a1d0b'], [.5, '#5e2810'], [1, '#3a1607']]);
         c.globalAlpha = .55;
         for (let i = 0; i < 260; i++) { // fibres
@@ -293,7 +293,7 @@ const Food3D = (() => {
         c.fillStyle = '#d9a73a'; c.fillRect(0, 37, w, 3);
         c.fillStyle = '#3366c4'; c.fillRect(0, 47, w, 6);
       });
-      region('pastry', 0, 120, 512, 300, .55, (c, w, h) => {
+      region('pastry', 0, 120, 512, 300, .4, (c, w, h) => {
         gradient(c, w, h, [[0, '#a4520f'], [.35, '#c9741f'], [.75, '#e8a54a'], [1, '#f3c77a']]);
         c.globalAlpha = .5;
         for (let i = 0; i < 160; i++) { // flakes
@@ -317,9 +317,20 @@ const Food3D = (() => {
   };
 
   // ----- the dish materials -----
+  // Food that looks good to eat: sauces and glazes shine (low roughness in their regions), and a little of its own colour glows,
+  // so that it stays rich and warm in the shade instead of going grey, as under a food photographer's lamps.
+  // Its colours are also made deeper and a little warmer than painted (APPETITE), only on the food.
+  const APPETITE = { saturation: 1.35, warmth: [1.06, 1, .9] };
   function material(atlasOf) {
-    return new T.MeshStandardMaterial({ map: atlasOf.map, roughnessMap: atlasOf.roughnessMap, bumpMap: atlasOf.bumpMap, bumpScale: 1.2,
-      roughness: 1, metalness: 0, vertexColors: true });
+    const m = new T.MeshStandardMaterial({ map: atlasOf.map, roughnessMap: atlasOf.roughnessMap, bumpMap: atlasOf.bumpMap, bumpScale: 1.2,
+      roughness: 1, metalness: 0, vertexColors: true, emissive: '#ffffff', emissiveMap: atlasOf.map, emissiveIntensity: .2 });
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { float grey = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+          diffuseColor.rgb = max(vec3(0.), mix(vec3(grey), diffuseColor.rgb, ${APPETITE.saturation.toFixed(2)})) * vec3(${APPETITE.warmth.map(v => v.toFixed(2)).join(', ')}); }`);
+    };
+    m.customProgramCacheKey = () => 'food';
+    return m;
   }
   function makeDishes() {
     const out = {};

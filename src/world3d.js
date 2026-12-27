@@ -9,10 +9,14 @@ const World3D = (() => {
   const BLUR_DIVIDE = 3;                            // the background is drawn at a third of the size, then blurred
   const MAX_RATIO = 1.75;                           // pixels per CSS pixel at most; less on a slow phone
   const MAX_DISHES = 140;                           // of one kind on screen at once
+  const STEAM = 9;                                  // puffs of steam at once
+  const CLOSE_UP = 6;                               // dishes of a tall pile in the result's photo
+  const HOT = { nasi: 1, bakso: 1.3, rendang: .8, zuppa: 1.2 }; // how much each dish steams; kerupuk and sate do not
   const YAW = { kerupuk: 3.14, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, zuppa: 3.14 }; // how far a dish may turn about itself
   let ready = false, renderer = null, ratio = 1;
   let fg, bg, cam, quadScene, quadCam, quad, blur, copy, bgTarget, blurTarget;
   let rivalGroup, rivalPlate, rivalArm; // the other guest's plate and hand, a step behind on the left
+  let foodLight, steam = []; // a warm lamp on the top of the pile; the steam of hot dishes
   let key, rim, hemi, bgLights, spot, plate, arm, thumb, trays, trayPool = [], goldGlow, dishes = {}, set = null;
   const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1), sc = new T.Vector3();
 
@@ -44,6 +48,9 @@ const World3D = (() => {
     rim = new T.DirectionalLight('#9fb4ff', 1.6);
     spot = new T.SpotLight('#fff6dc', 0, 0, .42, .55, 0);
     fg.add(hemi, key, key.target, rim, rim.target, spot, spot.target);
+    foodLight = new T.SpotLight('#ffcf94', 1.1, 0, .9, .9, 0); fg.add(foodLight, foodLight.target); // a wide warm lamp (no PointLight in our three.js)
+    const puff = new T.SpriteMaterial({ map: glowTexture('255,255,255'), depthWrite: false, transparent: true, opacity: 0 });
+    for (let i = 0; i < STEAM; i++) { const s = new T.Sprite(puff.clone()); s.visible = false; steam.push(s); fg.add(s); }
     bgLights = [new T.HemisphereLight('#ffd7b0', '#3a2230', 1.3), new T.DirectionalLight('#ffe9cc', 1.2)];
     bgLights[1].position.set(-400, 900, 600);
     bg.add(...bgLights);
@@ -231,10 +238,25 @@ const World3D = (() => {
     }
   }
 
+  // Steam from the hot dishes at the top of the pile: soft puffs that rise, widen, sway and fade, each on its own clock.
+  function drawSteam(pile, top, x, now) {
+    const near = pile.slice(-3).filter(item => HOT[item.kind]);
+    const strength = near.reduce((sum, item) => Math.max(sum, HOT[item.kind]), 0);
+    steam.forEach((s, i) => {
+      if (!strength) { s.visible = false; return; }
+      const t = (now * .42 + i / STEAM) % 1, sway = Math.sin(now * 1.3 + i * 2.1) * (8 + 20 * t);
+      s.visible = true;
+      s.position.set(x + (i % 3 - 1) * 10 + sway * .6, top - 4 + t * 58, 14 + (i % 2) * 10);
+      s.scale.setScalar(12 + t * 30);
+      s.material.opacity = Math.min(.6, Math.sin(t * Math.PI) * .5 * strength);
+    });
+  }
+
   // ----- the frame -----
   function lightUp() {
     const top = game.height, beam = mode === 'play' && game.camera.phase === 'beam' && !game.over;
     key.position.set(-320, top + 620, 700); key.target.position.set(0, top - 120, 0);
+    foodLight.position.set(70, top + 70, 170); foodLight.target.position.set(0, top - 20, 0); foodLight.intensity = beam ? .6 : 2.4;
     rim.position.set(260, top + 300, -600); rim.target.position.set(0, top - 100, 0);
     const dim = beam ? (game.press ? .5 : .3) : 1;
     hemi.intensity = 1.1 * dim; key.intensity = 2.6 * dim; rim.intensity = 1.6 * dim;
@@ -249,7 +271,9 @@ const World3D = (() => {
     const shake = mode === 'play' && game.over && game.endReason === 'toppled' ? Math.max(0, 1 - (clock - endedAt) * 1.5) * 7 : 0;
     placeCamera(Math.sin(clock * 47) * shake, Math.cos(clock * 39) * shake);
     lightUp();
-    startDishes(); drawPile(); drawRival(); drawPassing(); drawTumbling(); endDishes();
+    startDishes(); drawPile(); drawRival(); drawPassing();
+    const toppled = mode === 'play' && game.endReason === 'toppled';
+    drawSteam(mode === 'start' || toppled ? [] : game.pile, game.height, game.lean * Rules.lever(game.height), clock); drawTumbling(); endDishes();
     if (set) set.update({ cam, toView, spot });
 
     renderer.setRenderTarget(bgTarget); renderer.setClearColor('#20142a'); renderer.clear(); renderer.render(bg, cam);
@@ -289,8 +313,10 @@ const World3D = (() => {
     const way = round.lean >= 0 ? 1 : -1;
     const stays = !spilled ? n : n < 2 ? 0 : Math.ceil(n * .45); // after a spill the lower half stays, the rest is in the air
     const top = stays ? pile[stays - 1].bottom + TUNING.dishes[pile[stays - 1].kind].height : 0;
-    // a very tall pile is pressed together a little, so that its dishes stay large enough to tell apart in a chat
-    const squash = Math.max(.55, Math.min(1, height * .96 / (top + 80)));
+    // The food sells the game: a tall pile is shown from its top, its last CLOSE_UP dishes large enough to look good to eat; the
+    // height is told by the tag on the picture. A spill keeps the whole lower half, pressed together a little.
+    const cut = !spilled && stays > CLOSE_UP ? pile[stays - CLOSE_UP].bottom : 0;
+    const squash = cut ? 1 : Math.max(.55, Math.min(1, height * .96 / (top + 80)));
     const lean = spilled ? way * .3 : round.lean, xs = settledPile(pile);
     let minX = -120, maxX = 120, maxY = top * squash + 40;
     startDishes();
@@ -317,7 +343,7 @@ const World3D = (() => {
 
     // the camera: a little above, looking down at the food, everything from the hand to the top in the frame
     // the bottom fifth is the hand, the table and the caption; a little air above the top
-    const aspect = width / height, fov = 30, tan = Math.tan(fov * Math.PI / 360), low = -30, BELOW = .24, ABOVE = .05;
+    const aspect = width / height, fov = 30, tan = Math.tan(fov * Math.PI / 360), low = cut ? cut - 10 : -30, BELOW = cut ? .2 : .24, ABOVE = .1;
     const spanY = maxY - low, spanX = maxX - minX, need = Math.max(spanY / (1 - BELOW - ABOVE), spanX / aspect * 1.08);
     const distance = need / 2 / tan, cx = (minX + maxX) / 2, cy = low - need * BELOW + need / 2, bottomY = low - need * BELOW;
     if (!photoCam) photoCam = new T.PerspectiveCamera(fov, aspect, 20, FAR);
@@ -336,6 +362,10 @@ const World3D = (() => {
     if (caught) { spot.position.set(cx - 560, lit + 200, 520); spot.target.position.set(cx, lit, 0); spot.intensity = 11; }
     else spot.intensity = 0;
     spot.target.updateMatrixWorld(); key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
+    // the food lamp on its top, and its steam, as in the round: the picture sells the food
+    foodLight.position.set(cx + 70, top * squash + 70, 170); foodLight.target.position.set(cx, top * squash - 20, 0); foodLight.intensity = caught ? .8 : 2.6;
+    foodLight.target.updateMatrixWorld();
+    drawSteam(spilled ? [] : pile.slice(0, stays), top * squash, 0, 1.7);
 
     // the passes, as on the screen, at the size of the photo
     const small = [Math.max(4, Math.round(width / BLUR_DIVIDE)), Math.max(4, Math.round(height / BLUR_DIVIDE))];

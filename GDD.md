@@ -206,6 +206,23 @@ When the player's round ends first, the rival's is played to its end at once. Th
 "Menang lawan {name} ({score})", "Kalah dari {name} ({score})" or "Seri sama {name} ({score})". Nothing says the rival is online or was found for the
 player, and the message and the picture that are sent do not name it: friends see the player's own plate.
 
+## 10. The space bar, a fuller dangdut, food that looks delicious (27 Dec 2026)
+At Adam's word. On a computer the space bar is the thumb: a short press takes a dish, a held one is the smile, as a tap and a
+hold on a phone; it also goes on a paused round. With a mouse the start screen says so under Main:
+"Di laptop: Spasi = ketuk, tahan Spasi = senyum". The rules did not change.
+
+**The song** is a dangdut that turns koplo, still made in the page (no sound files): two bars of suling and kendang to open,
+a verse on the dangdut guitar over the dangdut groove (tak, dhut with its bend, ketipung), the suling answering, a kendang fill,
+then the reff in koplo with guitar and a high suling, and round again from the verse. Electone, bass and tamborin under it,
+in a small room. It still speeds up from 116 to 138 beats and goes muffled under the beam. `Sound.render(seconds)` makes it
+into a sound file without a speaker, to listen to and for tests/keys_check.py.
+
+**The food sells the game** (Adam: its selling point is food that looks delicious). Sauces and glazes shine (rendang's oil,
+the kecap on the sate, the butter on the zuppa's pastry, the broth); the food's colours are a little deeper and warmer than
+painted and glow a little of their own, so they stay rich in shade; a warm lamp lights the top of the pile; the hot dishes
+steam. The result's photo of a pile taller than six dishes shows its top six up close, large enough to want to eat; the tag
+on the picture tells how high it went.
+
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|
