@@ -35,7 +35,7 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The film and the picture for the launch post
 - [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
 - [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done Sun 27 Dec, at 360 and 320 wide)
-- [ ] The last look at the result picture on small screens, on the public address (Tue 29 Dec)
+- [x] The last look at the result picture on small screens, on the public address (done Sun 27 Dec, two days early)
 - [x] A rehearsal of both release checks on the public address (done Sun 27 Dec, two days early)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
@@ -48,8 +48,8 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
   after ten people are asked on Mon 28 Dec at 12:00 WIB.
 - Step 2: drawings, words, titles and height lines are in, and since Sat 26 Dec the bridal couple too. The look at the dishes,
   the height lines and the first-round hints was done on Sun 27 Dec, a day early, with scripted players on emulated phones,
-  and nothing needed mending. Left: the result picture on small screens on the public address on Tue 29 Dec (a local copy
-  already looked right).
+  and nothing needed mending. The result picture on small screens was checked on the public address on Sun 27 Dec too, two
+  days early, with nothing to mend, so step 2 is finished.
 - Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
 - Step 4: the release checks were rehearsed on Sun 27 Dec at about 20:20 WIB on the live version (98198c7). All six points
   passed on a local copy, and the version, the playtest, the freeze/tap check and sending the result passed on the public
@@ -71,9 +71,9 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 |---|---|---|---|
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
-| Sun 27 Dec | Kept free for what real players run into | | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
+| Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
 | Mon 28 Dec | Only faults that testers run into. No new content after this day | | 12:00 look for ten people to try it. In the evening, repeat only what they report as broken |
-| Tue 29 Dec | Faults only, from real players and in the result picture | Check the result picture on small screens | Play on the public address. Is one round fun, yes or no, from real players |
+| Tue 29 Dec | Faults only, from real players | | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -163,3 +163,7 @@ Two weeks in which nothing moves: stop, and say why.
   from Tuesday to Sunday; it found no fault. From now on the full check runs on a local copy, and only the short part on the
   public address, because many scripted visits may make the host put up a check page for visitors (suspected, not proven).
   Nobody has told us yet that they played; the release date did not move.
+- Sun 27 Dec, night: the result picture was checked at about 21:40 WIB on the public address, on the live version (98198c7), two
+  days early: 7 sample rounds with 5 different titles, the result screen at 360x740 and 320x568. Nothing was cut off, all 7
+  pictures to send were whole, and the maker's name could still be read at 240 px wide, so nothing needed mending. It was an
+  emulated Chrome, not a real phone or real WhatsApp. Still nobody has told us they played; the release date did not move.
