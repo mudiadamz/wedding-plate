@@ -30,6 +30,7 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
   display: grid; place-items: center; border-radius: 50%; font-size: 17px; color: var(--cream); background: rgba(16, 12, 18, .55); border: 1px solid var(--line); }
 #exit::before { content: ""; position: absolute; inset: -4px; } /* a larger target than it looks */
 #exit:active { transform: translateX(-50%) scale(.92); }
+@media (max-height: 640px) { #exit { top: max(2px, env(safe-area-inset-top)); width: 32px; height: 32px; font-size: 14px; } #exit::before { inset: -6px; } }
 /* Main and Main lagi call to be pressed: a beat like a heart and a glint that runs across, now and then. Not while the result
    is still coming in (its buttons cannot be pressed then), and still for those who ask for less motion. */
 #play, #again { position: relative; overflow: hidden; isolation: isolate; }
@@ -47,7 +48,7 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .plain:active { opacity: .5; }
 
 #start { color: #fff; text-align: center; gap: clamp(12px, 3.4vh, 28px); }
-#start h1 { font-size: clamp(40px, 14vw, 60px); font-weight: 800; line-height: .98; letter-spacing: -.035em; color: var(--gold);
+#start h1 { font-size: clamp(40px, 14vw, 60px); font-weight: 800; line-height: .98; padding-bottom: .14em; margin-bottom: -.14em; letter-spacing: -.035em; color: var(--gold);
   background: linear-gradient(180deg, #fdf1dc, var(--gold) 60%, #c29b62); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .55)); }
 #start h1 small { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .32em; -webkit-text-fill-color: var(--cream); opacity: .8; }

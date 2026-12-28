@@ -80,15 +80,16 @@ const ShareCard = (() => {
     ctx.restore();
     const left = cx + radius + 26, room = CARD.width - left - 64;
     const name = fitText(ctx, header, { width: room, maxSize: 44 });
-    drawLeft(ctx, name.lines[0], place ? y - 22 : y, name.size, COLORS.white);
+    drawLeft(ctx, name.lines[0], place ? y - 26 : y, name.size, COLORS.white);
     if (place) {
-      if (paintPlace) { ctx.save(); ctx.translate(left + 18, y + 26); ctx.scale(1.25, 1.25); paintPlace(ctx); ctx.restore(); }
-      const where = fitText(ctx, place, { width: room - 48, maxSize: 34 });
-      drawLeft(ctx, where.lines[0], y + 26, where.size, COLORS.gold, paintPlace ? left + 46 : left);
+      if (paintPlace) { ctx.save(); ctx.translate(left + 24, y + 36); ctx.scale(1.7, 1.7); paintPlace(ctx); ctx.restore(); }
+      const where = fitText(ctx, place, { width: room - 65, maxSize: 52 }); // read at the size of a chat, over food in the air too
+      drawLeft(ctx, where.lines[0], y + 36, where.size, COLORS.gold, paintPlace ? left + 63 : left, 12);
     }
   }
-  function drawLeft(ctx, line, y, size, color, x = PROFILE.x + PROFILE.radius * 2 + 26) {
-    ctx.save(); ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  function drawLeft(ctx, line, y, size, color, x = PROFILE.x + PROFILE.radius * 2 + 26, outline = 0) {
+    ctx.save(); ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    if (outline) { ctx.lineWidth = outline; ctx.strokeStyle = COLORS.dark; ctx.strokeText(line, x, y + size * .35); }
     ctx.shadowColor = 'rgba(0, 0, 0, .5)'; ctx.shadowBlur = 12; ctx.fillStyle = color; ctx.fillText(line, x, y + size * .35); ctx.restore();
   }
   function drawDare(ctx, score, y, x = 540, most = 980) { // the score and the dare on a gold ribbon
@@ -119,7 +120,7 @@ const ShareCard = (() => {
   function drawCard(ctx, { header, place, drawPlace, title, fact, score, address, maker, color, drawArt, drawSticker: paintSticker, drawCode: paintCode, scan }) {
     drawPhoto(ctx, drawArt, color || '#7a3a5a');
     drawProfile(ctx, paintSticker, header, place, drawPlace);
-    const { lines, size } = fitText(ctx, title.toUpperCase(), { width: TEXT_WIDTH, maxSize: TITLE.size, maxLines: 2 });
+    const { lines, size } = fitText(ctx, title.replace('Anak Kos', 'Anak\u00a0Kos').toUpperCase(), { width: TEXT_WIDTH, maxSize: TITLE.size, maxLines: 2 });
     const middles = lines.length === 2 ? TITLE.two : TITLE.one;
     ctx.save(); ctx.shadowColor = 'rgba(10, 2, 10, .6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; // clean letters on a soft shadow
     lines.forEach((line, i) => drawLine(ctx, line, middles[i], size, i || lines.length === 1 ? COLORS.gold : COLORS.white));

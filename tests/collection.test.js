@@ -26,10 +26,15 @@ test('a title is new only the first time, and the count goes up once', () => {
 
 test('the next title is the first not had yet, and none once all are had', () => {
   const have = [];
-  assert.equal(Collection.next(have).title, 'Tamu Pihak Siapa?');
+  assert.equal(Collection.next(have).title, 'Anak Kos Naik Level');
   assert.equal(Collection.next(['Tamu Pihak Siapa?']).title, 'Anak Kos Naik Level');
   assert.equal(Collection.next(['Tamu Pihak Siapa?']).hint, 'skor 400');
   assert.equal(Collection.next(['Tamu Pihak Siapa?', 'Anak Kos Naik Level', 'Piringnya Kaget']).title, 'Pejuang Prasmanan');
+  // never a score the player is past
+  assert.equal(Collection.next(['Muka Tanpa Dosa'], 1200).title, 'Pejuang Prasmanan');
+  assert.equal(Collection.next(['Muka Tanpa Dosa'], 1800).title, 'Duta Pete');
+  const low = ['Tamu Pihak Siapa?', 'Anak Kos Naik Level'];
+  assert.equal(Collection.next(Collection.ALL.filter(title => !low.includes(title)), 3000).title, 'Anak Kos Naik Level');
   assert.equal(Collection.next(Collection.ALL), null);
 });
 

@@ -25,7 +25,7 @@ const WORDS = {
   record: 'Skor terbaik {score} · {n}/{total} gelar',
   sound: { on: 'Suara: nyala', off: 'Suara: mati' },
   // The other guest. What it says is short, as a person types in a game.
-  rival: { meet: 'Lawanmu: {name} dari {city}', badge: '{name} {score}',
+  rival: { meet: 'Lawanmu: {name} dari {city}', badge: '{name} {score}', computer: 'lawanmu dimainkan komputer',
     hello: ['gas!', 'laper parah', 'halo!', 'jangan kalah ya', 'siap!', 'mabar yuk'], ahead: ['duluan ya', 'kejar dong', 'hehe'],
     behind: ['eh cepet amat', 'tunggu!!', 'wkwk jago'], spilled: ['yahhh', 'tanganku licin', 'NOOO'], caught: ['ketahuan', 'aduh kamera'],
     won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})' },

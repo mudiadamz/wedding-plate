@@ -60,6 +60,9 @@ and automated touches has played it. The drawings are the final ones.
   scene is merged into a few meshes for the same reason.
 - **A slow phone gets less**: fewer pixels, then no shadows, decided from the frame times. Measured on a laptop's Intel UHD 620:
   57 fps through a whole round, also with the processor slowed 4 times; the worst frame 54 ms. Not measured on a real phone.
+  Still too slow (over 40 ms a frame at the lowest quality, or over 100 ms at any): the round goes on in the flat drawing from
+  that frame, and the tab stays flat until it is closed. Without a graphics chip the game starts flat. A pause, a new round or
+  one long hiccup is not counted, and a steady 30 frames a second keeps 3D. `?3d` forces 3D for tests, `?flat` the flat drawing.
 - **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
   later. A result that comes back from WhatsApp stays on the flat drawing until the next round: building the world first made
   its picture late (`tests/return_check.py` caught it).
@@ -156,7 +159,7 @@ and automated touches has played it. The drawings are the final ones.
 - **The result comes back after WhatsApp** (`src/kept-result.js`). Browsers inside other apps may open wa.me in the game's own window, and
   Back then loads the page anew: the start screen came, and the result was lost. What the result needs of the round is now kept in
   `sessionStorage` just before WhatsApp opens, and shown again for 30 minutes, until a new round starts. The words are not kept but told
-  again from the round. It is not counted again and does not touch the best score. Where the share menu works, nothing is kept.
+  again from the round. It is not counted again and does not touch the best score. It is kept as well whenever the player leaves the result screen.
   The price: on a computer, where WhatsApp opens in a tab of its own, loading the page again in that time shows the result too.
 
 ## What the scripts scored

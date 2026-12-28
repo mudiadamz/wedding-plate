@@ -10,7 +10,7 @@ const World3D = (() => {
   const MAX_RATIO = 1.75;                           // pixels per CSS pixel at most; less on a slow phone
   const MAX_DISHES = 140;                           // of one kind on screen at once
   const STEAM = 9;                                  // puffs of steam at once
-  const CLOSE_UP = 4;                               // dishes of a tall pile in the result's photo: close, as a food photo
+  const CLOSE_UP = 6;                               // dishes of a tall pile in the result's photo: close, as a food photo
   const HOT = { nasi: 1, bakso: 1.3, rendang: .8, ayam: .9, mie: 1.1, telur: .6, martabak: .7 }; // how much each dish steams; es campur is cold
   const YAW = { kerupuk: 3.14, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, ayam: .7, telur: .6, mie: 3.14, pete: .35, martabak: .5, escampur: 3.14 }; // how far a dish may turn about itself
   let ready = false, renderer = null, ratio = 1;
@@ -381,7 +381,7 @@ const World3D = (() => {
     const near = cut ? 80 : 120; // a close-up frames its own dishes only, tight
     let minX = -near, maxX = near, maxY = top * squash + 40;
     startDishes();
-    for (let i = cut ? Math.max(0, stays - CLOSE_UP - 2) : 0; i < stays; i++) { // under a close-up, only what the frame can show
+    for (let i = cut ? Math.max(0, stays - CLOSE_UP - 9) : 0; i < stays; i++) { // under a close-up, what goes on behind the title
       const item = pile[i], place = placeOnPile(item.bottom, xs[i], lean);
       e.set(0, yawOf(item), -(item.tilt + place.angle), 'ZYX'); q.setFromEuler(e);
       const d = dishes[item.kind]; if (!d || d.n >= MAX_DISHES) continue;
@@ -391,7 +391,7 @@ const World3D = (() => {
     if (spilled) { // the rest flies off to the side it fell to
       const flying = pile.slice(stays).slice(-9), from = top * squash;
       flying.forEach((item, k) => {
-        const t = (k + 1) / flying.length, x = way * (80 + 330 * t), y = Math.max(-10, from + 60 + 240 * Math.sin(t * 2.3) - 300 * t * t);
+        const t = (k + 1) / flying.length, x = way * (80 + 220 * t), y = Math.max(-10, from + 50 + 50 * Math.sin(t * 2.3) - 300 * t * t);
         putDish(item.kind, x, y, 40 + 70 * t, -way * (.5 + 2.2 * t), k * 1.7, 1, (t - .4) * 1.4);
         minX = Math.min(minX, x - 75); maxX = Math.max(maxX, x + 75); maxY = Math.max(maxY, y + 70);
       });
@@ -405,7 +405,7 @@ const World3D = (() => {
     // the camera: above, looking down at the food as a food photo does, so that the top dish shows all of itself
     // the food between the player's name at the top and the title and caption over the bottom 45%
     const aspect = width / height, fov = 30, tan = Math.tan(fov * Math.PI / 360), low = cut ? cut - 10 : -30, BELOW = spilled ? .4 : .44, ABOVE = .16;
-    const spanY = maxY - low, spanX = maxX - minX, need = Math.max(spanY / (1 - BELOW - ABOVE), spanX / aspect * 1.08) * (cut ? .62 : spilled ? .8 : 1); // seen from above, a close-up's dishes take less height: closer
+    const spanY = maxY - low, spanX = maxX - minX, need = Math.max(spanY / (1 - BELOW - ABOVE), spanX / aspect * 1.08) * (cut ? .7 : spilled ? .82 : 1); // seen from above, a close-up's dishes take less height: closer
     const distance = need / 2 / tan, cx = (minX + maxX) / 2, cy = low - need * BELOW + need / 2, bottomY = low - need * BELOW;
     if (!photoCam) photoCam = new T.PerspectiveCamera(fov, aspect, 20, FAR);
     photoCam.aspect = aspect; photoCam.updateProjectionMatrix();

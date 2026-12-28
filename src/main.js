@@ -109,7 +109,8 @@ function pauseRound() {
   paused = true; resumeIn = 0; isStill = false;
 }
 // Away from the page a lift can get lost: then a thumb must not count as down for ever.
-function leavePage() { thumbs.clear(); pauseRound(); if (typeof Sound !== 'undefined') Sound.pause(); }
+// The result is kept too: a phone short of memory throws the page away while WhatsApp is open.
+function leavePage() { thumbs.clear(); pauseRound(); if (mode === 'end') keepResult(game, !element('best').hidden); if (typeof Sound !== 'undefined') Sound.pause(); }
 function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; if (typeof Sound !== 'undefined') Sound.resume(); }
 
 const climbFor = round => Math.max(0, round.height - (PLATE_Y - PILE_TOP_Y));
@@ -203,7 +204,7 @@ let lastCollected = null; // { title, isNew } of the round just finished
 const FRESH_KEY = 'piring-kondangan.fresh';
 // What the result says about the collection, and how close the score came to the best.
 function showProgress(isBest, best) {
-  const have = Collection.read(titleStore), next = Collection.next(have), words = WORDS.collection;
+  const have = Collection.read(titleStore), next = Collection.next(have, Math.max(best, game.score)), words = WORDS.collection;
   const fresh = !!lastCollected && lastCollected.isNew && lastCollected.title === describeRound(game).title;
   element('fresh').hidden = !fresh;
   element('count').textContent = fillWords(words.count, { n: have.length, total: Collection.ALL.length });
@@ -340,7 +341,7 @@ function showChat(versus) {
     }, CHAT_STAYS * 1000);
   }, CHAT_SECONDS * 1000);
 }
-const CHAT_SECONDS = 2.2, CHAT_STAYS = 6; // after the buttons wake; then it folds into a chat head
+const CHAT_SECONDS = 5, CHAT_STAYS = 5; // after the buttons wake; then it folds into a chat head
 function sendText() { shareMessage(messageFor(game, GAME_LINK), () => keepResult(game, !element('best').hidden)); }
 
 // The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.

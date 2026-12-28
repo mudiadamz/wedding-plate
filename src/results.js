@@ -19,7 +19,7 @@ const countOf = (game, kind) => game.pile.filter(dish => dish.kind === kind).len
 function mostTaken(game) { // the kind that fills the plate, or null
   let most = null;
   for (const kind of Object.keys(ONE_DISH_TITLES)) if (!most || countOf(game, kind) >= countOf(game, most)) most = kind;
-  return countOf(game, most) >= 5 && countOf(game, most) >= .3 * game.pile.length ? most : null;
+  return countOf(game, most) >= 4 && countOf(game, most) >= .25 * game.pile.length ? most : null;
 }
 const filmedOut = game => game.endReason === 'caught', spilled = game => game.endReason === 'toppled', stayed = game => game.endReason === 'party';
 

@@ -49,6 +49,8 @@ test('the other guest comes back with the result; a strange one is left out, not
   const page = openPage();
   page(`${PLAY}; round.rival = { name: 'Dimas P.', score: 812 }; keepResult(round, false)`);
   assert.equal(openPage(page.store)('JSON.stringify(readKeptResult().round.rival)'), '{"name":"Dimas P.","score":812}');
+  page(`round.rival.look = 'cowok'; keepResult(round, false)`);
+  assert.equal(openPage(page.store)('readKeptResult().round.rival.look'), 'cowok');
   for (const rival of [null, { name: 'Dimas' }, { name: 7, score: 1 }, { name: 'x'.repeat(40), score: 1 }, 'Dimas']) {
     const store = changed(kept => { kept.rival = rival; });
     assert.equal(openPage(store)('readKeptResult().round.rival'), undefined, JSON.stringify(rival));

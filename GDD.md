@@ -123,36 +123,36 @@ a dish that falls, BRUKK and breaking plates for a spill. It starts with Main an
 **The collection.** Every title a player gets is kept on the phone. The result says "Gelar baru!" for a first time, how many of the 21
 ("{n}/{total} gelar"), and which to go for next: "Incar berikutnya: {title} ({hint})", or "Semua gelar sudah kamu kumpulkan!". Under
 Main: "Skor terbaik {score} · {n}/{total} gelar". Close to the best score (within 30%): "Kurang {n} poin dari skor terbaikmu".
-The next title is the first not had in this order, with its hint (a hint is short: an earlier title in results.js can still come first):
+The next title is the first not had in this order that is not a score the player is past, with its hint (a hint is short: an earlier title in results.js can still come first):
 
 | title | hint |
 |---|---|
-| Tamu Pihak Siapa? | skor di bawah 400 |
 | Anak Kos Naik Level | skor 400 |
-| Piringnya Kaget | tumpah sebelum detik ke-20 |
 | Pejuang Prasmanan | skor 1.000 |
-| Artis Video Nikahan | ketahuan kamera 3x |
-| Donatur Kucing | jatuhkan 4 lauk atau lebih buat kucing |
-| Karbo Garis Keras | paling banyak nasi, minimal 5 |
-| Juragan Kerupuk | paling banyak kerupuk, minimal 5 |
-| Bos Sate | paling banyak sate, minimal 5 |
-| Tim Bakso | paling banyak bakso, minimal 5 |
-| Sultan Rendang | paling banyak rendang, minimal 5 |
-| Pemburu Paha Ayam | paling banyak ayam goreng, minimal 5 |
-| Pecinta Balado | paling banyak telur balado, minimal 5 |
-| Tim Mie Goreng | paling banyak mie goreng, minimal 5 |
-| Duta Pete | paling banyak pete, minimal 5 |
-| Bos Martabak | paling banyak martabak, minimal 5 |
-| Tim Es Campur | paling banyak es campur, minimal 5 |
+| Duta Pete | pete seperempat piring, minimal 4 |
+| Sultan Rendang | rendang seperempat piring, minimal 4 |
+| Juragan Kerupuk | kerupuk seperempat piring, minimal 4 |
+| Karbo Garis Keras | nasi seperempat piring, minimal 4 |
 | Kesayangan Katering | skor 1.700 |
+| Tim Bakso | bakso seperempat piring, minimal 4 |
+| Bos Sate | sate seperempat piring, minimal 4 |
 | Muka Tanpa Dosa | 20 lauk sampai bubar, tanpa ketahuan |
+| Pemburu Paha Ayam | ayam goreng seperempat piring, minimal 4 |
+| Tim Es Campur | es campur seperempat piring, minimal 4 |
 | Arsitek Prasmanan | 15 kali Pas! |
+| Pecinta Balado | telur balado seperempat piring, minimal 4 |
+| Bos Martabak | martabak seperempat piring, minimal 4 |
+| Tim Mie Goreng | mie goreng seperempat piring, minimal 4 |
 | Dikit Lagi Padahal | tumpah setelah detik ke-60 |
 | Pemburu Porsi Terakhir | ambil 6 porsi terakhir |
+| Donatur Kucing | jatuhkan 4 lauk atau lebih buat kucing |
+| Artis Video Nikahan | ketahuan kamera 3x |
 | Diet, Katanya | 10 lauk, semua jenis ada kecuali nasi |
 | Viral di Grup Keluarga | ketahuan kamera 3x, padahal sudah 18 lauk |
 | Numpang Senyum | sampai pesta bubar, tapi lauknya kurang dari 3 |
 | Legenda Kondangan | skor 2.700 |
+| Piringnya Kaget | tumpah sebelum detik ke-20 |
+| Tamu Pihak Siapa? | skor di bawah 400 |
 
 ## 8. Your own guest, and a picture worth sending (27 Dec 2026)
 Adam, 27 Dec: the guest should be cuter and young enough to draw young players, they should choose a man or a woman, and the
@@ -190,14 +190,14 @@ gedung, a careful one Puncak Jaya Wijaya, a bold one Puncak Everest, the best ro
 | then | Semesta ke-{n} |
 
 Passing a line says its name with its picture in the second line from the top, as before. The result lists
-"Piring {height}" (Piring Setinggi Monas), and the result picture shows the highest line passed, with its picture, across from REC.
+"Piring {height}" (Piring Setinggi Monas), and the result picture shows the highest line passed, with its picture, under the player's name, large and with a dark edge: it is read in a chat, 240 px wide.
 
 **The rival.** Each round brings another guest: a name as people write their own (Dimas, Dimas P., dimas_pratama, dimas27,
 Dimas Pratama), a town, and the look of the name: cowok for a man, cewek or hijab for a woman. "Lawanmu: {name} dari {city}"
 opens the round. It fills its own plate a step behind the player on the left, on the same rules, from the same buffet: the
 same dishes and the same wedding camera (rival.js plays it with the round's seed). Its pile is drawn as large as the player's
 and its top as high on the screen as its height, so the lines measure both. Its face and name stand over its pile; its score
-stands under the hearts ("{name} {score}"), gold while it leads.
+stands under the hearts ("{name} {score}"), gold while it leads. Under the next height, small and all round long: "lawanmu dimainkan komputer".
 
 It plays as a person: it sees the camera late, its taps are early or late, it balances only some dishes, it looks away now and
 then; it can spill or be filmed out. How well is chosen each round from the player's last five scores, now a little above,
@@ -252,7 +252,7 @@ crush and the ex are at the same wedding: "Sibuk senyum ke gebetan, lupa ngisi p
 changed with the guest until the player writes their own, then kept on the phone. It stands under the score in the round,
 "{name} · {n} lauk", and at the top of the share picture: "{game} · {name}".
 
-**The rival is there.** A green dot by its face and by its score in the round. A little after the result comes up, it writes,
+**The rival is there.** A green dot by its face and by its score in the round. Five seconds after the result comes up, once the title has been read (the chat covers it), it writes,
 as a chat comes in on the phone, from the top: its face with the green dot, its name, "baru saja", a line, and "Bales: main lagi"
 . A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
 "Hehe menang 😜 Sekali lagi, {you}?", "Aku tunggu revans-nya ya 😎", "{theirs} vs {score}. Kurang dikit tuh, gas lagi!", and
@@ -309,7 +309,7 @@ The first title that fits:
 
 Titles 3 and 4 come from what is on the plate, so two friends get different titles and a player can hunt one on purpose.
 Count the dishes that stayed on the plate; in a round that ended in a spill, the pile just before it.
-- "one dish": the kind with the most dishes, if it has at least 5 AND at least 30% of the pile. On a tie the one later in
+- "one dish": the kind with the most dishes, if it has at least 4 AND at least a quarter of the pile (5 and 30% until 28 Dec: with eleven dishes it almost never came). On a tie the one later in
   the dish table (more points).
 - "no nasi": at least 10 dishes on the pile, no nasi, and every other kind at least once.
 
@@ -474,7 +474,7 @@ lights out of focus, and a fine light ring inside the mood's.
 
 **The heights at the edge** each have their picture beside the tick, dimmer once passed.
 
-**The picture to send** is a food photo: the 3D photo fills the whole picture, taken from above and close on the top four dishes,
+**The picture to send** is a food photo: the 3D photo fills the whole picture, taken from above and close on the top six dishes (four until 28 Dec: the title covered the lowest), the rest of the pile going on behind the title,
 warmed and darker in the corners. On top, as on a post: the player's face in a ring, "{game} · {name}", and under it how high
 the plate came, with its picture. At the bottom, over a dark fade: the title, the dishes ("{n} lauk di satu piring"), the
 score and the dare on the gold ribbon, the address, the maker and the QR code. REC is there only when the camera caught the
