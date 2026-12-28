@@ -63,6 +63,9 @@ and automated touches has played it. The drawings are the final ones.
   Still too slow (over 40 ms a frame at the lowest quality, or over 100 ms at any): the round goes on in the flat drawing from
   that frame, and the tab stays flat until it is closed. Without a graphics chip the game starts flat. A pause, a new round or
   one long hiccup is not counted, and a steady 30 frames a second keeps 3D. `?3d` forces 3D for tests, `?flat` the flat drawing.
+  The shadows go by their strength (`key.shadow.intensity = 0`, the map no longer drawn), never by `shadowMap.enabled = false`:
+  that made the programs compiled at the start useless, and the cameraman's first visit after it linked 5 shaders in the round, a
+  freeze of 0.9 to 1.4 s in 4 plays of 4 on an imitated phone; with the strength at 0 none are linked (28 Dec).
 - **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
   later. A result that comes back from WhatsApp stays on the flat drawing until the next round: building the world first made
   its picture late (`tests/return_check.py` caught it).

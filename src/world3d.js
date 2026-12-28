@@ -175,9 +175,13 @@ const World3D = (() => {
     if (verdict === 'flat' && !forced()) goFlat();
     else if (verdict === 'less' || verdict !== 'keep' && verdict !== 'wait' && quality > PACE.lowest) {
       quality = verdict === 'less' ? Math.max(PACE.lowest, quality - .15) : PACE.lowest;
-      resize(); if (quality < .7) renderer.shadowMap.enabled = false;
+      resize(); if (quality < .7) dropShadows();
     }
   }
+
+  // No more shadows, and no new shaders: with shadowMap.enabled = false the programs made at the start no longer fit, and what comes
+  // in later (the cameraman) is compiled in the middle of the round, a freeze of up to a second. The strength is only a number.
+  function dropShadows() { key.shadow.intensity = 0; renderer.shadowMap.autoUpdate = false; }
 
   // Too slow even so: the round goes on in the flat drawing, from this very frame. Nothing of the round itself changes. There is no
   // way back in this page; the tab remembers it, the phone does not: one bad moment should not cost a strong phone its 3D for good.
