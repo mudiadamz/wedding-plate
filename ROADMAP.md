@@ -16,8 +16,8 @@ Four ideas were compared on six points: talked about, fun, culture, original, ca
 
 ## The first version
 It has one whole round that is fun to play, a result picture that can be sent to friends, and a link with its own
-picture. There are six dishes: crackers, rice, satay, meatballs, rendang and zuppa soup. It passes both release checks.
-Everything else comes after.
+picture. There are eleven Indonesian dishes: kerupuk, rice, satay, meatballs, rendang, fried chicken, eggs in balado, fried
+noodles, pete, martabak and es campur. It passes both release checks. Everything else comes after.
 
 ## Parts to the release
 Ticked when it is made and tried. Tried so far means scripted players on emulated phones; real people are a part of their own.
@@ -26,21 +26,25 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The wedding camera, and the last portion that tempts you just before it
 - [x] A first round that teaches itself, with no text page
 - [x] Taps that are not lost: slow taps, a tap while loading, the pause when the player leaves
-- [x] Final drawings: six dishes, plate, table, camera and the bridal couple
+- [x] Final drawings: eleven dishes, plate, table, camera and the bridal couple
 - [x] Final words, the titles and the height lines
 - [x] The result picture, with a title, the game's address and who made it
 - [x] Sending the result to a group, also where files cannot be shared
 - [x] Its own address, piring.admuiux.com, and the picture of the link
 - [x] The anonymous count of visits and rounds
-- [x] The film and the picture for the launch post
+- [ ] The film and the picture for the launch post (made from the flat version; again on Wed 30 Dec)
 - [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
-- [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done Sun 27 Dec, at 360 and 320 wide)
-- [x] The last look at the result picture on small screens, on the public address (done Sun 27 Dec, two days early)
-- [x] A rehearsal of both release checks on the public address (done Sun 27 Dec, two days early)
+- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done on the flat version; again on the 3D version, Mon 28 Dec)
+- [ ] The last look at the result picture on small screens, on the public address (done on the flat version; again on the 3D version, Mon 28 Dec)
+- [ ] A rehearsal of both release checks on the public address (done on the flat version; again on the 3D version, Mon 28 Dec)
+- [ ] A slow phone still plays: the 3D round steps down to the flat drawing by itself (Mon 28 Dec)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Sun 27 Dec, evening)
+## Where it stands (Mon 28 Dec, morning)
+The live version is 923c3f5, in 3D. It has not passed the release checks yet. The points below about 98198c7 are of the flat
+version. The release date stands: Thu 31 Dec, 12:00 WIB.
+
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
 asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
@@ -74,13 +78,13 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
-| Mon 28 Dec | Only faults that testers run into. No new content after this day | | 12:00 look for ten people to try it. In the evening, repeat only what they report as broken |
+| Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | The 3D version: its frame rate, whole rounds and the result picture |
 | Tue 29 Dec | Faults only, from real players | | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
-The same daily round for everyone, challenging a friend to the same round, the title collection, sound, the second
+The same daily round for everyone, challenging a friend to the same round, the second
 menu, the run of zuppa soups in the middle of a round, the pause when the phone is turned sideways, and a new moving
 picture in the README. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
@@ -104,7 +108,7 @@ From how three Indonesian browser games spread. They are the ones that worked, s
 ## After launch
 One update a week, so there is a reason to come back.
 - By Thu 7 Jan: the same daily round for everyone and the friend challenge.
-- By Thu 14 Jan: title collection, sound, and the first extra menu (Padang).
+- By Thu 14 Jan: the first extra menu (Padang).
 - Later in January: Sundanese and Javanese menus.
 - February to early March: the iftar table. Ready before the evening of 7 Feb.
 - March: the Lebaran table. Late March and April: Bugis, Betawi and Balinese menus.
@@ -192,3 +196,9 @@ Two weeks in which nothing moves: stop, and say why.
   es campur in), a ladder of 34 heights with growing gaps that goes on for ever and names the next one under the score,
   13 guests in a scrolling grid, a plate for one dish, the play kept in its column on a wide screen, no arrow, and Main and
   Main lagi that beat (GDD.md part 12).
+- Mon 28 Dec, morning: the first release check of the 3D version failed its first point, but the check opens a browser without
+  a graphics chip, so its 2 frames a second say nothing about a phone with one. In real Chrome with a laptop's graphics chip
+  and the processor slowed 4 times it ran at 25 frames a second while the computer was busy with another check; it has to be
+  measured again on a quiet computer. A real fault did show: without a graphics chip the round stays at 1.3 frames a second at
+  full sharpness, as frames over 250 ms are left out of the measuring and there is no step to the flat drawing. Four parts that
+  were ticked on the flat version are open again. Still nobody has told us they played; the release date did not move.
