@@ -180,19 +180,19 @@ const ART = (() => {
   // they wear, their skin. Two skin tones, light and sawo matang, as at any kondangan.
   const LIGHT = ['#EDB894', '#CF8F6A', '#7A4434'], SAWO = ['#C98C62', '#A86E4A', '#5E3324'];
   const LOOK_SPECS = {
-    cowok: { base: 'cowok', hair: 'fringe', hairColor: '#1C1218', top: 'batik', topColor: '#24305E' },
-    cewek: { base: 'cewek', hair: 'waves', hairColor: '#24141C', top: 'kebaya', topColor: '#9DB8A6' },
-    hijab: { base: 'hijab', hijab: 'pashmina', cloth: '#C9867F' },
-    'cowok-ikal': { base: 'cowok', hair: 'curly', hairColor: '#1A1014', top: 'jas', topColor: '#5B4636', glasses: true },
-    'cewek-bob': { base: 'cewek', hair: 'bob', hairColor: '#1E1218', top: 'kebaya', topColor: '#E7B7C3', glasses: true },
-    'hijab-navy': { base: 'hijab', hijab: 'pashmina', cloth: '#2F3E66', skin: SAWO },
-    'cowok-gondrong': { base: 'cowok', hair: 'manbun', hairColor: '#2A1A12', top: 'batik', topColor: '#2E5E3A', skin: SAWO },
-    'cewek-sanggul': { base: 'cewek', hair: 'sanggul', hairColor: '#1A0F14', top: 'kebaya', topColor: '#B5233A' },
-    'hijab-sage': { base: 'hijab', hijab: 'pashmina', cloth: '#8FAE8B' },
-    'cowok-peci': { base: 'cowok', hair: 'peci', hairColor: '#1C1218', top: 'batik', topColor: '#7A2E1E', skin: SAWO },
-    'cewek-kuncir': { base: 'cewek', hair: 'ponytail', hairColor: '#4A2C1E', top: 'kebaya', topColor: '#E9C46A', skin: SAWO },
-    'hijab-turban': { base: 'hijab', hijab: 'turban', cloth: '#D9A441', top: 'kebaya', topColor: '#F4EBDD' },
-    'cowok-ash': { base: 'cowok', hair: 'fringe', hairColor: '#8E7A6C', top: 'jas', topColor: '#1F1F2A', tie: '#B5233A' },
+    cowok: { shape: 'square', base: 'cowok', hair: 'fringe', hairColor: '#1C1218', top: 'batik', topColor: '#24305E' },
+    cewek: { shape: 'heart', base: 'cewek', hair: 'waves', hairColor: '#24141C', top: 'kebaya', topColor: '#9DB8A6' },
+    hijab: { shape: 'oval', base: 'hijab', hijab: 'pashmina', cloth: '#C9867F' },
+    'cowok-ikal': { shape: 'round', base: 'cowok', hair: 'curly', hairColor: '#1A1014', top: 'jas', topColor: '#5B4636', glasses: true },
+    'cewek-bob': { shape: 'round', base: 'cewek', hair: 'bob', hairColor: '#1E1218', top: 'kebaya', topColor: '#E7B7C3', glasses: true },
+    'hijab-navy': { shape: 'round', base: 'hijab', hijab: 'pashmina', cloth: '#2F3E66', skin: SAWO },
+    'cowok-gondrong': { shape: 'long', base: 'cowok', hair: 'manbun', hairColor: '#2A1A12', top: 'batik', topColor: '#2E5E3A', skin: SAWO },
+    'cewek-sanggul': { shape: 'oval', base: 'cewek', hair: 'sanggul', hairColor: '#1A0F14', top: 'kebaya', topColor: '#B5233A' },
+    'hijab-sage': { shape: 'heart', base: 'hijab', hijab: 'pashmina', cloth: '#8FAE8B' },
+    'cowok-peci': { shape: 'diamond', base: 'cowok', hair: 'peci', hairColor: '#1C1218', top: 'batik', topColor: '#7A2E1E', skin: SAWO },
+    'cewek-kuncir': { shape: 'diamond', base: 'cewek', hair: 'ponytail', hairColor: '#4A2C1E', top: 'kebaya', topColor: '#E9C46A', skin: SAWO },
+    'hijab-turban': { shape: 'long', base: 'hijab', hijab: 'turban', cloth: '#D9A441', top: 'kebaya', topColor: '#F4EBDD' },
+    'cowok-ash': { shape: 'oval', base: 'cowok', hair: 'fringe', hairColor: '#8E7A6C', top: 'jas', topColor: '#1F1F2A', tie: '#B5233A' },
   };
   const LOOKS = Object.keys(LOOK_SPECS); // in the order of the grid on the start screen: the three kinds side by side
   const baseLook = look => (LOOK_SPECS[look] || LOOK_SPECS.cowok).base;
@@ -229,12 +229,23 @@ const ART = (() => {
     if (tie) path(c, 'M-2.4 31H2.4L3.4 46L0 50L-3.4 46Z', tie, HAIR_LINE, 1);
     line(c, 'M-11 28L-3 47M11 28L3 47', darker(color, .7), 2.2);
   }
-  function head(c, [skin, shade, edge]) { // neck in the chin's shadow, then a face that narrows to the chin, lit from the top left
+  // The shapes of a face, all with the eyes on y 0 and the mouth near y 13: no two guests of a kind share one. ear: where the
+  // ears stand, for those whose ears show.
+  const FACE_SHAPES = {
+    oval: { d: 'M-18.5 -3Q-19 17 -8.5 24.5Q0 29.5 8.5 24.5Q19 17 18.5 -3Q18.5 -26 0 -26Q-18.5 -26 -18.5 -3Z', ear: 18.8 },
+    round: { d: 'M-22 -2Q-22.5 14 -13.5 21.5Q0 26 13.5 21.5Q22.5 14 22 -2Q22 -26 0 -26Q-22 -26 -22 -2Z', ear: 22 },
+    square: { d: 'M-20.5 -4L-20.5 12Q-20 20.5 -13.5 24L-7.5 26.5H7.5L13.5 24Q20 20.5 20.5 12L20.5 -4Q20.5 -26 0 -26Q-20.5 -26 -20.5 -4Z', ear: 20.6 },
+    heart: { d: 'M-21 -6Q-20.5 6 -13.5 16Q-6 25 0 30Q6 25 13.5 16Q20.5 6 21 -6Q21 -26 0 -26Q-21 -26 -21 -6Z', ear: 20.8 },
+    long: { d: 'M-16 -4Q-16.5 20 -7.5 28.5Q0 33.5 7.5 28.5Q16.5 20 16 -4Q16 -28 0 -28Q-16 -28 -16 -4Z', ear: 16.2 },
+    diamond: { d: 'M-14.5 -12Q-22 0 -19 10Q-13.5 23 0 28.5Q13.5 23 19 10Q22 0 14.5 -12Q12.5 -26 0 -26Q-12.5 -26 -14.5 -12Z', ear: 20.2 },
+  };
+  const shapeOf = spec => FACE_SHAPES[spec.shape] || FACE_SHAPES.oval;
+  function head(c, [skin, shade, edge], shape = FACE_SHAPES.oval) { // neck in the chin's shadow, then the face, lit from the top left
     const neck = c.createLinearGradient(0, 16, 0, 33); neck.addColorStop(0, darker(shade, .78)); neck.addColorStop(1, shade);
     path(c, 'M-7 16H7V31Q0 35 -7 31Z', neck);
     const lit = c.createRadialGradient(-6, -8, 3, 0, 0, 30);
     lit.addColorStop(0, darker(skin, 1.1)); lit.addColorStop(.62, skin); lit.addColorStop(1, darker(skin, .86));
-    path(c, 'M-18.5 -3Q-19 17 -8.5 24.5Q0 29.5 8.5 24.5Q19 17 18.5 -3Q18.5 -26 0 -26Q-18.5 -26 -18.5 -3Z', lit, edge, 1.6);
+    path(c, shape.d, lit, edge, 1.6);
     oval(c, -8, -14, 5, 2.6, 'rgba(255,255,255,.16)', null, 0, -.3); // light on the forehead
   }
   function brows(c, mood, color, thick) {
@@ -350,7 +361,7 @@ const ART = (() => {
     if (spec.hijab === 'pashmina') { // a pashmina over an inner cap, pinned at the side and laid over one shoulder
       const cloth = fromAbove(c, spec.cloth, -34, 56, 1.2, .78), fold = darker(spec.cloth, .82);
       path(c, 'M-29 56Q-31 8 -26 -11Q-21 -34 0 -34Q21 -34 26 -11Q31 8 29 56Z', cloth, HAIR_LINE, 1.6);
-      head(c, skin);
+      head(c, skin, shapeOf(spec));
       path(c, 'M-19 -6Q-19 -25 0 -25Q19 -25 19 -6Q12 -16 0 -16.5Q-12 -16 -19 -6Z', '#3A2230');
       path(c, 'M-20 -4Q-22 -27 0 -28Q22 -27 20 -4Q22 14 14 24Q24 14 26 -6Q24 -31 0 -31Q-24 -31 -26 -6Q-24 14 -14 24Q-22 14 -20 -4Z', cloth, HAIR_LINE, 1.4);
       path(c, 'M-24 14Q-8 36 18 24L34 56H-34Z', cloth, HAIR_LINE, 1.6);
@@ -359,7 +370,7 @@ const ART = (() => {
       features(c, mood, { hair: '#2A1A1E', skin, lips: '#B04A5C', lashes: true, thick: 2 });
     } else if (spec.hijab === 'turban') { // a turban knotted at the front, the neck and a kebaya showing
       kebaya(c, spec.topColor);
-      head(c, skin);
+      head(c, skin, shapeOf(spec));
       features(c, mood, { hair: '#2A1A1E', skin, lips: '#B04A5C', lashes: true, thick: 2 });
       path(c, 'M-20.5 -1Q-25 -33 0 -34Q25 -33 20.5 -1Q15 -15 0 -16Q-15 -15 -20.5 -1Z', fromAbove(c, spec.cloth, -34, -1, 1.25, .8), HAIR_LINE, 1.4);
       line(c, 'M-15 -22Q0 -30 15 -22M-12 -15Q0 -22 12 -15', darker(spec.cloth, .82), 1.6);
@@ -369,8 +380,8 @@ const ART = (() => {
       const woman = spec.base === 'cewek';
       hairBack(c, spec);
       if (spec.top === 'kebaya') kebaya(c, spec.topColor); else if (spec.top === 'jas') jas(c, spec.topColor, spec.tie); else batik(c, spec.topColor);
-      if (!woman) { oval(c, -18.8, 2, 3, 5, skin[0], skin[2], 1.4); oval(c, 18.8, 2, 3, 5, skin[0], skin[2], 1.4); }
-      head(c, skin);
+      if (!woman) { const ear = shapeOf(spec).ear; oval(c, -ear, 2, 3, 5, skin[0], skin[2], 1.4); oval(c, ear, 2, 3, 5, skin[0], skin[2], 1.4); }
+      head(c, skin, shapeOf(spec));
       features(c, mood, woman ? { hair: spec.hairColor, skin, lips: '#B8475E', lashes: true, thick: 2, glasses: spec.glasses }
         : { hair: spec.hairColor, skin, lips: '#9A4E44', glasses: spec.glasses });
       hairFront(c, spec);

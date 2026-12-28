@@ -479,3 +479,8 @@ warmed and darker in the corners. On top, as on a post: the player's face in a r
 the plate came, with its picture. At the bottom, over a dark fade: the title, the dishes ("{n} lauk di satu piring"), the
 score and the dare on the gold ribbon, the address, the maker and the QR code. REC is there only when the camera caught the
 player or the plate spilled, with "BRUKK!" on the side away from the flying dishes.
+
+**Face shapes** (later the same evening, at Adam's word: the faces were all the same oval). Each guest has its own of six:
+oval, round, square jaw, heart (a pointed chin), long and diamond, and no two guests of a kind share one: Cowok square, Kacamata
+round, Gondrong long, Peci diamond, Jas oval; Cewek heart, Bob round, Sanggul oval, Kuncir diamond; Hijab oval, Navy round,
+Sage heart, Turban long. The ears follow the width of the face (`FACE_SHAPES` in drawings.js).
