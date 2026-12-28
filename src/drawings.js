@@ -174,7 +174,7 @@ const ART = (() => {
 
   // ----- the guest's face (hud): hungry | calm | shock, for each look the player can choose -----
   // A young adult dressed up for a kondangan, drawn like an illustration rather than a sticker: true proportions, brows that
-  // carry the mood, soft lines in a darker skin tone. The ring round them says the mood: gold hungry, green calm, red caught.
+  // carry the mood, soft lines in a darker skin tone. Behind them one solid colour, no ring.
   const FACE_BOX = [-52, -52, 104, 104];
   // Every guest to choose from: who they are (base: cowok, cewek or hijab, for the 3D sleeve and the name given), their hair, what
   // they wear, their skin. Two skin tones, light and sawo matang, as at any kondangan.
@@ -198,7 +198,6 @@ const ART = (() => {
   const baseLook = look => (LOOK_SPECS[look] || LOOK_SPECS.cowok).base;
   // Another guest of the same kind, for the rival: so that the other guests are not all dressed alike.
   const lookLike = (base, random) => { const same = LOOKS.filter(look => LOOK_SPECS[look].base === base); return same[Math.floor(random() * same.length)]; };
-  const MOOD_COLOR = { hungry: '#F6C453', calm: '#4FD69A', shock: '#FF5A6E' };
   const CHEEK = 'rgba(226, 104, 104, .15)', HAIR_LINE = '#120A10';
   const darker = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
   // Soft light from the top left, as from the lamps of the tent: what is lit is lighter, what turns away darker.
@@ -347,16 +346,11 @@ const ART = (() => {
         dot(c, 15, -21, 2.6, '#F2C14E', HAIR_LINE, 1); break;
     }
   }
+  const FACE_GROUND = '#EDD6DC'; // a soft blush
   function face(c, mood = 'hungry', look = 'cowok') {
     const spec = LOOK_SPECS[look] || LOOK_SPECS.cowok, skin = spec.skin || LIGHT;
-    const ground = c.createRadialGradient(-8, -18, 4, 0, 0, 50);
-    ground.addColorStop(0, '#8A3A66'); ground.addColorStop(.55, '#4A1A44'); ground.addColorStop(1, '#22092A');
-    dot(c, 0, 0, 46, ground, MOOD_COLOR[mood] || MOOD_COLOR.hungry, 5);
-    c.save(); const clip = new Path2D(); clip.arc(0, 0, 43.5, 0, 6.2832); c.clip(clip);
-    for (const [x, y, r, a] of [[-30, -24, 7, .35], [-18, -36, 4, .5], [28, -30, 6, .3], [36, -10, 3.5, .45], [-38, 2, 4, .3], [16, -40, 3, .55]]) { // the tent's lights, out of focus
-      const bokeh = c.createRadialGradient(x, y, 0, x, y, r); bokeh.addColorStop(0, `rgba(255, 214, 140, ${a})`); bokeh.addColorStop(1, 'rgba(255, 214, 140, 0)');
-      dot(c, x, y, r, bokeh);
-    }
+    dot(c, 0, 0, 46, FACE_GROUND); // one solid colour behind the face, no ring (Adam: plain, no border)
+    c.save(); const clip = new Path2D(); clip.arc(0, 0, 46, 0, 6.2832); c.clip(clip);
     c.translate(0, -1); c.scale(1.06, 1.06);
     if (spec.hijab === 'pashmina') { // a pashmina over an inner cap, pinned at the side and laid over one shoulder
       const cloth = fromAbove(c, spec.cloth, -34, 56, 1.2, .78), fold = darker(spec.cloth, .82);
@@ -387,7 +381,6 @@ const ART = (() => {
       hairFront(c, spec);
     }
     c.restore();
-    dot(c, 0, 0, 43.2, null, 'rgba(255, 255, 255, .55)', 1.2); // a fine light ring inside the mood's
     if (mood === 'shock') path(c, 'M34 -34q9 13 0 17q-9 -4 0 -17Z', '#8FD8FF', HAIR_LINE, 1.6);
     if (mood === 'calm') for (const [x, y, r] of [[-34, -30, 6], [36, -22, 4]]) path(c, `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`, '#FFF3A8', HAIR_LINE, 1.2);
   }

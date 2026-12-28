@@ -76,10 +76,6 @@ const ShareCard = (() => {
   function drawProfile(ctx, paintFace, header, place, paintPlace) {
     const { x, y, radius } = PROFILE, cx = x + radius;
     ctx.save();
-    const ring = ctx.createLinearGradient(cx - radius, y - radius, cx + radius, y + radius);
-    ring.addColorStop(0, '#ffd36b'); ring.addColorStop(.5, '#ff6f61'); ring.addColorStop(1, '#c13584');
-    ctx.beginPath(); ctx.arc(cx, y, radius + 8, 0, Math.PI * 2); ctx.fillStyle = ring; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, y, radius + 3, 0, Math.PI * 2); ctx.fillStyle = COLORS.white; ctx.fill();
     if (paintFace) { ctx.save(); ctx.translate(cx, y); try { paintFace(ctx, radius); } finally { ctx.restore(); } }
     ctx.restore();
     const left = cx + radius + 26, room = CARD.width - left - 64;

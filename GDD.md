@@ -510,3 +510,8 @@ The food, the kerupuk tin, the music and the jokes stay Indonesian.
 under its middle and the heel of the hand down to the wrist; four jointed fingers spread under it, their last joints bent up
 so that the tips show under the front of the rim; the thumb over the rim at the front left, lying on the plate; nails on the
 tips. The fingers and the thumb tilt with the plate. The other guest's hand is the same.
+
+Then (Adam: the fingers belong on the other side; the faces on one solid colour, no ring): the right hand holds the plate palm
+up, its fingers pointing away under the far side of the plate, nails down, the thumb on the right over the rim. Every face -
+the start screen, the round, the chat, the picture - stands on one soft blush colour with no ring round it: the mood shows
+in the face alone. The picture's profile row has no ring either.

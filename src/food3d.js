@@ -597,13 +597,14 @@ const Food3D = (() => {
     };
     return group;
   }
-  // The fingers and the thumb of the hand that holds the plate, as a waiter holds one: four fingers spread under it, their tips
-  // curling up under the front of the rim, and the thumb over the rim, lying on the plate. They tilt with the plate.
+  // The fingers and the thumb of the right hand that holds the plate, palm up, as a waiter holds one: four fingers spread under
+  // it, pointing away to its far side, their tips curling up under the far rim, nails down; the thumb on the right, over the
+  // rim, lying on the plate. They tilt with the plate.
   function thumb() {
     const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: SKIN, roughness: .55 });
     const nail = new T.MeshStandardMaterial({ color: '#f1c4b0', roughness: .3 });
     const v = p => new T.Vector3(...p);
-    function digit(points, r0, r1) { // joints as balls, bones between them, thinner to the tip, and its nail
+    function digit(points, r0, r1, nailSide = 1) { // joints as balls, bones between them, thinner to the tip, and its nail (up 1, down -1)
       const n = points.length - 1;
       points.forEach((p, i) => {
         const r = r0 + (r1 - r0) * i / n;
@@ -612,18 +613,19 @@ const Food3D = (() => {
       });
       const tip = v(points[n]), dir = tip.clone().sub(v(points[n - 1])).normalize();
       const cap = new T.Mesh(new T.SphereGeometry(r1 * .82, 10, 6), nail);
-      cap.scale.set(1, .45, 1.25); cap.position.copy(tip).addScaledVector(dir, -r1 * .3).add(new T.Vector3(0, r1 * .55, 0));
+      cap.scale.set(1, .45, 1.25); cap.position.copy(tip).addScaledVector(dir, -r1 * .3).add(new T.Vector3(0, r1 * .55 * nailSide, 0));
       cap.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(dir.x, 0, dir.z).normalize()); group.add(cap);
     }
-    // the fingers: from the knuckles at the front of the palm, forward and a little apart, the last joint bent up to the plate
-    for (const [x, spread, long] of [[-15.5, -.34, .86], [-5.2, -.13, 1], [5, .07, .96], [14.5, .27, .8]]) {
+    // the fingers: from the knuckles at the far edge of the palm, away and a little apart (index by the thumb, little finger
+    // on the left), the last joint bent up to the plate
+    for (const [x, spread, long] of [[14.5, .27, .88], [5, .07, 1], [-5.2, -.13, .95], [-15.5, -.34, .78]]) {
       const ax = Math.sin(spread), az = Math.cos(spread);
-      const at = d => [x + ax * d, 0, 16 + az * d];
+      const at = d => [x + ax * d, 0, -10 - az * d];
       const a = at(0), b = at(13 * long), c = at(25 * long), d = at(33 * long);
-      digit([[a[0], -12.5, a[2]], [b[0], -10, b[2]], [c[0], -5.6, c[2]], [d[0], -1.8, d[2]]], 3.9, 3);
+      digit([[a[0], -12.5, a[2]], [b[0], -10, b[2]], [c[0], -5.6, c[2]], [d[0], -1.8, d[2]]], 3.9, 3, -1);
     }
-    // the thumb: from the side of the palm, out and up, over the rim at the front left, its tip lying on the plate
-    digit([[-17, -11, 6], [-27, -6, 20], [-33, 3, 32], [-32, 8.8, 38.5], [-26, 6.6, 33], [-22, 5.4, 29]], 5, 3.8);
+    // the thumb: from the right side of the palm, out under the plate and up over the rim on the right, its tip lying on it
+    digit([[17, -11, 6], [30, -9, 3], [43, -5, 0], [54, 2, -3], [55, 9.6, -4], [49, 7.6, -4], [44, 6.2, -4]], 5, 3.8);
     return group;
   }
   const TRAY_TOP = 1.8; // the dish on a tray stands this high above its bottom
