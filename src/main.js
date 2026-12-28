@@ -324,7 +324,6 @@ function showChat(versus) {
   chatTimer = setTimeout(() => {
     if (game !== round || mode !== 'end' || element('result').hidden) return;
     element('chat-name').textContent = versus.name;
-    element('chat-when').textContent = WORDS.chat.now;
     element('chat-reply').textContent = WORDS.chat.reply;
     element('chat-line').textContent = Rival.chatLine(round, versus.score, playerName, Math.random);
     element('chat').classList.remove('head');
@@ -341,7 +340,7 @@ function showChat(versus) {
     }, CHAT_STAYS * 1000);
   }, CHAT_SECONDS * 1000);
 }
-const CHAT_SECONDS = 5, CHAT_STAYS = 5; // after the buttons wake; then it folds into a chat head
+const CHAT_SECONDS = 3, CHAT_STAYS = 6; // after the buttons wake; then it folds into a chat head
 function sendText() { shareMessage(messageFor(game, GAME_LINK), () => keepResult(game, !element('best').hidden)); }
 
 // The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.

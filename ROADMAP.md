@@ -34,7 +34,7 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The anonymous count of visits and rounds
 - [ ] The film and the picture for the launch post (made from the flat version; again on Wed 30 Dec)
 - [ ] A real person plays to the result on their own phone and sends it (from the evening of Mon 28 Dec; wanted, does not hold the release)
-- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; one thing left: kerupuk seen from behind reads as plain rice, the mend is made and tried on a copy; tick when it is live)
+- [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; kerupuk seen from behind no longer reads as plain rice)
 - [x] The last look at the result picture on small screens (done again on Mon 28 Dec on a copy of 81595ef, the version that is live: 26 titles, the QR code read in all of them)
 - [ ] A rehearsal of both release checks on the public address (done on the flat version; again on Tue 29 Dec, on a local copy)
 - [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)

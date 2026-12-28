@@ -239,8 +239,8 @@ game from before the cover and compares what a phone that shares files gets.
 
 ## Making the pictures again
 
-`icon.png` (180x180) is drawn by `tools/preview.html` with the game's own art. It also draws a `preview.png` (1200x630) that is
-nearly the one in use; that one was composed apart, with a taller pile and a larger cameraman:
+`icon.png` (180x180) is drawn by `tools/preview.html` with the game's own art. The `preview.png` (1200x630) it draws is
+the old flat one: the one in use is a photo of the 3D round, so do not overwrite it with this:
 
 ```sh
 chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=2000 --window-size=1200,630 --screenshot=preview.png "file:///FULL/PATH/tools/preview.html"

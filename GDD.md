@@ -252,9 +252,10 @@ crush and the ex are at the same wedding: "Sibuk senyum ke gebetan, lupa ngisi p
 changed with the guest until the player writes their own, then kept on the phone. It stands under the score in the round,
 "{name} · {n} lauk", and at the top of the share picture: "{game} · {name}".
 
-**The rival is there.** A green dot by its face and by its score in the round. Five seconds after the result comes up, once the title has been read (the chat covers it), it writes,
-as a chat comes in on the phone, from the top: its face with the green dot, its name, "baru saja", a line, and "Bales: main lagi"
-. A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
+**The rival is there.** A green dot by its face and by its score in the round. Three seconds after the result comes up, it writes: its face with the green dot
+in the top right corner and a slim bubble beside it, with its name, "Bales: main lagi" and a line (on a short phone only the line).
+The bubble may cover the heading, never the title or the score: people read and screenshot those just then. After six seconds
+only the face stays. A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
 "Hehe menang 😜 Sekali lagi, {you}?", "Aku tunggu revans-nya ya 😎", "{theirs} vs {score}. Kurang dikit tuh, gas lagi!", and
 when the player spilled "Yah tumpah 😂 padahal udah tinggi. Lagi?", "Piringnya ambruk wkwk. Coba lagi, aku tungguin", or was
 filmed out "Ketahuan kamera mulu wkwk 📸 Lagi yuk", "Kamu masuk video nikahan 😂 sekali lagi?". The player won: 
