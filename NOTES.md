@@ -20,8 +20,7 @@ and automated touches has played it. The drawings are the final ones.
   than 128 samples, so its notes came out wrong and it ran away into NaN; the guitar is a filtered pluck instead.
 - **Food first (Adam: the selling point is food that looks delicious):** gloss, warmer and deeper colours (a shader change on
   the food only), a warm lamp on the top of the pile (a SpotLight: our three.js has no PointLight), steam. The photo shows a
-  tall pile's top six dishes up close. Still drawn food, not photographs: making it look truly real needs better dishes,
-  and the team's research (T841) is asked what makes people want to share and play.
+  tall pile's top six dishes up close. Still drawn food, not photographs: making it look truly real needs better dishes.
 
 - **A rival beside the player (27 Dec, Adam's word):** another guest with an Indonesian name plays the same round on the same
   rules (src/rival.js), with the round's seed, so the dishes and the camera are the same: a fair race at one buffet. It plays
