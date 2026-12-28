@@ -24,11 +24,11 @@
 - **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, tenda biru, janur kuning, pelaminan, organ tunggal, tamu berbatik dan berkebaya. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
-- **21 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
+- **26 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
 - **Ada lawannya.** Tiap ronde ada tamu lain di sebelahmu yang ikut numpuk di prasmanan yang sama. Siapa yang lebih tinggi?
 - **Setinggi apa piringmu?** Dari setinggi kue, Monas, Menara Eiffel, Puncak Everest, sampai bulan, dan terus lagi.
 - **Pakai namamu.** Udah diisiin, ganti sesukamu.
-- **Lawanmu online.** Habis main, dia nge-chat ngajak tanding lagi.
+- **Lawanmu dimainkan komputer.** Tapi habis main, dia tetap nge-chat ngajak tanding lagi.
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
 - **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
@@ -65,7 +65,7 @@ python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwrig
 
 ## English summary
 
-A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, and 21 titles to collect. Plain JavaScript, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
+A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, a rival played by the computer, and 26 titles to collect. Plain JavaScript, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
 
 ## Pembuatnya
 
