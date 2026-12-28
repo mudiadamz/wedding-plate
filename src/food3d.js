@@ -573,13 +573,16 @@ const Food3D = (() => {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2);
     return t;
   }
+  const SKIN = '#cf9064';
   function arm() {
-    const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: '#cf9064', roughness: .58 });
+    const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: SKIN, roughness: .58 });
     const batik = batikTexture(), sleeve = new T.MeshStandardMaterial({ map: batik, roughness: .82 });
     let kebaya = null;
     const wrist = [34, -60, 62], elbow = [190, -300, 300]; // a right hand: the arm comes in from the lower right
-    const palm = new T.Mesh(new T.SphereGeometry(30, 18, 10), skin); palm.scale.set(1.05, .32, 1.25); palm.position.set(4, -11, 10);
-    group.add(palm, limb([4, -12, 12], wrist, 15, 18, skin), limb(wrist, elbow, 26, 30, sleeve));
+    // the palm, flat under the middle of the plate, and the heel of the hand down to the wrist; the fingers are thumb()'s
+    const palm = new T.Mesh(new T.SphereGeometry(20, 20, 12), skin); palm.scale.set(1.05, .36, 1.2); palm.position.set(4, -12, 8);
+    const heel = new T.Mesh(new T.SphereGeometry(15, 16, 10), skin); heel.scale.set(1, .7, 1); heel.position.set(14, -18, 24);
+    group.add(palm, heel, limb([10, -16, 20], wrist, 14, 17, skin), limb(wrist, elbow, 26, 30, sleeve));
     const cuffMaterial = new T.MeshStandardMaterial({ color: '#3a1d0c', roughness: .7 });
     const cuff = new T.Mesh(new T.TorusGeometry(25, 3.4, 8, 20), cuffMaterial);
     cuff.position.set(...wrist); cuff.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(...elbow).sub(new T.Vector3(...wrist)).normalize());
@@ -594,7 +597,35 @@ const Food3D = (() => {
     };
     return group;
   }
-  function thumb() { return new T.Group(); } // the fingers are under the plate, out of sight
+  // The fingers and the thumb of the hand that holds the plate, as a waiter holds one: four fingers spread under it, their tips
+  // curling up under the front of the rim, and the thumb over the rim, lying on the plate. They tilt with the plate.
+  function thumb() {
+    const group = new T.Group(), skin = new T.MeshStandardMaterial({ color: SKIN, roughness: .55 });
+    const nail = new T.MeshStandardMaterial({ color: '#f1c4b0', roughness: .3 });
+    const v = p => new T.Vector3(...p);
+    function digit(points, r0, r1) { // joints as balls, bones between them, thinner to the tip, and its nail
+      const n = points.length - 1;
+      points.forEach((p, i) => {
+        const r = r0 + (r1 - r0) * i / n;
+        const joint = new T.Mesh(new T.SphereGeometry(r * 1.04, 12, 8), skin); joint.position.copy(v(p)); joint.castShadow = true; group.add(joint);
+        if (i) group.add(limb(points[i - 1], p, r0 + (r1 - r0) * (i - 1) / n, r, skin));
+      });
+      const tip = v(points[n]), dir = tip.clone().sub(v(points[n - 1])).normalize();
+      const cap = new T.Mesh(new T.SphereGeometry(r1 * .82, 10, 6), nail);
+      cap.scale.set(1, .45, 1.25); cap.position.copy(tip).addScaledVector(dir, -r1 * .3).add(new T.Vector3(0, r1 * .55, 0));
+      cap.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(dir.x, 0, dir.z).normalize()); group.add(cap);
+    }
+    // the fingers: from the knuckles at the front of the palm, forward and a little apart, the last joint bent up to the plate
+    for (const [x, spread, long] of [[-15.5, -.34, .86], [-5.2, -.13, 1], [5, .07, .96], [14.5, .27, .8]]) {
+      const ax = Math.sin(spread), az = Math.cos(spread);
+      const at = d => [x + ax * d, 0, 16 + az * d];
+      const a = at(0), b = at(13 * long), c = at(25 * long), d = at(33 * long);
+      digit([[a[0], -12.5, a[2]], [b[0], -10, b[2]], [c[0], -5.6, c[2]], [d[0], -1.8, d[2]]], 3.9, 3);
+    }
+    // the thumb: from the side of the palm, out and up, over the rim at the front left, its tip lying on the plate
+    digit([[-17, -11, 6], [-27, -6, 20], [-33, 3, 32], [-32, 8.8, 38.5], [-26, 6.6, 33], [-22, 5.4, 29]], 5, 3.8);
+    return group;
+  }
   const TRAY_TOP = 1.8; // the dish on a tray stands this high above its bottom
   function trayGeometry(radius) {
     const g = lathe([[0, 0], [radius - 6, 0], [radius - 2, .8], [radius, 3.6], [radius + 1.2, 5], [radius + .2, 5.4], [radius - 2.4, 2.6], [radius - 6, 1.8], [0, 1.8]], 40);

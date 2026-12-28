@@ -65,7 +65,7 @@ const World3D = (() => {
     }
     plate = Food3D.plate(); thumb = Food3D.thumb(); plate.group.add(thumb); arm = Food3D.arm();
     fg.add(plate.group, arm);
-    rivalGroup = new T.Group(); rivalPlate = Food3D.plate(); rivalArm = Food3D.arm();
+    rivalGroup = new T.Group(); rivalPlate = Food3D.plate(); rivalPlate.group.add(Food3D.thumb()); rivalArm = Food3D.arm();
     rivalArm.scale.x = -1; // a left hand: the arm goes out of the screen on the left
     rivalGroup.add(rivalPlate.group, rivalArm); rivalGroup.visible = false; fg.add(rivalGroup);
     trays = Food3D.trays();

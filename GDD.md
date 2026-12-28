@@ -505,3 +505,8 @@ choose another guest or name, or to stop. A round left this way counts nothing: 
 - the buffet in ivory satin with blush swags; the lights a soft champagne white with a little blush; the player's sleeve a
   black suit, or blush satin with lace.
 The food, the kerupuk tin, the music and the jokes stay Indonesian.
+
+**The hand** (the same night, at Adam's word: a better palm and fingers). The plate is held as a waiter holds one: a flat palm
+under its middle and the heel of the hand down to the wrist; four jointed fingers spread under it, their last joints bent up
+so that the tips show under the front of the rim; the thumb over the rim at the front left, lying on the plate; nails on the
+tips. The fingers and the thumb tilt with the plate. The other guest's hand is the same.
