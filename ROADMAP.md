@@ -196,6 +196,9 @@ Two weeks in which nothing moves: stop, and say why.
   es campur in), a ladder of 34 heights with growing gaps that goes on for ever and names the next one under the score,
   13 guests in a scrolling grid, a plate for one dish, the play kept in its column on a wide screen, no arrow, and Main and
   Main lagi that beat (GDD.md part 12).
+- Mon 28 Dec, evening: at Adam's word, the player's score and hearts on the right, the other guest on the left, a heart that
+  breaks, the face right of the middle and larger while smiling, shining faces, pictures by the height ticks, and the picture to
+  send as a food photo (GDD.md part 13). From now on only `npm test` before a commit; the browser checks when Adam asks.
 - Mon 28 Dec, morning: the first release check of the 3D version failed its first point, but the check opens a browser without
   a graphics chip, so its 2 frames a second say nothing about a phone with one. In real Chrome with a laptop's graphics chip
   and the processor slowed 4 times it ran at 25 frames a second while the computer was busy with another check; it has to be

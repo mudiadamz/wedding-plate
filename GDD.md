@@ -452,3 +452,30 @@ ticks stand at its left edge; the party behind still fills the window.
 
 **No triangle** over the pile: the lean hints now name the plate, "Lewat piring baru ketuk" and "Ketuk sebelum piring". **Main and Main lagi** beat like a heart, with a glint running across now and then; Main
 lagi also glows gold. Not while the result is still coming in, and still for those who ask for less motion.
+
+## 13. The player on the right, a food photo to send, faces that shine (28 Dec 2026, evening)
+
+Adam: the player's own score stood on the left, where the other guest's belongs; the faces could be more attractive; losing a
+heart should be felt; the face belongs right of the middle, a little lower; the picture to send should look like a food photo
+someone posted, the food large; the heights at the edge get their pictures; holding to smile should be seen. So:
+
+**The top of the screen.** On the right, the player: the score, the hearts under it, then "{name} · {n} lauk". On the left, the
+other guest: the green dot, its name and score (gold while it leads), and under it the next height with its picture.
+
+**A lost heart** swells, cracks in two and its halves fall apart; the other hearts shake and the edges of the screen flush red.
+The last heart left beats.
+
+**The face** stands at the bottom right of the middle, beside the arm; the hints are written to its left. While the player holds
+to smile it grows by a third, rises, glows green and has sparkles going round it, and "Senyum..." is written larger, in green.
+
+**The faces** are lit from the top left: soft shading on the skin, a light on the forehead and the nose, glossy hair, larger
+eyes with a coloured iris and two lights, a winged liner for the women, a blush, a smile that shines; behind them the tent's
+lights out of focus, and a fine light ring inside the mood's.
+
+**The heights at the edge** each have their picture beside the tick, dimmer once passed.
+
+**The picture to send** is a food photo: the 3D photo fills the whole picture, taken from above and close on the top four dishes,
+warmed and darker in the corners. On top, as on a post: the player's face in a ring, "{game} · {name}", and under it how high
+the plate came, with its picture. At the bottom, over a dark fade: the title, the dishes ("{n} lauk di satu piring"), the
+score and the dare on the gold ribbon, the address, the maker and the QR code. REC is there only when the camera caught the
+player or the plate spilled, with "BRUKK!" on the side away from the flying dishes.

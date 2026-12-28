@@ -61,6 +61,8 @@ npm test                       # butuh Node 22 atau lebih baru
 python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwright
 ```
 
+Sebelum commit cukup `npm test`. Cek browser (`tests/*_check.py`) berat dan lama: jalankan hanya kalau Adam minta.
+
 `npm test` juga menjalankan enam gaya bermain, masing-masing 2.000 ronde, lalu membandingkan skornya dengan [GDD.md](GDD.md). Keputusan dan kesalahan selama pengerjaan ada di [NOTES.md](NOTES.md), rencana berikutnya di [ROADMAP.md](ROADMAP.md).
 
 ## English summary

@@ -134,7 +134,7 @@ function frame(now) {
   ctx.setTransform(camera.unit, 0, 0, camera.unit, camera.x * camera.ratio, camera.y * camera.ratio);
   drawWall();
   if (mode !== 'play') { isStill = true; return; }
-  drawRivalPile(); drawHeightLines(); drawBeam(); drawPile(); drawRival(); drawCameraman(); drawDishes(); drawEffects(); drawHud();
+  drawRivalPile(); drawHeightLines(); drawBeam(); drawPile(); drawRival(); drawCameraman(); drawDishes(); drawEffects(); drawHud(); drawHudPictures();
   if (standsStill()) drawPauseCover(paused);
   isStill = paused;
 }

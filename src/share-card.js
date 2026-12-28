@@ -1,13 +1,13 @@
 'use strict';
 // The result picture (1080x1350) and its way to the group. No words of its own: card-art.js passes them in.
+// It looks like a food photo someone posted: the photo fills the picture, warm, the food large in the middle; on top the
+// player as on a post (face, name, how high the plate came), at the bottom the title, the dishes, the score and the dare.
 const ShareCard = (() => {
   const CARD = { width: 1080, height: 1350 };
-  // The photo, set a little askew like a print, with the guest stuck on its corner. drawArt paints inside it.
-  const PHOTO = { x: 150, y: 330, width: 780, height: 650, border: 16, turn: -.02 };
-  const CAPTION = { fromBottom: 56, width: 480, size: 58, outline: 14, shift: 46 }; // the dishes, as the subtitle of the video, clear of the sticker
-  const STICKER = { y: 966, radius: 90, left: 168, right: 912 };
+  const PHOTO = { x: 0, y: 0, width: 1080, height: 1350 }; // drawArt paints the whole picture
+  const PROFILE = { x: 64, y: 168, radius: 50 }; // the player's face, name and place, as on a post; under the edge a chat may cut
   const TEXT_WIDTH = 960;
-  const TITLE = { size: 110, outline: 26, one: [196], two: [146, 254] }; // the middle of each line
+  const TITLE = { size: 100, one: [912], two: [858, 958] }; // the middle of each line
   const FONT_NAME = 'Plus Jakarta Sans'; // from styles.css, in its heaviest weight
   const FONT = `"${FONT_NAME}", "Arial Black", sans-serif`;
   const COLORS = { dark: '#2b1a38', white: '#ffffff', cream: '#fff6e3', lemon: '#fff07a', gold: '#f6c453', goldDeep: '#c98a1d', maker: '#e8d9f2' };
@@ -50,61 +50,50 @@ const ShareCard = (() => {
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  // The colour of how the round ended, deepening outwards, with kawung batik over it and a gold border, as on an invitation.
-  function drawBackground(ctx, color) {
+  // The photo over the whole picture, graded as a food photo is: warmer, a little richer, the corners darker; dark at the top
+  // and the bottom where the words stand. Without a photo (it failed), the colour of how the round ended.
+  function drawPhoto(ctx, drawArt, color) {
+    const { width, height } = PHOTO;
     const glow = ctx.createRadialGradient(540, 620, 80, 540, 620, 900);
-    glow.addColorStop(0, color); glow.addColorStop(.55, shade(color, .62)); glow.addColorStop(1, shade(color, .3));
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, CARD.width, CARD.height);
-    ctx.save(); ctx.globalAlpha = .09; ctx.fillStyle = COLORS.white;
-    for (let row = 0; row < 17; row++) for (let col = 0; col < 13; col++) { // kawung: four petals round a point
-      const x = col * 90 + (row % 2) * 45, y = row * 84;
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath(); ctx.ellipse(x + 17 * Math.cos(i * Math.PI / 2), y + 17 * Math.sin(i * Math.PI / 2), 15, 8, i * Math.PI / 2, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-    ctx.restore();
-    ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 5; roundRect(ctx, 24, 24, CARD.width - 48, CARD.height - 48, 34); ctx.stroke();
-    ctx.lineWidth = 2; roundRect(ctx, 38, 38, CARD.width - 76, CARD.height - 76, 26); ctx.stroke();
-    for (const [x, y] of [[38, 38], [CARD.width - 38, 38], [38, CARD.height - 38], [CARD.width - 38, CARD.height - 38]]) diamond(ctx, x, y, 14);
-  }
-  function diamond(ctx, x, y, r) {
-    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * .7, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * .7, y); ctx.closePath();
-    ctx.fillStyle = COLORS.gold; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = COLORS.dark; ctx.stroke();
-  }
-  function drawHeader(ctx, header) { // the game's name between two gold flourishes
-    ctx.font = `800 46px ${FONT}`;
-    const half = Math.min(300, ctx.measureText(header).width / 2 || 190) + 34;
-    for (const side of [-1, 1]) {
-      ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(540 + side * half, 66); ctx.lineTo(540 + side * (half + 110), 66); ctx.stroke();
-      diamond(ctx, 540 + side * (half + 124), 66, 11);
-    }
-    drawLine(ctx, header, 66, 46, COLORS.gold);
-  }
-  function drawPhoto(ctx, drawArt, caption, stickerSide) {
-    const { x, y, width, height, border, turn } = PHOTO;
+    glow.addColorStop(0, color); glow.addColorStop(1, shade(color, .3));
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+    ctx.save(); try { drawArt(ctx, { x: 0, y: 0, width, height }); } finally { ctx.restore(); }
     ctx.save();
-    ctx.translate(x + width / 2, y + height / 2); ctx.rotate(turn); ctx.translate(-width / 2, -height / 2);
-    ctx.save(); ctx.shadowColor = 'rgba(20, 6, 18, .45)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
-    ctx.fillStyle = COLORS.cream; roundRect(ctx, -border, -border, width + border * 2, height + border * 2, 18); ctx.fill();
-    ctx.restore();
-    ctx.save(); roundRect(ctx, 0, 0, width, height, 8); ctx.clip();
-    try { drawArt(ctx, { x: 0, y: 0, width, height }); } finally { ctx.restore(); }
-    const band = ctx.createLinearGradient(0, height - 150, 0, height);
-    band.addColorStop(0, 'rgba(20, 6, 18, 0)'); band.addColorStop(1, 'rgba(20, 6, 18, .55)');
-    ctx.fillStyle = band; ctx.fillRect(0, height - 150, width, 150);
-    const { lines: [line], size } = fitText(ctx, caption, { width: CAPTION.width, maxSize: CAPTION.size });
-    const middle = width / 2 + (stickerSide === 'left' ? CAPTION.shift : stickerSide ? -CAPTION.shift : 0);
-    drawLine(ctx, line, height - CAPTION.fromBottom, size, COLORS.white, CAPTION.outline * size / CAPTION.size, middle);
+    ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255, 170, 80, .45)'; ctx.fillRect(0, 0, width, height); // warm
+    ctx.globalCompositeOperation = 'source-over';
+    const corners = ctx.createRadialGradient(540, 560, 380, 540, 620, 900);
+    corners.addColorStop(0, 'rgba(18, 6, 14, 0)'); corners.addColorStop(1, 'rgba(18, 6, 14, .5)');
+    ctx.fillStyle = corners; ctx.fillRect(0, 0, width, height);
+    const top = ctx.createLinearGradient(0, 0, 0, 300);
+    top.addColorStop(0, 'rgba(18, 6, 14, .72)'); top.addColorStop(1, 'rgba(18, 6, 14, 0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, width, 300);
+    const bottom = ctx.createLinearGradient(0, 720, 0, height);
+    bottom.addColorStop(0, 'rgba(18, 6, 14, 0)'); bottom.addColorStop(.35, 'rgba(18, 6, 14, .62)'); bottom.addColorStop(1, 'rgba(18, 6, 14, .9)');
+    ctx.fillStyle = bottom; ctx.fillRect(0, 720, width, height - 720);
     ctx.restore();
   }
-  function drawSticker(ctx, paint, side) { // the guest, cut out with a white edge
-    const x = STICKER[side] || STICKER.right, y = STICKER.y, r = STICKER.radius;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(side === 'left' ? -.12 : .12);
-    ctx.save(); ctx.shadowColor = 'rgba(20, 6, 18, .5)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-    ctx.beginPath(); ctx.arc(0, 0, r + 14, 0, Math.PI * 2); ctx.fillStyle = COLORS.white; ctx.fill();
+  // The player as on a post: their face in a ring, their name, and under it how high the plate came, with its picture.
+  function drawProfile(ctx, paintFace, header, place, paintPlace) {
+    const { x, y, radius } = PROFILE, cx = x + radius;
+    ctx.save();
+    const ring = ctx.createLinearGradient(cx - radius, y - radius, cx + radius, y + radius);
+    ring.addColorStop(0, '#ffd36b'); ring.addColorStop(.5, '#ff6f61'); ring.addColorStop(1, '#c13584');
+    ctx.beginPath(); ctx.arc(cx, y, radius + 8, 0, Math.PI * 2); ctx.fillStyle = ring; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, y, radius + 3, 0, Math.PI * 2); ctx.fillStyle = COLORS.white; ctx.fill();
+    if (paintFace) { ctx.save(); ctx.translate(cx, y); try { paintFace(ctx, radius); } finally { ctx.restore(); } }
     ctx.restore();
-    try { paint(ctx, r); } finally { ctx.restore(); }
+    const left = cx + radius + 26, room = CARD.width - left - 64;
+    const name = fitText(ctx, header, { width: room, maxSize: 44 });
+    drawLeft(ctx, name.lines[0], place ? y - 22 : y, name.size, COLORS.white);
+    if (place) {
+      if (paintPlace) { ctx.save(); ctx.translate(left + 18, y + 26); ctx.scale(1.25, 1.25); paintPlace(ctx); ctx.restore(); }
+      const where = fitText(ctx, place, { width: room - 48, maxSize: 34 });
+      drawLeft(ctx, where.lines[0], y + 26, where.size, COLORS.gold, paintPlace ? left + 46 : left);
+    }
+  }
+  function drawLeft(ctx, line, y, size, color, x = PROFILE.x + PROFILE.radius * 2 + 26) {
+    ctx.save(); ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(0, 0, 0, .5)'; ctx.shadowBlur = 12; ctx.fillStyle = color; ctx.fillText(line, x, y + size * .35); ctx.restore();
   }
   function drawDare(ctx, score, y, x = 540, most = 980) { // the score and the dare on a gold ribbon
     const { lines: [line], size } = fitText(ctx, score, { width: most - 120, maxSize: 56 });
@@ -131,17 +120,16 @@ const ShareCard = (() => {
   const BESIDE_CODE = { x: 436, width: 740 }; // the words at the bottom, moved left of the code
 
   // What matters stays between y 135 and 1215: a chat may cut off the top and the bottom.
-  function drawCard(ctx, { header, title, fact, score, address, maker, color, drawArt, drawSticker: paintSticker, stickerSide = 'right', drawCode: paintCode, scan }) {
-    drawBackground(ctx, color);
-    drawPhoto(ctx, drawArt, fact, paintSticker ? stickerSide : null);
-    if (paintSticker) drawSticker(ctx, paintSticker, stickerSide);
-    drawHeader(ctx, header);
+  function drawCard(ctx, { header, place, drawPlace, title, fact, score, address, maker, color, drawArt, drawSticker: paintSticker, drawCode: paintCode, scan }) {
+    drawPhoto(ctx, drawArt, color || '#7a3a5a');
+    drawProfile(ctx, paintSticker, header, place, drawPlace);
     const { lines, size } = fitText(ctx, title.toUpperCase(), { width: TEXT_WIDTH, maxSize: TITLE.size, maxLines: 2 });
     const middles = lines.length === 2 ? TITLE.two : TITLE.one;
-    ctx.save(); ctx.shadowColor = 'rgba(10, 2, 10, .55)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; // clean letters on a soft shadow, no sticker outline
-    lines.forEach((line, i) => drawLine(ctx, line, middles[i], size, i ? COLORS.gold : COLORS.white));
+    ctx.save(); ctx.shadowColor = 'rgba(10, 2, 10, .6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; // clean letters on a soft shadow
+    lines.forEach((line, i) => drawLine(ctx, line, middles[i], size, i || lines.length === 1 ? COLORS.gold : COLORS.white));
     ctx.restore();
     const x = paintCode ? BESIDE_CODE.x : 540, wide = paintCode ? BESIDE_CODE.width : TEXT_WIDTH;
+    drawTextAt(ctx, fact, 1036, 50, COLORS.white, wide, x); // the dishes, as the caption of the photo
     drawDare(ctx, score, 1128, x, paintCode ? BESIDE_CODE.width : 980);
     drawTextAt(ctx, address, 1210, 50, COLORS.white, wide, x);
     if (maker) drawTextAt(ctx, maker, 1274, 34, COLORS.maker, wide, x); // may be cut off by a chat: nothing else depends on it

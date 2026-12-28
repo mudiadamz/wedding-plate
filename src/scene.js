@@ -85,17 +85,20 @@ function drawWall() {
 }
 
 const HINTS_END = 252; // above this the banner, the lean warning and its hint have the screen
-// Behind the pile: the lines it has passed, in gold, and the next one to reach. Their names come after the piles (names = true),
-// so that no pile covers them.
-// The heights, kept to the left edge so that the middle stays the food's: a short tick for each. The next one to reach is named
-// under the score (drawHud), always, however far; reaching one is told by the note in the middle (sayGolden), with its landmark.
-function drawHeightLines(names = false) {
+// The heights, kept to the left edge so that the middle stays the food's: a short tick for each, gold once passed, with its
+// landmark beside it. The next one to reach is named at the top (drawHudPictures), always, however far; reaching one is told
+// by the note in the middle (sayGolden), with its landmark.
+function drawHeightLines() {
   const next = linesPassed(game.height);
   for (let i = Math.max(0, next - 8); i <= next; i++) {
-    const { height, word } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
+    const { height } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
     if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
     const left = Math.max(viewLeft(), -2); // the edge of the screen, or of the column on a wide one
-    if (!names) stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#ffe14d' : '#ffffff', 1), left, y);
+    stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#ffe14d' : '#ffffff', 1), left, y);
+    if (nearRivalTag(y - 10)) continue; // the other guest's name is there
+    ctx.save(); ctx.globalAlpha = passed ? .55 : .95; // its picture beside it, standing on the tick; dimmer once passed
+    stamp(`tick landmark ${Math.min(i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .58), () => { ctx.scale(.58, .58); ART.landmark(ctx, i); }, left + 34, y - 8);
+    ctx.restore();
   }
 }
 function dashedLine(from, to, y, color, unit) {
@@ -272,31 +275,24 @@ function drawSweat(x, y) {
   }
 }
 
+// The top of the screen: the player on the right (score, hearts, name), the other guest and the next height on the left.
+// The player's face stands at the bottom, right of the middle, beside the arm; the hints are written left of it.
+const HUD = { right: 344, left: 16, face: { x: 266, y: 690 }, hintX: 206 };
 function drawHud() {
-  text(formatScore(game.score), 16, 32, 34, '#fff', 'left');
-  text(fillWords(WORDS.playing.mine, { name: playerName, n: game.pile.length }), 16, 62, 15, '#fff', 'left');
-  const next = heightLine(linesPassed(game.height)); // always one more to reach
-  stamp(`small landmark ${Math.min(next.i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .62), () => { ctx.scale(.62, .62); ART.landmark(ctx, next.i); }, 26, 88);
-  text(fillWords(WORDS.playing.next, { height: next.word }), 38, 88, 12.5, '#ffe14d', 'left');
-  for (let i = 0; i < TUNING.strikes; i++) {
-    const full = i < game.strikesLeft;
-    stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 276 + i * 32, 32);
-  }
-  if (rival) { // the race: the other guest's score under the hearts, gold while it leads
+  text(formatScore(game.score), HUD.right, 32, 34, '#fff', 'right');
+  text(fillWords(WORDS.playing.mine, { name: playerName, n: game.pile.length }), HUD.right, 88, 15, '#fff', 'right');
+  if (rival) { // the race: the other guest's score on the left, gold while it leads
     const leads = rival.game.score > game.score;
     const badge = fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) });
-    text(badge, 344, 64, 15, leads ? '#ffe14d' : '#fff', 'right');
-    onlineDot(344 - textWidth(badge, 15) - 10, 64, 4.5);
+    text(badge, HUD.left + 14, 30, 17, leads ? '#ffe14d' : '#fff', 'left');
   }
   const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
-  stampFace(flash > .15 ? 'shock' : calm ? 'calm' : 'hungry', 58, 680);
-  if (leaning()) drawSweat(58, 680);
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
   const urgent = watched && !calm && !filmed;
   const smiles = calm && (watched || !Rules.dishToTake(game)); // not yet while letting go still takes the dish
   const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : !game.over && game.pile.length < 2 ? WORDS.playing.tap : '';
-  if (Rules.canGrabGolden(game)) text(game.time < TUNING.dareFromSeconds ? WORDS.playing.grab : WORDS.playing.dare, 114, 690, 32, '#ffe14d', 'left');
-  else if (hint) text(hint, 114, 690, urgent ? 32 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : '#fff', 'left');
+  if (Rules.canGrabGolden(game)) text(game.time < TUNING.dareFromSeconds ? WORDS.playing.grab : WORDS.playing.dare, HUD.hintX, HUD.face.y, 32, '#ffe14d', 'right');
+  else if (hint) text(hint, HUD.hintX, HUD.face.y, urgent ? 32 : smiles ? 26 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : smiles ? '#7dffb2' : '#fff', 'right');
   if (leaning()) {
     text(WORDS.lean.warning, 180, 190, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
   }
@@ -314,6 +310,73 @@ function drawHud() {
   }
 }
 
+// What the top and the bottom of the screen show beside the words of drawHud: the hearts (and one breaking), the next height,
+// the dot by the other guest, and the player's face, which grows and shines while the player holds to smile.
+let heartsShown = null, brokenHearts = [], hurtUntil = 0, smileGrow = 0, hudClock = 0;
+const HEART_BREAK = { seconds: 1.1, hurt: .45 };
+function drawHudPictures() {
+  const dt = Math.min(.1, Math.max(0, clock - hudClock)); hudClock = clock;
+  // a heart is lost: it swells, cracks and its halves fall; the others shake; the edges of the screen flush red
+  if (heartsShown !== null && game.strikesLeft < heartsShown) {
+    for (let i = game.strikesLeft; i < heartsShown; i++) brokenHearts.push({ i, at: clock });
+    hurtUntil = clock + HEART_BREAK.hurt;
+  }
+  heartsShown = game.strikesLeft;
+  brokenHearts = brokenHearts.filter(b => clock - b.at < HEART_BREAK.seconds);
+  const heartX = i => HUD.right - 12 - (TUNING.strikes - 1 - i) * 30, heartY = 61, shake = clock < hurtUntil ? Math.sin(clock * 70) * 3 * (hurtUntil - clock) / HEART_BREAK.hurt : 0;
+  for (let i = 0; i < TUNING.strikes; i++) {
+    const full = i < game.strikesLeft, breaking = brokenHearts.find(b => b.i === i);
+    if (breaking) { drawBreakingHeart(heartX(i), heartY, (clock - breaking.at) / HEART_BREAK.seconds); continue; }
+    ctx.save(); ctx.translate(heartX(i) + (full ? shake : 0), heartY);
+    if (full && game.strikesLeft === 1 && !game.over) { const beat = 1 + Math.max(0, Math.sin(clock * 9)) * .14; ctx.scale(beat, beat); } // the last one beats
+    ctx.scale(.78, .78); stamp(`heart ${full}`, [-20, -20, 40, 38], () => ART.heart(ctx, full), 0, 0);
+    ctx.restore();
+  }
+  if (clock < hurtUntil) { // red at the edges, fading
+    const k = (hurtUntil - clock) / HEART_BREAK.hurt, w = viewWide(), h = viewBottom() - viewTop(), cx = viewLeft() + w / 2, cy = viewTop() + h / 2;
+    const red = ctx.createRadialGradient(cx, cy, Math.min(w, h) * .35, cx, cy, Math.max(w, h) * .7);
+    red.addColorStop(0, 'rgba(255,40,60,0)'); red.addColorStop(1, `rgba(255,40,60,${.55 * k})`);
+    ctx.fillStyle = red; ctx.fillRect(viewLeft(), viewTop(), w, h);
+  }
+  if (rival) onlineDot(HUD.left + 4, 30, 5);
+  // the next height, always one more to reach: its picture and name, made smaller when long
+  const next = heightLine(linesPassed(game.height)), words = fillWords(WORDS.playing.next, { height: next.word });
+  const size = Math.min(13, 13 * 196 / textWidth(words, 13));
+  stamp(`small landmark ${Math.min(next.i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .62), () => { ctx.scale(.62, .62); ART.landmark(ctx, next.i); }, HUD.left + 8, 58);
+  text(words, HUD.left + 22, 58, Math.round(size * 2) / 2, '#ffe14d', 'left');
+  // the face: bigger, raised and shining while holding to smile
+  const calm = !!game.press && !game.over, mood = flash > .15 ? 'shock' : calm ? 'calm' : 'hungry';
+  smileGrow += ((calm ? 1 : 0) - smileGrow) * Math.min(1, dt * (calm ? 14 : 8));
+  const { x, y } = HUD.face, grow = 1 + .32 * smileGrow + (calm ? Math.sin(clock * 7) * .025 : 0), lift = -16 * smileGrow;
+  if (smileGrow > .02) {
+    const glow = ctx.createRadialGradient(x, y + lift, 30 * grow, x, y + lift, 78 * grow);
+    glow.addColorStop(0, `rgba(125,255,178,${.55 * smileGrow})`); glow.addColorStop(1, 'rgba(125,255,178,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y + lift, 78 * grow, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.save(); ctx.translate(x, y + lift); ctx.scale(grow, grow); stampFace(mood, 0, 0); ctx.restore();
+  if (smileGrow > .3) for (let k = 0; k < 5; k++) { // sparkles going round the face
+    const a = clock * 1.6 + k * Math.PI * 2 / 5, r = 60 * grow, twinkle = .5 + .5 * Math.sin(clock * 9 + k * 2);
+    ctx.save(); ctx.globalAlpha = smileGrow * (.4 + .6 * twinkle); ctx.translate(x + Math.cos(a) * r, y + lift + Math.sin(a) * r * .9); ctx.scale(.5 + .5 * twinkle, .5 + .5 * twinkle);
+    stamp('sparkle', ART.SPARKLE_BOX, () => ART.sparkle(ctx), 0, 0); ctx.restore();
+  }
+  if (leaning()) drawSweat(x, y + lift);
+}
+function drawBreakingHeart(x, y, t) { // t: 0 to 1
+  const pop = t < .18 ? 1 + Math.sin(t / .18 * Math.PI) * .45 : 1, fall = Math.max(0, t - .18) / .82;
+  ctx.save(); ctx.globalAlpha = 1 - fall * fall;
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(x + side * (fall * 22 + (t < .18 ? 0 : 1.5)), y + fall * fall * 46 - Math.sin(fall * Math.PI) * 10);
+    ctx.rotate(side * fall * 1.1); ctx.scale(.78 * pop, .78 * pop);
+    ctx.beginPath(); // its half, cut along a crack
+    if (side < 0) { ctx.moveTo(-30, -30); ctx.lineTo(1, -30); ctx.lineTo(-3, -9); ctx.lineTo(3, -2); ctx.lineTo(-2, 5); ctx.lineTo(1, 30); ctx.lineTo(-30, 30); }
+    else { ctx.moveTo(30, -30); ctx.lineTo(1, -30); ctx.lineTo(-3, -9); ctx.lineTo(3, -2); ctx.lineTo(-2, 5); ctx.lineTo(1, 30); ctx.lineTo(30, 30); }
+    ctx.closePath(); ctx.clip();
+    ART.heart(ctx, t < .18);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawEffects() {
   tumbling = tumbling.filter(d => clock - d.at < 1.5);
   if (!in3d()) for (const d of tumbling) {

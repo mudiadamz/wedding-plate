@@ -1,6 +1,6 @@
 'use strict';
-// What the result picture shows: the player's own pile as a frame of the wedding video, and the guest the player chose as a
-// sticker on it. share-card.js draws the text around it. The frame is a 3D photo when the round was in 3D, else drawn flat.
+// What the result picture shows: the player's own pile as a food photo, close and warm, and the guest the player chose as the
+// face of the one who posted it. share-card.js draws the text over it. The photo is 3D when the round was in 3D, else drawn flat.
 // Dishes, people and how a pile rests come from drawings.js, art.js and scene.js; the words from words.js and results.js.
 const PiringCard = (() => {
   const COLORS = { party: '#f2803c', toppled: '#d8384c', caught: '#7a4fd0' };
@@ -34,14 +34,9 @@ const PiringCard = (() => {
     c.strokeStyle = ART.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(0, PLATE_Y + 38); c.lineTo(w, PLATE_Y + 38); c.stroke();
   }
 
-  function viewfinder(c, w, h, recX) { // what says "this is a video": corners and REC
-    c.strokeStyle = '#fff'; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round';
-    const at = 30, arm = 50;
-    for (const [x, y, dx, dy] of [[at, at, 1, 1], [w - at, at, -1, 1], [at, h - at, 1, -1], [w - at, h - at, -1, -1]]) {
-      c.beginPath(); c.moveTo(x, y + arm * dy); c.lineTo(x, y); c.lineTo(x + arm * dx, y); c.stroke();
-    }
-    c.beginPath(); c.arc(recX, 74, 15, 0, 7); c.fillStyle = '#FF2E3E'; c.fill(); c.lineWidth = 4; c.strokeStyle = ART.INK; c.stroke();
-    ART.words(c, 'REC', recX + 26, 76, 42, '#fff', 'left');
+  function rec(c, x, y) { // caught on the wedding video: a red dot and REC
+    c.beginPath(); c.arc(x, y, 15, 0, 7); c.fillStyle = '#FF2E3E'; c.fill(); c.lineWidth = 4; c.strokeStyle = ART.INK; c.stroke();
+    ART.words(c, 'REC', x + 26, y + 2, 42, '#fff', 'left');
   }
 
   function cameraman(c) { // he looks to -x and stands on the left here, so he is mirrored; his lamp is not
@@ -57,39 +52,23 @@ const PiringCard = (() => {
       c.save(); c.translate(slot.x, slot.y);
       if (photo) {
         c.drawImage(photo, 0, 0, w, h);
-        if (caught) put(c, 64, h * .42, 1.5, 0, d => ART.lamp(d, { warn: 1, urgent: true, lit: true })); // where the light comes from
-        if (spilled) ART.words(c, WORDS.ending.spilled, way > 0 ? 170 : w - 170, 150, 70, '#FFE14D');
+        if (caught) put(c, 90, h * .4, 1.8, 0, d => ART.lamp(d, { warn: 1, urgent: true, lit: true })); // where the light comes from
       } else { // drawn 1080 wide, and made to fit the photo
         const k = w / WIDE;
         c.save(); c.scale(k, k); flat(c, round, h / k); c.restore();
       }
-      const recX = spilled && way < 0 ? w - 190 : 64; // not where the dishes fly
-      viewfinder(c, w, h, recX);
-      heightTag(c, w, round, recX === 64);
+      // under the player's name, on the side away from where the dishes flew
+      const side = spilled && way > 0 ? 'left' : 'right', x = side === 'left' ? 90 : w - 90;
+      if (caught) rec(c, w - 210, 330);
+      if (spilled) { rec(c, side === 'left' ? 64 : w - 210, 300); ART.words(c, WORDS.ending.spilled, x + (side === 'left' ? 120 : -120), 410, 80, '#FFE14D'); }
       c.restore();
     };
-  }
-  // How high the pile came, on the ladder: its picture and name at the top, across from REC.
-  function heightTag(c, w, round, onRight) {
-    const reached = reachedLine(round);
-    if (!reached) return;
-    const word = reached.word.toUpperCase();
-    let size = 38;
-    c.font = `800 ${size}px ${ART.FONT}`;
-    const room = w - 300, wide = c.measureText(word).width;
-    if (wide > room) size = Math.floor(size * room / wide);
-    c.font = `800 ${size}px ${ART.FONT}`;
-    const textWide = c.measureText(word).width, iconX = onRight ? w - 70 - textWide - 34 : 70;
-    const left = onRight ? iconX - 34 : 36, right = onRight ? w - 40 : 70 + 40 + textWide + 22; // a dark band, over a tall pile too
-    c.fillStyle = 'rgba(30,14,34,.55)'; c.beginPath(); c.arc(left + 32, 72, 32, Math.PI / 2, Math.PI * 1.5); c.arc(right - 32, 72, 32, -Math.PI / 2, Math.PI / 2); c.fill();
-    put(c, iconX, 72, 1.7, 0, d => ART.landmark(d, reached.i));
-    ART.words(c, word, onRight ? w - 60 : 70 + 40, 76, size, '#FFE14D', onRight ? 'right' : 'left');
   }
   function flat(c, round, h) {
     {
       const w = WIDE, pile = round.pile, lean = round.lean;
-      PLATE_Y = h - 150; // above the caption
-      const PILE_ROOM = PLATE_Y - 120, SPILL_ROOM = PLATE_Y * .55;
+      PLATE_Y = h - 560; // above the title and the caption, which stand over the bottom of the photo
+      const PILE_ROOM = PLATE_Y - 260, SPILL_ROOM = PLATE_Y * .5;
       const spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
       room(c, w, h, !spilled && !caught); // else the cameraman or the spill needs their place
       // after a spill the lower half stays, leaning hard, and the rest is in the air above it
@@ -120,7 +99,6 @@ const PiringCard = (() => {
           const x = MIDDLE + way * (55 + 330 * t), y = PLATE_Y - from - 40 - 150 * Math.sin(t * 2.4) + 190 * t * t;
           dish(c, item.kind, x, Math.min(PLATE_Y + 34, y), size, way * (.5 + 2.1 * t));
         });
-        ART.words(c, WORDS.ending.spilled, MIDDLE - way * 300, 230, 96, '#FFE14D'); // under REC, away from the flying dishes
       }
 
       if (caught) put(c, 160, PLATE_Y - 148, 2.2, 0, cameraman);
@@ -132,10 +110,11 @@ const PiringCard = (() => {
   // name: the player's, beside the game's name at the top
   function options(round, link, look = 'cowok', photo = null, name = '') {
     const spilled = round.endReason === 'toppled', mood = spilled || round.endReason === 'caught' ? 'shock' : 'calm';
-    const n = round.pile.length, result = describeRound(round), words = WORDS.picture;
+    const n = round.pile.length, result = describeRound(round), words = WORDS.picture, reached = reachedLine(round);
     const score = fillWords(words.score, { score: result.score });
     return {
-      fileName: 'piring-kondangan.jpg', header: name ? fillWords(words.by, { game: WORDS.start.name, name }) : WORDS.start.name, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
+      fileName: 'piring-kondangan.jpg', header: name ? fillWords(words.by, { game: WORDS.start.name, name }) : WORDS.start.name,
+      place: reached ? reached.word : '', drawPlace: reached ? c => ART.landmark(c, reached.i) : null, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
       // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
       fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
       score: n >= 2 ? `${score}. ${words.dare}` : words.dare,
