@@ -41,13 +41,17 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Mon 28 Dec, 16:30 WIB)
-The live version is 81595ef, up since Mon 28 Dec at about 16:10 WIB: 3D with the new hall, the step to the flat drawing
-for slow phones, the result kept while WhatsApp is open, a clearer picture to send, and a line that says the rival is
-played by the computer. Two small mends are ready and go up tonight: the rival's chat no longer covers the title, and
-kerupuk is known from every side it shows. Not measured yet: the frame rate of the 3D round on a quiet computer
-(tonight, about 23:10 WIB). Not proven: any real phone. The points below about 98198c7 are of the flat version. The
-release date stands: Thu 31 Dec, 12:00 WIB.
+## Where it stands (Mon 28 Dec, 21:35 WIB)
+The live version is 9807baf, up since Mon 28 Dec at about 17:15 WIB: the 3D round, the rival's chat clear of the title,
+kerupuk known from every side it shows, and no more freeze when the cameraman comes on. On a copy of it, with a scripted
+player on an emulated phone, three rounds in a row finished, the result survived a reload, and sending prepared the right text.
+- Open: the frame rate. The two rounds that counted on a quiet computer gave 50 and 41 frames a second; the bar is 45. It is
+  measured again tonight, and on Tue night if tonight gives no answer.
+- One mend waits for Tue 29 Dec, 11:00 WIB: on screens about 640 to 675 px high the maker's name is cut off on the result.
+- The post that looks for ten testers went out at 19:00 WIB. After two and a half hours it had about 150 views and no answer
+  that we could see. Nobody has told us yet that they played.
+- Not proven: any real phone. The points below about 98198c7 are of the flat version.
+The release date stands: Thu 31 Dec, 12:00 WIB.
 
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
@@ -220,3 +224,7 @@ Two weeks in which nothing moves: stop, and say why.
   was only an edge, so it read as rice; it now turns only as far as its face shows. Standing the cracker up was tried
   and dropped, as it went through the dishes above it on a pile. Nobody has told us they played; the release date did
   not move.
+- Mon 28 Dec, evening: the freeze when the cameraman comes on is mended and live. The post for testers is out, with no answer
+  seen yet. The counter shows one new browser that began a round at 20:47 WIB, and no round finished after that; we do not
+  know who it was. The 57 rounds counted earlier in the day came before the post, from browsers that had played before, so
+  they are left out when we judge on Tuesday whether one round is fun. The release date did not move.
