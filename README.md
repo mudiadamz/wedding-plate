@@ -6,7 +6,7 @@
 <p align="center">Langsung jalan di HP. Tanpa download, tanpa akun. Satu ronde sekitar semenit.</p>
 
 <p align="center">
-  <a href="https://piring.admuiux.com"><img src="docs/demo.gif" width="300" alt="Satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, lalu tumpukannya miring dan tumpah. Hasilnya 1.431 poin, gelar Pemburu Porsi Terakhir"></a>
+  <a href="https://piring.admuiux.com"><img src="docs/demo.gif" width="300" alt="Potongan satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, tamunya senyum, lalu tumpukannya makin tinggi"></a>
 </p>
 
 ## Cara mainnya
@@ -21,7 +21,7 @@
 - **Sebelas lauk Nusantara.** Nasi, kerupuk, sate, bakso, rendang, ayam goreng, telur balado, mie goreng, pete, martabak, es campur. Kerupuk ringan dan aman, martabak berat, pete tipis tapi poinnya gede, es campur paling tinggi.
 - **Tingginya nggak ada ujungnya.** Dari janur kuning ke Monas, Gunung Semeru, Everest, bulan, sampai ujung semesta, lalu Semesta ke-2, ke-3, dan seterusnya.
 - **13 tamu buat dipilih.** Batik, kebaya, peci, sanggul, pashmina, turban.
-- **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, tenda biru, janur kuning, pelaminan, organ tunggal, tamu berbatik dan berkebaya. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
+- **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, pelaminan penuh bunga, organ tunggal, tamu-tamu pakai jas dan gaun. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
 - **26 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
@@ -32,7 +32,7 @@
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
 - **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
-- **Tinggal kirim ke grup.** Hasilmu jadi gambar ala undangan: foto 3D tumpukanmu sendiri, tamumu sebagai stiker, gelar, dan skor buat ditantang. Biar temanmu yang panas.
+- **Tinggal kirim ke grup.** Hasilmu jadi foto makanan: tumpukanmu sendiri dari dekat, muka tamumu, gelar, dan skor buat ditantang. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
 

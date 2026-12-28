@@ -89,8 +89,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 
 ## Moved to after the release
 The same daily round for everyone, challenging a friend to the same round, the second
-menu, the pause when the phone is turned sideways, and a new moving
-picture in the README. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
+menu, and the pause when the phone is turned sideways. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
 1. The height lines, if they are not in yet.

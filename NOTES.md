@@ -66,6 +66,8 @@ and automated touches has played it. The drawings are the final ones.
   The shadows go by their strength (`key.shadow.intensity = 0`, the map no longer drawn), never by `shadowMap.enabled = false`:
   that made the programs compiled at the start useless, and the cameraman's first visit after it linked 5 shaders in the round, a
   freeze of 0.9 to 1.4 s in 4 plays of 4 on an imitated phone; with the strength at 0 none are linked (28 Dec).
+  Measured after it on an imitated phone (28 Dec, `be7c378` alone): no freeze at the cameraman's first visit in 6 rounds of 6,
+  the longest gap 0.13 s. Drawing everything once at the start was tried too and left out, it brought nothing more.
 - **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
   later. A result that comes back from WhatsApp stays on the flat drawing until the next round: building the world first made
   its picture late (`tests/return_check.py` caught it).
