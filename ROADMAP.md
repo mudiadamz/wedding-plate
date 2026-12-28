@@ -78,14 +78,14 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
-| Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | The 3D version: its frame rate, whole rounds and the result picture |
+| Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 12:00 look for ten people to try it. The 3D version: its frame rate, whole rounds and the result picture |
 | Tue 29 Dec | Faults only, from real players | | Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
 The same daily round for everyone, challenging a friend to the same round, the second
-menu, the run of zuppa soups in the middle of a round, the pause when the phone is turned sideways, and a new moving
+menu, the pause when the phone is turned sideways, and a new moving
 picture in the README. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
@@ -188,7 +188,7 @@ Two weeks in which nothing moves: stop, and say why.
   on (GDD.md part 9). The rules did not change. Scripted players and emulated phones only.
 - Sun 27 Dec, late night: at Adam's word, the space bar plays on a computer, the song is a fuller dangdut (verse, reff in
   koplo, guitar and suling), and the food is made to look good to eat, with the result's photo close on the top of the pile
-  (GDD.md part 10). The team was asked to research the share picture and the avatar (T841, Galih, by Wed 30 Dec).
+  (GDD.md part 10). The share picture and the avatar get a closer look by Wed 30 Dec.
 - Mon 28 Dec: at Adam's word, grown up (night colours, Plus Jakarta Sans, young-adult guests, jokes with a crush and an ex), a
   name filled in and changeable, the rival online with a chat after the round, heights at the edge, a QR code on the
   share picture and on a computer's start screen (GDD.md part 11).
