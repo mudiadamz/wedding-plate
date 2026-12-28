@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'index.html')
-ADDRESS = TARGET if '://' in TARGET else pathlib.Path(TARGET).resolve().as_uri()
+ADDRESS = TARGET if '://' in TARGET else pathlib.Path(TARGET).resolve().as_uri() + '?3d'  # the 3D version, however slow it is here
 SHOTS = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
 
 # Frames keep coming here, unlike in a really hidden page: the round has to stand still by itself.

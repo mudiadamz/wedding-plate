@@ -20,14 +20,32 @@ const World3D = (() => {
   let key, rim, hemi, bgLights, spot, plate, arm, thumb, trays, trayPool = [], goldGlow, dishes = {}, set = null;
   const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1), sc = new T.Vector3();
 
+  // ----- may this phone draw in 3D? -----
+  const FLAT_KEY = 'piring-kondangan.flat'; // this tab was too slow for 3D: it starts flat until it is closed
+  const forced = () => /[?&]3d\b/.test(location.search); // for our tests: always 3D, whatever it runs on, and never flat halfway
+  const wasTooSlow = () => { try { return sessionStorage.getItem(FLAT_KEY) === '1'; } catch { return false; } };
+  const isSoftware = name => /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name || '');
+  // Asked on a canvas of its own, as a canvas gives only one kind of context. A browser that hides the chip's name is not software.
+  function hasGraphicsChip() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' });
+      if (!gl) return false;
+      const names = gl.getExtension('WEBGL_debug_renderer_info'), name = names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : '';
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return !isSoftware(name);
+    } catch { return false; }
+  }
+
   let initMs = 0, tried = false;
   function init() {
     if (tried) return ready;
     tried = true;
     const started = performance.now();
     if (!T || typeof Food3D === 'undefined' || /[?&]flat\b/.test(location.search)) return false;
+    if (!forced() && (wasTooSlow() || !hasGraphicsChip())) return false;
     try {
-      renderer = new T.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, powerPreference: 'high-performance', stencil: false });
+      renderer = new T.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, powerPreference: 'high-performance', stencil: false,
+        failIfMajorPerformanceCaveat: !forced() });
     } catch (error) { console.info('No 3D:', error); return false; }
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -122,15 +140,56 @@ const World3D = (() => {
     bgTarget.setSize(w, h); blurTarget.setSize(w, h);
   }
 
-  // A slow phone gets fewer pixels: measured over two seconds of play, never back up within a round.
-  let quality = 1, slowFrames = 0, countedFrames = 0, lastNow = 0;
+  // ----- a slow phone gets less, never back up within a round -----
+  // Judged over windows of play, on the median frame, so that one hiccup changes nothing. Not 33 ms as the limit at the lowest
+  // quality: an iPhone in low power mode draws a steady 30 frames a second, and keeps 3D.
+  const PACE = { windowMs: 2000, minFrames: 4, slowFrame: 24, lowest: .55, hopeless: 100, verySlow: 50, tooSlowAtLowest: 40 };
+  // gaps: the frame times (ms) since the last judgement. 'wait': the window is not full yet; 'keep'; 'less': one step of quality
+  // down; 'least': straight to the lowest quality; 'flat': no 3D on this phone.
+  function judgePace(gaps, quality) {
+    if (gaps.length < PACE.minFrames || gaps.reduce((sum, ms) => sum + ms, 0) < PACE.windowMs) return 'wait';
+    const median = [...gaps].sort((a, b) => a - b)[Math.floor((gaps.length - 1) / 2)], atLowest = quality <= PACE.lowest;
+    if (median > PACE.hopeless || atLowest && median > PACE.tooSlowAtLowest) return 'flat';
+    if (atLowest) return 'keep';
+    if (median > PACE.verySlow) return 'least';
+    return gaps.filter(ms => ms > PACE.slowFrame).length > gaps.length / 3 ? 'less' : 'keep';
+  }
+  // Keeps the window. counts: is this a frame of running play? Time away, and the frame after it, are never counted.
+  function makePace() {
+    let gaps = [], last = null;
+    return (now, counts, quality) => {
+      if (!counts) { gaps = []; last = null; return 'wait'; }
+      if (last !== null) gaps.push(now - last);
+      last = now;
+      const verdict = judgePace(gaps, quality);
+      if (verdict !== 'wait') gaps = [];
+      return verdict;
+    };
+  }
+
+  let quality = 1, pacedRound = null;
+  const pace = makePace();
   function measure(now) {
-    const ms = now - lastNow; lastNow = now;
-    if (mode !== 'play' || ms > 250) return;
-    countedFrames++; if (ms > 24) slowFrames++;
-    if (countedFrames < 120) return;
-    if (slowFrames > 40 && quality > .55) { quality = Math.max(.55, quality - .15); resize(); if (quality < .7) renderer.shadowMap.enabled = false; }
-    countedFrames = slowFrames = 0;
+    const isFirst = pacedRound !== game; pacedRound = game;
+    const verdict = pace(now, mode === 'play' && !standsStill() && !isFirst, quality);
+    if (verdict === 'flat' && !forced()) goFlat();
+    else if (verdict === 'less' || verdict !== 'keep' && verdict !== 'wait' && quality > PACE.lowest) {
+      quality = verdict === 'less' ? Math.max(PACE.lowest, quality - .15) : PACE.lowest;
+      resize(); if (quality < .7) renderer.shadowMap.enabled = false;
+    }
+  }
+
+  // Too slow even so: the round goes on in the flat drawing, from this very frame. Nothing of the round itself changes. There is no
+  // way back in this page; the tab remembers it, the phone does not: one bad moment should not cost a strong phone its 3D for good.
+  function goFlat() {
+    if (!ready) return;
+    ready = false;
+    try { sessionStorage.setItem(FLAT_KEY, '1'); } catch { /* then a reload tries 3D again */ }
+    for (const d of tumbling) if (d.wy !== undefined) d.y = 585 + climb - d.wy; // the view may have climbed since they flew off
+    renderer.domElement.style.display = 'none';
+    try { renderer.dispose(); renderer.forceContextLoss(); } catch (error) { console.info('3D not released:', error); }
+    renderer = fg = bg = set = arm = rivalArm = null; dishes = {};
+    forgetStill();
   }
 
   // ----- the camera: the plane z = 0 is the view of scene.js -----
@@ -268,6 +327,7 @@ const World3D = (() => {
     if (!ready) return;
     const now = performance.now();
     measure(now);
+    if (!ready) return; // it just went flat
     const shake = mode === 'play' && game.over && game.endReason === 'toppled' ? Math.max(0, 1 - (clock - endedAt) * 1.5) * 7 : 0;
     placeCamera(Math.sin(clock * 47) * shake, Math.cos(clock * 39) * shake);
     lightUp();
@@ -389,6 +449,6 @@ const World3D = (() => {
     return canvas;
   }
 
-  return { init, resize, render, toView, lampView, setLook, setRivalLook, photo, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  return { init, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();

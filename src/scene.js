@@ -64,8 +64,8 @@ function drawBackdrop() {
 // In 3D the wall, the table, the pile, the dishes and the cameraman are World3D's; this canvas keeps only the words over them.
 const in3d = () => typeof World3D !== 'undefined' && World3D.ready;
 function drawWall() {
+  if (in3d()) World3D.render(); // on a phone too slow for it this ends 3D, and the same frame goes on flat
   if (in3d()) {
-    World3D.render();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
     return;
   }

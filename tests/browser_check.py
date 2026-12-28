@@ -141,17 +141,17 @@ def check(width, height, address, careless):
 
 
 def serve():
-    """Starts a local server for the game and gives its address."""
+    """Starts a local server for the game and gives its address, with ?3d: the 3D version, also without a graphics chip or on a busy computer."""
     http.server.ThreadingHTTPServer.request_queue_size = 64  # with 5, the default, Chrome is refused some of the scripts
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return f'http://127.0.0.1:{server.server_port}/'
+    return f'http://127.0.0.1:{server.server_port}/?3d'
 
 
 def run(size):
     """One size, in its own process: from disk or from its own local server."""
     width, height, from_disk, careless = size
-    return check(width, height, (ROOT / 'index.html').as_uri() if from_disk else serve(), careless)
+    return check(width, height, (ROOT / 'index.html').as_uri() + '?3d' if from_disk else serve(), careless)
 
 
 if __name__ == '__main__':
