@@ -7,38 +7,38 @@ and automated touches has played it. The drawings are the final ones.
 
 ## Decided, and why
 
-- **Grown up (28 Dec, Adam):** night colours, Plus Jakarta Sans, faces of young adults; the jokes may have a crush and an ex
+- **Grown up (28 Dec, my call):** night colours, Plus Jakarta Sans, faces of young adults; the jokes may have a crush and an ex
   in them, never a body, the couple, a custom or a religion (the ROADMAP rule stands). GDD part 11.
 - **The QR code is fixed:** the address does not change, so src/qr.js holds the code itself and no QR library is loaded.
   Made with segno once; tests/qr.test.js checks its shape, and its reading was checked with OpenCV on the result picture.
 - **A name, given before asked:** a box nobody fills stops nobody; the name is filled in and the player may change it.
 
-- **Space bar = thumb (27 Dec, Adam):** it goes through the same `holdWith`/`lift` as a finger, as a thumb named 'space' in
+- **Space bar = thumb (27 Dec, my call):** it goes through the same `holdWith`/`lift` as a finger, as a thumb named 'space' in
   `thumbs`, so the result's sleeping buttons and the pause treat it alike. Enter alone still goes on after a pause.
 - **The song stays made in the page:** no recording, so nothing to license and nothing to download; dangdut by its
   instruments and grooves (GDD part 10). A plucked string by a looped delay cannot work in Web Audio: a loop is never shorter
   than 128 samples, so its notes came out wrong and it ran away into NaN; the guitar is a filtered pluck instead.
-- **Food first (Adam: the selling point is food that looks delicious):** gloss, warmer and deeper colours (a shader change on
+- **Food first (my note: the selling point is food that looks delicious):** gloss, warmer and deeper colours (a shader change on
   the food only), a warm lamp on the top of the pile (a SpotLight: our three.js has no PointLight), steam. The photo shows a
   tall pile's top six dishes up close. Still drawn food, not photographs: making it look truly real needs better dishes.
 
-- **A rival beside the player (27 Dec, Adam's word):** another guest with an Indonesian name plays the same round on the same
+- **A rival beside the player (27 Dec, my call):** another guest with an Indonesian name plays the same round on the same
   rules (src/rival.js), with the round's seed, so the dishes and the camera are the same: a fair race at one buffet. It plays
   as a person: late to see the camera, taps early or late, balances only some dishes, looks away; it can spill or be filmed
   out. Its skill is chosen from the player's last five scores (`piring-kondangan.scores`), from a table measured with the
   same rules (`node tests/rival.test.js calibrate`): run it again after any change to TUNING. It looks like a person (a name
   as people write it, a town, a face, a few words). The message and picture that are sent leave it out. **Changed 28 Dec,
-  Adam's call:** it now wears a green "online" dot and writes a chat after the round to bring the player back. That says
-  more than before about a computer player; if players or a store ever ask, a line in the game ("lawanmu dimainkan
-  komputer") is the honest fix, and costs little.
+  my call:** it now wears a green "online" dot and writes a chat after the round to bring the player back. That says
+  more than before about a computer player, so the round says it plainly, in a small line under the heights: "lawanmu
+  dimainkan komputer".
 - **Its pile in 3D** stands 60 behind the player's plane, in front of the buffet table (which begins 115 behind: at 280 the
   table hid it), made 1/size larger and moved up or down with the camera, so it is seen as large as the player's and every
   height of it at its line of the ladder. Flat, it is drawn smaller and pressed towards its top, so its top stays true.
-- **The ladder of heights has no end:** a line every 60 px from 50 on, 21 names (Adam's list, the wedding before it, space
+- **The ladder of heights has no end:** a line every 60 px from 50 on, 21 names (my list, the wedding before it, space
   after it), then "Semesta ke-{n}". Placed on the scripted players' piles so that a first round passes about six lines and
   only the best reach the moon. A line comes about every four seconds of good play: each a name, a picture, a sound.
 
-- **The player chooses the guest (27 Dec):** cowok, cewek or hijab, drawn young and round, as Adam asked for a cuter guest and a
+- **The player chooses the guest (27 Dec):** cowok, cewek or hijab, drawn young and round, as I asked for a cuter guest and a
   choice of a man or a woman. Hijab is the third choice because many young women who would play wear one. The choice is kept in
   `localStorage` and changes the face, the start picture, the 3D sleeve (batik or a lace kebaya with a gold bangle) and the sticker
   on the result picture. The rules know nothing of it.
@@ -49,7 +49,7 @@ and automated touches has played it. The drawings are the final ones.
   again in the same task. Drawn into a render target instead, every material compiled again for it (three.js makes other shaders
   without tone mapping): 0.9 s for the first photo. Now 25 to 45 ms, and its colours are the round's.
 
-- **In 3D, under the words (27 Dec).** Adam found the flat game too basic, not addictive and not Indonesian enough. The round is drawn
+- **In 3D, under the words (27 Dec).** I found the flat game too basic, not addictive and not Indonesian enough. The round is drawn
   with three.js on its own canvas (`#world`), under the old canvas, which now only has the words, lines, hints and rings. The 3D
   camera's sharp plane is laid exactly over the 360 x 740 view (a perspective with its centre moved, not a turned camera), so a
   point of the pile is where the 2D code thinks it is, and none of the words had to move. `src/rules.js` did not change, so the

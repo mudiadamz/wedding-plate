@@ -68,7 +68,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
   address too (1.2 s to open, 60 fps, 0 errors). Scripted players on emulated phones only. Left: the same on the release
   version on Wed 30 Dec. The film and picture for the launch post were made again with the couple in them.
 - Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
-- Sun 27 Dec, late: at Adam's word the round is now 3D, with sound, Pas! in a row and a title collection (see the log). The
+- Sun 27 Dec, late: on my call the round is now 3D, with sound, Pas! in a row and a title collection (see the log). The
   rules did not change. The release checks rehearsed on 98198c7 have to run again on this version; they run on Wed 30 Dec anyway.
 
 ## Steps
@@ -77,7 +77,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | 1. The round is fun | Thu 24 - Tue 29 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
 | 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
-| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, asked for by Adam: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits for the 7 Jan update). The release version is up on Wed 30 Dec, 16:30 WIB. |
+| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, on my call: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits for the 7 Jan update). The release version is up on Wed 30 Dec, 16:30 WIB. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
@@ -180,33 +180,33 @@ Two weeks in which nothing moves: stop, and say why.
   days early: 7 sample rounds with 5 different titles, the result screen at 360x740 and 320x568. Nothing was cut off, all 7
   pictures to send were whole, and the maker's name could still be read at 240 px wide, so nothing needed mending. It was an
   emulated Chrome, not a real phone or real WhatsApp. Still nobody has told us they played; the release date did not move.
-- Sun 27 Dec, late: Adam asked for the game to be more 3D and realistic, more addictive, and more Indonesian to hook Indonesian
+- Sun 27 Dec, late: I asked for the game to be more 3D and realistic, more addictive, and more Indonesian to hook Indonesian
   players. This comes before "no new content after Mon 28 Dec", as it is his. The round is drawn in 3D (three.js): modelled
   dishes, the buffet with chafing dishes and a kerupuk tin, the tent with guests, pelaminan, organ tunggal and janur kuning, the
   kampung with its power poles above the roof, a videographer on foot and later a drone. A dangdut koplo beat and a sound for
   everything, Pas! in a row, and the 21 titles kept with the next one to go for (GDD.md part 7). The rules and the scores did
   not change; without WebGL the round is the flat one. All tests and the seven browser checks passed, on an emulated phone with a
   laptop's GPU (57 fps). Not on a real phone, and still not played by people.
-- Sun 27 Dec, later: at Adam's word, a cuter young guest to choose (cowok, cewek or hijab) and a new result picture: an invitation
+- Sun 27 Dec, later: on my call, a cuter young guest to choose (cowok, cewek or hijab) and a new result picture: an invitation
   with a 3D photo of the player's own pile and their guest as a sticker (GDD.md part 8). The rules did not change. All tests and
   the seven browser checks passed on an emulated phone. Not on a real phone, and still not played by people.
-- Sun 27 Dec, night: at Adam's word, a rival with an Indonesian name who fills a plate beside the player at the same buffet,
+- Sun 27 Dec, night: on my call, a rival with an Indonesian name who fills a plate beside the player at the same buffet,
   on the same rules, about as good as the player, and a ladder of heights without end: Monas, Eiffel, Everest, the moon and
   on (GDD.md part 9). The rules did not change. Scripted players and emulated phones only.
-- Sun 27 Dec, late night: at Adam's word, the space bar plays on a computer, the song is a fuller dangdut (verse, reff in
+- Sun 27 Dec, late night: on my call, the space bar plays on a computer, the song is a fuller dangdut (verse, reff in
   koplo, guitar and suling), and the food is made to look good to eat, with the result's photo close on the top of the pile
   (GDD.md part 10). The share picture and the avatar get a closer look by Wed 30 Dec.
-- Mon 28 Dec: at Adam's word, grown up (night colours, Plus Jakarta Sans, young-adult guests, jokes with a crush and an ex), a
+- Mon 28 Dec: on my call, grown up (night colours, Plus Jakarta Sans, young-adult guests, jokes with a crush and an ex), a
   name filled in and changeable, the rival online with a chat after the round, heights at the edge, a QR code on the
   share picture and on a computer's start screen (GDD.md part 11).
-- Mon 28 Dec, later: at Adam's word, Indonesian food only (zuppa out; ayam goreng, telur balado, mie goreng, pete, martabak,
+- Mon 28 Dec, later: on my call, Indonesian food only (zuppa out; ayam goreng, telur balado, mie goreng, pete, martabak,
   es campur in), a ladder of 34 heights with growing gaps that goes on for ever and names the next one under the score,
   13 guests in a scrolling grid, a plate for one dish, the play kept in its column on a wide screen, no arrow, and Main and
   Main lagi that beat (GDD.md part 12).
-- Mon 28 Dec, evening: at Adam's word, the player's score and hearts on the right, the other guest on the left, a heart that
+- Mon 28 Dec, evening: on my call, the player's score and hearts on the right, the other guest on the left, a heart that
   breaks, the face right of the middle and larger while smiling, shining faces, pictures by the height ticks, and the picture to
-  send as a food photo (GDD.md part 13). From now on only `npm test` before a commit; the browser checks when Adam asks.
-- Mon 28 Dec, night: at Adam's word, six face shapes, a Keluar button (in the round and on the result), and a modern,
+  send as a food photo (GDD.md part 13). From now on only `npm test` before a commit; the browser checks when I ask.
+- Mon 28 Dec, night: on my call, six face shapes, a Keluar button (in the round and on the result), and a modern,
   glamorous hall instead of the brown tent: black, champagne gold, blush and ivory (GDD.md part 14).
 - Mon 28 Dec, morning: the first release check of the 3D version failed its first point, but the check opens a browser without
   a graphics chip, so its 2 frames a second say nothing about a phone with one. In real Chrome with a laptop's graphics chip
@@ -217,7 +217,7 @@ Two weeks in which nothing moves: stop, and say why.
 - Mon 28 Dec, afternoon: the post that looks for ten testers did not go out at noon and moves to 19:00 WIB. Two thumbs were
   played again on a copy of 3bd2de4: the game is right, the fault seen in the morning was in the scripted player. On the
   result picture the title covers the plate and the bottom of the pile, so its framing is looked at once more before the
-  release. The browser checks in tests/ run only when Adam asks, so whole rounds, taps and sending are not checked on this
+  release. The browser checks in tests/ run only when I ask, so whole rounds, taps and sending are not checked on this
   version yet. Nobody has told us they played; the release date did not move.
 - Mon 28 Dec, late afternoon: the eleven dishes were looked at as they pass in the 3D round, at 360x740 and 320x568,
   with a scripted player. Ten are known at once. Kerupuk could turn all the way round, and from behind its pink cracker

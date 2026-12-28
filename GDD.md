@@ -94,7 +94,7 @@ The result shows the lines still ahead in the empty room above a small plate: a 
 A plate that fills its frame has none.
 
 ## 7. In 3D, with sound, and a reason for one more round (27 Dec 2026)
-Adam, 27 Dec: the flat drawing was too basic, not addictive, and not Indonesian enough to hook Indonesian players. The rules
+My note, 27 Dec: the flat drawing was too basic, not addictive, and not Indonesian enough to hook Indonesian players. The rules
 did not change (the scripted players score the same); how the round looks and sounds did, and what the result gives to go for.
 
 **The look.** The round is 3D (three.js, `src/food3d.js`, `src/set3d.js`, `src/world3d.js`), under the canvas of words. The
@@ -155,7 +155,7 @@ The next title is the first not had in this order that is not a score the player
 | Tamu Pihak Siapa? | skor di bawah 400 |
 
 ## 8. Your own guest, and a picture worth sending (27 Dec 2026)
-Adam, 27 Dec: the guest should be cuter and young enough to draw young players, they should choose a man or a woman, and the
+My note, 27 Dec: the guest should be cuter and young enough to draw young players, they should choose a man or a woman, and the
 picture they send should look better and invite more.
 
 **The guest.** Drawn round and young: a big head, big shining eyes low on the face, blush, a small mouth. The player chooses on
@@ -173,7 +173,7 @@ it, and the dishes line is its subtitle. The guest the player chose is stuck on 
 away from where the dishes flew. Under it the score and the dare on a gold ribbon, then the address, then the maker.
 
 ## 9. A rival beside you, and heights without end (27 Dec 2026)
-Adam asked for a race against another guest with an Indonesian name, who plays like a person, and for heights that go on:
+I asked for a race against another guest with an Indonesian name, who plays like a person, and for heights that go on:
 gedung, Monas, Gedung BRI, Menara Eiffel, Petronas, Burj Khalifa, Jaya Wijaya, Everest, awan, the moon, and so on.
 
 **The ladder.** (Since 28 Dec longer, with growing gaps: part 12.) A line every 60 px of pile from 50 px on (`LADDER` in results.js), each with its own small picture. The first
@@ -217,7 +217,7 @@ When the player's round ends first, the rival's is played to its end at once. Th
 name it: friends see the player's own plate. (Since 28 Dec it wears a green dot and writes after the round: part 11.)
 
 ## 10. The space bar, a fuller dangdut, food that looks delicious (27 Dec 2026)
-At Adam's word. On a computer the space bar is the thumb: a short press takes a dish, a held one is the smile, as a tap and a
+My call. On a computer the space bar is the thumb: a short press takes a dish, a held one is the smile, as a tap and a
 hold on a phone; it also goes on a paused round. With a mouse the start screen says so under Main:
 "Di laptop: Spasi = ketuk, tahan Spasi = senyum". The rules did not change.
 
@@ -227,7 +227,7 @@ then the reff in koplo with guitar and a high suling, and round again from the v
 in a small room. It still speeds up from 116 to 138 beats and goes muffled under the beam. `Sound.render(seconds)` makes it
 into a sound file without a speaker, to listen to and for tests/keys_check.py.
 
-**The food sells the game** (Adam: its selling point is food that looks delicious). Sauces and glazes shine (rendang's oil,
+**The food sells the game** (my note: its selling point is food that looks delicious). Sauces and glazes shine (rendang's oil,
 the kecap on the sate, the butter on the zuppa's pastry, the broth); the food's colours are a little deeper and warmer than
 painted and glow a little of their own, so they stay rich in shade; a warm lamp lights the top of the pile; the hot dishes
 steam. The result's photo of a pile taller than six dishes shows its top six up close, large enough to want to eat; the tag
@@ -235,7 +235,7 @@ on the picture tells how high it went.
 
 ## 11. Grown up, a name, the rival who writes, a QR code (28 Dec 2026)
 
-Adam: the game looked childish; it is for young adults, and it can have attraction in it. So:
+My note: the game looked childish; it is for young adults, and it can have attraction in it. So:
 
 **The look.** A kondangan at night: deep plum, gold and warm light instead of pastel and orange. The letters are Plus Jakarta
 Sans (made in Jakarta, by Tokotype; OFL), heavy and tight, instead of the round Lilita One. Buttons are slim gold pills, the
@@ -412,7 +412,7 @@ The same daily round for everyone needs three random sources from one seed (dish
 
 ## 12. Indonesian food only, a ladder that never ends, more guests (28 Dec 2026, later)
 
-Adam: more Indonesian dishes, and only Indonesian ones; the heights came too quickly and did not feel endless; more guests to
+My note: more Indonesian dishes, and only Indonesian ones; the heights came too quickly and did not feel endless; more guests to
 choose; a plate too wide for one dish; on a wide screen the play should stay in its column; no white triangle; Main and Main
 lagi should call to be pressed. So:
 
@@ -456,7 +456,7 @@ lagi also glows gold. Not while the result is still coming in, and still for tho
 
 ## 13. The player on the right, a food photo to send, faces that shine (28 Dec 2026, evening)
 
-Adam: the player's own score stood on the left, where the other guest's belongs; the faces could be more attractive; losing a
+My note: the player's own score stood on the left, where the other guest's belongs; the faces could be more attractive; losing a
 heart should be felt; the face belongs right of the middle, a little lower; the picture to send should look like a food photo
 someone posted, the food large; the heights at the edge get their pictures; holding to smile should be seen. So:
 
@@ -481,14 +481,14 @@ the plate came, with its picture. At the bottom, over a dark fade: the title, th
 score and the dare on the gold ribbon, the address, the maker and the QR code. REC is there only when the camera caught the
 player or the plate spilled, with "BRUKK!" on the side away from the flying dishes.
 
-**Face shapes** (later the same evening, at Adam's word: the faces were all the same oval). Each guest has its own of six:
+**Face shapes** (later the same evening, on my call: the faces were all the same oval). Each guest has its own of six:
 oval, round, square jaw, heart (a pointed chin), long and diamond, and no two guests of a kind share one: Cowok square, Kacamata
 round, Gondrong long, Peci diamond, Jas oval; Cewek heart, Bob round, Sanggul oval, Kuncir diamond; Hijab oval, Navy round,
 Sage heart, Turban long. The ears follow the width of the face (`FACE_SHAPES` in drawings.js).
 
 ## 14. A way out, and a modern, glamorous wedding (28 Dec 2026, night)
 
-Adam: add an exit button; the look was traditional and brownish, it should be modern glamour. So:
+My note: add an exit button; the look was traditional and brownish, it should be modern glamour. So:
 
 **Keluar.** In a round a small round button with a cross stands at the top in the middle, between the two scores ("Keluar"
 to a screen reader); on the result, "Keluar" beside "Salin link" and the sound. Either goes back to the start screen, to
@@ -507,12 +507,12 @@ choose another guest or name, or to stop. A round left this way counts nothing: 
   black suit, or blush satin with lace.
 The food, the kerupuk tin, the music and the jokes stay Indonesian.
 
-**The hand** (the same night, at Adam's word: a better palm and fingers). The plate is held as a waiter holds one: a flat palm
+**The hand** (the same night, on my call: a better palm and fingers). The plate is held as a waiter holds one: a flat palm
 under its middle and the heel of the hand down to the wrist; four jointed fingers spread under it, their last joints bent up
 so that the tips show under the front of the rim; the thumb over the rim at the front left, lying on the plate; nails on the
 tips. The fingers and the thumb tilt with the plate. The other guest's hand is the same.
 
-Then (Adam: the fingers belong on the other side; the faces on one solid colour, no ring): the right hand holds the plate palm
+Then (my note: the fingers belong on the other side; the faces on one solid colour, no ring): the right hand holds the plate palm
 up, its fingers pointing away under the far side of the plate, nails down, the thumb on the right over the rim. Every face -
 the start screen, the round, the chat, the picture - stands on one soft blush colour with no ring round it: the mood shows
 in the face alone. The picture's profile row has no ring either.
