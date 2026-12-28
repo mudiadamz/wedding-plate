@@ -37,11 +37,12 @@ const Set3D = (() => {
 
   // ----- people, about 1.7 m: feet on the floor at (x, z), turned by `facing` -----
   const SKIN = ['#c68a5e', '#b07850', '#d9a27a', '#9c6644', '#e0b08a'];
-  const BATIK = ['#6b3a1f', '#8a4b22', '#3b3f6b', '#5a2a3a', '#2f4a3a', '#7a5a1a', '#1f3350', '#7a2e2e'];
-  const KEBAYA = ['#e9a8c0', '#c9a0dc', '#9fd8c9', '#f2d08a', '#e6b8a2', '#b8d0f0', '#d9536f', '#f5f0e6'];
-  const HIJAB = ['#f4d6e0', '#d8c8f0', '#c8e8de', '#f6e6c0', '#e0b8a8', '#9bb8e0', '#ffffff', '#c45a7a'];
-  const KAIN = ['#5a3a20', '#3a2a1a', '#6a4a2a', '#2a2a3a', '#4a2a2a'];
-  const PANTS = ['#1e1e28', '#2a2a35', '#3a3530', '#24324a'];
+  // the guests dress for an evening wedding: suits in black, navy and grey; gowns in satin colours; hijabs to match
+  const BATIK = ['#16141a', '#1f2433', '#2c2c34', '#3a3f4d', '#f2ede8', '#24324a', '#4a3a44', '#1a2a2a'];
+  const KEBAYA = ['#ecc3cc', '#d9c3cf', '#b9cbbf', '#e8d3b0', '#16141a', '#2a3550', '#7a2a44', '#f6f0ee', '#1f4a3f'];
+  const HIJAB = ['#f4dde2', '#e3d6dd', '#d3ddd5', '#efe3cf', '#2a2630', '#8a9ab8', '#ffffff', '#b07a8a'];
+  const KAIN = ['#e7c9cf', '#1a171e', '#d9cdbf', '#2a3550', '#7a2a44', '#c9b8c4'];
+  const PANTS = ['#121117', '#1e2230', '#2a2a32', '#1a1a20'];
   function person(p, random, x, z, o = {}) {
     const s = o.height || (.92 + random() * .12), woman = o.woman ?? random() < .55, facing = o.facing ?? (random() - .5) * 1.2;
     const skin = o.skin || pick(random, SKIN), top = o.top || (woman ? pick(random, KEBAYA) : pick(random, BATIK));
@@ -99,24 +100,23 @@ const Set3D = (() => {
     if (repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...repeat); }
     return t;
   }
-  // The carved, gilded wall of the pelaminan: an arch of gold scrolls, flowers, and cream panels.
-  function gebyok() {
+  // The wall behind the couple: a modern flower wall, blush and ivory roses round a great ring of champagne gold, thin gold lines.
+  function flowerWall() {
     return canvasTexture(512, 320, (c, w, h) => {
-      c.fillStyle = '#6a1f2a'; c.fillRect(0, 0, w, h);
-      const g = c.createRadialGradient(w / 2, h * .62, 20, w / 2, h * .62, w * .55);
-      g.addColorStop(0, '#fff3d0'); g.addColorStop(.55, '#f0cf86'); g.addColorStop(1, '#b8862f');
-      c.fillStyle = g; c.beginPath(); c.moveTo(40, h); c.lineTo(40, 120); c.quadraticCurveTo(w / 2, -40, w - 40, 120); c.lineTo(w - 40, h); c.fill();
-      c.strokeStyle = '#8a5a14'; c.lineWidth = 3;
-      for (let i = 0; i < 40; i++) {
-        const x = 50 + (i % 10) * 46, y = 130 + Math.floor(i / 10) * 46;
-        c.beginPath(); c.arc(x, y, 14, 0, Math.PI * 1.5); c.stroke(); c.beginPath(); c.arc(x + 14, y + 10, 8, Math.PI, Math.PI * 2.6); c.stroke();
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f6e9ea'); g.addColorStop(1, '#e9cfd4');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const r = Rules.makeRandom(5);
+      for (let i = 0; i < 900; i++) { // roses all over, lighter at the top
+        const x = r() * w, y = r() * h, size = 6 + r() * 7;
+        c.fillStyle = ['#ffffff', '#f7dde2', '#efc3cc', '#fbeff0', '#e6b3be'][Math.floor(r() * 5)];
+        c.beginPath(); c.arc(x, y, size, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(160, 90, 105, .25)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, size * .55, 0, 5); c.stroke();
       }
-      c.fillStyle = '#fff8e6'; c.fillRect(w / 2 - 110, 150, 220, h - 150);
-      for (let i = 0; i < 26; i++) {
-        c.fillStyle = ['#e85a7a', '#ffffff', '#ff9fbb', '#d92f45'][i % 4];
-        const a = i / 26 * Math.PI, r = 200;
-        c.beginPath(); c.arc(w / 2 - Math.cos(a) * r, 150 - Math.sin(a) * 90 + 40, 11, 0, 7); c.fill();
-      }
+      c.strokeStyle = '#d9b77a'; c.lineWidth = 9; c.beginPath(); c.arc(w / 2, h * .52, 118, 0, 7); c.stroke(); // the ring
+      c.strokeStyle = '#f3dfb4'; c.lineWidth = 2; c.beginPath(); c.arc(w / 2, h * .52, 110, 0, 7); c.stroke();
+      c.strokeStyle = 'rgba(217, 183, 122, .7)'; c.lineWidth = 2; // thin gold lines, as in a modern decor
+      for (const x of [60, 110, w - 110, w - 60]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      c.fillStyle = 'rgba(255, 255, 255, .55)'; c.beginPath(); c.arc(w / 2, h * .52, 104, 0, 7); c.fill();
     });
   }
 
@@ -131,14 +131,14 @@ const Set3D = (() => {
     const top = FLOOR + 250, front = -115, back = -265, mid = (front + back) / 2;
     for (let n = -2; n <= 2; n++) {
       const x0 = n * TABLE_REPEAT;
-      clothParts.add(box(TABLE_REPEAT, 8, back - front), '#fbf7ee', [x0, top - 4, mid]);
-      // the skirt: fine pleats of cream satin, and maroon swags with gold rosettes over its top
-      for (let i = 0; i < 60; i++) clothParts.add(new T.CylinderGeometry(8, 8, 250, 8, 1, true, -Math.PI / 2, Math.PI), i % 2 ? '#f4ecdb' : '#ece2cb', [x0 - TABLE_REPEAT / 2 + 7.5 + i * 15, top - 128, front + 2]);
-      clothParts.add(box(TABLE_REPEAT, 22, 4), '#d4a23c', [x0, top - 14, front + 9]);
+      clothParts.add(box(TABLE_REPEAT, 8, back - front), '#fbf8f6', [x0, top - 4, mid]);
+      // the skirt: fine pleats of ivory satin, blush swags with champagne gold rosettes over its top
+      for (let i = 0; i < 60; i++) clothParts.add(new T.CylinderGeometry(8, 8, 250, 8, 1, true, -Math.PI / 2, Math.PI), i % 2 ? '#faf6f4' : '#efe6e6', [x0 - TABLE_REPEAT / 2 + 7.5 + i * 15, top - 128, front + 2]);
+      clothParts.add(box(TABLE_REPEAT, 22, 4), '#d9b77a', [x0, top - 14, front + 9]);
       for (let i = 0; i < 3; i++) {
         const swag = new T.TorusGeometry(150, 16, 8, 24, Math.PI);
-        clothParts.add(swag, '#8e1a30', [x0 - 300 + i * 300, top - 6, front + 22], [0, 0, Math.PI], [1, .55, .5]);
-        clothParts.add(ball(15, 10, 8), '#e2b24a', [x0 - 450 + i * 300, top - 12, front + 26]);
+        clothParts.add(swag, '#ecc3cc', [x0 - 300 + i * 300, top - 6, front + 22], [0, 0, Math.PI], [1, .55, .5]);
+        clothParts.add(ball(15, 10, 8), '#e3c58c', [x0 - 450 + i * 300, top - 12, front + 26]);
       }
       // two chafing dishes, one open
       for (const [dx, open, dish] of [[-250, true, ['#f4f0e4', '#e9e2cf']], [130, false, null], [380, true, ['#5e2810', '#7a3a1b']]]) {
@@ -169,7 +169,7 @@ const Set3D = (() => {
       // flowers in a vase
       clothParts.add(cyl(14, 10, 46, 10), '#ffffff', [x0 + 450 - 900 / 2 + 20, top + 23, mid - 20]);
       const r = Rules.makeRandom(n + 9);
-      for (let i = 0; i < 9; i++) clothParts.add(ball(12, 8, 6), ['#ff9fbb', '#ffffff', '#e8455f'][i % 3], [x0 + 20 + (r() - .5) * 50, top + 60 + r() * 30, mid - 20 + (r() - .5) * 30]);
+      for (let i = 0; i < 9; i++) clothParts.add(ball(12, 8, 6), ['#f7d7de', '#ffffff', '#e9b4c0'][i % 3], [x0 + 20 + (r() - .5) * 50, top + 60 + r() * 30, mid - 20 + (r() - .5) * 30]);
     }
     for (const [parts, material] of [[clothParts, cloth], [steelParts, steel], [foodParts, food], [glassParts, glass]]) {
       const mesh = parts.mesh(material); mesh.receiveShadow = true; group.add(mesh);
@@ -185,24 +185,24 @@ const Set3D = (() => {
     const p = pieces(), shiny = pieces(), glow = pieces(), random = Rules.makeRandom(77);
 
     // floor: tiles, and the red carpet of the aisle up to the pelaminan
-    p.add(box(7000, 4, 4000), '#b9a58a', [0, FLOOR - 2, -1900]);
-    p.add(box(300, 2, 2000), '#8a1426', [0, FLOOR + 1, -1200]);
+    p.add(box(7000, 4, 4000), '#e9e4e6', [0, FLOOR - 2, -1900]); // white marble
+    p.add(box(300, 2, 2000), '#f3e3e6', [0, FLOOR + 1, -1200]); // a blush runner up the aisle
     // the ceiling: folds of cream satin, the front valance with gold and maroon swags
     for (let i = 0; i < 46; i++) {
       const x = -3450 + i * 150;
-      p.add(new T.CylinderGeometry(75, 75, TENT_BACK - TENT_FRONT, 10, 1, true, -Math.PI / 2, Math.PI), i % 2 ? '#f6efe0' : '#ece0c8', [x, EAVE + 40, (TENT_FRONT + TENT_BACK) / 2], [Math.PI / 2, 0, 0]);
+      p.add(new T.CylinderGeometry(75, 75, TENT_BACK - TENT_FRONT, 10, 1, true, -Math.PI / 2, Math.PI), i % 2 ? '#fbf8f8' : '#f1e6ea', [x, EAVE + 40, (TENT_FRONT + TENT_BACK) / 2], [Math.PI / 2, 0, 0]);
     }
     for (let i = 0; i < 64; i++) {
       const x = -3200 + i * 100;
-      p.add(new T.CircleGeometry(50, 12, Math.PI, Math.PI), '#f4ead2', [x, EAVE - 30, TENT_FRONT]);
-      p.add(new T.TorusGeometry(50, 7, 5, 12, Math.PI), i % 2 ? '#d4a23c' : '#9a1b2f', [x, EAVE - 30, TENT_FRONT + 4], [0, 0, Math.PI]);
+      p.add(new T.CircleGeometry(50, 12, Math.PI, Math.PI), '#faf5f5', [x, EAVE - 30, TENT_FRONT]);
+      p.add(new T.TorusGeometry(50, 7, 5, 12, Math.PI), i % 2 ? '#d9b77a' : '#ecc3cc', [x, EAVE - 30, TENT_FRONT + 4], [0, 0, Math.PI]);
     }
-    p.add(box(6400, 40, 6), '#f4ead2', [0, EAVE - 10, TENT_FRONT]);
-    p.add(box(6400, 14, 10), '#d4a23c', [0, EAVE + 6, TENT_FRONT + 2]);
+    p.add(box(6400, 40, 6), '#faf5f5', [0, EAVE - 10, TENT_FRONT]);
+    p.add(box(6400, 14, 10), '#d9b77a', [0, EAVE + 6, TENT_FRONT + 2]);
     // poles wrapped in cloth, ribbons at their tops
     for (const z of [TENT_FRONT, (TENT_FRONT + TENT_BACK) / 2, TENT_BACK]) for (const x of [-2400, -1200, 1200, 2400]) {
-      p.add(cyl(16, 16, EAVE - FLOOR, 8), '#f4ead2', [x, (EAVE + FLOOR) / 2, z]);
-      p.add(ball(34, 10, 8), '#d4a23c', [x, EAVE - 40, z]);
+      p.add(cyl(16, 16, EAVE - FLOOR, 8), '#faf5f5', [x, (EAVE + FLOOR) / 2, z]);
+      p.add(ball(34, 10, 8), '#e3c58c', [x, EAVE - 40, z]);
     }
     // the roof from outside: rows of small peaks, white and light blue (tenda biru), glowing from the lamps inside
     for (let i = -9; i <= 9; i++) for (let j = 0; j < 4; j++) {
@@ -211,32 +211,31 @@ const Set3D = (() => {
     }
     // the back wall: curtains either side of the pelaminan
     for (const side of [-1, 1]) for (let i = 0; i < 18; i++) {
-      p.add(cyl(46, 52, EAVE - FLOOR, 8, true), i % 3 ? '#efe2c6' : '#9a1b2f', [side * (820 + i * 90), (EAVE + FLOOR) / 2, TENT_BACK + 10]);
+      p.add(cyl(46, 52, EAVE - FLOOR, 8, true), i % 3 ? '#f7eff0' : '#e6c0c8', [side * (820 + i * 90), (EAVE + FLOOR) / 2, TENT_BACK + 10]);
     }
 
     // the pelaminan: a stage, the carved gold wall, thrones, flowers, the couple and their parents
     const stageTop = FLOOR + 150;
-    p.add(box(1500, 150, 420), '#9a1b2f', [0, FLOOR + 75, TENT_BACK + 230]);
-    p.add(box(1500, 20, 6), '#d4a23c', [0, stageTop - 10, TENT_BACK + 442]);
+    p.add(box(1500, 150, 420), '#f7f3f4', [0, FLOOR + 75, TENT_BACK + 230]); // a white stage
+    p.add(box(1500, 20, 6), '#d9b77a', [0, stageTop - 10, TENT_BACK + 442]);
     for (const side of [-1, 1]) {
-      shiny.add(box(150, 230, 90), '#e8b84a', [side * 150, stageTop + 115, TENT_BACK + 90]); // thrones
-      shiny.add(box(170, 60, 110), '#f2cf6a', [side * 150, stageTop + 60, TENT_BACK + 120]);
+      shiny.add(box(150, 230, 90), '#f2e4e6', [side * 150, stageTop + 115, TENT_BACK + 90]); // velvet chairs, blush
+      shiny.add(box(170, 60, 110), '#d9b77a', [side * 150, stageTop + 60, TENT_BACK + 120]);
       for (let i = 0; i < 26; i++) { // flower towers
         const a = random() * 6.28, h = random() * 330;
-        p.add(ball(26 - h * .03, 8, 6), ['#ff9fbb', '#ffffff', '#e8455f', '#f7d0dc'][i % 4], [side * (560 + Math.cos(a) * 40), stageTop + 40 + h, TENT_BACK + 260 + Math.sin(a) * 40]);
+        p.add(ball(26 - h * .03, 8, 6), ['#ffffff', '#f7dde2', '#ecc3cc', '#fbf1e6'][i % 4], [side * (560 + Math.cos(a) * 40), stageTop + 40 + h, TENT_BACK + 260 + Math.sin(a) * 40]);
       }
-      p.add(cyl(10, 30, 60, 8), '#d4a23c', [side * 560, stageTop + 30, TENT_BACK + 260]);
+      p.add(cyl(10, 30, 60, 8), '#d9b77a', [side * 560, stageTop + 30, TENT_BACK + 260]);
     }
-    const siger = (add, neck) => { // the bride's golden crown and strings of jasmine
-      add(new T.CylinderGeometry(52, 44, 50, 14, 1, true, -1.2, 2.4), '#f2c14e', [0, neck + 92, 0], [0, Math.PI, 0]);
-      for (const side of [-1, 1]) add(cyl(5, 5, 150, 5), '#fffdf2', [side * 40, neck + 10, 8]);
+    const veil = (add, neck) => { // the bride's sheer veil and a thin gold tiara
+      add(new T.CylinderGeometry(30, 70, 200, 14, 1, true, -1.4, 2.8), '#fbf7f7', [0, neck - 10, -14], [0, Math.PI, 0]);
+      add(new T.TorusGeometry(30, 3, 5, 16, Math.PI), '#e3c58c', [0, neck + 104, 4]);
     };
-    const bendo = (add, neck) => add(cyl(36, 37, 34, 14), '#7a3b22', [0, neck + 98, -2]);
     // the couple stand wide enough apart to be seen either side of the pile
-    person(p, random, -260, TENT_BACK + 250, { woman: true, top: '#fbf6ea', kain: '#c98a3b', hair: 'bun', crown: siger, facing: .15, arms: 'down', height: .97, raised: 150 });
-    person(p, random, 260, TENT_BACK + 250, { woman: false, top: '#fbf6ea', skirt: true, kain: '#c98a3b', hair: 'short', crown: bendo, facing: -.15, arms: 'down', height: 1.02, raised: 150 });
+    person(p, random, -260, TENT_BACK + 250, { woman: true, top: '#ffffff', kain: '#fbf8f8', hair: 'bun', crown: veil, facing: .15, arms: 'down', height: .97, raised: 150 });
+    person(p, random, 260, TENT_BACK + 250, { woman: false, top: '#16141a', skirt: true, kain: '#121117', hair: 'short', facing: -.15, arms: 'down', height: 1.02, raised: 150 });
     for (const side of [-1, 1]) for (const k of [0, 1]) {
-      person(p, random, side * (460 + k * 110), TENT_BACK + 240, { woman: !k, facing: 0, arms: 'down', top: k ? '#6b3a1f' : '#c9a0dc', hair: k ? 'peci' : 'hijab', raised: 150 });
+      person(p, random, side * (460 + k * 110), TENT_BACK + 240, { woman: !k, facing: 0, arms: 'down', top: k ? '#1f2433' : '#d9c3cf', hair: k ? 'short' : 'hijab', raised: 150 });
     }
     // guests: a queue up the aisle to shake hands with the couple, and groups with plates either side
     for (let i = 0; i < 7; i++) person(p, random, 80 + (i % 2) * 40, TENT_BACK + 520 + i * 120, { facing: Math.PI + (random() - .5) * .4, arms: 'down' });
@@ -250,11 +249,11 @@ const Set3D = (() => {
     for (const [x, z] of spots) person(p, random, x, z, {});
     // round tables with white cloths, seated guests
     for (const [x, z] of [[-560, -950], [600, -1100], [-820, -1600], [880, -1700], [-380, -1450]]) {
-      p.add(cyl(110, 120, 240, 16), '#faf6ee', [x, FLOOR + 120, z]);
+      p.add(cyl(110, 120, 240, 16), '#fbf8f8', [x, FLOOR + 120, z]);
       for (let k = 0; k < 4; k++) {
         const a = k / 4 * 6.28 + .4, cx = x + Math.cos(a) * 170, cz = z + Math.sin(a) * 170;
-        p.add(box(70, 150, 70), '#f6f0e4', [cx, FLOOR + 75, cz]);
-        p.add(box(72, 30, 20), '#c9a03a', [cx, FLOOR + 160, cz]);
+        p.add(box(70, 150, 70), '#f4eef0', [cx, FLOOR + 75, cz]);
+        p.add(box(72, 30, 20), '#e3c58c', [cx, FLOOR + 160, cz]);
         if (random() < .7) person(p, random, cx, cz, { sitting: true, facing: -a - Math.PI / 2, arms: 'down' });
       }
     }
@@ -269,20 +268,20 @@ const Set3D = (() => {
     p.add(box(10, 110, 10), '#101014', [ox + 40, oTop + 55, oz + 10]);
     person(p, random, ox + 40, oz - 40, { woman: false, facing: 0, arms: 'down', top: '#202028', hair: 'short', raised: 220 });
     person(p, random, ox - 70, oz + 90, { woman: true, facing: .3, arms: 'wave', top: '#e0104a', kain: '#e0104a', hair: 'bun', raised: 220 });
-    // janur kuning at the entrance: tall bent poles of young coconut leaves
+    // at the entrance: tall bent stands of champagne gold, with roses hanging from their bends
     for (const side of [-1, 1]) {
       const curve = new T.CatmullRomCurve3([[250, FLOOR], [250, 300], [245, 700], [215, 1000], [140, 1130], [70, 1090]].map(([x, y]) => new T.Vector3(side * x, y, -285)));
-      p.add(new T.TubeGeometry(curve, 30, 11, 6), '#d9c23a');
-      for (let i = 0; i < 22; i++) { // the leaf tassels hanging from the bend and along the pole
-        const t = .25 + i / 22 * .75, at = curve.getPoint(t);
-        p.add(new T.ConeGeometry(16, 120 - i * 2, 4), i % 2 ? '#f2dc58' : '#c8ae2a', [at.x, at.y - 60, at.z], [0, i, Math.PI]);
+      p.add(new T.TubeGeometry(curve, 30, 7, 6), '#d9b77a');
+      for (let i = 0; i < 22; i++) { // roses along the bend and hanging from it
+        const t = .45 + i / 22 * .55, at = curve.getPoint(t);
+        p.add(ball(20 - i * .3, 8, 6), ['#ffffff', '#f7dde2', '#ecc3cc'][i % 3], [at.x + (i % 2 ? 10 : -10), at.y - 10 - (i % 4) * 14, at.z]);
       }
     }
 
     const still = p.mesh(matte), gilded = shiny.mesh(glossy);
-    const roof = glow.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, emissive: '#ffcf8a', emissiveIntensity: .35 }));
+    const roof = glow.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, emissive: '#ffe6e0', emissiveIntensity: .3 }));
     root.add(roof);
-    const wall = new T.Mesh(new T.PlaneGeometry(1500, 900), new T.MeshStandardMaterial({ map: gebyok(), roughness: .5, metalness: .25, emissive: '#5a3a10', emissiveIntensity: .25 }));
+    const wall = new T.Mesh(new T.PlaneGeometry(1500, 900), new T.MeshStandardMaterial({ map: flowerWall(), roughness: .6, metalness: .05, emissive: '#3a2a2e', emissiveIntensity: .3 }));
     wall.position.set(0, stageTop + 380, TENT_BACK + 4);
     root.add(still, gilded, wall);
 
@@ -294,12 +293,12 @@ const Set3D = (() => {
       bulbs.push(x, EAVE + 20 - Math.abs(Math.sin(i / 10 * Math.PI)) * 70, z);
     }
     const lights = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(bulbs, 3)),
-      new T.PointsMaterial({ size: 44, map: glowTexture('255,205,120'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, color: '#ffd9a0' }));
+      new T.PointsMaterial({ size: 44, map: glowTexture('255,236,215'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, color: '#fff0e6' }));
     root.add(lights);
     const colored = [];
     for (const [x, y, z, rgb, size] of [[0, EAVE - 120, -900, '255,236,200', 260], [-700, EAVE - 120, -1500, '255,236,200', 220], [700, EAVE - 120, -1500, '255,236,200', 220],
       [ox - 200, oTop + 420, oz, '255,60,160', 200], [ox, oTop + 440, oz, '80,140,255', 200], [ox + 200, oTop + 420, oz, '255,180,40', 200],
-      [0, stageTop + 820, TENT_BACK + 40, '255,220,160', 420]]) {
+      [0, stageTop + 820, TENT_BACK + 40, '255,226,232', 420]]) {
       const sprite = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(rgb), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
       sprite.position.set(x, y, z); sprite.scale.set(size, size, 1); root.add(sprite); colored.push(sprite);
     }

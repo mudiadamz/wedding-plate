@@ -2,7 +2,7 @@
 // The loop, the touch and the screens around a round.
 // ----- effects -----
 function say(message, color = '#fff', seconds = 1.1) { banner = { message, color, until: clock + seconds }; }
-function sayGolden(message, landmark) { note = { message, color: '#ffe14d', until: clock + 1.6, landmark }; } // above the banner: both can be up at once
+function sayGolden(message, landmark) { note = { message, color: '#f5d79a', until: clock + 1.6, landmark }; } // above the banner: both can be up at once
 function rise(message, x, y, size, color) { floats.push({ message, x, y, size, color, at: clock }); }
 // Sound is a file of its own, and the game plays without it.
 const sound = (name, data) => { if (typeof Sound !== 'undefined') Sound.play(name, data); };
@@ -18,10 +18,10 @@ function handleEvents() {
       if (event.centred) {
         const words = streak >= 2 ? fillWords(WORDS.streak.more, { n: streak }) : WORDS.playing.centred;
         const message = `+${event.points} ${words}`, size = Math.min(32, 23 + streak), half = textWidth(message, size) / 2 + 10;
-        rise(message, Math.max(half, Math.min(VIEW.width - half, 180 + event.x + 100)), top - 10, size, '#ffe14d'); // whole on the screen
+        rise(message, Math.max(half, Math.min(VIEW.width - half, 180 + event.x + 100)), top - 10, size, '#f5d79a'); // whole on the screen
         sound('streak', { n: streak });
         const cheer = WORDS.streak.cheers[streak];
-        if (cheer) { rise(cheer, 180, top - 72, 32, '#ffe14d'); buzz(20); }
+        if (cheer) { rise(cheer, 180, top - 72, 32, '#f5d79a'); buzz(20); }
       } else rise(`+${event.points}`, 180 + event.x + 62, top - 10, 21, '#fff');
       if (event.golden) sound('golden');
       const line = heightLine(linesAnnounced);
@@ -37,7 +37,7 @@ function handleEvents() {
       rise(WORDS.playing.lost, 180, top - 30, 22, '#ffb3b3');
     } else if (event.type === 'empty') { rise(WORDS.playing.empty, 180, top - 60, 20, '#fff'); sound('empty'); }
     else if (event.type === 'warning') {
-      say(WORDS.camera.coming, '#ffe14d', .9); sound('warning');
+      say(WORDS.camera.coming, '#f5d79a', .9); sound('warning');
       if (navigator.vibrate) navigator.vibrate(30);
       if (event.golden && !goldenExplained) { goldenExplained = true; sayGolden(WORDS.golden.first); }
     }
@@ -166,7 +166,7 @@ function startRound() {
   }
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesAnnounced = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
-  element('start').hidden = true; element('result').hidden = true;
+  element('start').hidden = true; element('result').hidden = true; element('exit').hidden = false;
   rivalTalkAt = -99; rivalLead = 0; rivalSaid = null;
   if (rival) { say(fillWords(WORDS.rival.meet, rival), '#fff', 2); rivalSays(WORDS.rival.hello); }
   forgetResult();
@@ -279,7 +279,7 @@ function openResult(isBest, best = readBest()) {
   element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
   element('copied').textContent = '';
   showProgress(isBest, best); showSoundChoice();
-  element('start').hidden = true; element('result').hidden = false;
+  element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
   showChat(versus);
   paintPictures();
   prepareResultPicture();
@@ -410,6 +410,18 @@ for (const button of document.querySelectorAll('.look')) button.addEventListener
 }
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
+// Out of the round or the result, back to the start screen: to choose another guest or name, or to stop. A round left counts nothing.
+function leaveToStart() {
+  if (typeof Sound !== 'undefined') Sound.stopMusic();
+  clearTimeout(chatTimer); element('chat').hidden = true;
+  if (!element('picture').hidden) closeCover();
+  mode = 'start'; game = Rules.createGame(1); rival = null; rivalSaid = null; touch = null; paused = false; resumeIn = 0; isStill = false;
+  climb = 0; cameramanIn = 0; flash = 0; banner = null; note = null; leanHint = null; floats = []; ripples = []; tumbling = [];
+  element('result').hidden = true; element('exit').hidden = true; element('start').hidden = false;
+  forgetResult(); showRecord(); paintPictures(); forgetStill();
+}
+element('exit').addEventListener('click', leaveToStart);
+element('leave').addEventListener('click', leaveToStart);
 element('send').addEventListener('click', sendResult);
 element('send').addEventListener('click', () => count('send')); // apart and after: without count.js the share menu still opens
 element('picture').addEventListener('click', event => {

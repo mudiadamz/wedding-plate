@@ -199,6 +199,8 @@ Two weeks in which nothing moves: stop, and say why.
 - Mon 28 Dec, evening: at Adam's word, the player's score and hearts on the right, the other guest on the left, a heart that
   breaks, the face right of the middle and larger while smiling, shining faces, pictures by the height ticks, and the picture to
   send as a food photo (GDD.md part 13). From now on only `npm test` before a commit; the browser checks when Adam asks.
+- Mon 28 Dec, night: at Adam's word, six face shapes, a Keluar button (in the round and on the result), and a modern,
+  glamorous hall instead of the brown tent: black, champagne gold, blush and ivory (GDD.md part 14).
 - Mon 28 Dec, morning: the first release check of the 3D version failed its first point, but the check opens a browser without
   a graphics chip, so its 2 frames a second say nothing about a phone with one. In real Chrome with a laptop's graphics chip
   and the processor slowed 4 times it ran at 25 frames a second while the computer was busy with another check; it has to be

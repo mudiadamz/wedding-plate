@@ -484,3 +484,24 @@ player or the plate spilled, with "BRUKK!" on the side away from the flying dish
 oval, round, square jaw, heart (a pointed chin), long and diamond, and no two guests of a kind share one: Cowok square, Kacamata
 round, Gondrong long, Peci diamond, Jas oval; Cewek heart, Bob round, Sanggul oval, Kuncir diamond; Hijab oval, Navy round,
 Sage heart, Turban long. The ears follow the width of the face (`FACE_SHAPES` in drawings.js).
+
+## 14. A way out, and a modern, glamorous wedding (28 Dec 2026, night)
+
+Adam: add an exit button; the look was traditional and brownish, it should be modern glamour. So:
+
+**Keluar.** In a round a small round button with a cross stands at the top in the middle, between the two scores ("Keluar"
+to a screen reader); on the result, "Keluar" beside "Salin link" and the sound. Either goes back to the start screen, to
+choose another guest or name, or to stop. A round left this way counts nothing: no score kept, no title, no picture.
+
+**The look.** A wedding in a modern hall at night instead of a tent of brown and maroon:
+- the page in black, champagne gold, blush and ivory instead of plum and yellow gold; the gold words of the round are
+  champagne;
+- a white marble floor and a blush runner up the aisle; ivory and blush drapes; champagne gold instead of gold and maroon;
+- behind the couple a flower wall of blush and ivory roses round a great ring of champagne gold, on a white stage with blush
+  velvet chairs, instead of the carved gebyok; the bride in a white gown and veil with a thin tiara, the groom in a black suit;
+- the guests in evening wear: suits in black, navy and grey, gowns in satin colours (blush, champagne, sage, navy, wine,
+  emerald), hijabs to match;
+- at the entrance two tall stands of champagne gold with roses hanging from their bends, where the janur stood;
+- the buffet in ivory satin with blush swags; the lights a soft champagne white with a little blush; the player's sleeve a
+  black suit, or blush satin with lace.
+The food, the kerupuk tin, the music and the jokes stay Indonesian.

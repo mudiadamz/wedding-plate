@@ -538,19 +538,14 @@ const Food3D = (() => {
     group.add(mesh, rim, line, red);
     return { group, red };
   }
-  function batikTexture() { // parang: rows of slanted blades, brown and cream
+  function batikTexture() { // the sleeve of a black evening suit: a fine twill and a faint pinstripe (the name stays: it was batik)
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
-    x.fillStyle = '#5a2e14'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#18161c'; x.fillRect(0, 0, 256, 256);
     x.save(); x.translate(128, 128); x.rotate(-Math.PI / 4); x.translate(-200, -200);
-    for (let row = 0; row < 400; row += 40) {
-      x.fillStyle = '#e8c98e'; x.fillRect(0, row, 400, 6);
-      for (let i = 0; i < 400; i += 34) {
-        x.fillStyle = '#c98b3f'; x.beginPath(); x.ellipse(i, row + 22, 13, 9, 0, 0, 7); x.fill();
-        x.fillStyle = '#2b140a'; x.beginPath(); x.ellipse(i, row + 22, 6, 4, 0, 0, 7); x.fill();
-      }
-    }
+    for (let row = 0; row < 400; row += 4) { x.fillStyle = row % 8 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.25)'; x.fillRect(0, row, 400, 2); }
     x.restore();
+    for (let col = 0; col < 256; col += 32) { x.fillStyle = 'rgba(232, 201, 143, .18)'; x.fillRect(col, 0, 1, 256); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2);
     return t;
   }
@@ -567,12 +562,12 @@ const Food3D = (() => {
   function kebayaTexture() { // pink brocade with white lace flowers
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
-    x.fillStyle = '#f2a2b6'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#eec3cc'; x.fillRect(0, 0, 256, 256); // blush satin
     for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
       const cx = col * 32 + (row % 2) * 16 + 8, cy = row * 32 + 16;
       x.fillStyle = 'rgba(255,255,255,.85)';
       for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(cx + 5 * Math.cos(i * 1.2566), cy + 5 * Math.sin(i * 1.2566), 3.4, 0, 7); x.fill(); }
-      x.fillStyle = '#f7d36b'; x.beginPath(); x.arc(cx, cy, 2, 0, 7); x.fill();
+      x.fillStyle = '#e8c98f'; x.beginPath(); x.arc(cx, cy, 2, 0, 7); x.fill();
       x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.2; x.beginPath(); x.arc(cx + 16, cy + 16, 7, 0, 7); x.stroke();
     }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2);
@@ -589,7 +584,7 @@ const Food3D = (() => {
     const cuff = new T.Mesh(new T.TorusGeometry(25, 3.4, 8, 20), cuffMaterial);
     cuff.position.set(...wrist); cuff.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(...elbow).sub(new T.Vector3(...wrist)).normalize());
     group.add(cuff);
-    // the player's look: a batik shirt, or a kebaya with a gold bangle
+    // the player's look: a black suit, or a blush kebaya with a gold bangle
     group.userData.setLook = look => {
       const lace = look === 'cewek' || look === 'hijab';
       if (lace && !kebaya) kebaya = kebayaTexture();

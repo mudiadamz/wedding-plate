@@ -40,8 +40,8 @@ const World3D = (() => {
     bg.environment = environment; bg.environmentIntensity = .3;
     pmrem.dispose();
 
-    // light: warm lamps of the tent from the front left, a cool evening rim from behind, a dim fill from the sky
-    hemi = new T.HemisphereLight('#ffe2c0', '#4a2a3a', 1.1);
+    // light: soft white lamps from the front left, a cool evening rim from behind, a dim blush fill
+    hemi = new T.HemisphereLight('#fff1ee', '#3a2a36', 1.1);
     key = new T.DirectionalLight('#fff1dc', 2.6); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0004; key.shadow.normalBias = .6;
     Object.assign(key.shadow.camera, { left: -230, right: 230, top: 260, bottom: -260, near: 50, far: 2200 });
@@ -51,7 +51,7 @@ const World3D = (() => {
     foodLight = new T.SpotLight('#ffcf94', 1.1, 0, .9, .9, 0); fg.add(foodLight, foodLight.target); // a wide warm lamp (no PointLight in our three.js)
     const puff = new T.SpriteMaterial({ map: glowTexture('255,255,255'), depthWrite: false, transparent: true, opacity: 0 });
     for (let i = 0; i < STEAM; i++) { const s = new T.Sprite(puff.clone()); s.visible = false; steam.push(s); fg.add(s); }
-    bgLights = [new T.HemisphereLight('#ffd7b0', '#3a2230', 1.3), new T.DirectionalLight('#ffe9cc', 1.2)];
+    bgLights = [new T.HemisphereLight('#fdeef0', '#2e2430', 1.3), new T.DirectionalLight('#fff6f2', 1.2)];
     bgLights[1].position.set(-400, 900, 600);
     bg.add(...bgLights);
 

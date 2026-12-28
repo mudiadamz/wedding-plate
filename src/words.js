@@ -3,7 +3,7 @@
 const WORDS = {
   start: { name: 'Piring Kondangan', yourName: 'Namamu', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
     keys: 'Di laptop: Spasi = ketuk, tahan Spasi = senyum' },
-  playing: { mine: '{name} · {n} lauk', next: 'Berikutnya: {height}', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
+  playing: { exit: 'Keluar', mine: '{name} · {n} lauk', next: 'Berikutnya: {height}', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
   lean: { warning: 'Awas miring!', placeLeft: 'Lewat piring baru ketuk', placeRight: 'Ketuk sebelum piring' },
   camera: { coming: 'Kamera datang!', caught: 'Ketahuan!', safe: 'Aman!' },

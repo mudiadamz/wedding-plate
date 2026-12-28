@@ -94,7 +94,7 @@ function drawHeightLines() {
     const { height } = heightLine(i), y = PLATE_Y + climb - height, passed = i < next;
     if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
     const left = Math.max(viewLeft(), -2); // the edge of the screen, or of the column on a wide one
-    stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#ffe14d' : '#ffffff', 1), left, y);
+    stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#f5d79a' : '#ffffff', 1), left, y);
     if (nearRivalTag(y - 10)) continue; // the other guest's name is there
     ctx.save(); ctx.globalAlpha = passed ? .55 : .95; // its picture beside it, standing on the tick; dimmer once passed
     stamp(`tick landmark ${Math.min(i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .58), () => { ctx.scale(.58, .58); ART.landmark(ctx, i); }, left + 34, y - 8);
@@ -161,7 +161,7 @@ function drawGoldenShine(x, y) {
     const size = Math.round((.35 + Math.abs(Math.sin(clock * 5 + i * 1.6)) * .85) * radius);
     stamp(`sparkle ${size}`, ART.SPARKLE_BOX, () => ART.sparkle(ctx, size), x + dx, y + dy);
   });
-  text(WORDS.golden.label, Math.min(VIEW.width - 62, x), y - 56, 21, '#ffe14d'); // read before the dish is all in sight
+  text(WORDS.golden.label, Math.min(VIEW.width - 62, x), y - 56, 21, '#f5d79a'); // read before the dish is all in sight
 }
 
 // The game is played in its column, VIEW.width wide, whatever the width of the screen (the party behind fills the rest): a dish
@@ -284,15 +284,15 @@ function drawHud() {
   if (rival) { // the race: the other guest's score on the left, gold while it leads
     const leads = rival.game.score > game.score;
     const badge = fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) });
-    text(badge, HUD.left + 14, 30, 17, leads ? '#ffe14d' : '#fff', 'left');
+    text(badge, HUD.left + 14, 30, 17, leads ? '#f5d79a' : '#fff', 'left');
   }
   const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold
   const urgent = watched && !calm && !filmed;
   const smiles = calm && (watched || !Rules.dishToTake(game)); // not yet while letting go still takes the dish
   const hint = smiles ? WORDS.playing.smile : urgent ? WORDS.playing.hold : !game.over && game.pile.length < 2 ? WORDS.playing.tap : '';
-  if (Rules.canGrabGolden(game)) text(game.time < TUNING.dareFromSeconds ? WORDS.playing.grab : WORDS.playing.dare, HUD.hintX, HUD.face.y, 32, '#ffe14d', 'right');
-  else if (hint) text(hint, HUD.hintX, HUD.face.y, urgent ? 32 : smiles ? 26 : 22, urgent && Math.sin(clock * 20) > 0 ? '#ffe14d' : smiles ? '#7dffb2' : '#fff', 'right');
+  if (Rules.canGrabGolden(game)) text(game.time < TUNING.dareFromSeconds ? WORDS.playing.grab : WORDS.playing.dare, HUD.hintX, HUD.face.y, 32, '#f5d79a', 'right');
+  else if (hint) text(hint, HUD.hintX, HUD.face.y, urgent ? 32 : smiles ? 26 : 22, urgent && Math.sin(clock * 20) > 0 ? '#f5d79a' : smiles ? '#7dffb2' : '#fff', 'right');
   if (leaning()) {
     text(WORDS.lean.warning, 180, 190, 26, Math.sin(clock * 20) > 0 ? '#ff6b6b' : '#fff');
   }
@@ -343,7 +343,7 @@ function drawHudPictures() {
   const next = heightLine(linesPassed(game.height)), words = fillWords(WORDS.playing.next, { height: next.word });
   const size = Math.min(13, 13 * 196 / textWidth(words, 13));
   stamp(`small landmark ${Math.min(next.i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .62), () => { ctx.scale(.62, .62); ART.landmark(ctx, next.i); }, HUD.left + 8, 58);
-  text(words, HUD.left + 22, 58, Math.round(size * 2) / 2, '#ffe14d', 'left');
+  text(words, HUD.left + 22, 58, Math.round(size * 2) / 2, '#f5d79a', 'left');
   // the face: bigger, raised and shining while holding to smile
   const calm = !!game.press && !game.over, mood = flash > .15 ? 'shock' : calm ? 'calm' : 'hungry';
   smileGrow += ((calm ? 1 : 0) - smileGrow) * Math.min(1, dt * (calm ? 14 : 8));
@@ -399,7 +399,7 @@ function drawEffects() {
 // Over a round that stands still: dark while it is paused, lighter in the moment before it goes on.
 function drawPauseCover(isPaused) {
   coverScreen(isPaused ? 'rgba(30,16,40,.6)' : 'rgba(30,16,40,.25)');
-  text(isPaused ? WORDS.playing.paused : WORDS.playing.resuming, 180, 340, 34, '#ffe14d');
+  text(isPaused ? WORDS.playing.paused : WORDS.playing.resuming, 180, 340, 34, '#f5d79a');
 }
 
 // ----- pictures inside the start and result screens -----
