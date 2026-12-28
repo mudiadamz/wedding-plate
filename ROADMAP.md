@@ -34,18 +34,20 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The anonymous count of visits and rounds
 - [ ] The film and the picture for the launch post (made from the flat version; again on Wed 30 Dec)
 - [ ] A real person plays to the result on their own phone and sends it (from the evening of Mon 28 Dec; wanted, does not hold the release)
-- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done on the flat version; again on Tue 29 Dec, on the new hall)
-- [ ] The last look at the result picture on small screens, on the public address (done on the flat version; again on Tue 29 Dec; the title still covers the plate, see the log)
+- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; one thing left: kerupuk seen from behind reads as plain rice, the mend is made and tried on a copy; tick when it is live)
+- [x] The last look at the result picture on small screens (done again on Mon 28 Dec on a copy of 81595ef, the version that is live: 26 titles, the QR code read in all of them)
 - [ ] A rehearsal of both release checks on the public address (done on the flat version; again on Tue 29 Dec, on a local copy)
-- [ ] A slow phone still plays: the 3D round steps down to the flat drawing by itself (made and committed (3bd2de4), not live yet, frame rate not measured on a quiet computer yet)
+- [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Mon 28 Dec, 15:30 WIB)
-The live version is 46dff76, in 3D with the new hall, put up this morning at Adam's word. What was checked on 923c3f5 does
-not count for it. The step to the flat drawing for slow phones (3bd2de4) is committed and goes live this evening before
-18:30 WIB if nothing breaks. The points below about 98198c7 are of the flat version. The release date stands: Thu 31 Dec,
-12:00 WIB.
+## Where it stands (Mon 28 Dec, 16:30 WIB)
+The live version is 81595ef, up since Mon 28 Dec at about 16:10 WIB: 3D with the new hall, the step to the flat drawing
+for slow phones, the result kept while WhatsApp is open, a clearer picture to send, and a line that says the rival is
+played by the computer. Two small mends are ready and go up tonight: the rival's chat no longer covers the title, and
+kerupuk is known from every side it shows. Not measured yet: the frame rate of the 3D round on a quiet computer
+(tonight, about 23:10 WIB). Not proven: any real phone. The points below about 98198c7 are of the flat version. The
+release date stands: Thu 31 Dec, 12:00 WIB.
 
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
@@ -81,7 +83,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
 | Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 19:00 look for ten people to try it |
-| Tue 29 Dec | Faults first; then the new framing of the result picture if it is ready by 16:30 WIB | The result picture: the plate visible above the title; dishes, start screen and result on small screens | The 3D version on a local copy: frame rate, opening time, short screens, whole rounds and the result picture. Play on the public address. Is one round fun, yes or no, from real players |
+| Tue 29 Dec | Faults only, from the frame rate, the testers or the checks; nothing found means nothing changed | Nothing planned; the result picture and the dishes were done on Mon 28 Dec | The 3D version on a local copy: frame rate, opening time, short screens, whole rounds and the result picture. Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -214,3 +216,8 @@ Two weeks in which nothing moves: stop, and say why.
   result picture the title covers the plate and the bottom of the pile, so its framing is looked at once more before the
   release. The browser checks in tests/ run only when Adam asks, so whole rounds, taps and sending are not checked on this
   version yet. Nobody has told us they played; the release date did not move.
+- Mon 28 Dec, late afternoon: the eleven dishes were looked at as they pass in the 3D round, at 360x740 and 320x568,
+  with a scripted player. Ten are known at once. Kerupuk could turn all the way round, and from behind its pink cracker
+  was only an edge, so it read as rice; it now turns only as far as its face shows. Standing the cracker up was tried
+  and dropped, as it went through the dishes above it on a pile. Nobody has told us they played; the release date did
+  not move.
