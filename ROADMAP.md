@@ -33,23 +33,25 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] Its own address, piring.admuiux.com, and the picture of the link
 - [x] The anonymous count of visits and rounds
 - [ ] The film and the picture for the launch post (made from the flat version; again on Wed 30 Dec)
-- [ ] A real person plays to the result on their own phone and sends it (from Mon 28 Dec; wanted, does not hold the release)
-- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done on the flat version; again on the 3D version, Mon 28 Dec)
-- [ ] The last look at the result picture on small screens, on the public address (done on the flat version; again on the 3D version, Mon 28 Dec)
-- [ ] A rehearsal of both release checks on the public address (done on the flat version; again on the 3D version, Mon 28 Dec)
-- [ ] A slow phone still plays: the 3D round steps down to the flat drawing by itself (Mon 28 Dec)
+- [ ] A real person plays to the result on their own phone and sends it (from the evening of Mon 28 Dec; wanted, does not hold the release)
+- [ ] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done on the flat version; again on Tue 29 Dec, on the new hall)
+- [ ] The last look at the result picture on small screens, on the public address (done on the flat version; again on Tue 29 Dec; the title still covers the plate, see the log)
+- [ ] A rehearsal of both release checks on the public address (done on the flat version; again on Tue 29 Dec, on a local copy)
+- [ ] A slow phone still plays: the 3D round steps down to the flat drawing by itself (made and committed (3bd2de4), not live yet, frame rate not measured on a quiet computer yet)
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Mon 28 Dec, morning)
-The live version is 923c3f5, in 3D. It has not passed the release checks yet. The points below about 98198c7 are of the flat
-version. The release date stands: Thu 31 Dec, 12:00 WIB.
+## Where it stands (Mon 28 Dec, 15:30 WIB)
+The live version is 46dff76, in 3D with the new hall, put up this morning at Adam's word. What was checked on 923c3f5 does
+not count for it. The step to the flat drawing for slow phones (3bd2de4) is committed and goes live this evening before
+18:30 WIB if nothing breaks. The points below about 98198c7 are of the flat version. The release date stands: Thu 31 Dec,
+12:00 WIB.
 
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
 asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 - Step 1: late. It was due on Sat 26 Dec and stays open, because only real people can say that the round is fun. New date: Tue 29 Dec,
-  after ten people are asked on Mon 28 Dec at 12:00 WIB.
+  after ten people are asked on Mon 28 Dec at 19:00 WIB (the noon post did not go out).
 - Step 2: drawings, words, titles and height lines are in, and since Sat 26 Dec the bridal couple too. The look at the dishes,
   the height lines and the first-round hints was done on Sun 27 Dec, a day early, with scripted players on emulated phones,
   and nothing needed mending. The result picture on small screens was checked on the public address on Sun 27 Dec too, two
@@ -69,7 +71,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | 1. The round is fun | Thu 24 - Tue 29 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
 | 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
-| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec. The release version is up on Wed 30 Dec, 16:30 WIB. |
+| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, asked for by Adam: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits for the 7 Jan update). The release version is up on Wed 30 Dec, 16:30 WIB. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
@@ -78,8 +80,8 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Fri 25 Dec | Two thumbs, the height lines, the final address piring.admuiux.com, the first round teaches itself | Check every word in the running game | Play the day's version: is it clear when to hold, is the last portion fair, does following the hint save a leaning plate |
 | Sat 26 Dec | Faults found by the first real players | | The live version passed the scripted playtest again. No real players yet |
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
-| Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 12:00 look for ten people to try it. The 3D version: its frame rate, whole rounds and the result picture |
-| Tue 29 Dec | Faults only, from real players | | Play on the public address. Is one round fun, yes or no, from real players |
+| Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 19:00 look for ten people to try it |
+| Tue 29 Dec | Faults first; then the new framing of the result picture if it is ready by 16:30 WIB | The result picture: the plate visible above the title; dishes, start screen and result on small screens | The 3D version on a local copy: frame rate, opening time, short screens, whole rounds and the result picture. Play on the public address. Is one round fun, yes or no, from real players |
 | Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
@@ -98,7 +100,7 @@ Not in the first version: a leaderboard, accounts, a server.
 
 ## Launch days
 From how three Indonesian browser games spread. They are the ones that worked, so this is a hint, not proof.
-1. 28 Dec: look for ten people to try it before the release.
+1. 28 Dec, 19:00 WIB: look for ten people to try it before the release.
 2. 30 Dec: open the link from inside Threads, WhatsApp and Instagram on a phone, if a phone is at hand.
 3. 31 Dec, 12:00 WIB: one post with a video or picture, one line on how it feels. The link goes in the first reply under the
    post, not in the post itself.
@@ -207,3 +209,8 @@ Two weeks in which nothing moves: stop, and say why.
   measured again on a quiet computer. A real fault did show: without a graphics chip the round stays at 1.3 frames a second at
   full sharpness, as frames over 250 ms are left out of the measuring and there is no step to the flat drawing. Four parts that
   were ticked on the flat version are open again. Still nobody has told us they played; the release date did not move.
+- Mon 28 Dec, afternoon: the post that looks for ten testers did not go out at noon and moves to 19:00 WIB. Two thumbs were
+  played again on a copy of 3bd2de4: the game is right, the fault seen in the morning was in the scripted player. On the
+  result picture the title covers the plate and the bottom of the pile, so its framing is looked at once more before the
+  release. The browser checks in tests/ run only when Adam asks, so whole rounds, taps and sending are not checked on this
+  version yet. Nobody has told us they played; the release date did not move.
