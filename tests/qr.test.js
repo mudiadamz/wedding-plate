@@ -17,19 +17,7 @@ test('the QR code is a version 2 code with its three finder squares', () => {
   assert.strictEqual(QR.ADDRESS, 'https://piring.admuiux.com');
 });
 
-test('a chat from the rival after the round fits who won', () => {
-  global.WORDS = require('../src/words.js').WORDS;
+test('a name by chance is a first name and a number', () => {
   const { Rival } = require('../src/rival.js');
-  const { WORDS } = require('../src/words.js');
-  const strip = list => list.map(line => line.split('{')[0]);
-  const fits = (line, list) => strip(list).some(start => line.startsWith(start));
-  for (let i = 0; i < 30; i++) {
-    const random = Math.random;
-    assert.ok(fits(Rival.chatLine({ score: 2000, endReason: 'party' }, 900, 'yoga77', random), WORDS.chat.lost));
-    assert.ok(fits(Rival.chatLine({ score: 500, endReason: 'party' }, 500, 'yoga77', random), WORDS.chat.tie));
-    const line = Rival.chatLine({ score: 300, endReason: 'toppled' }, 900, 'yoga77', random);
-    assert.ok(fits(line, [...WORDS.chat.won, ...WORDS.chat.toppled]), line);
-    assert.ok(!/\{/.test(line), line);
-  }
   assert.match(Rival.defaultName('cowok', () => .5), /^[a-z]+\d{2}$/);
 });

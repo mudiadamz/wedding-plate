@@ -80,15 +80,13 @@ const formatScore = score => String(score).replace(/\B(?=(\d{3})+$)/g, '.'); // 
 
 const titleFor = game => TITLES.find(entry => entry.fits(game));
 function describeRound(game) {
-  const { title, line } = titleFor(game), words = WORDS.result;
+  const { title } = titleFor(game), words = WORDS.result; // its line is not on the screen: nothing there but what the player looks for
   return {
-    heading: words.heading[game.endReason], title, line, score: formatScore(game.score),
-    counts: [
-      fillWords(game.endReason === 'toppled' ? words.dishesBeforeSpill : words.dishes, { n: game.pile.length }),
-      fillWords(words.golden, { n: game.golden }),
-      fillWords(words.caught, { n: game.caught }),
-      ...(reachedLine(game) ? [fillWords(words.reached, { height: lowerFirst(reachedLine(game).word) })] : []),
-    ],
+    heading: words.heading[game.endReason], title, score: formatScore(game.score),
+    counts: { // a number beside a picture; the words are for a screen reader
+      plate: { n: game.pile.length, words: fillWords(game.endReason === 'toppled' ? words.dishesBeforeSpill : words.dishes, { n: game.pile.length }) },
+      camera: { n: game.caught, words: fillWords(words.caught, { n: game.caught }) },
+    },
   };
 }
 

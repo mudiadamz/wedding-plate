@@ -52,7 +52,7 @@ const Leaderboard = (() => {
 
   // A finished round. Only a better score of the day, or a new name or guest, is sent: the free store has a limit on writes.
   async function finished(round, { name, look }) {
-    showRace('rank', null);
+    showPlace(null);
     if (!isAvailable()) return;
     const sent = readSent(), day = today(), sameDay = sent.day === day;
     let best = round.score > 0 && round.pile.length ? report(round) : null;
@@ -63,38 +63,39 @@ const Leaderboard = (() => {
       const board = await ask({ player: player(true), name, look, round: best });
       const score = Math.max(best.score, sameDay ? sent.score || 0 : 0);
       keepSent({ day, score, name, look });
-      if (!board.refused && !isNextRound(round)) showRace('rank', board.today, round);
+      if (!board.refused && !isNextRound(round)) showPlace(board.today);
     } catch { keepSent({ day, score: 0, ...(sameDay ? sent : {}), waiting: best }); } // it goes along with the next round
   }
   const isNextRound = round => typeof game !== 'undefined' && game !== round;
 
-  // The race of today, only from what the board says: two short lines, or none while it is not there. Start screen: the leader and what
-  // this player is short of the next place. Result: the place, and what this round was short of the next one up. On a tie the
-  // earlier one stays ahead, so it takes a point more.
-  function raceOf({ top, mine }, round) {
+  // The race of today on the start screen, only from what the board says: two short lines, or none while it is not there. The leader, and
+  // what this player is short of the next place. On a tie the earlier one stays ahead, so it takes a point more.
+  function raceOf({ top, mine }) {
     const words = WORDS.board, say = (line, values) => fillWords(line, values), first = top[0];
     const points = (more, less) => formatScore(Math.max(1, Number(more) - Number(less) + 1));
     if (!first) return [words.first, ''];
     if (mine && mine.rank === 1) return [words.top, top[1] ? say(words.behind, { name: top[1].name, points: formatScore(Math.max(0, mine.score - top[1].score)) }) : words.alone];
     if (!mine || !mine.next) return [say(words.leader, { name: first.name, score: formatScore(Number(first.score) || 0) }), words.dare];
-    if (round) return [say(words.place, { n: mine.rank }), say(words.chase, { name: mine.next.name, points: points(mine.next.score, Math.min(round.score, mine.score)) })];
     return [say(words.leader, { name: first.name, score: formatScore(Number(first.score) || 0) }), say(words.mine, { n: mine.rank, next: mine.rank - 1, points: points(mine.next.score, mine.score) })];
   }
-  function showRace(id, day, round) {
-    const [lead, chase] = day && day.top ? raceOf(day, round) : ['', ''];
-    part(`${id}-lead`).textContent = lead; part(`${id}-chase`).textContent = chase;
+  function showRace(day) {
+    const [lead, chase] = day && day.top ? raceOf(day) : ['', ''];
+    part('board-open-lead').textContent = lead; part('board-open-chase').textContent = chase;
+  }
+  function showPlace(day) { // on the cup of the result: the place of today, or nothing
+    part('rank-place').textContent = day && day.mine ? fillWords(WORDS.board.place, { n: day.mine.rank }) : '';
   }
   const isFresh = () => !!latest && latest.day === today() && Date.now() - latest.at < FRESH_SECONDS * 1000;
   // The race on the start screen, or on the result of a round. It only reads, once a minute at most: who has no score today gets the
   // answer that is the same for everyone, which the network keeps and the store is not asked for.
   async function refresh(round = null) {
     if (!isAvailable()) return;
-    const id = round ? 'rank' : 'board-open', isGone = () => round && isNextRound(round);
-    if (latest && latest.day === today()) showRace(id, latest.board.today, round); else showRace(id, null);
+    const show = round ? showPlace : showRace, isGone = () => round && isNextRound(round);
+    if (latest && latest.day === today()) show(latest.board.today); else show(null);
     if (isFresh()) return;
     try {
       const own = readSent().day === today() && player(false), board = await ask(own ? { player: own } : null);
-      if (!isGone()) showRace(id, board.today, round);
+      if (!isGone()) show(board.today);
     } catch { /* what stood there stays: the last race, or the cup alone */ }
   }
 
@@ -128,7 +129,7 @@ const Leaderboard = (() => {
     try {
       const board = await ask(id ? { player: id } : null);
       if (turn === opened && isOpen()) paint(board);
-      if (!part('start').hidden) showRace('board-open', board.today);
+      if (!part('start').hidden) showRace(board.today);
     } catch { if (turn === opened && isOpen() && !latest) tell(WORDS.board.down); }
   }
   const isOpen = () => !part('board').hidden;

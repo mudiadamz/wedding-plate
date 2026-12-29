@@ -184,12 +184,19 @@ and automated touches has played it. The drawings are the final ones.
   memory hours that admuiux.com shares. The cache may answer with something 1 to 2 s old and may forget: so each seat is written by
   one phone, and everything is asked again. The free plan has 200,000 writes a month for all our sites, so the game stops at 5,000
   a day (about 80 to 100 matches); then "Lagi penuh", and the bot and the links go on.
-- **Who is online** (29 Dec): an open page says so once a minute (`online` in `api/_duel.js`). Each server instance counts in its memory, and
+- **Who is online** (29 Dec): an open page says so every ten seconds (`online` in `api/_duel.js`). Each server instance counts in its memory, and
   once a minute at most puts its list together with the others' in one entry of the Runtime Cache: 1 write and 2 reads a minute
   (now and then one more of each), however many play, at most about 1,440 writes a day for each instance out of our 5,000; none
   when nobody is there. From half of the day's share on it stops and the rest is for matches. Each asking is one function call. The list
   has short hashes and times and is gone after 2.5 minutes. The caches of two instances may differ for a minute. Somebody who sends
-  made-up player numbers could push the count up; it is only a number to look at.
+  made-up player numbers could push the count up; it is only a number to look at. The answer leaves out the one who asks.
+- **Who looks for an opponent, told to the others** (29 Dec): the same `online` answer has the names from the lobby (`seekers`), with a short hash,
+  never the secret ticket. An instance reads the lobby every 10 seconds at most, 5 while somebody is in it, however many ask: up to 8,640
+  reads a day for each instance if somebody is always there, out of our 28,000. An open page makes 6 function calls a minute instead of 1.
+  A yes is `accept`: it leaves a `call` for the seeker, and the seeker's own next `find` takes it, so that only one can win; 2 writes, and 1 read more
+  per ask of somebody who waits alone. Past half of the day's share the number is gone, and the question only reaches players on the same server
+  instance; past 85% "Cari lawan" itself says it is full. A phone with an older copy is found but not asked.
+- **The jokes under the titles** (`line` in `src/results.js`) are on no screen since GDD part 24; they are kept in case the picture wants them.
 - **A code of ten letters:** the first six are the round (the seed), the last four the room. A link has the code, the score, the guest, and
   the name only when the player wrote their own; behind a #, so no server log has it.
 - **The score in a match is what the phone says.** It is not checked against the rules; only the leaderboard is.

@@ -11,7 +11,7 @@ const LIMITS = {
   perMinute: 90,           // asks of one address; several phones may share it
   handlesPerMonth: 300,    // in any 31 days: each is a write to the Blob store that the leaderboard uses too
   invitesPerMinute: 5, inviteSeconds: 60, declinedSeconds: 600,
-  onlineMs: 150000, onlineShareMs: 60000, onlineMost: 2000, onlineBudget: .5, // who is online: over what time, how often it is written down, and up to which share of the day
+  onlineMs: 150000, onlineShareMs: 60000, onlineMost: 2000, onlineBudget: .5, seekersMs: 10000, callMs: 8000, // who is online: over what time, how often it is written down, and up to which share of the day
   roomSeconds: 3 * 24 * 3600, freshMs: 6000, dishes: 100,
 };
 const RESERVED = ['admin', 'adam', 'admuiux', 'piring', 'piringkondangan', 'kondangan', 'bot', 'tamu', 'official', 'system'];
@@ -125,10 +125,28 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     return [200, { invite: isFresh ? { from: waiting.from, look: waiting.look, room: waiting.room, buffet: buffetOf(waiting.buffet) } : null }];
   }
 
+  // Who is looking for an opponent, for everybody else with the game open: this instance's copy of the lobby. Each ask of a seeker here
+  // renews it for nothing; else it is read again when it is older than seekersMs, or half of that while somebody is in it.
+  let waiting = { at: -Infinity, list: [] };
+  const shortId = player => hash(player).slice(0, 12);
+  async function seekersFor(player) {
+    const age = now() - waiting.at;
+    if (isKnown && age >= LIMITS.seekersMs / (waiting.list.length ? 2 : 1)) {
+      waiting = { at: now(), list: waiting.list }; // the others who ask meanwhile do not read as well
+      try { waiting = { at: now(), list: await get('lobby') || [] }; } catch { waiting = { at: now(), list: [] }; }
+    }
+    return waiting.list.filter(entry => entry.id && entry.id !== shortId(player) && now() - entry.at < LIMITS.freshMs + LIMITS.seekersMs / 2)
+      .slice(0, 5).map(({ id, name }) => ({ id, name }));
+  }
+
   // ----- somebody who waits as well: pairs by the order in the lobby, certain once each has written down the other -----
-  async function find({ ticket, buffet }) {
-    const matched = (partner, theirs) => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b',
-      buffet: Math.min(buffetOf(buffet), buffetOf(theirs.buffet)) }]; // the menu both know
+  const pair = (ticket, partner, buffet, theirs) => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b',
+    buffet: Math.min(buffetOf(buffet), buffetOf(theirs.buffet)) }]; // the menu both know
+  async function find({ player, ticket, buffet, name }) {
+    const matched = (partner, theirs) => {
+      waiting.list = waiting.list.filter(entry => entry.ticket !== ticket && entry.ticket !== partner); // taken: nobody else is asked
+      return pair(ticket, partner, buffet, theirs);
+    };
     const mine = await get(`seat:${ticket}`);
     if (mine) {
       const theirs = await get(`seat:${mine.partner}`);
@@ -136,15 +154,38 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     }
     const there = await get('lobby') || [], before = there.find(entry => entry.ticket === ticket);
     const lobby = there.filter(entry => now() - entry.at < LIMITS.freshMs && entry.ticket !== ticket);
-    lobby.push({ ticket, at: now(), since: before ? before.since : now() });
+    lobby.push({ ticket, id: shortId(player), name: Board.cleanName(name), at: now(), since: before ? before.since : now() });
     lobby.sort((one, other) => one.since - other.since || (one.ticket < other.ticket ? -1 : 1));
+    waiting = { at: now(), list: lobby };
     await set('lobby', lobby.slice(0, 200), 15);
     if (mine && now() - mine.at < LIMITS.freshMs) return [200, { waiting: true }];
     const at = lobby.findIndex(entry => entry.ticket === ticket), other = lobby[at % 2 ? at - 1 : at + 1];
-    if (!other) return [200, { waiting: true }];
+    if (!other) { // alone in the lobby: has somebody who has the game open said yes? The seeker alone decides, so only one can
+      const call = await get(`call:${ticket}`);
+      if (!call || now() - call.at >= LIMITS.callMs) return [200, { waiting: true }];
+      await set(`seat:${ticket}`, { partner: call.ticket, buffet: buffetOf(buffet), at: now() }, 30);
+      return matched(call.ticket, call);
+    }
     await set(`seat:${ticket}`, { partner: other.ticket, buffet: buffetOf(buffet), at: now() }, 30);
     const theirs = await get(`seat:${other.ticket}`);
     return theirs && theirs.partner === ticket ? matched(other.ticket, theirs) : [200, { waiting: true }];
+  }
+
+  // Yes to a seeker, asked again every second or so until the seeker has answered: { room }, { waiting }, or { gone } (left, or taken).
+  async function accept({ ticket, seeker, buffet }) {
+    const mine = await get(`seat:${ticket}`);
+    if (!mine) {
+      const entry = (await get('lobby') || []).find(({ id, at }) => id === seeker && now() - at < LIMITS.freshMs);
+      if (!entry) return [200, { gone: true }];
+      const taken = await get(`call:${entry.ticket}`);
+      if (taken && now() - taken.at < LIMITS.callMs) return [200, { gone: true }]; // somebody was quicker
+      await set(`seat:${ticket}`, { partner: entry.ticket, buffet: buffetOf(buffet), at: now() }, 30);
+      await set(`call:${entry.ticket}`, { ticket, buffet: buffetOf(buffet), at: now() }, 30);
+      return [200, { waiting: true }];
+    }
+    const theirs = await get(`seat:${mine.partner}`);
+    if (theirs && theirs.partner === ticket) return pair(ticket, mine.partner, buffet, theirs);
+    return [200, now() - mine.at < LIMITS.callMs ? { waiting: true } : { gone: true }];
   }
 
   // ----- who is online: every phone with the game open says so once a minute -----
@@ -162,13 +203,13 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     } catch (error) { isKnown = false; console.error('online:', error && error.name); }
   }
   function forgetGone() { for (const [id, at] of present) if (now() - at >= LIMITS.onlineMs) present.delete(id); }
-  async function online({ player }) { // null: not known, and no number is shown
-    const id = hash(player).slice(0, 12);
+  async function online({ player }) { // the others, never the one who asks. null: not known, and no number is shown
+    const id = shortId(player);
     if (present.has(id) || present.size < LIMITS.onlineMost) present.set(id, now());
     if (now() - sharedAt >= LIMITS.onlineShareMs) { sharedAt = now(); sharing = sharePresent(); }
     await sharing;
     forgetGone();
-    return [200, { online: isKnown ? present.size : null }];
+    return [200, { online: isKnown ? present.size - (present.has(id) ? 1 : 0) : null, seekers: await seekersFor(player) }];
   }
 
   // ----- a room: seat a is the one who invited, seat b the first who came. Each writes only its own. -----
@@ -184,7 +225,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     return [200, { other: show || null, full: isFull }];
   }
 
-  const ACTIONS = { claim, invite, inbox, find, sync, online };
+  const ACTIONS = { claim, invite, inbox, find, accept, sync, online };
   return async function handler(request, response) {
     const answer = (status, body) => response.status(status).json(body);
     response.setHeader('Cache-Control', 'no-store');
@@ -196,7 +237,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
       if (!/^application\/json\b/.test(request.headers['content-type'] || '') || !(Number(request.headers['content-length']) <= 4096)) return answer(400, { error: 'request' });
       if (isTooFast(String(request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown')) return answer(429, { error: 'busy' });
       const body = request.body || {}, action = Object.hasOwn(ACTIONS, body.action) && ACTIONS[body.action];
-      if (!action || !isSecret(body.player) || (action === find && !isSecret(body.ticket)) || (body.look !== undefined && !Board.LOOKS.includes(body.look))) return answer(400, { error: 'request' });
+      if (!action || !isSecret(body.player) || ((action === find || action === accept) && !isSecret(body.ticket)) || (action === accept && !/^[0-9a-f]{12}$/.test(body.seeker)) || (body.look !== undefined && !Board.LOOKS.includes(body.look))) return answer(400, { error: 'request' });
       if (action === online) return answer(...await online(body)); // mostly from memory; it looks after its own share
       const spent = await budget();
       if (spent >= 1 || (spent >= .85 && action !== sync)) return answer(429, { error: 'full' }); // what is left is for the rounds under way

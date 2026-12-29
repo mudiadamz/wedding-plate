@@ -5,7 +5,7 @@
 // The game plays without this file and without its server.
 const Duel = (() => {
   const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms';
-  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 60000, gone: 20000, here: 30000 };
+  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 12000, gone: 20000, here: 30000 };
   const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
   const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
   const part = id => document.getElementById(id), words = () => WORDS.people;
@@ -84,7 +84,7 @@ const Duel = (() => {
   let match = null, hooks = null;
   function begin(other, isBot = false) {
     const now = match;
-    hide(); now.phase = 'play';
+    hide(); now.phase = 'play'; if (seeking && !isJoining) closeSeeker(0);
     now.buffet = other ? Math.max(1, Math.min(Rules.BUFFET, other.buffet || 1)) : Rules.BUFFET; // the menu both know: a phone may still have an old copy
     now.rival = isBot ? null : createRival(other, now.code);
     now.isRecorded = !!now.rival && hasEnded(other); // the friend has played already and waits for nothing
@@ -152,17 +152,20 @@ const Duel = (() => {
       await pause(MS.wait + Math.random() * 400);
     }
   }
+  // Both know of each other: the room, and the other's name and face when they are there already.
+  async function meet(now, found) {
+    Object.assign(now, { code: found.room, seat: found.seat });
+    let { other } = await sync(now, { phase: 'play' });
+    if (!other) { await pause(900); other = (await sync(now, { phase: 'play' })).other; }
+    return { ...(other || {}), isLive: true, buffet: found.buffet };
+  }
   function find() {
     const now = { kind: 'find' }, ticket = secret();
     show('finding');
     return waitFor(now, async () => {
-      const found = await ask('find', { ticket });
+      const found = await ask('find', { ticket, ...me() });
       if (!found.room) return null;
-      Object.assign(now, { code: found.room, seat: found.seat });
-      const { other } = await sync(now, { phase: 'play' }); // the name and the face, when they are there already
-      if (other) return { ...other, isLive: true, buffet: found.buffet };
-      await pause(900);
-      return { ...((await sync(now, { phase: 'play' })).other || {}), isLive: true, buffet: found.buffet };
+      return meet(now, found);
     });
   }
   const waitInRoom = now => waitFor(now, async () => {
@@ -175,6 +178,44 @@ const Duel = (() => {
     return { kind, code, seat: 'a' };
   }
   const isOwn = code => { try { return JSON.parse(read(OWN_KEY)).includes(code); } catch { return false; } };
+
+  // ----- somebody is looking for an opponent right now: a small question to everybody else, also in a round against the bot -----
+  const JOIN_TRIES = 7;
+  let seekers = [], seeking = null, isJoining = false; // seeking: the one asked about now, { id, name, since, inRound, isGone }
+  const notBefore = new Map(); // id -> when this seeker may be asked about again: never, once refused
+  const mayAsk = seeker => !(notBefore.get(seeker.id) > Date.now());
+  function closeSeeker(quietMs) { if (quietMs) notBefore.set(seeking.id, Date.now() + quietMs); seeking = null; showInvite(); }
+  function offerSeeker() { // several times a second: a new question, or the end of the one that is up
+    if (isJoining || (seeking && seeking.isGone)) return;
+    if (seeking) {
+      const inRound = hooks.isPlaying();
+      if (inRound !== seeking.inRound) Object.assign(seeking, { inRound, since: Date.now() });
+      if (match || !seekers.some(({ id }) => id === seeking.id)) closeSeeker(0);
+      else if (inRound && Date.now() - seeking.since > MS.asks) closeSeeker(Infinity); // no answer is a no: it does not stand over the round for long
+      return;
+    }
+    const next = !match && !inviting && hooks.canAsk() && seekers.find(mayAsk);
+    if (next) { seeking = { ...next, since: Date.now(), inRound: hooks.isPlaying() }; showInvite(); }
+  }
+  async function joinSeeker() { // the round against the bot waits, and is only given up once the seeker has answered
+    const ticket = secret(), now = { kind: 'find' };
+    let other = null;
+    isJoining = true; hooks.hold(); showInvite();
+    try {
+      for (let i = 0; i < JOIN_TRIES && !match; i++) {
+        const found = await ask('accept', { ticket, seeker: seeking.id });
+        if (found.room) { other = await meet(now, found).catch(() => ({ isLive: true, buffet: found.buffet })); break; }
+        if (found.gone) break;
+        await pause(MS.join);
+      }
+    } catch { /* told as gone */ }
+    isJoining = false;
+    if (other && !match) { closeSeeker(30000); hooks.toStart(); match = now; begin(other); return; }
+    if (other) sync(now, { phase: 'left' }).catch(() => {}); // another match began meanwhile
+    seeking.isGone = true; showInvite();
+    await pause(MS.join * 2);
+    closeSeeker(30000);
+  }
 
   // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
   function linkTo(code, score, buffet = Rules.BUFFET) {
@@ -190,11 +231,16 @@ const Duel = (() => {
     show('link'); waitInRoom(now);
     openWhatsApp(fillWords(words().message, { link: linkTo(now.code) }));
   }
-  function challenge(game, code) { // from the result: the same round, against this score
-    const now = openRoom('link', newCode(code));
+  // From the result: a link to the same round, against this score. The room opens when the link is really given away: open(), once. Several friends may open it.
+  function challenge(game) {
+    const code = newCode(game.code), link = linkTo(code, game.score, game.buffet);
+    let isOpen = false;
+    return { link, open() { if (!isOpen) { isOpen = true; openChallenge(game, code); } } };
+  }
+  function openChallenge(game, code) {
+    const now = openRoom('link', code);
     if (game.pile.every(dish => dish.landedAt >= 0)) record(game); // a result kept over a reload has lost the times
     sync(now, stateOf(game)).catch(() => {}); // the plate; without it the score in the link is enough
-    openWhatsApp(fillWords(words().challenge, { score: formatScore(game.score), link: linkTo(now.code, game.score, game.buffet) }));
   }
 
   // ----- opening a friend's link -----
@@ -303,11 +349,20 @@ const Duel = (() => {
     }
     isWatching = false;
   }
-  function showInvite() {
-    part('invite').hidden = !inviting;
-    if (inviting) part('invite-line').textContent = fillWords(words().invites, { name: inviting.from });
+  let invitedAt = 0, invitedBy = ''; // since when the question is up: a thumb that was on its way there does not answer it
+  function showInvite() { // one question at a time: a friend's comes first
+    const who = isJoining || !inviting ? seeking : null, isAsked = !!inviting || !!who, by = who ? who.id : inviting ? inviting.room : '';
+    if (by !== invitedBy) { invitedBy = by; invitedAt = Date.now(); }
+    part('invite').hidden = !isAsked; part('invite').setAttribute('data-kind', who ? 'seek' : 'friend');
+    part('invite-yes').hidden = part('invite-no').hidden = isJoining || !!(who && who.isGone);
+    if (!isAsked) return;
+    part('invite-line').textContent = who ? isJoining ? '...' : fillWords(who.isGone ? words().gone : words().seeks, { name: shorten(who.name || words().someone) })
+      : fillWords(words().invites, { name: inviting.from });
   }
+  const INVITE_DEAF_MS = 600;
   function answerInvite(isYes) {
+    if (Date.now() - invitedAt < INVITE_DEAF_MS || isJoining) return;
+    if (!inviting && seeking) { if (isYes) joinSeeker(); else closeSeeker(Infinity); return; }
     const invite = inviting;
     if (!invite) return;
     answered.add(invite.room); inviting = null; showInvite();
@@ -318,23 +373,24 @@ const Duel = (() => {
     begin({ name: invite.from, look: invite.look, phase: 'play', log: [], isLive: true, buffet: invite.buffet });
   }
 
-  // ----- how many are online: the server's own number, this player among them. Not known: nothing is shown. -----
+  // ----- how many are online: the server's own number, without this player. Not known: nothing is shown. -----
   let online = null, onlineAt = 0, screen = '';
   function showOnline() { // on the way to somebody, then while looking for one: never both
     for (const [id, where] of [['find-online', 'choose'], ['wait-online', 'finding']]) {
-      part(id).textContent = online ? fillWords(words().online, { n: formatScore(online) }) : '';
-      part(id).hidden = !online || screen !== where;
+      part(id).setAttribute('data-n', String(online)); // 0: the dot is grey
+      part(id).textContent = online !== null ? fillWords(words().online, { n: formatScore(online) }) : '';
+      part(id).hidden = online === null || screen !== where;
     }
   }
   async function sayOnline() {
     onlineAt = Date.now();
-    try { const answer = await ask('online', {}); online = Number.isInteger(answer.online) && answer.online > 0 ? answer.online : null; } catch { online = null; }
-    showOnline();
+    try { const answer = await ask('online', {}); online = Number.isInteger(answer.online) && answer.online >= 0 ? answer.online : null; seekers = Array.isArray(answer.seekers) ? answer.seekers : []; } catch { online = null; seekers = []; }
+    showOnline(); offerSeeker();
   }
   async function keepOnline() { // while the page is in sight and somebody is there
     for (;;) {
-      if (document.visibilityState !== 'hidden' && (hooks.isPlaying() || Date.now() - touchedAt < IDLE_MINUTES * 60000)) await sayOnline(); else { online = null; showOnline(); }
-      await pause(MS.online);
+      if (document.visibilityState !== 'hidden' && (hooks.isPlaying() || Date.now() - touchedAt < IDLE_MINUTES * 60000)) await sayOnline(); else { online = null; seekers = []; showOnline(); }
+      for (let waited = 0; waited < (seeking ? MS.asking : MS.online); waited += 500) { await pause(500); offerSeeker(); }
     }
   }
 
@@ -385,13 +441,12 @@ const Duel = (() => {
     leave(); hide(); hooks.play({ code: null, rival: null });
   }
 
-  function start(given) { // called once by main.js. hooks: play, game, isPlaying, settled, closed, toStart
+  function start(given) { // called once by main.js. hooks: play, game, isPlaying, canAsk, hold, settled, closed, toStart
     hooks = given;
     if (!isAvailable()) return false;
     part('pick-bot').addEventListener('click', playBot);
     part('pick-friend').addEventListener('click', () => show('ways'));
     part('people-back').addEventListener('click', goBack);
-    part('challenge').addEventListener('click', () => hooks.challenge(challenge));
     part('people-close').addEventListener('click', close);
     part('people-go').addEventListener('click', playFriend);
     part('people-bot').addEventListener('click', playBot);
@@ -410,6 +465,6 @@ const Duel = (() => {
     watchInbox(); keepOnline();
     return true;
   }
-  return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
+  return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Duel };

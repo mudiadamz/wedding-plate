@@ -90,17 +90,6 @@ const Rival = (() => {
     return `${one(look.startsWith('cowok') ? MEN : WOMEN, random).toLowerCase()}${10 + Math.floor(random() * 90)}`;
   }
 
-  // What the other guest writes to the player once the round is over, as a chat comes in: to have them play once more.
-  // round: the player's (score, endReason); theirs: its score.
-  function chatLine(round, theirs, you, random) {
-    const words = WORDS.chat;
-    const list = round.score < theirs ? words.won : round.score > theirs ? words.lost : words.tie;
-    const extra = round.endReason === 'toppled' ? words.toppled : round.endReason === 'caught' ? words.caught : [];
-    const pool = round.score < theirs ? [...list, ...extra] : list;
-    const dots = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.'); // 1.337, as formatScore in results.js
-    return fillWords(one(pool, random), { you, score: dots(round.score), theirs: dots(theirs) });
-  }
-
-  return { style, skillFor, targetFor, create, step, finish, defaultName, chatLine, SKILL_SCORES, MEN, WOMEN };
+  return { style, skillFor, targetFor, create, step, finish, defaultName, SKILL_SCORES, MEN, WOMEN };
 })();
 if (typeof module !== 'undefined') module.exports = { Rival };

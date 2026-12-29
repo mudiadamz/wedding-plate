@@ -692,7 +692,32 @@ the round, at its lower edge; its place is kept, so nothing jumps. After the tap
 Never on both, and on no other screen.
 
 **Online** is every phone or computer that had the game open and in sight in the last two and a half minutes, wherever in the game,
-this player among them. So who is alone sees 1, and 0 never comes. It is no promise that somebody is looking for an opponent. The
+without this player (since part 24). So who is alone sees 0, with a grey dot. It is no promise that somebody is looking for an opponent. The
 bot is not counted. A page that nobody touches for ten minutes outside a round stops counting.
 
 **No number** (no server, too slow, or half of the day's share used up): the line is left out, and all else works as ever.
+
+## 24. A result with few things, the lobby, and a question in the middle of a round (29 Dec 2026, late)
+My note: the result is too crowded and has no icons, "Keluar" is back to the lobby, the number online leaves the player out, and who
+plays the bot is asked to switch when a real person looks for an opponent. This replaces what parts 7, 9, 11, 14, 17 and 19 say of the result.
+
+**The result** has the title, the score (a star beside it: "Skor terbaikmu!"), the plate and one short line on the other guest:
+"Menang · {name} {score}", "Kalah · {name} {score}", "Seri · {name} {score}", "Nunggu {name}...", "Menang! {name} keluar" or "Sinyal putus".
+Under it numbers beside pictures: a plate (dishes), a camera (times caught), a medal (titles, "{n}/{total}", "+1" for a new one). A tap on the
+medal ("Gelar berikutnya") says which to go for. Then one gold button with words, "Main lagi", and a row of five pictures: share ("Kirim ke teman"),
+the cup with today's place on it ("#{n}"), copy the link, sound ("Suara", with a cross when it is off) and the lobby.
+Gone from it: the heading (a screen reader still says it), the joke under the title, the last portions, the height, how much was missing
+to the best score, the race on the cup, and the bot's chat: it said the score again and asked for the same rematch.
+
+**One way to share.** The WhatsApp button and "Kirim ke grup" did nearly the same. Now the picture, the text and the copied link all lead
+to the same round against this score. The QR code on the picture still leads to the game.
+
+**The lobby** is the start screen: a house ("Ke lobi"), in the round and on the result. There the sound is a picture in the corner, and the best score and
+the titles stand beside a star and a medal.
+
+**Somebody looks for an opponent.** Everybody else with the game open sees a small question at the top, "{name} cari lawan", with the green
+dot, a tick and a cross. On the result it lies at the bottom, over my name. Yes: the round against the bot waits, and once both are found it is
+dropped, nothing of it counts, and the match begins. Too late: "{name} udah dapet lawan", and the round goes on with a tap.
+- Only the first to say yes plays. A cross is for this visit: that person is not asked about again.
+- Never to who looks, never in a match against a person or while waiting for a friend.
+- In a round it comes only while no camera is near, lies above the dishes and the plate, and goes by itself after 12 seconds; the round runs on.

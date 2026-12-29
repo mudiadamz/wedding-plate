@@ -30,10 +30,11 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld =
     ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintFace() {}, loadFaces() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
     cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
   for (const file of ['rules', 'words', 'rival', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
-  const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
+  const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, canAsk: true, toStart: 0, held: 0, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
   if (isOld) me.Rules.BUFFET = 1; // a copy from before 29 Dec: one menu, and it says nothing of it
   me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code), given.buffet); me.game.code = code; me.isPlaying = true; },
-    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() {}, challenge: send => send(me.game, me.game.code) });
+    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() { me.isPlaying = false; me.toStart++; }, canAsk: () => me.canAsk, hold() { me.held++; } });
+  me.challenge = () => { const { link, open } = me.Duel.challenge(me.game); open(); open(); return link; };
   me.tap = (id, type = 'click') => part(id).heard[type]({ preventDefault() {} });
   me.playOut = () => { // the whole round at once
     while (!me.game.over) { if (me.game.dishes.some(dish => Math.abs(dish.x) < 6)) { me.Rules.press(me.game); me.Rules.release(me.game, .05); } me.Rules.step(me.game, 1 / 60); me.Duel.record(me.game); if (me.rival) me.Duel.stepRival(me.rival, me.game.time); }
@@ -42,6 +43,7 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld =
   return me;
 }
 const until = async (is, what) => { for (let i = 0; i < 1200; i++) { if (is()) return; await new Promise(done => setTimeout(done, 5)); } assert.fail(`never happened: ${what}`); };
+const settle = () => new Promise(done => setTimeout(done, 60)); // longer than the buttons stay deaf
 const linkIn = address => new URL(address).searchParams.get('text').match(/https:\S+/)[0];
 
 test('two who look for an opponent play the same round, and each hears the other\'s true score', async () => {
@@ -81,16 +83,16 @@ test('a phone with an old copy of the game and a new one still get the same dish
     host = server(); a = phone(host, 'Sari', { isOld: first }); b = phone(host, 'Budi', { isOld: second });
     for (const who of [a, b]) { who.tap('pick-friend'); who.tap('own-row', 'submit'); await until(() => who.part('own-save').hidden, 'a handle'); }
     b.tap('people-close'); a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit');
-    await until(() => !b.part('invite').hidden, 'the invitation'); b.tap('invite-yes');
+    await until(() => !b.part('invite').hidden, 'the invitation'); await settle(); b.tap('invite-yes');
     await until(() => a.rival && b.rival, 'by handle'); same(a, b, 'by handle');
   }
 });
 test('a challenge is played on the menu it was won on, also with an old copy or without the server', async () => {
   for (const isOld of [true, false]) for (const isUp of [true, false]) {
     const host = server(), a = phone(host, 'Sari', { isOld });
-    a.tap('people-bot'); if (isOld) a.game = a.Rules.createGame(a.Duel.seedOf(a.game.code = a.Duel.newCode()), 1), a.game.code = 'abcdefghij'; a.playOut(); a.tap('challenge');
+    a.tap('people-bot'); if (isOld) a.game = a.Rules.createGame(a.Duel.seedOf(a.game.code = a.Duel.newCode()), 1), a.game.code = 'abcdefghij'; a.playOut(); const given = a.challenge();
     await new Promise(done => setTimeout(done, 20)); host.isUp = isUp;
-    const hash = new URL(linkIn(a.opened[0])).hash, b = phone(host, 'Budi', { hash: isOld ? hash.replace('&b=1', '') : hash });
+    const hash = new URL(given).hash, b = phone(host, 'Budi', { hash: isOld ? hash.replace('&b=1', '') : hash });
     await b.Duel.openLink(); b.tap('people-go');
     assert.equal(b.game.buffet, isOld ? 1 : 2); assert.deepEqual([...b.game.menu], [...b.Rules.menuOf(b.Duel.seedOf(b.game.code), b.game.buffet)]);
   }
@@ -125,7 +127,7 @@ test('by handle: taken once, found exactly, asked and accepted', async () => {
   b.tap('people-close');
   a.part('handle').value = '@Budi'; a.tap('ask-handle', 'submit');
   await until(() => !b.part('invite').hidden, 'the invitation');
-  assert.match(b.part('invite-line').textContent, /@sari/);
+  assert.match(b.part('invite-line').textContent, /@sari/); await settle();
   b.tap('invite-yes');
   await until(() => a.rival && b.rival, 'both play');
   assert.equal(a.game.code, b.game.code); assert.equal(b.part('invite').hidden, true);
@@ -138,7 +140,7 @@ test('by handle: declined, unknown and somebody else\'s', async () => {
   a.part('handle').value = 'nobody'; a.tap('ask-handle', 'submit');
   await until(() => /@nobody/.test(a.part('people-note').textContent), 'unknown');
   b.tap('people-close'); a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit');
-  await until(() => !b.part('invite').hidden, 'the invitation'); b.tap('invite-no');
+  await until(() => !b.part('invite').hidden, 'the invitation'); await settle(); b.tap('invite-no');
   await until(() => /lagi nggak bisa/.test(a.part('people-note').textContent), 'declined');
   assert.equal(a.rounds.length + b.rounds.length, 0);
 });
@@ -158,10 +160,10 @@ test('by WhatsApp: a round already played is played against, also when the serve
   for (const isUp of [true, false]) {
     const host = server(), a = phone(host, 'Sari');
     a.tap('people-bot'); const score = a.playOut();
-    a.tap('challenge');
+    const given = a.challenge();
     await new Promise(done => setTimeout(done, 20));
     host.isUp = isUp;
-    const b = phone(host, 'Budi', { hash: new URL(linkIn(a.opened[0])).hash });
+    const b = phone(host, 'Budi', { hash: new URL(given).hash });
     await b.Duel.openLink();
     assert.match(b.part('people-note').textContent, new RegExp(`Sari dapet ${score}\\.`));
     b.tap('people-go');
@@ -208,12 +210,12 @@ test('the bot after a round by link that still waits for the friend is a new rou
   a.Duel.choose(); a.tap('pick-bot');
   assert.deepEqual([a.rounds.length, a.rounds[1].code, a.rounds[1].rival], [2, null, null]);
 });
-test('how many are online stands on Cari lawan, then on the waiting screen, never on both; it is the number of the server', async () => {
+test('how many are online stands on Cari lawan, then on the waiting screen, never on both; the player is not counted', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), shown = who => ['find-online', 'wait-online'].filter(id => !who.part(id).hidden);
   await until(() => host.asked.filter(({ action }) => action === 'online').length >= 2, 'both said so');
-  a.Duel.choose(); await until(() => a.part('find-online').textContent === '2 online', 'the number'); assert.deepEqual(shown(a), ['find-online']);
+  a.Duel.choose(); await until(() => a.part('find-online').textContent === '1 online', 'the number'); assert.deepEqual(shown(a), ['find-online']);
   a.tap('pick-friend'); assert.deepEqual(shown(a), []);
-  a.tap('people-back'); a.tap('find'); assert.deepEqual([shown(a), a.part('wait-online').textContent], [['wait-online'], '2 online']);
+  a.tap('people-back'); a.tap('find'); assert.deepEqual([shown(a), a.part('wait-online').textContent], [['wait-online'], '1 online']);
   b.Duel.choose(); assert.notEqual(shown(b)[0], 'wait-online');
   assert.match(html, /<button id="find"(?:(?!<\/button>).)*id="find-online" class="online" hidden/);
 });
@@ -225,6 +227,54 @@ test('the number cannot be had: none is shown, and the bot and the match work as
   a.tap('find'); b.tap('find'); await until(() => a.rival && b.rival, 'both play');
   assert.equal(a.part('wait-online').hidden, true);
   const c = phone(host, 'Rina'); c.tap('pick-bot'); assert.equal(c.rounds.length, 1);
+});
+test('alone: 0 online, with a mark for the grey dot', async () => {
+  const a = phone(server(), 'Sari'); a.Duel.choose();
+  await until(() => a.part('find-online').textContent === '0 online', 'nobody else');
+  assert.deepEqual([a.part('find-online').hidden, a.part('find-online').attributes['data-n']], [false, '0']);
+  assert.match(read('styles.css'), /\.online\[data-n="0"\]::before/);
+});
+const isAsked = who => !who.part('invite').hidden && !who.part('invite-yes').hidden && /cari lawan/.test(who.part('invite-line').textContent);
+test('somebody looks for an opponent: who plays the bot is asked, says yes, and both play each other', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  b.tap('pick-bot'); assert.equal(b.isPlaying, true);
+  a.tap('find'); await until(() => isAsked(b), 'the question');
+  assert.match(b.part('invite-line').textContent, /^Sari/); assert.equal(isAsked(a), false); // never the seeker
+  b.tap('invite-yes'); assert.equal(b.held, 0); // too soon: the thumb was on its way
+  await settle(); b.tap('invite-yes'); assert.equal(b.held, 1); // the round against the bot waits
+  await until(() => a.rival && b.rival, 'both play');
+  assert.equal(a.game.code, b.game.code); assert.deepEqual([b.toStart, b.settled.length, b.part('invite').hidden], [1, 0, true]);
+  const [first, second] = [a.playOut(), b.playOut()];
+  await until(() => a.settled.length && b.settled.length, 'both results');
+  assert.deepEqual([a.settled[0].name, a.settled[0].score, b.settled[0].name, b.settled[0].score], ['Budi', second, 'Sari', first]);
+});
+test('no is no for this seeker; the question goes when the seeker does, and never comes when it may not', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina'), d = phone(host, 'Tiara');
+  d.canAsk = false; // a camera is near, say
+  a.tap('find'); await until(() => isAsked(b) && isAsked(c), 'the question');
+  await settle(); b.tap('invite-no'); assert.equal(b.part('invite').hidden, true);
+  a.tap('people-close'); await until(() => c.part('invite').hidden, 'gone with the seeker');
+  a.tap('find'); await until(() => isAsked(c), 'asked again'); await settle();
+  assert.deepEqual([isAsked(b), isAsked(d), b.rounds.length], [false, false, 0]);
+});
+test('two say yes: one plays, the other is told and keeps the round', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina');
+  a.tap('find'); await until(() => isAsked(b) && isAsked(c), 'the question');
+  for (const who of [b, c]) who.tap('pick-bot'); // the question stays up into the round
+  await settle();
+  b.tap('invite-yes'); c.tap('invite-yes');
+  await until(() => a.rival && (b.rival || c.rival), 'a match');
+  const other = b.rival ? c : b;
+  await until(() => /udah dapet lawan/.test(other.part('invite-line').textContent), 'told');
+  await until(() => other.part('invite').hidden, 'closed');
+  assert.deepEqual([other.toStart, other.isPlaying, other.rounds.length, other.rival], [0, true, 1, null]);
+});
+test('in a round the question goes by itself, and a real match is never disturbed', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina');
+  a.tap('find'); b.tap('find'); await until(() => a.rival && b.rival, 'both play');
+  const d = phone(host, 'Tiara'); d.tap('pick-bot'); c.tap('find'); await until(() => isAsked(d), 'the question');
+  await until(() => d.part('invite').hidden, 'no answer'); assert.ok(c.Duel.match);
+  assert.deepEqual([isAsked(a), isAsked(b)], [false, false]);
 });
 test('every button for a match has a picture', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<section id="board"'));
@@ -286,7 +336,7 @@ test('gone back while the invitation was on its way: nobody waits, and the frien
   a.tap('people-back'); answer();
   await until(() => !b.part('invite').hidden, 'the friend sees it');
   assert.deepEqual([a.part('people-choose').hidden, a.part('people-dots').hidden, a.Duel.match], [false, true, null]);
-  b.tap('invite-yes'); b.playOut(); await until(() => b.settled.some(outcome => outcome.left), 'told that the other has left');
+  await settle(); b.tap('invite-yes'); b.playOut(); await until(() => b.settled.some(outcome => outcome.left), 'told that the other has left');
 });
 test('every element and word the match uses is on the page', () => {
   const code = read('src/duel.js'), words = vm.runInContext('WORDS.people', phone(server(), 'x').page);
@@ -295,7 +345,7 @@ test('every element and word the match uses is on the page', () => {
   for (const key of ['finding', 'link', 'handle', 'nobody', 'declined', 'full', 'down', 'handlesFull', 'taken', 'badName', 'unknown', 'self', 'busy']) assert.ok(words[key], key);
   for (const [key, id] of [['find', 'find'], ['askFriend', 'pick-friend'], ['whatsapp', 'ask-whatsapp'], ['pickBot', 'pick-bot'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}(<span id="find-online"[^>]*></span>)?</button>`), key);
   assert.ok(html.includes(`</svg>${words.use}</button>`));
-  for (const key of ['back', 'cancel', 'ask', 'yes', 'no', 'challengeLabel']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
+  for (const key of ['back', 'cancel', 'ask', 'yes', 'no']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
 });
 test('the ways, the waiting and the friend: each thing is there once', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<div id="invite"'));

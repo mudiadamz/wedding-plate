@@ -35,7 +35,7 @@ test('start: no canvas that these tests do not know, and no text twice', () => {
   const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));
   assert.equal([...start.matchAll(/<canvas/g)].length, 4); // take, hold, the guest, the QR code on a computer
   const words = start.replace(/<[^>]+>/g, ' ').toLowerCase().match(/\p{L}+/gu);
-  for (const word of ['kondangan', 'main', 'senyum', 'suara']) assert.equal(count(words.join(' ').replace('langsung main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
+  for (const word of ['kondangan', 'main', 'senyum']) assert.equal(count(words.join(' ').replace('langsung main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
 });
 test('start: one hint is seen at a time, with one dot for each; one dice for the name', () => {
   const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));
@@ -69,12 +69,18 @@ test('round: no picture of a height is there twice, also while a note tells of o
     assert.equal(new Set(pictures).size, pictures.length, `${height} ${noted}: ${stamps}`);
   }
 });
-test('result: one button to play again, and the chat adds neither a name nor a second one', () => {
+test('result: few things, each once: one button to play again with words, all others a picture with a label', () => {
   const result = html.slice(html.indexOf('<section id="result"'), html.indexOf('<section id="picture"'));
   assert.equal([...result.matchAll(/main lagi/gi)].length, 1);
   assert.doesNotMatch(html, /people-open/); // Main is the one way to a round
-  for (const screen of [result, html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'))]) assert.equal([...screen.matchAll(/class="cup"/g)].length, 1);
-  assert.doesNotMatch(result, /chat-name|chat-reply/);
+  assert.equal([...html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>')).matchAll(/class="cup"/g)].length, 1);
+  const pictures = [...result.matchAll(/<svg.*?<\/svg>/g)].map(found => found[0]); assert.equal(new Set(pictures).size, pictures.length);
+  const buttons = [...result.matchAll(/<button id="([^"]+)"[^>]*?(?:aria-label="([^"]+)")?[^>]*>(.*?)<\/button>/g)];
+  assert.deepEqual(buttons.map(([, id]) => id), ['medal', 'again', 'send', 'rank', 'copy', 'sound-end', 'leave']);
+  for (const [whole, id] of buttons) { assert.match(whole, /<svg/, id); if (id !== 'again') assert.match(whole, /aria-label="/, id); }
+  const labels = [...result.matchAll(/aria-label="([^"]+)"/g)].map(found => found[1]); assert.equal(new Set(labels).size, labels.length);
+  assert.doesNotMatch(result, /chat|challenge/); // the bot's chat said the score again and asked for the same rematch; sharing is one button
+  assert.deepEqual([...result.matchAll(/<canvas/g)].length, 1);
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);
 });
@@ -84,10 +90,15 @@ test('sound starts in the tap that asks against whom, and a double tap does not 
   vm.runInContext(`${piece}; askOpponent();`, page); assert.deepEqual([...page.did], ['unlock', 'choose']);
   assert.match(main, /for \(const id of \['find', 'pick-friend'\]\) element\(id\)\.addEventListener\('click', \(\) => \{ choiceOpenedAt = performance\.now\(\); \}\)/);
 });
-test('Main, Main lagi and the chat ask against whom; only without a choice does the round start at once', () => {
+test('out of a round and out of the result it is the same house, to the lobby', () => {
+  const house = id => html.match(new RegExp(`id="${id}"[^>]*aria-label="Ke lobi"[^>]*>(<svg.*?</svg>)`))[1];
+  assert.equal(house('exit'), house('leave'));
+  for (const id of ['exit', 'leave']) assert.ok(main.includes(`element('${id}').addEventListener('click', leaveToStart)`));
+});
+test('Main and Main lagi ask against whom; only without a choice does the round start at once', () => {
   const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
   const tap = duel => { const page = vm.createContext({ started: 0, performance, finishName() {}, ...(duel ? { Duel: duel } : {}) }); vm.runInContext(`${piece}; function startRound() { started++; } askOpponent();`, page); return page.started; };
   assert.deepEqual([tap({ choose: () => true }), tap({ choose: () => false }), tap(null)], [0, 1, 1]);
   assert.doesNotMatch(main, /addEventListener\('click', startRound\)/);
-  assert.equal([...main.matchAll(/askOpponent\(\); \}\);|'click', askOpponent\)/g)].length, 3);
+  assert.equal([...main.matchAll(/askOpponent\(\); \}\);|'click', askOpponent\)/g)].length, 2);
 });

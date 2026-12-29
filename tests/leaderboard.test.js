@@ -30,7 +30,7 @@ test('a finished round goes out with the name, the guest and what proves the sco
   assert.deepEqual(JSON.parse(JSON.stringify(sent[0])), { player: store.get('piring-kondangan.player'), ...me,
     round: { score: 27, ending: 'toppled', seconds: 30.12, lost: 1, centred: 2, golden: 0, caught: 0, pile: ['nasi', 'sate'] } });
   assert.match(sent[0].player, /^[0-9a-f]{32}$/);
-  assert.equal(part('rank-lead').textContent, 'Kamu #3 hari ini');
+  assert.equal(part('rank-place').textContent, '#3');
 });
 test('what the page sends of a real round is believed by the server', () => {
   const { board } = open();
@@ -60,7 +60,7 @@ test('without the server, or without storage, a round still ends quietly', async
     () => Promise.resolve({ ok: true, status: 200, json: async () => { throw new Error('html'); } }), () => Promise.resolve({ ok: true, status: 200, json: async () => ({}) })]) {
     const { board, part } = open({ fetch });
     await board.finished(round(30), me);
-    assert.equal(part('rank-lead').textContent + part('rank-chase').textContent, '');
+    assert.equal(part('rank-place').textContent, '');
   }
   const { board, sent } = open({ storage: false });
   await board.finished(round(30), me); await board.finished(round(20), me);
@@ -96,10 +96,10 @@ test('start screen: the leader and the score to beat, the own place and what is 
     [raceBody(null), ['Jadi yang pertama hari ini!', '']]];
   for (const [body, lines] of cases) { const page = open({ body }); page.board.start(); await page.board.refresh(); assert.deepEqual(strip(page, 'board-open'), lines); }
 });
-test('result: the place, and what this round was short of the next one up; a worse round needs more', async () => {
+test('result: the place of today on the cup, and nothing without one', async () => {
   const page = open({ store: playedToday(), body: raceBody({ rank: 3, score: 50, next: { name: 'Budi', score: 80 } }, ['Rina', 1234], ['Budi', 80], ['Sari', 50]) });
-  await page.board.finished(round(50), me); assert.deepEqual(strip(page, 'rank'), ['Kamu #3 hari ini', '31 poin lagi nyalip Budi']);
-  await page.board.finished(round(20), me); assert.deepEqual(strip(page, 'rank'), ['Kamu #3 hari ini', '61 poin lagi nyalip Budi']);
+  await page.board.finished(round(50), me); assert.equal(page.part('rank-place').textContent, '#3');
+  await page.board.finished(round(20), me); assert.equal(page.part('rank-place').textContent, '#3');
   assert.equal(page.sent.length, 1); assert.equal(page.sent[0].round, undefined); // read once, written never
 });
 test('the race reads little: the answer for everyone until there is a score today, and once a minute', async () => {

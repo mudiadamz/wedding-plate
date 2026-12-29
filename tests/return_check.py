@@ -46,7 +46,7 @@ RESULT = '''async () => {
   const hash = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).join('-');
   const text = id => { const e = document.getElementById(id); return e.hidden ? null : e.textContent; };
   return { start: !document.getElementById('start').hidden, result: !document.getElementById('result').hidden,
-    heading: text('heading'), title: text('title'), score: text('score'), best: text('best'), line: text('line'),
+    heading: text('heading'), title: text('title'), score: text('score'), best: text('best'), versus: text('versus'),
     counts: [...document.querySelectorAll('#counts li')].map(e => e.textContent), all: document.getElementById('result').innerText,
     ownPile: await hash(new TextEncoder().encode(document.getElementById('own-pile').toDataURL())),
     picture: await hash(await blob.arrayBuffer()), message: messageFor(game, GAME_LINK), keptBest: readBest() };

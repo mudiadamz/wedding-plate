@@ -156,7 +156,7 @@ function keepBest(score) {
   try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* still kept while the page is open */ }
 }
 
-// Main, Main lagi and the bot's chat ask first against whom; nothing starts before the player has picked. A friend's link or invitation starts by itself.
+// Main and Main lagi ask first against whom; nothing starts before the player has picked. A friend's link or invitation starts by itself.
 const CHOICE_DEAF_SECONDS = .4; // the pictures come up where the thumb has just tapped
 let choiceOpenedAt = -1e9; // performance.now()
 function askOpponent() {
@@ -195,6 +195,12 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   countPlayer();
 }
 
+// May a small question about somebody who looks for an opponent come up now? In a round against the bot only while no camera is near.
+function canAsk() {
+  if (mode === 'play') return !(rival && rival.remote) && !game.over && !standsStill() && game.camera.phase === 'away';
+  return mode !== 'end' || (resultReady && element('picture').hidden);
+}
+
 // The player's last scores, on the phone: how good the next rival is.
 const SCORES_KEY = 'piring-kondangan.scores';
 let scoresInMemory = [];
@@ -216,7 +222,7 @@ function showResult() {
   lastCollected = { title, isNew: kept.isNew };
   // So that the result comes back the same after WhatsApp: which title was new in the round just finished.
   try { if (kept.isNew) sessionStorage.setItem(FRESH_KEY, title); else sessionStorage.removeItem(FRESH_KEY); } catch { /* then it comes back without */ }
-  openResult(isBest, before);
+  openResult(isBest);
   if (isBest) sound('best');
   if (typeof Leaderboard !== 'undefined') Leaderboard.finished(game, { name: playerName, look });
   count('finished');
@@ -225,21 +231,21 @@ function showResult() {
 const titleStore = (() => { try { localStorage.getItem(Collection.KEY); return localStorage; } catch { return memoryStorage(); } })();
 let lastCollected = null; // { title, isNew } of the round just finished
 const FRESH_KEY = 'piring-kondangan.fresh';
-// What the result says about the collection, and how close the score came to the best.
-function showProgress(isBest, best) {
-  const have = Collection.read(titleStore), next = Collection.next(have, Math.max(best, game.score)), words = WORDS.collection;
-  const fresh = !!lastCollected && lastCollected.isNew && lastCollected.title === describeRound(game).title;
-  element('fresh').hidden = !fresh;
-  element('count').textContent = fillWords(words.count, { n: have.length, total: Collection.ALL.length });
-  element('goal').textContent = next ? fillWords(words.next, next) : words.all;
-  const short = best - game.score;
-  element('near').hidden = isBest || !(short > 0 && short <= best * .3);
-  element('near').textContent = fillWords(WORDS.near, { n: formatScore(short) });
+// The titles so far beside a medal, and +1 for a new one. A tap on it says which to go for next.
+function showProgress() {
+  const have = Collection.read(titleStore);
+  element('fresh').hidden = !(lastCollected && lastCollected.isNew && lastCollected.title === describeRound(game).title);
+  element('medal-count').textContent = fillWords(WORDS.collection.count, { n: have.length, total: Collection.ALL.length });
+}
+function sayNextTitle() {
+  const next = Collection.next(Collection.read(titleStore), Math.max(readBest(), game.score)), words = WORDS.collection;
+  element('copied').textContent = next ? fillWords(words.next, next) : words.all;
 }
 function showRecord() { // under Main: the best score and the titles so far, once there are any
-  const have = Collection.read(titleStore), best = readBest();
+  const have = Collection.read(titleStore), best = readBest(), titles = fillWords(WORDS.collection.count, { n: have.length, total: Collection.ALL.length });
   element('record').hidden = !best;
-  element('record').textContent = fillWords(WORDS.record, { score: formatScore(best), n: have.length, total: Collection.ALL.length });
+  element('record-best').textContent = formatScore(best); element('record-titles').textContent = titles;
+  element('record-words').textContent = fillWords(WORDS.record, { score: formatScore(best), n: have.length, total: Collection.ALL.length });
 }
 // The guest the player chose, kept on the phone.
 const LOOK_KEY = 'piring-kondangan.look';
@@ -292,8 +298,7 @@ function showSoundChoice() {
   const off = typeof Sound === 'undefined' || Sound.muted;
   for (const id of ['sound-start', 'sound-end']) {
     element(id).hidden = typeof Sound === 'undefined';
-    element(id).textContent = off ? WORDS.sound.off : WORDS.sound.on;
-    element(id).setAttribute('aria-pressed', String(!off));
+    element(id).setAttribute('aria-pressed', String(!off)); // styles.css strikes the picture through
   }
 }
 // The result kept before the page left for WhatsApp, if there is one. It was counted and measured against the best score then.
@@ -305,10 +310,10 @@ function reopenResult() {
   let fresh = null;
   try { fresh = sessionStorage.getItem(FRESH_KEY); } catch { /* none kept */ }
   lastCollected = { title, isNew: fresh === title };
-  openResult(kept.isBest, readBest());
+  openResult(kept.isBest);
   return true;
 }
-function openResult(isBest, best = readBest()) {
+function openResult(isBest) {
   mode = 'end'; isStill = false; touch = null;
   resultShownAt = performance.now(); setResultReady(false);
   const result = describeRound(game);
@@ -316,14 +321,11 @@ function openResult(isBest, best = readBest()) {
   element('title').textContent = result.title;
   element('score').textContent = result.score;
   element('best').hidden = !isBest;
-  element('line').textContent = result.line;
   showVersus();
-  element('challenge').hidden = !game.code || !game.score || typeof Duel === 'undefined' || !Duel.isAvailable();
-  element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
+  for (const [name, { n, words }] of Object.entries(result.counts)) { element(`${name}-count`).textContent = n; element(`${name}-words`).textContent = words; }
   element('copied').textContent = '';
-  showProgress(isBest, best); showSoundChoice();
+  showProgress(); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
-  showChat(game.rival);
   paintPictures();
   prepareResultPicture();
 }
@@ -340,11 +342,16 @@ function showVersus() {
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
 // Without a picture (not ready, or failed) the text goes alone. A picture that cannot be shared from here is shown first.
 let sendPicture = null, pictureFile = null, pictureFailed = false, resultPhoto = null; // all of this round
+// The link that goes with the result: the same round, against this score. Its room opens once it is given away; without the match file, the game's own.
+let invitation = null; // { link, open }
+const resultLink = () => (invitation ? invitation.link : GAME_LINK);
+const giveLink = () => { if (invitation) invitation.open(); };
 // What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
 const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto, playerName);
 const FACE_WAIT_SECONDS = 1.5; // the face on the picture, when it is still on its way
 async function prepareResultPicture() {
-  const round = game, text = messageFor(round, GAME_LINK);
+  invitation = game.code && game.score && typeof Duel !== 'undefined' && Duel.isAvailable() ? Duel.challenge(game) : null;
+  const round = game, text = messageFor(round, resultLink());
   try {
     await new Promise(done => setTimeout(done, 350)); // the result slides in first
     if (!ART.isFaceReady(look)) await Promise.race([ART.loadFace(look), new Promise(done => setTimeout(done, FACE_WAIT_SECONDS * 1000))]);
@@ -368,28 +375,7 @@ async function sendResult() {
   if (outcome !== 'failed') return;
   if (pictureFile) openCover(); else sendText();
 }
-// The bot writes once the round is over, as a chat comes in: a tap on it is a rematch.
-let chatTimer = null;
-function showChat(versus) {
-  clearTimeout(chatTimer); element('chat').hidden = true;
-  if (!versus || versus.look !== 'bot') return; // a person says what they want to say themselves
-  const round = game;
-  chatTimer = setTimeout(() => {
-    if (game !== round || mode !== 'end' || element('result').hidden) return;
-    element('chat-line').textContent = Rival.chatLine(round, versus.score, playerName, Math.random);
-    element('chat').classList.remove('head');
-    element('chat').hidden = false; // shown first: a hidden canvas has no size to paint at
-    paintFace(element('chat').querySelector('canvas'), round.score < versus.score ? 'calm' : 'shock', versus.look);
-    sound('land');
-    chatTimer = setTimeout(() => {
-      if (game !== round) return;
-      element('chat').classList.add('head');
-      paintFace(element('chat').querySelector('canvas'), 'calm', versus.look);
-    }, CHAT_STAYS * 1000);
-  }, CHAT_SECONDS * 1000);
-}
-const CHAT_SECONDS = 3, CHAT_STAYS = 6; // after the buttons wake; then it folds into a chat head
-function sendText() { shareMessage(messageFor(game, GAME_LINK), () => keepResult(game, !element('best').hidden)); }
+function sendText() { giveLink(); shareMessage(messageFor(game, resultLink()), () => keepResult(game, !element('best').hidden)); }
 
 // The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.
 const COVER_DEAF_SECONDS = .6; // its buttons lie where the thumb has just tapped
@@ -453,7 +439,6 @@ element('people').addEventListener('click', event => {
 }, true);
 // The next screen has a button where the thumb is: the bot under "Cari lawan", WhatsApp under "Ajak teman". A double tap must not take it.
 for (const id of ['find', 'pick-friend']) element(id).addEventListener('click', () => { choiceOpenedAt = performance.now(); });
-element('chat').addEventListener('click', () => { element('chat').hidden = true; askOpponent(); });
 // The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
 function turnLook(by) {
   setLook(nextLook(by));
@@ -483,7 +468,6 @@ if (typeof Leaderboard !== 'undefined') Leaderboard.start(() => { if (mode === '
 function leaveToStart() {
   if (typeof Duel !== 'undefined') Duel.leave();
   if (typeof Sound !== 'undefined') Sound.stopMusic();
-  clearTimeout(chatTimer); element('chat').hidden = true;
   if (!element('picture').hidden) closeCover();
   mode = 'start'; game = Rules.createGame(1); rival = null; rivalSaid = null; touch = null; paused = false; resumeIn = 0; isStill = false;
   climb = 0; cameramanIn = 0; flash = 0; banner = null; note = null; leanHint = null; floats = []; ripples = []; tumbling = [];
@@ -494,6 +478,8 @@ function leaveToStart() {
 element('exit').addEventListener('click', leaveToStart);
 element('leave').addEventListener('click', leaveToStart);
 element('send').addEventListener('click', sendResult);
+element('send').addEventListener('click', giveLink); // after the share menu was asked for: an iPhone wants that first in the tap
+element('medal').addEventListener('click', sayNextTitle);
 element('send').addEventListener('click', () => count('send')); // apart and after: without count.js the share menu still opens
 element('picture').addEventListener('click', event => {
   if (performance.now() - coverOpenedAt < COVER_DEAF_SECONDS * 1000) event.stopImmediatePropagation();
@@ -502,7 +488,8 @@ element('picture-send').addEventListener('click', () => { closeCover(); sendText
 element('picture-close').addEventListener('click', closeCover);
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && !element('picture').hidden) closeCover(); });
 element('copy').addEventListener('click', async () => {
-  element('copied').textContent = await copyText(GAME_LINK) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${GAME_LINK}`;
+  const link = resultLink(); giveLink();
+  element('copied').textContent = await copyText(link) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${link}`;
 });
 
 // ----- touch -----
@@ -586,10 +573,10 @@ window.addEventListener('pagehide', finishName);
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
 if (typeof Duel !== 'undefined') {
-  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
+  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, hold: pauseRound, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
     settled: (round, outcome) => { if (game === round && mode === 'end') { game.rival = outcome; showVersus(); } },
-    closed: () => { if (mode === 'end') setResultReady(false); },
-    challenge: send => { keepResult(game, !element('best').hidden); send(game, game.code); } });
+    closed: () => { if (mode === 'end') setResultReady(false); } });
+  element('invite-yes').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.unlock(); }); // the round starts later, by itself
   if (isInvited) requestAnimationFrame(() => Duel.openLink());
 }
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));

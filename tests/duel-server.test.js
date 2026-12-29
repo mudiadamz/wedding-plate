@@ -131,16 +131,47 @@ test('nobody invites in another\'s name, reads another\'s invitations, or floods
   assert.deepEqual([answers[0], answers[5]], [{ sent: true }, { refused: 'busy' }]);
 });
 
-test('online: each phone once, gone after the window, and told to the other instances', async () => {
+test('online: each phone once and never the one who asks, gone after the window, and told to the other instances', async () => {
   const page = open(), say = async (n, where = page) => (await where.ask('online', { player: hex(n) })).body.online;
-  assert.deepEqual([await say(1), await say(1), await say(2)], [1, 1, 2]);
+  assert.deepEqual([await say(1), await say(1), await say(2)], [0, 0, 1]);
   const other = open(); other.kept = page.kept; // another instance on the same cache
   page.time += LIMITS.onlineShareMs; other.time = page.time; await say(1);
-  assert.equal(await say(3, other), 3);
+  assert.equal(await say(3, other), 2);
   assert.ok(![...page.kept.values()].some(({ text }) => text.includes(hex(1))), 'no id of a player is kept');
   page.time += LIMITS.onlineMs - LIMITS.onlineShareMs; // 2 was silent all this time
-  assert.equal(await say(1), 2); // 1 and the 3 that the other instance wrote down
-  page.time += LIMITS.onlineMs; assert.equal(await say(4), 1);
+  assert.equal(await say(1), 1); // the 3 that the other instance wrote down
+  page.time += LIMITS.onlineMs; assert.equal(await say(4), 0);
+});
+test('who looks for an opponent is told to the others by name, never by a secret, and not to themself', async () => {
+  const page = open(), online = async n => (await page.ask('online', { player: hex(n) })).body.seekers;
+  await page.ask('find', { player: hex(1), ticket: hex(101), name: 'Sari' });
+  const seen = await online(2);
+  assert.deepEqual([seen.length, seen[0].name, Object.keys(seen[0])], [1, 'Sari', ['id', 'name']]); assert.match(seen[0].id, /^[0-9a-f]{12}$/);
+  assert.ok(!JSON.stringify(seen).includes(hex(101))); assert.deepEqual(await online(1), []);
+  page.time += 15000; assert.deepEqual(await online(2), []); // gone again
+});
+test('a yes to who looks: one only, both in one room; too late, left or made up is said so', async () => {
+  const page = open(), find = async () => (await page.ask('find', { player: hex(1), ticket: hex(101), name: 'Sari', buffet: 2 })).body;
+  const yes = async (n, seeker) => (await page.ask('accept', { player: hex(n), ticket: hex(100 + n), seeker, buffet: 2 })).body;
+  await find(); const [{ id }] = (await page.ask('online', { player: hex(2) })).body.seekers;
+  assert.deepEqual([await yes(2, id), await yes(3, id), await yes(4, 'f'.repeat(12))], [{ waiting: true }, { gone: true }, { gone: true }]);
+  page.time += 1500; const seeker = await find(), other = await yes(2, id);
+  assert.equal(seeker.room, other.room); assert.deepEqual([seeker.seat, other.seat].sort(), ['a', 'b']); assert.equal(other.buffet, 2);
+  assert.deepEqual((await page.ask('online', { player: hex(5) })).body.seekers, []); // taken: nobody else is asked
+  page.time += 20000; assert.deepEqual(await yes(6, id), { gone: true });
+  assert.equal((await page.ask('accept', { player: hex(2), seeker: id })).status, 400);
+  assert.equal((await page.ask('accept', { player: hex(2), ticket: hex(9), seeker: 'x' })).status, 400);
+});
+test('a yes that the seeker never hears does not wait for ever', async () => {
+  const page = open(); await page.ask('find', { player: hex(1), ticket: hex(101) });
+  const [{ id }] = (await page.ask('online', { player: hex(2) })).body.seekers, yes = async () => (await page.ask('accept', { player: hex(2), ticket: hex(102), seeker: id })).body;
+  assert.deepEqual(await yes(), { waiting: true }); page.time += LIMITS.callMs; assert.deepEqual(await yes(), { gone: true });
+});
+test('asking who looks reads the lobby once in ten seconds, however many ask', async () => {
+  const page = open(); let reads = 0; const get = page.kept.get.bind(page.kept);
+  page.kept.get = key => { if (key === 'lobby') reads++; return get(key); };
+  for (let second = 0; second < 60; second++) { page.time += 1000; for (let n = 1; n < 6; n++) await page.ask('online', { player: hex(n) }); }
+  assert.ok(reads <= 7, `${reads} reads in a minute`);
 });
 test('online costs one write a minute however many ask, leaves half of the day to the matches, and breaks nothing', async () => {
   const page = open(); let writes = 0; const set = page.kept.set.bind(page.kept);
@@ -150,11 +181,11 @@ test('online costs one write a minute however many ask, leaves half of the day t
   assert.ok(24 * 60 < LIMITS.writesPerDay * .3);
   const late = open();
   late.kept.set('used:2026-12-31', { text: JSON.stringify({ reads: 0, writes: LIMITS.writesPerDay * LIMITS.onlineBudget }), until: Infinity });
-  assert.deepEqual((await late.ask('online', { player: hex(1) })).body, { online: null });
+  assert.deepEqual((await late.ask('online', { player: hex(1) })).body, { online: null, seekers: [] });
   assert.equal(late.kept.has('online'), false);
   assert.equal((await late.ask('find', { player: hex(1), ticket: hex(1) })).status, 200);
   const down = open(); down.kept.get = () => { throw new Error('down'); };
-  assert.deepEqual((await down.ask('online', { player: hex(1) })).body, { online: null });
+  assert.deepEqual((await down.ask('online', { player: hex(1) })).body, { online: null, seekers: [] });
 });
 test('the day\'s share of the free plan is never passed; rounds under way go on a little longer', async () => {
   const page = open();

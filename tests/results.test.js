@@ -45,8 +45,8 @@ test('"Diet, Katanya" asks for the rest of the menu of that round, whichever it 
 
 test('a spill is counted as the dishes before it', () => {
   assert.deepEqual(describeRound(round({ endReason: 'toppled', golden: 2, caught: 1 })).counts,
-    ['Tadinya 12 lauk', 'Porsi terakhir: 2', 'Ketahuan kamera: 1x']);
-  assert.equal(describeRound(round()).counts[0], '12 lauk di piring');
+    { plate: { n: 12, words: 'Tadinya 12 lauk' }, camera: { n: 1, words: 'Ketahuan kamera: 1x' } });
+  assert.equal(describeRound(round()).counts.plate.words, '12 lauk di piring');
 });
 
 test('scores are written the Indonesian way', () => {
@@ -110,5 +110,7 @@ test('every word the player reads stands in the design', () => {
 test('the words in the page are the words of the game', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('Piring<br>Kondangan', 'Piring Kondangan');
   const { start, result } = WORDS;
-  for (const words of [...Object.values(start), result.best, result.send, result.again, result.copyLink]) assert.ok(page.includes(`>${words}<`), words);
+  for (const words of [...Object.values(start), result.again]) assert.ok(page.includes(`>${words}<`), words);
+  const { playing, collection, sound } = WORDS;
+  for (const words of [result.best, result.send, result.copyLink, playing.exit, collection.fresh, collection.show, sound]) assert.ok(page.includes(`aria-label="${words}"`), words);
 });
