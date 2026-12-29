@@ -82,7 +82,7 @@ and automated touches has played it. The drawings are the final ones.
 - **A script that does not arrive makes the page load once more by itself**, and if that does not help, the start screen says so, with
   "Coba lagi". Before, "Main" could be dead without a word. The code is inline in `index.html`, before every other file, as `main.js`
   can be the missing one. A note in `sessionStorage` keeps it to one reload in a row; a good load clears it, and without storage the
-  message comes at once. A file in `src/` counts as needed, except `count.js`, `card-art.js` and `share-card.js`: the game plays
+  message comes at once. A file in `src/` counts as needed, except `count.js`, `leaderboard.js`, `card-art.js` and `share-card.js`: the game plays
   without them, and an ad blocker may stop `count.js` for ever. A lost `styles.css` changes nothing either. When the reload itself is
   slow, the message comes after 3 s: Chrome stops the old page before `DOMContentLoaded`, so this cannot wait for that event.
 - **A tap on "Main" while the scripts still load is kept**: the button says "Sebentar...", and the round starts by itself when they are
@@ -166,6 +166,20 @@ and automated touches has played it. The drawings are the final ones.
   `sessionStorage` just before WhatsApp opens, and shown again for 30 minutes, until a new round starts. The words are not kept but told
   again from the round. It is not counted again and does not touch the best score. It is kept as well whenever the player leaves the result screen.
   The price: on a computer, where WhatsApp opens in a tab of its own, loading the page again in that time shows the result too.
+
+- **The leaderboard is one small file in Vercel Blob** (29 Dec, my call: a leaderboard before the release). `api/leaderboard.js` is a
+  function beside the static page; the private store `piring-leaderboard` (Singapore) hangs on the same Vercel project, so there is
+  no other account and no key to paste. Chosen over the database of admuiux.com, which needs a migration run by hand. Each write goes
+  only over the version that was read (`ifMatch`), else it reads again. A preview writes to its own file.
+- **The free plan allows 2,000 writes a month, then shuts the store for 30 days**, reading too. So the page sends a round only when it is
+  better than what the player sent that day (or the name or guest changed), and the server stops writing at 1,800 in any 31 days: the
+  board stands still then, but is shown. Many more players than that: move it to a database table; only `api/_store.js` knows of Blob.
+- **What a round claims is checked against the rules** (`isPossible` in `api/_board.js`): the dishes in their order give the lowest and the
+  highest score, and the time how many can have come past. After a change to TUNING nothing needs doing: it reads `src/rules.js`.
+  It cannot tell a cheat who makes up a believable round; that needs the round played again from its taps.
+- **Kept on the server:** name, guest, score, and hashes: of a random number the browser made, and of the address with a salt that is
+  thrown away each day (for the limit of 150 writes a day). Browsers driven by a script never send, but `?uji` testers do.
+- **Take a name off by hand:** `vercel blob get production/leaderboard.json --access private`, take the lines out, `vercel blob put` it back.
 
 ## What the scripts scored
 

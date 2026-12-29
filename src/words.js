@@ -41,6 +41,10 @@ const WORDS = {
   // The dishes by name, in a sentence: "{dish}nya aja 6".
   dishNames: { kerupuk: 'kerupuk', nasi: 'nasi', sate: 'sate', bakso: 'bakso', rendang: 'rendang', ayam: 'ayam goreng', telur: 'telur balado',
     mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur' },
+  slider: { back: 'Tamu sebelumnya', next: 'Tamu berikutnya' },
+  // The leaderboard everyone shares.
+  board: { title: 'Papan skor', today: 'Hari ini', all: 'Sepanjang masa', close: 'Tutup', rank: '#{n}', empty: 'Masih kosong. Jadi yang pertama!',
+    down: 'Papannya lagi nggak kebuka.', note: 'Nama dan skormu tampil di sini.' },
   looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab', 'cowok-ikal': 'Kacamata', 'cewek-bob': 'Bob', 'hijab-navy': 'Navy', 'cowok-gondrong': 'Gondrong', 'cewek-sanggul': 'Sanggul', 'hijab-sage': 'Sage', 'cowok-peci': 'Peci', 'cewek-kuncir': 'Kuncir', 'hijab-turban': 'Turban', 'cowok-ash': 'Jas' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },

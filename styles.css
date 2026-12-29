@@ -55,17 +55,42 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .how { display: flex; justify-content: center; gap: 12px; align-items: end; font-size: 18px; }
 .how canvas { display: block; height: clamp(72px, 12vh, 140px); width: 132px; margin: 0 auto 6px; }
 #start p { font-size: 17px; text-wrap: balance; }
-/* who the player is: a grid of faces, four to a row; the second row shows its top, so that it is plain there are more to scroll to */
-#looks { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; width: min(100%, 320px); margin-inline: auto; padding: 4px 6px;
-  max-height: calc(1.42 * (clamp(44px, 7vh, 60px) + 32px)); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity;
-  scrollbar-width: thin; scrollbar-color: rgba(246, 220, 166, .5) transparent; border-radius: 18px;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-#looks.at-end { -webkit-mask-image: none; mask-image: none; }
-.look { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px 4px; border: 1.5px solid transparent; border-radius: 18px;
-  font: inherit; font-size: 13px; color: var(--cream); background: rgba(16, 12, 18, .5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.look canvas { display: block; width: clamp(44px, 7vh, 60px); height: clamp(44px, 7vh, 60px); opacity: .7; transition: opacity .15s, transform .15s; }
-.look[aria-checked="true"] { border-color: var(--gold); background: rgba(16, 12, 18, .75); color: var(--gold); }
-.look[aria-checked="true"] canvas { opacity: 1; transform: scale(1.08); }
+/* who the player is: one face at a time, between two arrows large enough for a thumb */
+#looks { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; }
+#look { flex: none; width: clamp(64px, 12vh, 104px); height: clamp(64px, 12vh, 104px); border-radius: 50%; overflow: hidden; cursor: grab; touch-action: pan-y; }
+#look:focus-visible { outline: 3px solid #f6dca6; outline-offset: 3px; }
+#look canvas { display: block; width: 100%; height: 100%; }
+.arrow { flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--gold); background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
+.arrow:active { transform: scale(.92); }
+.arrow svg, .cup svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* The leaderboard: a cup in the corner of the start screen, and one with the player's place beside the score of the round */
+.cup { display: grid; place-items: center; padding: 0; color: var(--gold); background: rgba(16, 12, 18, .55); border: 1px solid var(--line); }
+#board-open { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; }
+.score-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#rank { flex: none; min-width: 44px; min-height: 44px; align-content: center; border-radius: 14px; }
+#rank svg { width: 22px; height: 22px; stroke-width: 2; }
+#rank-number { font-size: 11px; line-height: 1; }
+#rank-number:empty { display: none; }
+#board { z-index: 7; gap: 10px; overflow: hidden; background: var(--night); }
+#board::before, #board::after { content: none; }
+#board > * { width: 100%; max-width: 420px; }
+.board-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--cream); background: none; border: 1.5px solid var(--line); }
+.tabs button[aria-pressed="true"] { color: var(--night); background: var(--gold); }
+#board-close { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 17px; color: var(--cream); background: none; border: 1px solid var(--line); }
+#board-note { flex: none; text-align: center; }
+#board-note:empty { display: none; }
+#board ol { margin: 0; padding: 0; list-style: none; }
+#board-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#board-mine { flex: none; }
+#board li { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 14px; }
+#board li.mine { color: var(--night); background: var(--gold); }
+#board li canvas { flex: none; width: 36px; height: 36px; border-radius: 50%; }
+#board .place { flex: none; width: 34px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+#board .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#board .points { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.board-foot { flex: none; text-align: center; font-size: 12px; font-weight: 500; opacity: .7; }
 @media (max-height: 640px) { #start > p:first-of-type { display: none; } #name-row { padding-block: 2px; } #name { padding-block: 5px; }
   #start { gap: 10px; } .how canvas { height: 80px; } } /* small phones: the pictures say it already */
 /* the player's name: filled in already, theirs to change */

@@ -94,7 +94,7 @@ phone is turned sideways. A try on more real phones, Android and iPhone, is stil
 Never cut: slow taps, the pause when the player leaves, a first round that explains itself, both release checks.
 On Tue 29 Dec the release checks were cut all the same: they are browser checks, and those run only when I ask.
 The date moves last, and never past Sat 2 Jan.
-Not in the first version: a leaderboard, accounts, a server.
+Not in the first version: accounts. A leaderboard with a small server function was on this list until Tue 29 Dec, when I asked for it.
 
 ## Launch days
 From how three Indonesian browser games spread. They are the ones that worked, so this is a hint, not proof.
@@ -290,3 +290,7 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
 - Tue 29 Dec, night: the first party to try gets all six stalls instead of four, and until the cameraman is in, the plate
   sways twice as much. In a count with scripted players, four stalls without him left nothing to choose: who took everything
   and then sat down did best every time. The weak point: scripted players are not people, and nobody has seen that sway yet.
+- Tue 29 Dec, late: on my call, and over the freeze at 9c48e45, two things go in before the release: the guest is chosen in a slider, one
+  face at a time, and there is a leaderboard everyone shares, today and all time (GDD.md part 15). The rules did not change. Unit
+  tests only: not looked at in a browser or on a real phone. The weak point: the free store takes about 1,800 better scores a month,
+  after which the board stands still while the game goes on. The release date did not move.

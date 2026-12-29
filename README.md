@@ -32,6 +32,7 @@
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
 - **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
+- **Papan skor bareng.** Siapa paling tinggi hari ini, dan sepanjang masa? Kamu urutan berapa?
 - **Tinggal kirim ke grup.** Hasilmu jadi foto makanan: tumpukanmu sendiri dari dekat, muka tamumu, gelar, dan skor buat ditantang. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
@@ -43,6 +44,7 @@
 - Halaman statis: HTML, CSS, JavaScript biasa, dan canvas. Tanpa build step. Satu dependency, [three.js](https://threejs.org) r180 (MIT), sudah ada di `vendor/` (cara membuatnya lagi: [tools/README.md](tools/README.md)). Tanpa WebGL, atau dengan `?flat` di alamatnya, gamenya digambar datar seperti dulu.
 - Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
 - Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
+- Papan skor: sesudah ronde, nama, tamu yang dipilih, skor, dan isi piring dikirim ke `api/leaderboard.js` (Vercel Function), lalu disimpan di Vercel Blob. Tanpa akun; alamat IP tidak disimpan. Skor dicocokkan dengan aturan main. Tanpa server ini gamenya tetap jalan.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.
 
 ```js
@@ -67,7 +69,7 @@ Sebelum commit cukup `npm test`. Cek browser (`tests/*_check.py`) berat dan lama
 
 ## English summary
 
-A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, a rival played by the computer, and 26 titles to collect. Plain JavaScript, no build step, no accounts, and only anonymous play counts leave the page. MIT licence.
+A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, a rival played by the computer, and 26 titles to collect. Plain JavaScript, no build step, no accounts. Anonymous play counts leave the page, and for the shared leaderboard the nickname, the chosen guest and the score. MIT licence.
 
 ## Pembuatnya
 

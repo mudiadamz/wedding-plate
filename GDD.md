@@ -441,7 +441,7 @@ a palm, Jam Gadang, GWK, the Suramadu bridge, Autograph Tower, a volcano, a plan
 | 29-34 | Sampai Mars, Lewat Jupiter, Lewat Saturnus, Keluar tata surya, Sampai Andromeda, Ujung semesta |
 | then | Semesta ke-{n} |
 
-**More guests.** Thirteen, in a grid four to a row that scrolls up and down under "Pilih tamumu"; the second row shows its
+**More guests.** (The grid became a slider on 29 Dec, part 15.) Thirteen, in a grid four to a row that scrolls up and down under "Pilih tamumu"; the second row shows its
 top, faded, so it is plain there are more. Each is a cowok, a cewek or a hijab (for the arm in 3D and the name given): Cowok,
 Cewek, Hijab, Kacamata, Bob, Navy, Gondrong, Sanggul, Sage, Peci, Kuncir, Turban, Jas. Two skin tones. The rival is dressed as
 one of its kind, so the guests are not all alike.
@@ -516,3 +516,19 @@ Then (my note: the fingers belong on the other side; the faces on one solid colo
 up, its fingers pointing away under the far side of the plate, nails down, the thumb on the right over the rim. Every face -
 the start screen, the round, the chat, the picture - stands on one soft blush colour with no ring round it: the mood shows
 in the face alone. The picture's profile row has no ring either.
+
+## 15. One guest at a time, and a leaderboard for everyone (29 Dec 2026, night)
+
+My note: an avatar chooser with slider buttons, and a leaderboard. So:
+
+**The slider.** One face at a time under "Pilih tamumu", between two large round arrows ("Tamu sebelumnya", "Tamu berikutnya" to a
+screen reader). A swipe over the face or the arrow keys do the same, and after the last guest the first comes again. No word under
+the face. The choice is kept and used as before.
+
+**The leaderboard** ("Papan skor" to a screen reader, a cup on the screen). The cup stands in the corner of the start screen, and
+beside the score on the result, there with the player's place of the day ("#{n}"). It opens a list of the 20 best with place, face,
+name and score, "Hari ini" or "Sepanjang masa"; the player's own line is gold, and stands below the list when it is not among them.
+At the foot: "Nama dan skormu tampil di sini." Nobody on it yet: "Masih kosong. Jadi yang pertama!" Not reachable:
+"Papannya lagi nggak kebuka." "Tutup" is the cross. A player is there once a list, with the best score; on a tie the earlier one is ahead. A day
+starts at midnight in Jakarta. A name with a rude word, a phone number or a link is shown as "Tamu".
+The computer player is never on it. No rule and no score changed.

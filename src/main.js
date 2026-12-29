@@ -196,6 +196,7 @@ function showResult() {
   try { if (kept.isNew) sessionStorage.setItem(FRESH_KEY, title); else sessionStorage.removeItem(FRESH_KEY); } catch { /* then it comes back without */ }
   openResult(isBest, before);
   if (isBest) sound('best');
+  if (typeof Leaderboard !== 'undefined') Leaderboard.finished(game, { name: playerName, look });
   count('finished');
 }
 // The titles had so far, on the phone; in memory when the browser keeps nothing.
@@ -223,9 +224,8 @@ const LOOK_KEY = 'piring-kondangan.look';
 function setLook(chosen, keep = true) {
   look = ART.LOOKS.includes(chosen) ? chosen : ART.LOOKS[0];
   if (keep) try { localStorage.setItem(LOOK_KEY, look); } catch { /* chosen for this visit */ }
-  for (const button of document.querySelectorAll('.look')) button.setAttribute('aria-checked', String(button.dataset.look === look));
-  const chosenButton = document.querySelector('.look[aria-checked="true"]'), grid = element('looks');
-  if (!keep && chosenButton && grid) grid.scrollTop = chosenButton.offsetTop - grid.offsetTop - 4; // a kept guest far down the grid is shown
+  element('look').setAttribute('aria-valuenow', String(ART.LOOKS.indexOf(look) + 1));
+  element('look').setAttribute('aria-valuetext', WORDS.looks[look]);
   if (in3d()) World3D.setLook(ART.baseLook(look));
   if (!nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen
   paintPictures(); forgetStill();
@@ -363,9 +363,7 @@ function closeCover() {
 function paintPictures() {
   if (mode === 'start') {
     paintOn(element('pile-picture'), 160, 114, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
-    for (const button of document.querySelectorAll('.look')) {
-      paintOn(button.querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', button.dataset.look); });
-    }
+    paintOn(element('look').firstElementChild, 104, 104, paintSmile);
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }
@@ -403,13 +401,31 @@ element('result').addEventListener('click', event => {
 
 element('play').addEventListener('click', startRound);
 element('chat').addEventListener('click', () => { element('chat').hidden = true; startRound(); });
-for (const button of document.querySelectorAll('.look')) button.addEventListener('click', () => setLook(button.dataset.look));
-{ // the fade at the foot of the grid says there is more; gone at its end
-  const grid = element('looks'), atEnd = () => grid.classList.toggle('at-end', grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 2);
-  grid.addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', atEnd); requestAnimationFrame(atEnd);
+// The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
+function turnLook(by) {
+  setLook(ART.LOOKS[(ART.LOOKS.indexOf(look) + by + ART.LOOKS.length) % ART.LOOKS.length]);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element('look').firstElementChild.animate?.([{ transform: `translateX(${by * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
 }
+element('look-back').addEventListener('click', () => turnLook(-1));
+element('look-next').addEventListener('click', () => turnLook(1));
+const SWIPE_PIXELS = 24;
+let swipeFrom = null; // { id, x } of the finger on the face
+element('look').addEventListener('pointerdown', event => { swipeFrom = { id: event.pointerId, x: event.clientX }; element('look').setPointerCapture(event.pointerId); });
+element('look').addEventListener('pointerup', event => {
+  if (!swipeFrom || swipeFrom.id !== event.pointerId) return;
+  const moved = event.clientX - swipeFrom.x; swipeFrom = null;
+  if (Math.abs(moved) >= SWIPE_PIXELS) turnLook(moved < 0 ? 1 : -1); // as a page is turned: to the left for the next
+});
+element('look').addEventListener('pointercancel', () => { swipeFrom = null; });
+window.addEventListener('keydown', event => {
+  const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!by || mode !== 'start' || event.target === element('name') || !element('board').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault(); turnLook(by);
+});
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
 element('again').addEventListener('click', startRound);
+if (typeof Leaderboard !== 'undefined') Leaderboard.start(() => { if (mode === 'end') setResultReady(false); }); // closed: a second tap must not hit what lies beneath
 // Out of the round or the result, back to the start screen: to choose another guest or name, or to stop. A round left counts nothing.
 function leaveToStart() {
   if (typeof Sound !== 'undefined') Sound.stopMusic();
