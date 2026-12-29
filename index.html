@@ -46,7 +46,7 @@
   window.addEventListener('error', event => {
     // The game plays and sends without these, and an ad blocker may stop count.js for ever.
     // Nor without the 3D files: then the round is drawn flat, as before.
-    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card|food3d|set3d|world3d|sound|qr|leaderboard|duel|chat)\.js)[^/]*$/.test(event.target.src)) return;
+    if (lost || event.target.tagName !== 'SCRIPT' || !/\/src\/(?!(count|card-art|share-card|food3d|set3d|world3d|sound|qr|leaderboard|duel|chat|photo)\.js)[^/]*$/.test(event.target.src)) return;
     lost = true; reloading = mayReload();
     if (!reloading) return;
     location.reload();
@@ -90,11 +90,12 @@
   </div>
   <div id="looks">
     <button id="look-back" class="arrow" type="button" aria-label="Tamu sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg></button>
-    <div id="look" role="slider" tabindex="0" aria-label="Pilih tamumu" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" aria-valuetext="Batik hitam"><canvas aria-hidden="true"></canvas></div>
+    <div class="face"><div id="look" role="slider" tabindex="0" aria-label="Pilih tamumu" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" aria-valuetext="Batik hitam"><canvas aria-hidden="true"></canvas></div><button id="photo" class="icon" type="button" aria-label="Pakai fotomu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.6L9 5.5h6L16.4 8H20v11H4z"/><circle cx="12" cy="13.2" r="3"/></svg></button><input id="photo-file" type="file" accept="image/*" hidden></div>
     <button id="look-next" class="arrow" type="button" aria-label="Tamu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
   </div>
   <div class="name-line"><label for="name" class="unseen">Namamu</label><button id="name-edit" class="icon" type="button" aria-label="Ganti nama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3.2 3.2L8.5 19zM14 6.8l3.2 3.2"/></svg></button><span id="name-text" class="name"></span><input id="name" type="text" maxlength="18" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done" hidden><button id="name-dice" class="icon dice" type="button" aria-label="Nama acak" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01"/></svg></button></div>
   <p id="lost" hidden></p>
+  <p id="photo-note" role="status" hidden></p>
   <button id="board-open" class="cup" type="button" aria-label="Papan skor" aria-describedby="board-open-lead board-open-chase" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4a3.5 3.5 0 0 0 3.6 4.5M17 5.5h3a3.5 3.5 0 0 1-3.6 4.5M12 14v3.5M8.5 20h7M10 17.5h4"/></svg><span class="chase"><b id="board-open-lead"></b><span id="board-open-chase"></span></span></button>
   <div class="play-row"><button id="play" class="big" type="button">Main</button><button id="chat-open" class="icon" type="button" aria-label="Obrolan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-9L6.5 20v-3.5H4zM8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><i id="chat-dot" hidden></i></button></div>
   <p id="keys" hidden>Di laptop: Spasi = ketuk, tahan Spasi = senyum</p>
@@ -210,6 +211,7 @@
 <script src="./src/food3d.js"></script>
 <script src="./src/set3d.js"></script>
 <script src="./src/world3d.js"></script>
+<script src="./src/photo.js"></script>
 <script src="./src/hints.js"></script>
 <script src="./src/main.js"></script>
 </body>

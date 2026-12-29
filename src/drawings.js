@@ -318,7 +318,11 @@ const ART = (() => {
     }
     return portraits.get(choice).done;
   }
-  const isFaceReady = look => look === 'bot' || !!(portraits.get(choiceOf(look)) || {}).isReady;
+  // The player's own photo (src/photo.js), only on their own screen. OWN is no guest: it is in no list, and is never sent.
+  const OWN = 'own-photo';
+  let ownPhoto = null;
+  const setOwnPhoto = image => { ownPhoto = image; }, hasOwnPhoto = () => !!ownPhoto;
+  const isFaceReady = look => look === 'bot' || (look === OWN && !!ownPhoto) || !!(portraits.get(choiceOf(look)) || {}).isReady;
   const FACE_GROUND = '#EDD6DC'; // a soft blush, behind the bot
   function robot(c, mood) { // the bot: nobody can take it for a person
     dot(c, 0, 0, 46, FACE_GROUND);
@@ -338,7 +342,7 @@ const ART = (() => {
     if (isFaceReady(look)) {
       if (mood === 'shock') { c.rotate(-.16); c.scale(1.1, 1.1); }
       c.imageSmoothingQuality = 'high';
-      c.drawImage(portraits.get(choiceOf(look)).image, -R, -R, R * 2, R * 2);
+      c.drawImage(look === OWN && ownPhoto ? ownPhoto : portraits.get(choiceOf(look)).image, -R, -R, R * 2, R * 2);
       if (mood === 'shock') dot(c, 0, 0, R, 'rgba(70, 90, 190, .26)');
     } else { dot(c, 0, -9, 15, '#B58F70'); oval(c, 0, 38, 30, 27, '#B58F70'); } // until it is there: somebody
     c.restore();
@@ -547,5 +551,5 @@ const ART = (() => {
   }
 
   return { INK, FONT, words, landmark, LANDMARK_BOX, LADDER_PICTURES, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
-    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, holding, face, FACE_BOX, LOOKS, CHOICES, choiceOf, baseLook, loadFace, isFaceReady, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, holding, face, FACE_BOX, LOOKS, CHOICES, choiceOf, baseLook, loadFace, isFaceReady, OWN, setOwnPhoto, hasOwnPhoto, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();

@@ -55,6 +55,9 @@ const WORDS = {
     first: 'Jadi yang pertama hari ini!', leader: '{name} · {score}', dare: 'Juara hari ini. Bisa ngalahin?', mine: 'Kamu #{n} · {points} poin lagi ke #{next}',
     place: '#{n}', top: 'Kamu juara hari ini!', behind: '{name} ngejar, beda {points}', alone: 'Belum ada yang ngejar' },
   looks: { choose: 'Pilih tamumu', cowok: 'Batik hitam', cewek: 'Kebaya merah', 'cowok-ikal': 'Kacamata', hijab: 'Hijab', 'cowok-peci': 'Peci', 'cewek-sanggul': 'Sanggul', 'cowok-gondrong': 'Ikat kepala', 'cewek-kuncir': 'Rambut panjang' },
+  // The player's own photo in place of the guest.
+  photo: { pick: 'Pakai fotomu', own: 'Fotomu', only: 'Fotonya cuma di HP-mu. Pemain lain lihat tamu gambarmu.', visit: 'HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang.',
+    failed: 'Foto itu nggak bisa dibuka. Coba yang lain.' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',

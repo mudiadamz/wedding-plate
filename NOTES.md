@@ -309,3 +309,6 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
   about 4 to 13 hours of open chat, busy or calm. Function calls: 15 a minute with the chat open, 1 in the lobby. Two messages at the same moment on two instances: the lost one is written once more.
   The sender is a short hash of the player's number; addresses are only in memory, for the limits. Somebody who clears the browser is a new sender, so
   hiding and the limit for each player do not stop them; the limit for each address does.
+- **The player's own photo** (30 Dec): `src/photo.js`, one commit, so it can be reverted alone. A new JPEG of 256 px through a canvas (so without the
+  place and time in the file), in `localStorage`. `look` stays the drawn guest, and is all that is ever sent; `ownFace()` in `src/scene.js` is only for drawing.
+  `tests/photo.test.js` checks what goes out with a photo on.

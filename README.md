@@ -47,6 +47,7 @@
 - Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
 - Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
 - Papan skor: sesudah ronde, nama, tamu yang dipilih, skor, dan isi piring dikirim ke `api/leaderboard.js` (Vercel Function), lalu disimpan di Vercel Blob. Tanpa akun; alamat IP tidak disimpan. Skor dicocokkan dengan aturan main. Tanpa server ini gamenya tetap jalan.
+- Foto sendiri sebagai tamu: dikecilkan di browser dan disimpan di `localStorage` HP itu saja, tidak pernah dikirim ke server. Pemain lain tetap melihat tamu gambarnya.
 - Obrolan: nama dan pesan disimpan sementara di Runtime Cache Vercel lewat `api/chat.js`, tampil paling lama 1 jam, dan bisa dibaca semua orang. Alamat IP tidak disimpan. Bisa dimatikan lewat `chat.json`.
 - Main bareng: `api/play.js` menyimpan ronde yang sedang jalan di Runtime Cache Vercel (sementara), dan nama @ di Vercel Blob. Jumlah yang online dihitung di sana juga, dari halaman yang terbuka dalam 2,5 menit terakhir. Game tidak membaca kontak dan tidak mengirim pesan sendiri.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.

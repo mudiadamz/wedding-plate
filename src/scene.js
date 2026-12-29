@@ -270,7 +270,8 @@ function drawRivalPile() {
 function loadFaces(...looks) {
   for (const who of looks) if (!ART.isFaceReady(who)) ART.loadFace(who).then(isThere => { if (isThere) { sprites.clear(); forgetStill(); } });
 }
-const stampFace = (mood, x, y) => stamp(`face ${mood} ${look}`, ART.FACE_BOX, () => ART.face(ctx, mood, look), x, y);
+const ownFace = () => (ART.hasOwnPhoto() ? ART.OWN : look); // how the player looks to themself: their photo, or the guest. Others are told the guest
+const stampFace = (mood, x, y) => stamp(`face ${mood} ${ownFace()}`, ART.FACE_BOX, () => ART.face(ctx, mood, ownFace()), x, y);
 
 function drawSweat(x, y) {
   for (const [side, start] of [[-1, 0], [1, .5]]) {

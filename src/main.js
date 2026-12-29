@@ -351,14 +351,15 @@ let invitation = null; // { link, open }
 const resultLink = () => (invitation ? invitation.link : GAME_LINK);
 const giveLink = () => { if (invitation) invitation.open(); };
 // What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
-const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto, playerName);
+const pictureOptions = round => PiringCard.options(round, GAME_LINK, ownFace(), resultPhoto, playerName);
 const FACE_WAIT_SECONDS = 1.5; // the face on the picture, when it is still on its way
 async function prepareResultPicture() {
   invitation = game.code && game.score && typeof Duel !== 'undefined' && Duel.isAvailable() ? Duel.challenge(game) : null;
   const round = game, text = messageFor(round, resultLink());
   try {
     await new Promise(done => setTimeout(done, 350)); // the result slides in first
-    if (!ART.isFaceReady(look)) await Promise.race([ART.loadFace(look), new Promise(done => setTimeout(done, FACE_WAIT_SECONDS * 1000))]);
+    if (typeof Photo !== 'undefined') await Photo.ready;
+    if (!ART.isFaceReady(ownFace())) await Promise.race([ART.loadFace(look), new Promise(done => setTimeout(done, FACE_WAIT_SECONDS * 1000))]);
     if (game !== round) return; // the next round has begun
     resultPhoto = in3d() ? World3D.photo(round, ShareCard.PHOTO.width, ShareCard.PHOTO.height) : null; // the pile in 3D, or drawn flat
     const file = await ShareCard.makePicture(pictureOptions(round));
@@ -401,7 +402,7 @@ function closeCover() {
 function paintPictures() {
   if (mode === 'start') {
     paintOn(element('take-picture'), 160, 114, paintTaking); paintOn(element('hold-picture'), 104, 104, paintHolding);
-    paintFace(element('look').firstElementChild, 'calm', look); // the only place on this screen with the guest's face
+    paintFace(element('look').firstElementChild, 'calm', ownFace()); // the only place on this screen with the guest's face
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }
@@ -445,6 +446,7 @@ element('people').addEventListener('click', event => {
 for (const id of ['find', 'pick-friend']) element(id).addEventListener('click', () => { choiceOpenedAt = performance.now(); });
 // The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
 function turnLook(by) {
+  if (typeof Photo !== 'undefined' && Photo.drop()) return; // from the photo first back to the guest that the others see
   setLook(nextLook(by));
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   element('look').firstElementChild.animate?.([{ transform: `translateX(${by * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
@@ -568,6 +570,7 @@ function start3d() {
 }
 setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), nameIsOwn());
 setLook(keptLook(), false);
+if (typeof Photo !== 'undefined') Photo.start();
 element('name-edit').addEventListener('click', editName);
 element('name-dice').addEventListener('click', toggleNameDice);
 element('name').addEventListener('blur', finishName);

@@ -104,7 +104,7 @@ const Leaderboard = (() => {
     const item = document.createElement('li'), face = document.createElement('canvas');
     const put = (kind, text) => { const span = document.createElement('span'); span.className = kind; span.textContent = text; return span; }; // never as HTML
     item.className = isMine ? 'mine' : '';
-    face.dataset.look = ART.LOOKS.includes(look) ? look : ART.LOOKS[0]; face.setAttribute('aria-hidden', 'true');
+    face.dataset.look = isMine && typeof ownFace === 'function' ? ownFace() : ART.LOOKS.includes(look) ? look : ART.LOOKS[0]; face.setAttribute('aria-hidden', 'true');
     item.append(put('place', String(rank)), face, put('who', String(name)), put('points', formatScore(Number(score) || 0)));
     return item;
   }

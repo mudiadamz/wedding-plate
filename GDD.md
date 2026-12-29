@@ -753,3 +753,12 @@ the top brings all back ("Tampilkan yang disembunyikan"). A list of words does n
 
 **No bot and nobody made up** writes there. **When the day's share is used up:** "Obrolannya istirahat dulu. Coba lagi besok." Matches go on.
 **The switch:** `chat.json`, `"isOpen": false`, pushed: about a minute later the button is gone.
+
+## 27. Your own photo as the guest (30 Dec 2026)
+My note: the player can use a photo of their own, and change it. One small camera on the edge of the face in the lobby ("Pakai fotomu"): the phone offers the
+gallery or the camera. The middle of the photo is cut out as a square and takes the place of the guest: in the lobby, in the round, in the player's own
+line on the leaderboard and on the picture they send. The camera again changes it. An arrow or a swipe goes back to the drawn guest and deletes the photo.
+
+**It stays on the phone.** Nobody could check photos of strangers, so the leaderboard, the chat and the other player go on seeing the drawn guest. The game says
+so once it is chosen: "Fotonya cuma di HP-mu. Pemain lain lihat tamu gambarmu." To a screen reader the face is then "Fotomu". A photo that cannot be read:
+"Foto itu nggak bisa dibuka. Coba yang lain.", and the face stays as it was. A phone that keeps nothing: "HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang."
