@@ -326,3 +326,5 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   weak point: strangers write to each other a day before the release, and only a list of words stands between. The release date did not move.
 - Tue 29 Dec, night: on my call, a challenge between rounds is a large card instead of a thin line (GDD.md part 28). Unit tests only. The release
   date did not move.
+- Tue 29 Dec, night: on my call, the picture to send is calmer: the pile alone, one headline, the dare (GDD.md part 29). Looked at in Chrome with 16
+  rounds, not on a real phone. The release date did not move.

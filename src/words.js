@@ -66,7 +66,7 @@ const WORDS = {
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:', copiedForPicture: 'Teksnya udah disalin. Tempel di bawah gambar, ya.' },
   cover: { line: 'Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!', send: 'Kirim teksnya', close: 'Tutup' },
-  picture: { by: '{game} · {name}', scan: 'SCAN & MAIN', dishes: '{n} lauk', onOnePlate: ' di satu piring', score: 'Skor {score}', dare: 'Bisa ngalahin?' },
+  picture: { dare: 'Bisa ngalahin', score: '{score} poin?', dareEmpty: 'Kamu pasti bisa', scoreEmpty: 'lebih tinggi!' },
   message: {
     plate: '{n} lauk di satu piring',
     standsOut: { oneKind: ', {dish} semua', mostKind: ', {dish}nya aja {most}', noRice: ', tapi nggak ada nasinya',

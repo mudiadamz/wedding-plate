@@ -10,7 +10,6 @@ const World3D = (() => {
   const MAX_RATIO = 1.75;                           // pixels per CSS pixel at most; less on a slow phone
   const MAX_DISHES = 140;                           // of one kind on screen at once
   const STEAM = 9;                                  // puffs of steam at once
-  const CLOSE_UP = 6;                               // dishes of a tall pile in the result's photo: close, as a food photo
   const HOT = { nasi: 1, bakso: 1.3, rendang: .8, ayam: .9, mie: 1.1, telur: .6, martabak: .7, lumpia: .6, siomay: 1.2, kambing: 1, ikan: .9, udang: .7, pempek: .6 }; // how much each dish steams; the rest is cold
   const YAW = { kerupuk: .8, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, ayam: .7, telur: .6, mie: 3.14, pete: .35, martabak: .5, escampur: 3.14,
     mendoan: .5, lumpia: .2, siomay: .5, kambing: .45, ikan: .25, klepon: 3.14, onde: .5, gado: 3.14, ketupat: .3, udang: .6, lapis: .4, pempek: .5, dawet: 3.14 }; // how far a dish may turn about itself
@@ -452,95 +451,89 @@ const World3D = (() => {
   // ----- the photo for the result picture: the player's own pile as the round ended, framed to fit -----
   // Drawn on the screen's own canvas at the size of the photo, with the shaders the round already has, then copied: the screen
   // is drawn again right after, in the same task, so nobody sees it. Given back as a 2D canvas; null when it fails.
-  let photoCam = null;
-  function photo(round, width, height) {
+  let photoCam = null, photoWall = null;
+  function photo(round, width, height, frame) {
     if (!ready || renderer.getContext().isContextLost()) return null; // the flat picture instead of a black one
     let made = null;
-    try { made = takePhoto(round, Math.round(width), Math.round(height)); } catch (error) { console.info('No 3D photo:', error); }
+    try { made = takePhoto(round, Math.round(width), Math.round(height), frame); } catch (error) { console.info('No 3D photo:', error); }
     renderer.setRenderTarget(null);
     resize(); // the screen's own size again
     render(); // everything back as the round left it
     return made;
   }
-  function takePhoto(round, width, height) {
-    const pile = round.pile, n = pile.length, spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
-    const way = round.lean >= 0 ? 1 : -1;
+  // frame: { FOOD, backdrop } of card-art.js: which part of the picture the food may fill, and what is behind it.
+  function takePhoto(round, width, height, { FOOD, backdrop }) {
+    const pile = round.pile, n = pile.length, spilled = round.endReason === 'toppled', way = round.lean >= 0 ? 1 : -1;
     const stays = !spilled ? n : n < 2 ? 0 : Math.ceil(n * .45); // after a spill the lower half stays, the rest is in the air
     const top = stays ? pile[stays - 1].bottom + TUNING.dishes[pile[stays - 1].kind].height : 0;
-    // The food sells the game: a tall pile is shown from its top, its last CLOSE_UP dishes large enough to look good to eat; the
-    // height is told by the tag on the picture. A spill keeps the whole lower half, pressed together a little.
-    const cut = !spilled && stays > CLOSE_UP ? pile[stays - CLOSE_UP].bottom : 0;
-    const squash = cut ? 1 : Math.max(.55, Math.min(1, height * .96 / (top + 80)));
-    const lean = spilled ? way * .3 : round.lean, xs = settledPile(pile);
-    const near = cut ? 80 : 120; // a close-up frames its own dishes only, tight
-    let minX = -near, maxX = near, maxY = top * squash + 40;
+    const tall = Math.max(0, Math.min(1, (top - 150) / 700)), squash = 1 - .3 * tall;
+    const lean = spilled ? way * .3 : round.lean, xs = settledPile(pile), corners = []; // corners: of all that must be in the picture
+    const see = (x, y, high, wide = 48) => { for (const dx of [-wide, wide]) for (const dz of [-wide * .8, wide * .8]) for (const dy of [0, high]) corners.push(new T.Vector3(x + dx, y + dy, dz)); };
+    see(0, -7, 14, 112);
     startDishes();
-    for (let i = cut ? Math.max(0, stays - CLOSE_UP - 9) : 0; i < stays; i++) { // under a close-up, what goes on behind the title
+    for (let i = 0; i < stays; i++) {
       const item = pile[i], place = placeOnPile(item.bottom, xs[i], lean);
       e.set(0, yawOf(item), -(item.tilt + place.angle), 'ZYX'); q.setFromEuler(e);
       const d = dishes[item.kind]; if (!d || d.n >= MAX_DISHES) continue;
       d.mesh.setMatrixAt(d.n++, m.compose(v.set(place.x, -place.y * squash, Math.sin(i * 2.3) * 3), q, sc.set(1, squash, 1)));
-      if (!cut || item.bottom >= cut) { minX = Math.min(minX, place.x - 70); maxX = Math.max(maxX, place.x + 70); }
+      see(place.x, -place.y * squash, TUNING.dishes[item.kind].height * squash);
     }
     if (spilled) { // the rest flies off to the side it fell to
       const flying = pile.slice(stays).slice(-9), from = top * squash;
       flying.forEach((item, k) => {
         const t = (k + 1) / flying.length, x = way * (80 + 220 * t), y = Math.max(-10, from + 50 + 50 * Math.sin(t * 2.3) - 300 * t * t);
         putDish(item.kind, x, y, 40 + 70 * t, -way * (.5 + 2.2 * t), k * 1.7, 1, (t - .4) * 1.4);
-        minX = Math.min(minX, x - 75); maxX = Math.max(maxX, x + 75); maxY = Math.max(maxY, y + 70);
+        see(x, y - 60, 110, 80);
       });
     }
     endDishes();
-    rivalGroup.visible = false; // the photo is the player's own plate
     plate.group.rotation.z = -lean * (spilled ? .5 : 1); plate.red.visible = false;
-    for (const tray of trayPool) tray.visible = false;
-    trays.goldTray.visible = false;
+    // the food and its plate alone: no hands, no trays, no party
+    const shown = new Set([plate.group, ...Object.values(dishes).map(d => d.mesh)]), hidden = [thumb, ...fg.children.filter(o => !o.isLight && !shown.has(o))].filter(o => o.visible);
+    for (const o of hidden) o.visible = false;
+    try {
+      // The camera looks down at it, the steeper the taller the pile: so all of a tall one is seen, and its top is large and close.
+      if (!photoCam) photoCam = new T.PerspectiveCamera(30, 1, 20, FAR);
+      const pitch = .3 + .75 * tall, middle = new T.Vector3(0, top * squash * (.5 + .1 * tall), 0), p = new T.Vector3();
+      let distance = 900, box = null;
+      photoCam.aspect = width / height; photoCam.fov = 30 + 34 * tall;
+      for (let i = 0; i < 12; i++) { // nearer or farther until it fills its part of the picture
+        photoCam.position.set(0, middle.y + distance * Math.sin(pitch), distance * Math.cos(pitch)); photoCam.lookAt(middle);
+        photoCam.updateProjectionMatrix(); photoCam.updateMatrixWorld(true);
+        box = { left: 9, right: -9, low: 9, high: -9 };
+        for (const corner of corners) { p.copy(corner).project(photoCam); box.left = Math.min(box.left, p.x); box.right = Math.max(box.right, p.x); box.low = Math.min(box.low, p.y); box.high = Math.max(box.high, p.y); }
+        distance *= Math.max(.6, Math.min(1.7, Math.max((box.high - box.low) / (2 * (FOOD.bottom - FOOD.top)), (box.right - box.left) / (2 - 4 * FOOD.side))));
+      }
+      // then the lens is shifted, so that it stands on the lower edge of its part, in the middle
+      photoCam.projectionMatrix.elements[8] += (box.left + box.right) / 2;
+      photoCam.projectionMatrix.elements[9] += box.low - (1 - 2 * FOOD.bottom);
+      photoCam.projectionMatrixInverse.copy(photoCam.projectionMatrix).invert();
+      const at = (x, y, z) => { p.set(x, y, z).project(photoCam); return [(p.x + 1) / 2, (1 - p.y) / 2]; };
+      const [plateX, plateY] = at(0, -7, 0), [edge] = at(112, -7, 0), front = at(0, -7, 112)[1];
 
-    // the camera: above, looking down at the food as a food photo does, so that the top dish shows all of itself
-    // the food between the player's name at the top and the title and caption over the bottom 45%
-    const aspect = width / height, fov = 30, tan = Math.tan(fov * Math.PI / 360), low = cut ? cut - 10 : -30, BELOW = spilled ? .4 : .44, ABOVE = .16;
-    const spanY = maxY - low, spanX = maxX - minX, need = Math.max(spanY / (1 - BELOW - ABOVE), spanX / aspect * 1.08) * (cut ? .7 : spilled ? .82 : 1); // seen from above, a close-up's dishes take less height: closer
-    const distance = need / 2 / tan, cx = (minX + maxX) / 2, cy = low - need * BELOW + need / 2, bottomY = low - need * BELOW;
-    if (!photoCam) photoCam = new T.PerspectiveCamera(fov, aspect, 20, FAR);
-    photoCam.aspect = aspect; photoCam.updateProjectionMatrix();
-    photoCam.position.set(cx, cy + distance * (spilled ? .2 : cut ? .72 : .45), distance); photoCam.lookAt(cx, cy, 0); photoCam.updateMatrixWorld(true);
+      // bright light from the front left, also when a camera caught the player: it is the food that is shown
+      const cy = top * squash / 2, reach = Math.max(200, top * squash * .6 + 60);
+      key.position.set(-320, cy + 620, 700); key.target.position.set(0, cy - 120, 0);
+      rim.position.set(260, cy + 300, -600); rim.target.position.set(0, cy - 100, 0);
+      hemi.intensity = .45; key.intensity = 1.7; rim.intensity = .6; spot.intensity = 0;
+      foodLight.position.set(70, top * squash + 70, 170); foodLight.target.position.set(0, top * squash - 20, 0); foodLight.intensity = .3;
+      for (const light of [key, rim, foodLight]) light.target.updateMatrixWorld();
+      const shadow = key.shadow.camera, before = { left: shadow.left, right: shadow.right, top: shadow.top, bottom: shadow.bottom };
+      Object.assign(shadow, { left: -reach, right: reach, top: reach, bottom: -reach }); shadow.updateProjectionMatrix();
 
-    // light as in the round, around this pile; under the lamp when the camera caught the player
-    const lit = cy;
-    key.position.set(cx - 320, lit + 620, 700); key.target.position.set(cx, lit - 120, 0);
-    rim.position.set(cx + 260, lit + 300, -600); rim.target.position.set(cx, lit - 100, 0);
-    const shadow = key.shadow.camera, before = [shadow.left, shadow.right, shadow.top, shadow.bottom];
-    Object.assign(shadow, { left: -spanX * .6 - 60, right: spanX * .6 + 60, top: spanY * .6 + 60, bottom: -spanY * .6 - 60 }); shadow.updateProjectionMatrix();
-    const dim = caught ? .35 : 1;
-    hemi.intensity = 1.1 * dim; key.intensity = 2.6 * dim; rim.intensity = 1.6 * dim;
-    for (const light of bgLights) light.intensity = (light.isHemisphereLight ? 1.3 : 1.2) * (caught ? .35 : 1);
-    if (caught) { spot.position.set(cx - 560, lit + 200, 520); spot.target.position.set(cx, lit, 0); spot.intensity = 11; }
-    else spot.intensity = 0;
-    spot.target.updateMatrixWorld(); key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
-    // the food lamp on its top, and its steam, as in the round: the picture sells the food
-    foodLight.position.set(cx + 70, top * squash + 70, 170); foodLight.target.position.set(cx, top * squash - 20, 0); foodLight.intensity = caught ? .8 : 2.6;
-    foodLight.target.updateMatrixWorld();
-    drawSteam(spilled ? [] : pile.slice(0, stays), top * squash, 0, 1.7);
-
-    // the passes, as on the screen, at the size of the photo
-    const small = [Math.max(4, Math.round(width / BLUR_DIVIDE)), Math.max(4, Math.round(height / BLUR_DIVIDE))];
-    renderer.setPixelRatio(1); renderer.setSize(width, height, false);
-    bgTarget.setSize(...small); blurTarget.setSize(...small);
-    renderer.setRenderTarget(bgTarget); renderer.setClearColor('#20142a'); renderer.clear(); renderer.render(bg, photoCam);
-    quad.material = blur;
-    for (let pass = 0; pass < 2; pass++) { // twice: the photo is larger than the screen
-      blur.uniforms.tex.value = bgTarget.texture; blur.uniforms.step.value.set(1 / small[0], 0);
-      renderer.setRenderTarget(blurTarget); renderer.render(quadScene, quadCam);
-      blur.uniforms.tex.value = blurTarget.texture; blur.uniforms.step.value.set(0, 1 / small[1]);
-      renderer.setRenderTarget(bgTarget); renderer.render(quadScene, quadCam);
-    }
-    renderer.setRenderTarget(null); renderer.clear();
-    quad.material = copy; copy.map = bgTarget.texture; renderer.render(quadScene, quadCam);
-    renderer.render(fg, photoCam);
-    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
-    canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, width, height);
-    Object.assign(shadow, { left: before[0], right: before[1], top: before[2], bottom: before[3] }); shadow.updateProjectionMatrix();
-    return canvas;
+      const wall = document.createElement('canvas'); wall.width = width; wall.height = height;
+      const wallPen = wall.getContext('2d');
+      backdrop(wallPen, width, height, { x: plateX * width, y: plateY * height, wide: (edge - plateX) * width * 1.15, high: Math.max(20, (front - plateY) * height) });
+      renderer.setPixelRatio(1); renderer.setSize(width, height, false);
+      renderer.setRenderTarget(null); renderer.clear();
+      const behind = new T.CanvasTexture(wall); behind.colorSpace = T.SRGBColorSpace;
+      if (!photoWall) photoWall = new T.MeshBasicMaterial({ map: behind, depthTest: false, depthWrite: false, toneMapped: false }); // its colours as painted
+      photoWall.map = behind; quad.material = photoWall; renderer.render(quadScene, quadCam); behind.dispose();
+      renderer.render(fg, photoCam);
+      Object.assign(shadow, before); shadow.updateProjectionMatrix();
+      wallPen.drawImage(renderer.domElement, 0, 0, width, height);
+      return wall;
+    } finally { for (const o of hidden) o.visible = true; }
   }
 
   return { init, newRound, comeBack, tell, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get renderer() { return renderer; }, get initMs() { return initMs; },

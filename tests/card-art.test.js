@@ -14,66 +14,38 @@ const LINK = 'https://example.com';
 const KINDS = ['kerupuk', 'nasi', 'sate', 'bakso', 'rendang', 'ayam', 'telur', 'mie', 'pete', 'martabak', 'escampur'];
 const mixed = n => Array.from({ length: n }, (_, i) => ({ kind: KINDS[i % KINDS.length] }));
 function tell(endReason, pile, values) { // the picture's words and the message of one round
-  page.round = { score: 1337, golden: 0, time: 40, caught: 0, lost: 0, centred: 0, endReason, pile, ...values };
-  return vm.runInContext(`({ card: PiringCard.options(round, '${LINK}'), message: messageFor(round, '${LINK}'), special: standsOut(round) })`, page);
+  page.round = { score: 1337, golden: 0, time: 40, caught: 0, lost: 0, centred: 0, endReason, pile, height: pile.length * 20, ...values };
+  return vm.runInContext(`({ card: PiringCard.options(round, '${LINK}', 'cowok', null, 'Sari'), bare: PiringCard.options(round, '${LINK}'), title: describeRound(round).title, message: messageFor(round, '${LINK}') })`, page);
 }
 
-test('the picture explains a title in the words of its message', () => {
-  for (const [values, words] of [[{ lost: 12 }, '43 lauk, 12 lagi buat kucing'], [{ golden: 7 }, '43 lauk, porsi terakhirnya aja 7']]) {
-    const { card, message, special } = tell('toppled', mixed(43), values);
-    assert.equal(card.fact, words);
-    assert.ok(message.startsWith(`43 lauk di satu piring${special}. Terus tumpah`), message);
-  }
-});
-
-test('"Dikit Lagi" stays together in the picture, and the message has plain spaces', () => {
-  const { card, message } = tell('toppled', mixed(36), { time: 72 });
-  assert.equal(card.title, 'Dikit\u00a0Lagi Padahal');
-  assert.ok(message.includes('"Dikit Lagi Padahal"'), message);
-});
-
-test("the maker's line is drawn under the address, and a card without a maker still draws", async () => {
+test('few things, each once: the name, one headline, the dare with the score, the address', async () => {
   const drawn = [], noop = () => {};
-  const gradient = () => ({ addColorStop: noop });
-  const ctx = new Proxy({ measureText: () => ({ width: 100 }), fillText: (text, x, y) => drawn.push({ text, y }), createLinearGradient: gradient, createRadialGradient: gradient },
-    { get: (own, name) => own[name] ?? noop });
+  const ctx = new Proxy({ measureText: text => ({ width: text.length * 55 }), fillText: (text, x, y) => drawn.push({ text, y }) }, { get: (own, name) => own[name] ?? noop });
   const canvas = { getContext: () => ctx, toBlob: done => done(new Blob(['x'])) };
   const browser = vm.createContext({ File, document: { fonts: { load: async () => {} }, createElement: () => canvas } });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'share-card.js'), 'utf8'), browser, { filename: 'share-card.js' });
-  const draw = async card => {
-    drawn.length = 0;
-    browser.card = { ...card, drawArt: noop, drawSticker: noop }; // the drawings need a browser
+  for (const [n, words] of [[43, ['Sari', 'Setinggi Patung GWK', 'Bisa ngalahin', '1.337 poin?', 'example.com']], [1, ['Sari', 'Kamu pasti bisa', 'lebih tinggi!', 'example.com']]]) {
+    const { card, title } = tell('party', mixed(n), n > 1 ? { height: 760 } : {});
+    drawn.length = 0; browser.card = { ...card, drawArt: noop, drawFace: noop, drawCode: noop };
     await vm.runInContext('ShareCard.makePicture(card)', browser);
-    return [...drawn];
-  };
-  const { card } = tell('party', mixed(12)), full = await draw(card);
-  assert.deepEqual(full.slice(-2).map(line => line.text), ['example.com', 'Dibuat oleh admuiux.com']);
-  assert.ok(full.at(-1).y > full.at(-2).y);
-  assert.deepEqual(await draw({ ...card, maker: undefined }), full.slice(0, -1), 'nothing else changes');
+    if (n === 1) words.splice(1, 0, title);
+    assert.deepEqual(drawn.map(line => line.text), words);
+    assert.ok(drawn.every(({ y }) => y > 135 && y < 1215), 'a chat may cut off the rest');
+    const { FOOD } = vm.runInContext('PiringCard', page); // nothing is written over the food
+    assert.ok(drawn.every(({ y }) => y < FOOD.top * 1350 || y - 60 * .7 > FOOD.bottom * 1350 - 25), JSON.stringify(drawn));
+  }
 });
 
 for (const endReason of ['toppled', 'caught', 'party']) {
   test(`the picture agrees with its message (${endReason})`, () => {
-    for (const pile of [mixed(2), mixed(5), mixed(12), mixed(43), Array(7).fill({ kind: 'sate' }), [...mixed(5), ...Array(5).fill({ kind: 'escampur' })],
-      mixed(18).filter(dish => dish.kind !== 'nasi')]) {
-      const { card, message, special } = tell(endReason, pile), dishes = `${pile.length} lauk`;
-      assert.equal(card.fact, dishes + (special || ' di satu piring'));
-      assert.ok(message.includes(dishes) && message.includes(special), message);
-      assert.equal(card.score, 'Skor 1.337. Bisa ngalahin?');
-      assert.ok(message.includes('1.337 poin') && message.includes(`"${card.title}"`), message);
+    for (const n of [2, 5, 12, 43]) {
+      const { card, bare, message } = tell(endReason, mixed(n));
+      assert.deepEqual([card.name, bare.name, card.dare, card.score, card.address], ['Sari', 'Piring Kondangan', 'Bisa ngalahin', '1.337 poin?', 'example.com']);
+      assert.ok(message.includes('1.337 poin'), message);
     }
   });
-
-  test(`with fewer than 2 dishes the picture counts none (${endReason})`, () => {
-    for (const n of [0, 1]) {
-      const { card } = tell(endReason, mixed(n));
-      assert.deepEqual([card.fact, card.score], ['Skor 1.337', 'Bisa ngalahin?']);
-    }
-  });
-
-  test(`the picture has a color, the game's name and its address (${endReason})`, () => {
-    const { card } = tell(endReason, mixed(12));
-    assert.match(card.color, /^#[0-9a-f]{6}$/);
-    assert.deepEqual([card.header, card.address], ['Piring Kondangan', 'example.com']);
+  test(`one headline: how high it came, else the title (${endReason})`, () => {
+    assert.equal(tell(endReason, mixed(12), { height: 150 }).card.headline, 'Setinggi pengantin');
+    const low = tell(endReason, mixed(3), { height: 30 }); assert.equal(low.card.headline, low.title);
   });
 }

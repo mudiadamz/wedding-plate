@@ -1,129 +1,64 @@
 'use strict';
-// What the result picture shows: the player's own pile as a food photo, close and warm, and the guest the player chose as the
-// face of the one who posted it. share-card.js draws the text over it. The photo is 3D when the round was in 3D, else drawn flat.
-// Dishes, people and how a pile rests come from drawings.js, art.js and scene.js; the words from words.js and results.js.
+// What the result picture shows: the player's whole pile on its plate, alone in warm light, so that who gets it sees food and wants a go.
+// The photo is 3D when the round was in 3D, else drawn flat, on the same background and in the same place. share-card.js draws the words.
+// Dishes and how a pile rests come from drawings.js, art.js and scene.js; the words from words.js and results.js.
 const PiringCard = (() => {
-  const COLORS = { party: '#f2803c', toppled: '#d8384c', caught: '#7a4fd0' };
-  const MAX_SCALE = 2.7, MIDDLE = 540, WIDE = 1080; // the flat drawing is made 1080 wide, as tall as the photo asks
-  let PLATE_Y = 440; // set for each drawing: the plate stands near the bottom, over the caption
-  // a tall pile is pressed together (never below SQUEEZE) so that its dishes stay large enough to tell apart in a chat
-  const WANTED_SCALE = 1.7, SQUEEZE = .4;
+  // where the food may be, as parts of the picture: under the name and the headline, above the dare, with room at the sides
+  const FOOD = { top: .262, bottom: .715, side: .1 };
+  const MAX_SCALE = 2.7, WANTED_SCALE = 1.5, SQUEEZE = .4; // flat: a tall pile is pressed together, so that its dishes can be told apart
 
   function put(c, x, y, scale, turn, paint) {
     c.save(); c.translate(x, y); c.rotate(turn); c.scale(scale, scale); paint(c); c.restore();
   }
   const dish = (c, kind, x, y, scale, turn) => put(c, x, y, scale, turn, d => { d.scale(1, FLATTEN[kind] || 1); ART.dishes[kind](d); });
 
-  function room(c, w, h, hasCouple) { // the wedding behind: warm light, curtains, jasmine, the bridal couple, the buffet table
-    const light = c.createRadialGradient(w / 2, h * .55, 40, w / 2, h * .55, w * .62);
-    light.addColorStop(0, '#FFF7DA'); light.addColorStop(.6, '#FBDFA6'); light.addColorStop(1, '#EE9F62');
+  // Warm light and nothing else. plate: { x, y, wide, high } where it stands, for its soft shadow.
+  function backdrop(c, w, h, plate) {
+    const light = c.createRadialGradient(w / 2, h * .46, 0, w / 2, h * .46, h * .72);
+    light.addColorStop(0, '#fff0cf'); light.addColorStop(.45, '#ffdda3'); light.addColorStop(1, '#f9b868');
     c.fillStyle = light; c.fillRect(0, 0, w, h);
-    for (const side of [0, 1]) {
-      c.save(); if (side) { c.translate(w, 0); c.scale(-1, 1); }
-      const curtain = new Path2D(`M0 0H78Q64 190 34 300Q62 390 40 ${h}H0Z`);
-      c.fillStyle = '#B5214A'; c.fill(curtain); c.strokeStyle = ART.INK; c.lineWidth = 6; c.stroke(curtain);
-      c.restore();
-    }
-    for (let i = 0; i <= 26; i++) {
-      const t = i / 26, x = 60 + (w - 120) * t, y = 26 + Math.abs(Math.sin(t * Math.PI * 2)) * 34;
-      c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = ART.INK; c.stroke();
-    }
-    if (hasCouple) { put(c, 168, PLATE_Y - 100, 1.45, 0, ART.bride); put(c, 290, PLATE_Y - 100, 1.45, 0, ART.groom); }
-    c.fillStyle = '#A31C3E'; c.fillRect(0, PLATE_Y + 38, w, h);
-    c.fillStyle = '#FFF7EA'; c.fillRect(0, PLATE_Y + 38, w, 22);
-    c.strokeStyle = ART.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(0, PLATE_Y + 38); c.lineTo(w, PLATE_Y + 38); c.stroke();
+    c.save(); c.translate(plate.x, plate.y); c.scale(plate.wide, plate.high);
+    const shadow = c.createRadialGradient(0, 0, .3, 0, 0, 1);
+    shadow.addColorStop(0, 'rgba(158, 76, 14, .4)'); shadow.addColorStop(.65, 'rgba(158, 76, 14, .22)'); shadow.addColorStop(1, 'rgba(158, 76, 14, 0)');
+    c.fillStyle = shadow; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
   }
 
-  function rec(c, x, y) { // caught on the wedding video: a red dot and REC
-    c.beginPath(); c.arc(x, y, 15, 0, 7); c.fillStyle = '#FF2E3E'; c.fill(); c.lineWidth = 4; c.strokeStyle = ART.INK; c.stroke();
-    ART.words(c, 'REC', x + 26, y + 2, 42, '#fff', 'left');
-  }
-
-  function cameraman(c) { // he looks to -x and stands on the left here, so he is mirrored; his lamp is not
-    c.save(); c.scale(-1, 1); ART.cameraman(c); c.restore();
-    c.translate(-ART.LAMP.x, ART.LAMP.y); ART.lamp(c, { warn: 1, urgent: true, lit: true });
-  }
-
-  // The 3D photo (a canvas) or the flat drawing, then what says it is the wedding video.
-  function art(round, photo) {
-    return (c, slot) => {
-      const w = slot.width, h = slot.height, way = round.lean >= 0 ? 1 : -1;
-      const spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
-      c.save(); c.translate(slot.x, slot.y);
-      if (photo) {
-        c.drawImage(photo, 0, 0, w, h);
-        if (caught) put(c, 90, h * .4, 1.8, 0, d => ART.lamp(d, { warn: 1, urgent: true, lit: true })); // where the light comes from
-      } else { // drawn 1080 wide, and made to fit the photo
-        const k = w / WIDE;
-        c.save(); c.scale(k, k); flat(c, round, h / k); c.restore();
-      }
-      // under the player's name, on the side away from where the dishes flew
-      const side = spilled && way > 0 ? 'left' : 'right', x = side === 'left' ? 90 : w - 90;
-      if (caught) rec(c, w - 210, 330);
-      if (spilled) { rec(c, side === 'left' ? 64 : w - 210, 300); ART.words(c, WORDS.ending.spilled, x + (side === 'left' ? 120 : -120), 410, 80, '#FFE14D'); }
-      c.restore();
-    };
-  }
-  function flat(c, round, h) {
-    {
-      const w = WIDE, pile = round.pile, lean = round.lean;
-      PLATE_Y = h - 560; // above the title and the caption, which stand over the bottom of the photo
-      const PILE_ROOM = PLATE_Y - 260, SPILL_ROOM = PLATE_Y * .5;
-      const spilled = round.endReason === 'toppled', caught = round.endReason === 'caught';
-      room(c, w, h, !spilled && !caught); // else the cameraman or the spill needs their place
-      // after a spill the lower half stays, leaning hard, and the rest is in the air above it
-      const stays = !spilled ? pile.length : pile.length < 2 ? 0 : Math.ceil(pile.length * .45); // a single dish does not stay
-      const tall = (stays < pile.length ? pile[stays].bottom : round.height) + 40, space = spilled ? SPILL_ROOM : PILE_ROOM;
-      const press = Math.max(SQUEEZE, Math.min(1, space / (tall * WANTED_SCALE)));
-      const scale = Math.min(MAX_SCALE, space / (tall * press)), rise = scale * press; // rise: pixels up per unit of height
-      const way = lean >= 0 ? 1 : -1; // where it fell
-      const xs = settledPile(pile);
-
-      if (caught) { // the beam, from the cameraman over the plate
-        const beam = c.createLinearGradient(250, 0, w - 100, 0);
-        beam.addColorStop(0, 'rgba(255,255,255,.95)'); beam.addColorStop(1, 'rgba(255,255,255,.1)');
-        c.fillStyle = beam; c.beginPath(); c.moveTo(232, PLATE_Y - 208); c.lineTo(w, PLATE_Y - 350); c.lineTo(w, PLATE_Y + 38); c.closePath(); c.fill();
-      }
-
-      put(c, MIDDLE, PLATE_Y, Math.max(1.5, Math.min(2.4, scale * 1.15)), 0, ART.plate);
-
-      pile.slice(0, stays).forEach((item, i) => {
-        const bend = spilled ? way * .0011 * item.bottom * item.bottom * (110 / Math.max(110, tall - 40)) : lean * 30 * (item.bottom / tall);
-        dish(c, item.kind, MIDDLE + (xs[i] + bend) * scale, PLATE_Y - item.bottom * rise, scale, item.tilt + (spilled ? way * .16 : lean * .2));
-      });
-      if (spilled) {
-        const flying = pile.slice(stays), from = stays ? pile[stays - 1].bottom * rise : 0;
-        const size = Math.max(1.15, scale);
-        flying.slice(-9).forEach((item, k, all) => {
-          const t = (k + 1) / all.length;
-          const x = MIDDLE + way * (55 + 330 * t), y = PLATE_Y - from - 40 - 150 * Math.sin(t * 2.4) + 190 * t * t;
-          dish(c, item.kind, x, Math.min(PLATE_Y + 34, y), size, way * (.5 + 2.1 * t));
-        });
-      }
-
-      if (caught) put(c, 160, PLATE_Y - 148, 2.2, 0, cameraman);
-    }
+  function flat(c, round, w, h) {
+    const pile = round.pile, lean = round.lean, way = lean >= 0 ? 1 : -1, spilled = round.endReason === 'toppled'; // way: where it fell
+    const plateY = h * FOOD.bottom - 40, room = plateY - h * FOOD.top - 50, middle = w / 2;
+    // after a spill the lower half stays, leaning hard, and the rest is in the air above it; a single dish does not stay
+    const stays = !spilled ? pile.length : pile.length < 2 ? 0 : Math.ceil(pile.length * .45);
+    const tall = (stays < pile.length ? pile[stays].bottom : round.height) + 40, space = spilled ? room * .62 : room;
+    const press = Math.max(SQUEEZE, Math.min(1, space / (tall * WANTED_SCALE)));
+    const scale = Math.min(MAX_SCALE, space / (tall * press)), rise = scale * press; // rise: pixels up per unit of height
+    const xs = settledPile(pile), plateScale = Math.max(1.5, Math.min(2.4, scale * 1.15));
+    backdrop(c, w, h, { x: middle, y: plateY + 14 * plateScale, wide: 130 * plateScale, high: 26 * plateScale });
+    put(c, middle, plateY, plateScale, 0, ART.plate);
+    pile.slice(0, stays).forEach((item, i) => {
+      const bend = spilled ? way * .0011 * item.bottom * item.bottom * (110 / Math.max(110, tall - 40)) : lean * 30 * (item.bottom / tall);
+      dish(c, item.kind, middle + (xs[i] + bend) * scale, plateY - item.bottom * rise, scale, item.tilt + (spilled ? way * .16 : lean * .2));
+    });
+    const from = stays ? pile[stays - 1].bottom * rise : 0;
+    pile.slice(stays).slice(-9).forEach((item, k, all) => {
+      const t = (k + 1) / all.length, y = plateY - from - 40 - 150 * Math.sin(t * 2.4) + 190 * t * t;
+      dish(c, item.kind, middle + way * (55 + 330 * t), Math.min(plateY - 70, y), Math.max(1.15, Math.min(2, scale)), way * (.5 + 2.1 * t));
+    });
   }
 
   // What ShareCard.makePicture needs. link: the game's address, written on the picture without https://
-  // look: the guest the player chose; photo: the 3D picture of the pile, or null
-  // name: the player's, beside the game's name at the top
+  // look: the guest the player chose; photo: the 3D picture of the pile, or null; name: the player's
   function options(round, link, look = 'cowok', photo = null, name = '') {
-    const spilled = round.endReason === 'toppled', mood = spilled || round.endReason === 'caught' ? 'shock' : 'calm';
-    const n = round.pile.length, result = describeRound(round), words = WORDS.picture, reached = reachedLine(round);
-    const score = fillWords(words.score, { score: result.score });
+    const words = WORDS.picture, reached = reachedLine(round), { title, score } = describeRound(round), isEmpty = round.pile.length < 2;
     return {
-      fileName: 'piring-kondangan.jpg', header: name ? fillWords(words.by, { game: WORDS.start.name, name }) : WORDS.start.name,
-      place: reached ? reached.word : '', drawPlace: reached ? c => ART.landmark(c, reached.i) : null, title: result.title.replace('Dikit Lagi', 'Dikit\u00a0Lagi'), // not "Dikit / Lagi Padahal"
-      // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
-      fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
-      score: n >= 2 ? `${score}. ${words.dare}` : words.dare,
-      address: link.replace(/^https?:\/\//, ''), maker: 'Dibuat oleh admuiux.com', color: COLORS[round.endReason], drawArt: art(round, photo),
-      drawSticker: (c, radius) => { c.scale(radius / 46, radius / 46); ART.face(c, mood, look); },
-      stickerSide: spilled && round.lean >= 0 ? 'left' : 'right', // away from where the dishes flew
-      drawCode: typeof QR === 'undefined' ? null : (c, x, y, size) => QR.draw(c, x, y, size), scan: words.scan,
+      fileName: 'piring-kondangan.jpg', name: name || WORDS.start.name,
+      headline: reached ? reached.word : title, // one of the two: how high it came needs no explaining to a friend
+      dare: isEmpty ? words.dareEmpty : words.dare, score: isEmpty ? words.scoreEmpty : fillWords(words.score, { score }),
+      address: link.replace(/^https?:\/\//, ''),
+      drawArt: (c, w, h) => { if (photo) c.drawImage(photo, 0, 0, w, h); else flat(c, round, w, h); },
+      drawFace: (c, radius) => { c.scale(radius / 46, radius / 46); ART.face(c, 'calm', look); },
+      drawCode: typeof QR === 'undefined' ? null : (c, x, y, size) => QR.draw(c, x, y, size),
     };
   }
 
-  return { options };
+  return { options, backdrop, FOOD };
 })();

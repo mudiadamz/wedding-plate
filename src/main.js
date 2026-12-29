@@ -366,7 +366,7 @@ async function prepareResultPicture() {
     if (typeof Photo !== 'undefined') await Photo.ready;
     if (!ART.isFaceReady(ownFace())) await Promise.race([ART.loadFace(look), new Promise(done => setTimeout(done, FACE_WAIT_SECONDS * 1000))]);
     if (game !== round) return; // the next round has begun
-    resultPhoto = in3d() ? World3D.photo(round, ShareCard.PHOTO.width, ShareCard.PHOTO.height) : null; // the pile in 3D, or drawn flat
+    resultPhoto = in3d() ? World3D.photo(round, ShareCard.CARD.width, ShareCard.CARD.height, PiringCard) : null; // the pile in 3D, or drawn flat
     const file = await ShareCard.makePicture(pictureOptions(round));
     if (game !== round) return;
     sendPicture = ShareCard.createSender({ file, text, nav: navigator, copy: copyText,

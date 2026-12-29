@@ -42,7 +42,9 @@ and automated touches has played it. The drawings are the final ones.
   choice of a man or a woman. Hijab is the third choice because many young women who would play wear one. The choice is kept in
   `localStorage` and changes the face, the start picture, the 3D sleeve (batik or a lace kebaya with a gold bangle) and the sticker
   on the result picture. The rules know nothing of it.
-- **The result picture is an invitation with a photo in it.** Gold border, kawung batik, the title, a photo set askew with the
+- **The result picture** is since 29 Dec the pile alone in warm light: `takePhoto()` hides all but the plate and the dishes, moves the camera until
+  the pile fills `PiringCard.FOOD`, and lays `PiringCard.backdrop()` behind it. The QR code was read back at 1080, 540 and 270 px wide.
+- **Before that it was an invitation with a photo in it.** Gold border, kawung batik, the title, a photo set askew with the
   dishes as its subtitle, the guest as a sticker, the score on a gold ribbon. The photo is the pile in 3D as the round ended
   (`World3D.photo`), or the flat drawing when the round was flat. The text a chat may cut still stays between y 135 and 1215.
 - **The photo is drawn on the screen's own canvas**, made the size of the photo for a moment, then copied and the screen drawn
@@ -157,7 +159,7 @@ and automated touches has played it. The drawings are the final ones.
 - **On iPhone and iPad the message is copied and the picture goes alone**: they drop the picture when text comes with it
   (WebKit bug 251500). The player is told to paste, but not after closing the menu.
 - **The picture is a JPEG**, about 230 KB: a third of the PNG, and faster on a slow phone.
-- **The picture's words come from `standsOut()` and `describeRound()`**, as the message does; `tests/card-art.test.js` compares them.
+- **The picture's words come from `reachedLine()` and `describeRound()`** (29 Dec, GDD part 29); `standsOut()` is for the message alone now.
 - **A title is a joke that only the player gets, so the line under it explains it to the friend.** Diet, Katanya, Donatur Kucing and
   Pemburu Porsi Terakhir name in `TITLES` what the picture and the message `tells`: no nasi, how many fell, how many last portions.
   With fewer than 2 dishes there is no such line, as before.

@@ -515,7 +515,7 @@ lights out of focus, and a fine light ring inside the mood's.
 
 **The heights at the edge** each have their picture beside the tick once passed; the next one has it at the top, by its name.
 
-**The picture to send** is a food photo: the 3D photo fills the whole picture, taken from above and close on the top six dishes (four until 28 Dec: the title covered the lowest), the rest of the pile going on behind the title,
+**The picture to send** (until 29 Dec; now part 29) is a food photo: the 3D photo fills the whole picture, taken from above and close on the top six dishes (four until 28 Dec: the title covered the lowest), the rest of the pile going on behind the title,
 warmed and darker in the corners. On top, as on a post: the player's face in a ring, "{game} · {name}", and under it how high
 the plate came, with its picture. At the bottom, over a dark fade: the title, the dishes ("{n} lauk di satu piring"), the
 score and the dare on the gold ribbon, the address, the maker and the QR code. REC is there only when the camera caught the
@@ -773,3 +773,14 @@ stay small, in the corners. It jumps in from below with a call of its own and a 
 - The bell of the lobby and the crosses beneath are away while it is up: nothing twice.
 
 **In a round** against the bot it stays the small line under the house. Left without an answer, the card comes after the round, if they still look.
+
+## 29. A picture that invites (29 Dec 2026)
+My note on the picture to send: "Too crowded, not so much inviting".
+
+One thing to look at: the whole pile on its plate, alone in warm, bright light, with nothing written over it. The taller the pile, the steeper it is seen
+from above, so that all of it is there and its top is still large. No party, no hand, no lamp. Around it only:
+- above: the face and the name, and one headline: how high it came ("Setinggi Patung GWK"), or the title when it reached no height;
+- below: "Bisa ngalahin" and large "{score} poin?" (with fewer than 2 dishes "Kamu pasti bisa" "lebih tinggi!"), the address and the QR code.
+
+Gone: REC, the red lamp, BRUKK!, the second headline, the number of dishes, the maker's line (the address has the name) and "SCAN & MAIN". The title and the
+dishes are in the message that goes with it. The picture is the same in 3D and flat.

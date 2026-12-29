@@ -46,7 +46,7 @@ function open({ graphics = 'Adreno (TM) 610', hasRealDishes = false, search = ''
     class PMREMGenerator { fromScene() { return { texture: new real.CanvasTexture(document.createElement("canvas")) }; } dispose() {} }
     window.THREE = { ...real, WebGLRenderer, PMREMGenerator };
   }`, page);
-  for (const name of ['rules', 'words', 'results', 'drawings', 'art', 'rival', 'food3d', 'set3d', 'scene']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
+  for (const name of ['card-art', 'rules', 'words', 'results', 'drawings', 'art', 'rival', 'food3d', 'set3d', 'scene']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
   if (!hasRealDishes) vm.runInContext(`{ // painting them takes seconds: once is enough
     Food3D.makeDishes = () => Object.fromEntries(Object.keys(TUNING.dishes).map(kind => [kind, { geometry: new THREE.PlaneGeometry(1, 1), material: new THREE.MeshStandardMaterial() }]));
   }`, page);
@@ -134,6 +134,16 @@ test('far too slow: flat for this round only; after two such rounds this page st
   assert.equal(phone.World3D.quality, .55);
   phone.play(300, 60); phone.World3D.newRound();
   assert.equal(phone.World3D.init(), false);
+});
+test('the photo for the picture is made of any round, and leaves the round as it was', () => {
+  const phone = open(); phone.World3D.init(); phone.play(16, 1);
+  const run = code => vm.runInContext(code, phone.page), seen = () => { const list = []; phone.renderers[0].fg.traverse(o => list.push(o.visible)); return list.join(); };
+  phone.renderers[0].render = function (scene) { if (scene.children.length > 3) this.fg = scene; };
+  phone.World3D.render(); const before = seen();
+  for (const n of [0, 1, 4, 60, 120]) for (const end of ['party', 'caught', 'toppled']) {
+    phone.page.round = { endReason: end, lean: .5, pile: Array.from({ length: n }, (_, i) => ({ kind: 'nasi', x: i % 3 * 5, bottom: i * 20, tilt: 0 })), height: n * 20 };
+    assert.ok(run('World3D.photo(round, 1080, 1350, PiringCard)'), `${n} ${end}: ${phone.told.join()}`); assert.equal(seen(), before, `${n} ${end}`);
+  }
 });
 test('one slow moment costs quality only, and a new round gives some back, with the shadows', () => {
   const phone = open(); phone.World3D.init();
