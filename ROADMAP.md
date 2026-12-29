@@ -41,15 +41,15 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Mon 28 Dec, 21:35 WIB)
-The live version is 9807baf, up since Mon 28 Dec at about 17:15 WIB: the 3D round, the rival's chat clear of the title,
-kerupuk known from every side it shows, and no more freeze when the cameraman comes on. On a copy of it, with a scripted
-player on an emulated phone, three rounds in a row finished, the result survived a reload, and sending prepared the right text.
-- Open: the frame rate. The two rounds that counted on a quiet computer gave 50 and 41 frames a second; the bar is 45. It is
-  measured again tonight, and on Tue night if tonight gives no answer.
-- One mend waits for Tue 29 Dec, 11:00 WIB: on screens about 640 to 675 px high the maker's name is cut off on the result.
-- The post that looks for ten testers went out at 19:00 WIB. After two and a half hours it had about 150 views and no answer
-  that we could see. Nobody has told us yet that they played.
+## Where it stands (Tue 29 Dec, 12:10 WIB)
+The live game is the one of 9807baf, up since Mon 28 Dec at about 17:15 WIB; the commits after it changed notes and the
+license only. On a copy, with a scripted player on an emulated phone, three rounds in a row finished, the result survived a
+reload, and sending prepared the right text.
+- Answered: the frame rate. On a quiet computer in the night of Mon 28 Dec, six rounds in 3D with the processor slowed 4x gave
+  45 to 52 frames a second, 48 in the middle (the bar is 45), and no stop over 0.5 s. It passes by little, and not on a real phone.
+- One mend is being put in today: on screens about 640 to 675 px high the maker's name is cut off on the result.
+- The post that looks for ten testers has about 170 views and no answer that we could see after 16 hours. Two people who
+  talked with me about games are asked today. Nobody has told us yet that they played.
 - Not proven: any real phone. The points below about 98198c7 are of the flat version.
 The release date stands: Thu 31 Dec, 12:00 WIB.
 
@@ -77,7 +77,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | 1. The round is fun | Thu 24 - Tue 29 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
 | 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
-| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, on my call: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits for the 7 Jan update). The release version is up on Wed 30 Dec, 16:30 WIB. |
+| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, on my call: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits until after the release). The release version is up on Wed 30 Dec, 16:30 WIB. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
@@ -112,13 +112,42 @@ From how three Indonesian browser games spread. They are the ones that worked, s
 4. That evening: ask for screenshots, name players' titles. Numbers only when they are real.
 5. By Mon 4 Jan: a short press text, facts and real numbers only.
 
-## After launch
-One update a week, so there is a reason to come back.
-- By Thu 7 Jan: the same daily round for everyone and the friend challenge.
-- By Thu 14 Jan: the first extra menu (Padang).
-- Later in January: Sundanese and Javanese menus.
+## After launch: the party you walk through
+On my call (28 Dec): the game felt small beside other 3D games, so the next version is the whole wedding party. Walk between
+the stalls, pile food from each, and find a chair before it spills. The plate is only safe once you sit, so the question is
+always the same: sit now, or one more stall? Still one thumb: slide to walk, let go to stop and smile, tap to take a dish.
+The dishes, the pile, the camera, the titles and the result picture are used again. The released game is not touched until the
+new one replaces it. Work starts on Fri 1 Jan at the earliest, and only when the release is up; if that slips, so do these days.
+
+By Thu 7 Jan, to try at an address of its own:
+| Day | Part | Done means |
+|---|---|---|
+| Fri 1 Jan | 1. The ground plan, a guest who walks, the camera that follows, a crowd that stands still | Frame rate measured that night, on a quiet computer, before anything else is built |
+| Sat 2 Jan | 2. The plate sways with walking, braking and turning | Braking hard with a high pile spills it, braking gently does not; the rules tested apart from the drawing |
+| Sun 3 Jan | 3. Three stalls (satay, meatballs, es campur) and the buffet | Walk in, tap dishes, slide to leave |
+| Mon 4 Jan | 4. The cameraman walks round, his light on the floor | Letting go in the light is a smile; walking in it costs a heart |
+| Tue 5 Jan | 5. Free chairs | Sitting ends the round, keeps the score and shows the result picture |
+| Wed 6 Jan | 6. A first round that teaches itself, then the playtest | Three rounds in a row to the end, no freeze over 0.5 s, 45 fps measured as for the release |
+One real person who understands how to sit down without being told is wanted too, as with the release.
+
+After part 1: under 45 fps, fewer guests and less sharpness first. Still under 30, the guest walks along a path by himself and the
+thumb only sets the speed and the side.
+
+By Thu 14 Jan, complete, in place of the one-minute round (which stays as the flat version for slow phones):
+7. The rendang and martabak stalls, and "Rendang tinggal 1" at the far end of the party.
+8. People in the way: the aunt who asks "Kapan nyusul?", running children, the waiter who takes your plate if you stand still too long.
+9. Three invitations that open one after another: kampung, garden, hall. Progress is saved.
+10. Three small tasks for each invitation, a reason to come back tomorrow.
+11. The rival walks the same party. The line that the computer plays him stays.
+12. The full playtest, a new film, the switch.
+Cut first when it slips, in this order: 11, the third invitation, the children. Never cut: the chairs, the waiter, the measured frame
+rate, the first round that teaches itself.
+
+Moved to after 14 Jan: the same daily round for everyone, the friend challenge, the Padang menu, then one update a week again:
+- Later: Sundanese and Javanese menus.
 - February to early March: the iftar table. Ready before the evening of 7 Feb.
 - March: the Lebaran table. Late March and April: Bugis, Betawi and Balinese menus.
+Playing together with friends is not promised: it needs a server.
 
 Each menu changes how food stacks, not only how it looks, and regional dishes are checked first.
 Two weeks in which nothing moves: stop, and say why.
@@ -228,3 +257,7 @@ Two weeks in which nothing moves: stop, and say why.
   seen yet. The counter shows one new browser that began a round at 20:47 WIB, and no round finished after that; we do not
   know who it was. The 57 rounds counted earlier in the day came before the post, from browsers that had played before, so
   they are left out when we judge on Tuesday whether one round is fun. The release date did not move.
+- Tue 29 Dec, noon: the frame rate passed in the night, just over the bar, so the shadows stay and nothing is changed for speed.
+  The post for testers brought nobody we know of, so two people are asked by name today. The plan after the launch is new:
+  a party to walk through, in twelve parts, first to try by 7 Jan and complete by 14 Jan; the daily round, the friend
+  challenge and the Padang menu move behind it. The release date did not move.
