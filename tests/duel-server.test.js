@@ -1,6 +1,7 @@
 'use strict';
 // api/_duel.js: rooms, waiting for somebody, handles and invitations, on a stand-in for the cache and the store.
 const test = require('node:test'), assert = require('node:assert/strict');
+const { TUNING } = require('../src/rules.js');
 const { createDuel, LIMITS, isHandle } = require('../api/_duel.js');
 const HOST = 'piring.admuiux.com', hex = n => n.toString(16).padStart(32, '0');
 
@@ -28,7 +29,7 @@ test('two in a room see each other: name, guest, dishes, score and the end, neve
   assert.equal((await page.sync(2, 'b', { phase: 'play', score: 12, log: [[14, 1, -3, 12]], time: 20 })).other.phase, 'wait');
   page.time += 1500;
   const seen = (await page.sync(1, 'a', { phase: 'play' })).other;
-  assert.deepEqual(seen, { name: 'tamu 2', look: 'hijab', phase: 'play', score: 12, log: [[14, 1, -3, 12]], ending: null, time: 20, age: 1500 });
+  assert.deepEqual(seen, { name: 'tamu 2', look: 'hijab', phase: 'play', score: 12, log: [[14, 1, -3, 12]], ending: null, time: 20, buffet: 1, age: 1500 });
   await page.sync(2, 'b', { phase: 'over', ending: 'party', score: 900, log: [], time: 750 });
   await page.sync(2, 'b', { phase: 'left' }); // leaving after the end does not take the score away
   assert.deepEqual([(await page.sync(1, 'a', { phase: 'play' })).other.phase, (await page.sync(1, 'a', { phase: 'play' })).other.score], ['over', 900]);
@@ -45,6 +46,23 @@ test('a state that is not a round is refused', async () => {
   for (const state of [null, {}, { phase: 'won' }, { phase: 'play', score: -1 }, { phase: 'play', score: 1e9 }, { phase: 'over' }, { phase: 'play', log: [[1, 99, 0, 1]] }, { phase: 'play', log: Array(101).fill([1, 1, 1, 1]) }, { phase: 'play', log: 'x' }])
     assert.equal((await page.ask('sync', { player: hex(1), room: 'abcdefghij', seat: 'a', name: 'x', look: 'hijab', state })).status, 400, JSON.stringify(state));
   assert.equal((await page.ask('sync', { player: hex(1), room: '../x', seat: 'a', name: 'x', look: 'hijab', state: { phase: 'wait' } })).status, 400);
+});
+
+test('a phone with an old copy of the game is told only of dishes it knows, and both of the menu both know', async () => {
+  const page = open(), kinds = Object.keys(TUNING.dishes), log = [[14, kinds.indexOf('dawet'), 0, 30], [30, kinds.indexOf('nasi'), 1, 45]];
+  const ask = async (n, seat, state, buffet) => (await page.ask('sync', { player: hex(n), room: 'abcdefghij', seat, name: 'x', look: 'hijab', state, buffet })).body.other;
+  await ask(1, 'a', { phase: 'play', score: 45, log, buffet: 2 }, 2);
+  const [old, current] = [await ask(2, 'b', { phase: 'play' }), await ask(2, 'b', { phase: 'play' }, 2)];
+  assert.deepEqual([old.log.map(dish => kinds[dish[1]]), current.log, current.buffet], [['escampur', 'nasi'], log, 2]);
+  assert.equal((await ask(1, 'a', { phase: 'play', log }, 2)).buffet, 1); // the old copy does not say
+  for (const [one, other, both] of [[undefined, 2, 1], [2, 2, 2], [2, 99, 1]]) {
+    const lobby = open(), found = {};
+    for (let turn = 0; turn < 6; turn++) for (const [n, buffet] of [[1, one], [2, other]]) {
+      lobby.time += 900;
+      if (!found[n]) { const { body } = await lobby.ask('find', { player: hex(n), ticket: hex(100 + n), buffet }); if (body.room) found[n] = body; }
+    }
+    assert.deepEqual([found[1].buffet, found[2].buffet], [both, both]);
+  }
 });
 
 test('two who wait find each other within a few asks, in one room and on different seats', async () => {
@@ -87,7 +105,7 @@ test('an invitation reaches the handle, and can be taken', async () => {
   const page = open(), rina = await page.claim(1, 'rina'), budi = await page.claim(2, 'budi');
   const from = { player: hex(1), ...rina, look: 'hijab' }, to = { player: hex(2), ...budi };
   assert.deepEqual((await page.ask('invite', { ...from, to: 'budi', room: 'abcdefghij' })).body, { sent: true });
-  assert.deepEqual((await page.ask('inbox', to)).body, { invite: { from: 'rina', look: 'hijab', room: 'abcdefghij' } });
+  assert.deepEqual((await page.ask('inbox', to)).body, { invite: { from: 'rina', look: 'hijab', room: 'abcdefghij', buffet: 1 } });
   assert.deepEqual((await page.ask('inbox', { ...to, answered: 'abcdefghij' })).body, { invite: null });
   assert.deepEqual((await page.ask('inbox', to)).body, { invite: null });
 });

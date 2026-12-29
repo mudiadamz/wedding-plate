@@ -105,6 +105,109 @@ const ART = (() => {
         for (const dx of [-8, 0, 8]) line(c, `M${x + dx} ${y - 2}v-2M${x + dx + 3} ${y - 9}v-2`, '#C98A1E', 1.6);
       }
     },
+    mendoan(c) { // two floppy slabs of tempe in a thin batter with spring onion
+      for (const [y, shift, fill] of [[0, 3, '#E2AE52'], [-7, -3, '#F1C76E']]) {
+        path(c, `M${-41 + shift} ${y - 2}Q${-38 + shift} ${y - 9} ${-20 + shift} ${y - 7}T${14 + shift} ${y - 7}T${38 + shift} ${y - 6}Q${42 + shift} ${y - 1} ${30 + shift} ${y}Q${8 + shift} ${y - 2} ${-12 + shift} ${y}T${-41 + shift} ${y - 2}Z`, fill);
+        for (const x of [-30, -16, -3, 11, 25]) { oval(c, x + shift, y - 4, 3, 1.5, '#FBE6B4'); line(c, `M${x + 5 + shift} ${y - 5}l3 1.5`, '#3F9A32', 2.2); }
+      }
+    },
+    lumpia(c) { // two fried rolls, their filling at the end
+      for (const [x, y] of [[-3, 0], [3, -8]]) {
+        const p = new Path2D(); p.roundRect(x - 39, y - 10, 78, 10, 5); paint(c, p, '#D98A2B');
+        line(c, `M${x - 30} ${y - 7}h48`, '#F8C466', 2.6);
+        for (const dx of [-18, 2, 18]) line(c, `M${x + dx} ${y - 9}l5 8`, '#A85A14', 1.8);
+        oval(c, x + 35, y - 5, 4.6, 5, '#FBE9BE', INK, 2); dot(c, x + 34, y - 6, 1.5, '#F07A1E'); dot(c, x + 36, y - 3.4, 1.4, '#4FA83A');
+      }
+    },
+    siomay(c) { // steamed dumplings and a roll of cabbage under peanut sauce
+      path(c, 'M-34 0Q-36 -5 -26 -6H28Q36 -5 34 0Z', '#A8692C');
+      path(c, 'M10 -1Q8 -17 22 -18Q35 -16 32 -1Z', '#BFE08A'); line(c, 'M15 -4Q15 -13 22 -14M22 -3Q23 -9 28 -12', '#6FA83E', 2);
+      for (const [x, y] of [[-20, -1], [3, -1]]) {
+        path(c, `M${x - 13} ${y}Q${x - 16} ${y - 12} ${x - 9} ${y - 17}Q${x} ${y - 21} ${x + 9} ${y - 17}Q${x + 16} ${y - 12} ${x + 13} ${y}Z`, '#FBEBC4');
+        line(c, `M${x - 7} ${y - 4}l-1 -7M${x} ${y - 3}v-7M${x + 7} ${y - 4}l1 -7`, '#D3AE6B', 1.8);
+        path(c, `M${x - 11} ${y - 15}Q${x} ${y - 24} ${x + 11} ${y - 15}Q${x + 9} ${y - 8} ${x + 5} ${y - 13}Q${x} ${y - 7} ${x - 4} ${y - 13}Q${x - 8} ${y - 9} ${x - 11} ${y - 15}Z`, '#B9742F', INK, 1.6);
+        dot(c, x - 2, y - 17, 1.6, '#E8331B'); dot(c, x + 4, y - 16, 1.4, '#F3D08A');
+      }
+    },
+    kambing(c) { // kambing guling: a rack of ribs off the spit, the bones sticking out
+      for (const x of [-22, -8, 6]) { line(c, `M${x} -8L${x - 14} -21`, INK, 7.5); line(c, `M${x} -8L${x - 14} -21`, '#FFF2D8', 4); }
+      path(c, 'M-34 -2Q-36 -14 -22 -15Q-6 -20 12 -19Q36 -19 38 -8Q38 1 24 0H-26Q-33 1 -34 -2Z', '#8F3D14');
+      path(c, 'M-28 -9Q-10 -16 10 -15Q26 -15 33 -9Q14 -11 -2 -9T-28 -9Z', '#D8772A', null);
+      line(c, 'M-18 -3l3 -7M-4 -3l3 -8M10 -3l3 -8M24 -3l2 -7', '#4E1C08', 2.6);
+      path(c, 'M22 -17q8 -8 15 -3q-6 8 -15 3Z', '#4DAA47', INK, 1.5);
+    },
+    ikan(c) { // a whole grilled fish with a slice of lime
+      path(c, 'M26 -8L45 -17Q42 -8 46 0Z', '#8A4A1C');
+      path(c, 'M-10 -14Q2 -22 16 -14Z', '#8A4A1C', INK, 2);
+      path(c, 'M-45 -6Q-34 -17 -8 -16Q18 -16 31 -8Q16 1 -8 0Q-34 1 -45 -6Z', '#C97A2E');
+      path(c, 'M-40 -5Q-26 -1 -8 -1.5Q12 -1 25 -6Q4 -5 -10 -5T-40 -5Z', '#F0B968', null);
+      line(c, 'M-10 -14l5 11M2 -14l5 10M14 -12l4 8', '#4A210C', 3);
+      line(c, 'M-25 -14Q-19 -8 -25 -2', INK, 2); dot(c, -34, -8.5, 2.6, '#FFFFFF', INK, 1.6);
+      dot(c, -16, -13, 5.4, '#D9EE8A', '#4C9A2F', 2.2); line(c, 'M-20 -13h8M-16 -17v8', '#8FBF45', 1.2);
+    },
+    klepon(c) { // green balls rolled in coconut, on a banana leaf
+      path(c, 'M-32 -2Q-16 -6 0 -4T32 -3Q20 2 0 0T-32 -2Z', '#2F8A3A', INK, 2);
+      for (const [x, y] of [[-17, -10], [17, -10], [0, -10], [0, -18]]) {
+        dot(c, x, y, 9.4, '#6CC24A', INK);
+        for (const [dx, dy, t] of [[-5, -2, .5], [0, -6, -.3], [5, -1, .9], [-1, 1, 0], [2, 6, .4], [-5, 5, -.7]]) oval(c, x + dx, y + dy, 2.6, 1.2, '#FFFFFF', null, 0, t);
+      }
+    },
+    onde(c) { // onde-onde: sesame balls, one cut open to its mung bean paste
+      for (const [x, y] of [[-18, -10], [0, -19], [18, -10]]) {
+        dot(c, x, y, 10, '#D89A48', INK);
+        for (const [dx, dy, t] of [[-5, -3, .5], [0, -6, -.4], [5, -3, .8], [-6, 3, 0], [6, 3, -.6], [0, 0, .3], [-2, 6, .2]]) oval(c, x + dx, y + dy, 1.9, 1.1, '#FFF3D0', null, 0, t);
+      }
+      dot(c, 0, -9, 9, '#D89A48', INK); dot(c, 0, -9, 6.6, '#FBEBC8', INK, 1.3); dot(c, 0, -9, 4.4, '#A9B34A');
+    },
+    gado(c) { // gado-gado: greens, bean sprouts, tofu and egg under peanut sauce
+      path(c, 'M-37 0Q-40 -10 -28 -12Q-24 -19 -12 -17Q0 -23 12 -17Q26 -20 29 -12Q40 -9 37 0Z', '#5DB04A');
+      line(c, 'M-32 -4q5 -5 10 -2M-20 -3q4 -6 9 -2M14 -3q6 -5 10 -1M26 -4q4 -4 7 -1', '#F6F2D6', 2.4);
+      path(c, 'M-34 -6l7 -5l6 5l-6 4Z', '#F07A1E', INK, 1.5); path(c, 'M23 -9h9v7h-9Z', '#F0CE86', INK, 1.6);
+      path(c, 'M-21 -13Q-14 -23 0 -22Q17 -23 22 -13Q18 -5 13 -11Q8 -3 2 -10Q-4 -2 -9 -10Q-16 -5 -21 -13Z', '#B06C2B');
+      oval(c, -4, -18, 8.5, 5, '#FFFDF4', INK, 1.8); dot(c, -4, -18, 3, '#F6A011');
+      path(c, 'M7 -19q6 -6 11 1q-6 4 -11 -1Z', '#E2321E', INK, 1.5);
+    },
+    ketupat(c) { // a woven diamond of palm leaf, its ends hanging out
+      line(c, 'M-30 -9Q-38 -12 -40 -4M30 -9Q39 -13 40 -4', INK, 6); line(c, 'M-30 -9Q-38 -12 -40 -4M30 -9Q39 -13 40 -4', '#A9CC4A', 3);
+      const shape = new Path2D('M-34 -9L-9 -20Q0 -22 9 -20L34 -9L9 0H-9Z');
+      paint(c, shape, '#CFE06A', null);
+      c.save(); c.clip(shape);
+      for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if ((i + j) % 2) {
+        const x = (i - j) * 5.6, y = -10 + (i + j) * 2.6;
+        path(c, `M${x} ${y - 2.6}l5.6 2.6l-5.6 2.6l-5.6 -2.6Z`, '#6FA62F', null);
+      }
+      c.restore(); paint(c, shape, null);
+    },
+    udang(c) { // two curled prawns in red sauce
+      path(c, 'M-34 0Q-34 -5 -20 -5H22Q34 -5 34 0Z', '#C1250F', INK, 2);
+      for (const x of [-16, 15]) {
+        path(c, `M${x + 13} -3Q${x + 17} -15 ${x} -15Q${x - 16} -15 ${x - 14} -3Q${x - 9} 0 ${x - 6} -4Q${x - 4} -8 ${x} -7Q${x + 5} -7 ${x + 6} -2Z`, '#F9783A');
+        line(c, `M${x - 11} -8l5 2M${x - 5} -14l2 6M${x + 4} -14l-1 6M${x + 12} -9l-6 2`, '#FFD0A8', 2);
+        path(c, `M${x + 6} -2l3 -4l7 1l2 5Z`, '#D9421C', INK, 1.5); dot(c, x - 12, -6, 1.3, INK);
+      }
+    },
+    lapis(c) { // kue lapis: two slices of pink, white and green layers
+      for (const [x, y] of [[-18, 0], [18, 0]]) {
+        const w = 16;
+        ['#4FB868', '#FFF3EA', '#F2698F', '#FFF3EA', '#4FB868', '#FFF3EA', '#E8336A'].forEach((fill, i) => { c.fillStyle = fill; c.fillRect(x - w, y - 2.5 * (i + 1), w * 2, 2.6); });
+        path(c, `M${x - w} ${y}V${y - 17.5}H${x + w}V${y}Z`, null); line(c, `M${x - w + 4} ${y - 15.6}h9`, '#FFB3C9', 1.8);
+      }
+    },
+    pempek(c) { // pempek kapal selam, cut to its egg, in dark cuko with noodles and cucumber
+      path(c, 'M-39 0Q-41 -6 -28 -7H28Q41 -6 39 0Z', '#4A1E0C');
+      line(c, 'M12 -6q4 -5 8 0t8 0t8 0', '#F6D45C', 3);
+      path(c, 'M-34 -5Q-32 -20 -9 -20Q12 -20 14 -5Q-10 0 -34 -5Z', '#EBC084');
+      line(c, 'M-27 -12Q-20 -17 -10 -17', '#FFF0CE', 3);
+      oval(c, 6, -10, 11, 8, '#FFF6E2', INK, 2); oval(c, 6, -10, 6, 4.4, '#F5A915', INK, 1.4);
+      for (const [x, y] of [[21, -9], [28, -7], [25, -13]]) path(c, `M${x - 3} ${y - 3}h6v6h-6Z`, '#BFE58C', '#2F7A2A', 1.6);
+    },
+    dawet(c) { // es dawet in a tall straight glass: palm sugar below, green cendol, coconut milk and ice
+      path(c, 'M-18 0L-22 -32H22L18 0Z', '#FBF6E8');
+      path(c, 'M-17 -1.4L-18.4 -11Q0 -14 18.4 -11L17 -1.4Z', '#8A4513', null);
+      for (const [x, y, t] of [[-12, -14, .4], [-4, -11, -.5], [5, -14, .3], [13, -12, -.4], [-9, -20, -.3], [1, -18, .6], [10, -20, -.2]]) { line(c, `M${x - 3} ${y - t * 5}q3 ${t * 10} 7 0`, '#2E8B3D', 4.2); line(c, `M${x - 3} ${y - t * 5}q3 ${t * 10} 7 0`, '#6CCB52', 2.4); }
+      oval(c, 0, -32, 22, 4.4, '#FFFFFF', INK); path(c, 'M-10 -33l6 -5l7 3l-3 4Z', '#DDF0F8', INK, 1.6); path(c, 'M5 -33l4 -4l6 3l-3 3Z', '#DDF0F8', INK, 1.6);
+      line(c, 'M-15 -26L-13 -6', '#FFFFFF', 2.6);
+    },
     ayam(c) { // a fried drumstick
       line(c, 'M-4 -7L-27 -9', INK, 11); line(c, 'M-4 -7L-27 -9', '#FFF2D8', 6.5);
       dot(c, -29, -13, 5, '#FFF2D8', INK, 2); dot(c, -29, -5, 5, '#FFF2D8', INK, 2);

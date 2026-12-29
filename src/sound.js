@@ -210,11 +210,12 @@ const Sound = (() => {
   const PENTATONIC = [0, 3, 5, 7, 10]; // A minor pentatonic
   const SOUNDS = {
     land({ kind }) {
-      if (kind === 'kerupuk') { for (let i = 0; i < 3; i++) noise({ at: i * .025, decay: .04, gain: .32, freq: 2600 + i * 500, q: 2 }); return; }
+      if (['kerupuk', 'mendoan', 'lumpia'].includes(kind)) { // crisp
+        for (let i = 0; i < 3; i++) noise({ at: i * .025, decay: .04, gain: .32, freq: 2600 + i * 500, q: 2 }); return; }
       tone({ freq: kind === 'nasi' ? 150 : 190, to: 80, decay: .12, gain: .5 });
       noise({ decay: .05, gain: .18, freq: 700 });
       if (kind === 'sate') tone({ freq: 1100, type: 'square', decay: .03, gain: .05, filter: { freq: 2500 } });
-      if (kind === 'bakso' || kind === 'escampur') { tone({ freq: 1760, decay: .28, gain: .07 }); tone({ freq: 2640, decay: .2, gain: .04 }); }
+      if (['bakso', 'escampur', 'dawet'].includes(kind)) { tone({ freq: 1760, decay: .28, gain: .07 }); tone({ freq: 2640, decay: .2, gain: .04 }); }
     },
     streak({ n }) { // each Pas! in a row a note higher
       const k = n - 1, note = 69 + PENTATONIC[k % 5] + 12 * Math.min(2, Math.floor(k / 5));

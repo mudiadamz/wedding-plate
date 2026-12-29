@@ -496,6 +496,267 @@ const Food3D = (() => {
     return { geometry: merge(parts), atlas: a };
   };
 
+  // ----- the dishes of 29 Dec 2026: they share one set of textures, so that thirteen more cost a phone little memory -----
+  let shared = null;
+  function sharedAtlas() {
+    if (shared) return shared;
+    const flat = color2 => (c, w, h) => { c.fillStyle = color2; c.fillRect(0, 0, w, h); };
+    const cell = (i, roughness, draw) => [i % 4 * 192, Math.floor(i / 4) * 192, 192, 192, roughness, draw];
+    shared = atlas(768, region => {
+      const add = (name, i, roughness, draw) => region(name, ...cell(i, roughness, draw));
+      add('fried', 0, .36, (c, w, h) => { // lumpia skin: golden, blistered
+        gradient(c, w, h, [[0, '#b8671c'], [.5, '#e0a040'], [1, '#b06018']]);
+        speckle(c, w, h, 310, ['#a85a14', '#c77a26'], [2, 6], 201); speckle(c, w, h, 260, ['#f3c468', '#f9d98a'], [1.5, 4.5], 202);
+      });
+      add('batter', 1, .4, (c, w, h) => { // mendoan: pale, floppy batter, tempe seen through it, spring onion in it
+        flat('#eec373')(c, w, h);
+        speckle(c, w, h, 80, ['#fbe6b4', '#f7dba0'], [7, 13], 203); speckle(c, w, h, 100, ['#dca44c', '#f6d48c'], [1.5, 4], 204);
+        speckle(c, w, h, 70, ['#3f8f2e', '#5cb040'], [4, 8], 205, 'grain');
+      });
+      add('dough', 2, .42, (c, w, h) => { // siomay: pleats of a thin skin
+        flat('#f7e3b4')(c, w, h);
+        for (let x = 0; x < w; x += 21) { c.fillStyle = '#d9b674'; c.fillRect(x, 0, 6, h); c.fillStyle = '#fff6da'; c.fillRect(x + 8, 0, 6, h); }
+        speckle(c, w, h, 120, ['#e6c88c', '#fff8e2'], [1.5, 4], 206);
+      });
+      add('peanut', 3, .18, (c, w, h) => {
+        flat('#a9662a')(c, w, h);
+        speckle(c, w, h, 430, ['#c98a45', '#7c4417', '#dba561'], [1.5, 5], 207); speckle(c, w, h, 40, ['#d8301a'], [2, 4], 208);
+      });
+      add('roast', 4, .24, (c, w, h) => { // kambing guling: glazed and charred
+        gradient(c, w, h, [[0, '#6b2a0d'], [.45, '#b05a20'], [1, '#6e2c0e']]);
+        speckle(c, w, h, 430, ['#4a1a07', '#83380f', '#d58238'], [2, 6], 209);
+        for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(40,14,4,.7)'; c.fillRect(i * 24 + 5, 0, 7, h); }
+      });
+      add('fish', 5, .3, (c, w, h) => { // ikan bakar: scales under a sweet soy glaze, pale at the belly
+        gradient(c, w, h, [[0, '#7a3c12'], [.4, '#c8782a'], [.7, '#eab466'], [1, '#f4d6a0']]);
+        c.strokeStyle = 'rgba(110,50,12,.5)'; c.lineWidth = 2;
+        for (let y = 40; y < 140; y += 16) for (let x = (y / 16 % 2) * 4; x < w; x += 8) { c.beginPath(); c.ellipse(x, y, 4, 9, 0, 0, Math.PI); c.stroke(); }
+      });
+      add('klepon', 6, .5, (c, w, h) => { // green, rolled in grated coconut
+        flat('#54ad38')(c, w, h); speckle(c, w, h, 160, ['#469a2d', '#6cc24a'], [3, 8], 211);
+        speckle(c, w, h, 200, ['#ffffff', '#f4f8ea'], [3.5, 7], 212, 'grain');
+      });
+      add('sesame', 7, .45, (c, w, h) => {
+        flat('#cf8d3c')(c, w, h); speckle(c, w, h, 160, ['#b87428', '#dca052'], [3, 8], 213);
+        speckle(c, w, h, 260, ['#fff3d0', '#f6e2b2'], [3, 5], 214, 'grain');
+      });
+      add('greens', 8, .4, (c, w, h) => {
+        flat('#3f8f30')(c, w, h); speckle(c, w, h, 260, ['#5fb548', '#2f7424', '#86cf62'], [4, 12], 215, 'grain');
+      });
+      add('weave', 9, .5, (c, w, h) => { // ketupat: strips of young palm leaf over and under
+        const n = 8, s = w / n;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          const over = (i + j) % 2; c.fillStyle = over ? '#d3e06c' : '#7fae38'; c.fillRect(i * s, j * s, s, s);
+          c.fillStyle = 'rgba(40,70,10,.45)'; if (over) c.fillRect(i * s, j * s, s, 3); else c.fillRect(i * s, j * s, 3, s);
+          c.fillStyle = 'rgba(255,255,220,.35)'; if (over) c.fillRect(i * s, j * s + s * .4, s, 3); else c.fillRect(i * s + s * .4, j * s, 3, s);
+        }
+      });
+      add('prawn', 10, .22, (c, w, h) => { // bands across the tail
+        for (let x = 0; x < w; x += 32) { c.fillStyle = '#ee5f24'; c.fillRect(x, 0, 32, h); c.fillStyle = '#ffb487'; c.fillRect(x, 0, 11, h); c.fillStyle = '#b93a10'; c.fillRect(x + 28, 0, 4, h); }
+        speckle(c, w, h, 100, ['#ff8a4e', '#d64a16'], [2, 4], 216);
+      });
+      add('layers', 11, .34, (c, w, h) => { // kue lapis: seven steamed layers
+        ['#e0245e', '#fff1ea', '#35a552', '#fff1ea', '#f0568a', '#fff1ea', '#35a552'].forEach((fill, i) => { c.fillStyle = fill; c.fillRect(0, i * h / 7, w, h / 7 + 1); });
+      });
+      add('fishcake', 12, .34, (c, w, h) => { // pempek: pale, fried in patches
+        flat('#e9bf80')(c, w, h); speckle(c, w, h, 150, ['#f6dcab', '#fbe8c4'], [4, 12], 217); speckle(c, w, h, 100, ['#c98a3c', '#b9742a'], [2, 6], 218);
+      });
+      add('glass', 13, .06, (c, w, h) => { // es dawet, from the rim (above) to the palm sugar at the bottom
+        gradient(c, w, h, [[0, '#ffffff'], [.12, '#fbf6e8'], [.6, '#f6ecd6'], [.74, '#b06a2c'], [.8, '#7c3a0e'], [1, '#6a2f0a']]);
+        const random = Rules.makeRandom(219);
+        c.lineCap = 'round';
+        for (let i = 0; i < 40; i++) { // cendol
+          const x = random() * w, y = h * (.3 + random() * .42), t = (random() - .5) * 18;
+          for (const [stroke, width] of [['#257a34', 11], ['#5fc048', 7]]) { c.strokeStyle = stroke; c.lineWidth = width; c.beginPath(); c.moveTo(x - 11, y - t); c.quadraticCurveTo(x, y + t, x + 11, y); c.stroke(); }
+        }
+        c.globalAlpha = .5; c.fillStyle = '#ffffff'; for (const x of [.12, .17, .6]) c.fillRect(w * x, h * .06, w * .025, h * .86); c.globalAlpha = 1;
+      });
+      add('leaf', 14, .38, (c, w, h) => { // banana leaf
+        flat('#2f8a3a')(c, w, h);
+        for (let y = 0; y < h; y += 9) { c.fillStyle = y % 18 ? '#27762f' : '#45a24c'; c.fillRect(0, y, w, 3); }
+        c.fillStyle = '#a7cf6a'; c.fillRect(w / 2 - 4, 0, 8, h);
+      });
+    });
+    return shared;
+  }
+  // The parts of one of these dishes: add(shape, region or color, where, size, turn).
+  function dishOf(build) {
+    const a = sharedAtlas(), parts = [];
+    let seed = 1;
+    build((geo, look, at, size, turn) => {
+      const isColor = look[0] === '#';
+      parts.push(part(geo, { region: a.regions[isColor ? 'plain' : look], ...(isColor ? { tint: look } : {}), at, size, turn, vary: .08, seed: seed++ }));
+    });
+    return { geometry: merge(parts), atlas: a };
+  }
+  const ball = (w = 16, h = 12) => new T.SphereGeometry(1, w, h);
+  const rough = (amount, seed, w = 16, h = 12) => displace(ball(w, h), amount, 1.5, seed);
+  const curve = points => new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)));
+  const pool = (add, look, x, z, w, d, h = 2.4) => add(displace(blob(1, 2), .14, 1.3, 7), look, [x, h * .6, z], [w, h, d]); // sauce under a dish
+  const FLAT = -Math.PI / 2;
+
+  KINDS.mendoan = () => dishOf(add => { // two wide, floppy slabs of tempe
+    [[2, 2.6, 2, .1], [-2, 8, -2, -.12]].forEach(([x, y, z, turn], k) => {
+      const slab = new T.BoxGeometry(74, 3.6, 38, 18, 1, 9), p = slab.attributes.position;
+      for (let i = 0; i < p.count; i++) { // an uneven edge, and it hangs in waves
+        const px = p.getX(i), pz = p.getZ(i), edge = 1 + (noise(px * .07 + k * 9, 3, pz * .07) - .5) * .12;
+        p.setXYZ(i, px * edge, p.getY(i) + Math.sin(px * .11 + k * 2) * 1.3 + (noise(px * .16, k, pz * .16) - .5) * 1.8, pz * edge);
+      }
+      slab.computeVertexNormals(); add(slab, 'batter', [x, y, z], [1, 1, 1], [0, turn, 0]);
+    });
+    for (const [x, z, turn] of [[-10, 8, .5], [-3, 11, .1]]) add(new T.ConeGeometry(1.8, 13, 7), '#3f9a2c', [x, 11.6, z], [1, 1, 1], [0, turn, 1.45]); // cabe rawit
+  });
+
+  KINDS.lumpia = () => dishOf(add => { // four fried rolls, slanted so that the cut ends with their filling are seen
+    [[-3, 5, 12, -.5], [0, 5, 0, -.44], [3, 5, -12, -.5], [0, 12.8, 5, -.34]].forEach(([x, y, z, turn], k) => {
+      add(displace(new T.CylinderGeometry(5.6, 5.6, 60, 14, 10), .3, .3, k), 'fried', [x, y, z], [1, 1, 1], [0, turn, Math.PI / 2]);
+      const at = far => [x + far * Math.cos(turn), y, z - far * Math.sin(turn)];
+      add(ball(12, 8), 'fried', at(-30), [2.4, 5.5, 5.5], [0, turn, 0]);
+      add(new T.CylinderGeometry(4.9, 4.9, .8, 16), '#fbecc4', at(30.4), [1, 1, 1], [0, turn, Math.PI / 2]);
+      for (let i = 0; i < 8; i++) { // carrot, spring onion and bamboo shoot
+        const r = i ? 2.9 : 0, [ex, , ez] = at(30.9), side = Math.cos(i * .9) * r;
+        add(blob(1, 0), ['#f07a1e', '#4fa83a', '#c98a45'][i % 3], [ex + side * Math.sin(turn), y + Math.sin(i * .9) * r, ez + side * Math.cos(turn)], [1.1, 1.3, 1.3]);
+      }
+    });
+  });
+
+  KINDS.siomay = () => dishOf(add => { // three dumplings, a roll of cabbage and half an egg under peanut sauce
+    pool(add, 'peanut', 0, 1, 32, 22);
+    const cup = [[0, 0], [8, 0], [10.6, 3], [11.4, 8], [10.4, 13], [8.6, 16.4], [6, 15.4], [0, 14.4]];
+    for (const [x, z, k] of [[-17, 4, 1], [3, 8, 2], [-5, -11, 3]]) {
+      add(displace(lathe(cup, 22), .5, .3, k), 'dough', [x, .8, z], [1, 1, 1], [0, k, 0]);
+      add(rough(.12, k), '#d8a27a', [x, 15.4, z], [6.6, 2.8, 6.6]); // the fish filling
+      add(rough(.22, k + 5), 'peanut', [x + 1, 17, z + 2], [7.6, 2.8, 7.2]);
+      add(ball(8, 6), '#f07a1e', [x - 2, 19.4, z + 2], [1.8, 1.1, 1.8]);
+    }
+    add(rough(.14, 9), '#c4e393', [20, 7.6, -3], [9.4, 8, 13], [0, .3, 0]); // kol gulung
+    add(new T.TorusGeometry(8.4, .9, 5, 20), '#86bd52', [20, 7.6, -3], [1, .9, 1], [0, .3, 0]);
+    add(rough(.2, 11), 'peanut', [20, 14, 0], [7, 2.6, 8]);
+  });
+
+  KINDS.kambing = () => dishOf(add => { // kambing guling: a rack of ribs carved off the spit
+    add(displace(blob(1, 3), .13, 1.5, 4), 'roast', [3, 8, 2], [33, 8.6, 16.5]);
+    add(displace(blob(1, 3), .15, 1.7, 8), 'roast', [8, 13, -3], [23, 6.4, 12]);
+    for (let i = 0; i < 5; i++) { // the ribs, up and away from the meat
+      const x = -23 + i * 11;
+      add(new T.TubeGeometry(curve([[x + 4, 8, -6], [x, 14, -14], [x - 5, 19, -19]]), 10, 1.9, 8), '#f3e7d0', [0, 0, 0]);
+      add(ball(10, 8), '#fbf4e4', [x - 5.2, 19.2, -19.2], [2.6, 2.3, 2.5]);
+    }
+    for (let i = 0; i < 4; i++) add(new T.BoxGeometry(1.8, 1, 17), '#3a1406', [-14 + i * 11, 15.6 + (i === 0 ? -1.6 : i === 3 ? 2 : 1.6), 5], [1, 1, 1], [.42, .35, 0]); // the marks of the fire
+    for (const [x, z] of [[-24, 12], [-17, 15]]) add(new T.TorusGeometry(4, .9, 5, 16), '#e3b6cf', [x, 1.4, z], [1, 1, 1], [FLAT + .15, 0, 0]); // raw shallot
+    for (const [x, z, turn] of [[24, 14, .4], [18, 17, -.5]]) add(ball(10, 6), '#3d8a2c', [x, 4.4, z], [7, .9, 3.6], [.5, turn, .2]);
+  });
+
+  KINDS.ikan = () => dishOf(add => { // ikan bakar: a whole fish stood up on a banana leaf, lime and sambal by it
+    add(displace(new T.CylinderGeometry(1, 1, 1, 24, 1), .02, 3, 1), 'leaf', [0, .6, 1], [43, 1, 18]);
+    const body = ball(30, 18), p = body.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), k = x > 0 ? 1 - .62 * x * x : 1 - .1 * x * x; p.setXYZ(i, x, p.getY(i) * k, p.getZ(i) * k); } // thinner to the tail
+    body.computeVertexNormals(); add(body, 'fish', [-6, 8.6, 0], [32, 8, 8.4], [-.2, 0, 0]);
+    for (const turn of [.62, -.5]) add(ball(10, 6), 'fish', [31, 9 + turn * 6, 0], [11, 4, 1.4], [0, 0, turn]); // the tail
+    add(ball(14, 6), 'fish', [-3, 15, -1], [14, 4, 1.2], [-.2, 0, -.08]); add(ball(10, 6), '#a85c1e', [-10, 7, 8], [6, 2.6, 1], [.1, -.3, -.4]); // fins
+    for (const x of [-7, 2, 11]) add(new T.BoxGeometry(2, 9 - Math.abs(x) * .3, 1.2), '#38170a', [x, 10.4, 7.6 - Math.max(0, x) * .16], [1, 1, 1], [-.28, 0, -.4]); // the marks of the grill
+    add(new T.TorusGeometry(6, .6, 5, 16, Math.PI), '#6e3410', [-23, 9, 7.4], [.7, 1, 1], [-.1, -.35, -Math.PI / 2]); // the gill
+    add(ball(10, 8), '#ffffff', [-31, 11, 5.4], [2.3, 2.3, 1.4]); add(ball(8, 6), '#160c10', [-31.4, 11, 6.5], [1.3, 1.3, .8]);
+    add(displace(blob(1, 2), .2, 1.4, 6), '#c5200f', [15, 2.8, 13], [8, 2.6, 4.5]); // sambal
+    for (const x of [-15, -8]) { // lime
+      add(new T.CylinderGeometry(4.4, 4.4, 1.2, 18), '#e2f29a', [x, 4.4, 13.6], [1, 1, 1], [1.1, 0, 0]); add(new T.TorusGeometry(4.4, .7, 5, 18), '#3f9a2c', [x, 4.4, 13.8], [1, 1, 1], [1.1 + FLAT, 0, 0]);
+    }
+  });
+
+  KINDS.klepon = () => dishOf(add => { // six green balls in coconut on a leaf, one bitten: the palm sugar runs out
+    add(displace(new T.CylinderGeometry(1, 1, 1, 24, 1), .02, 3, 1), 'leaf', [0, .6, 0], [31, 1, 20]);
+    for (const [x, y, z, k] of [[-17, 8, -3, 1], [0, 8, -8, 2], [17, 8, -3, 3], [-8.5, 8, 8, 4], [9, 8, 8, 5], [0, 15.6, -1, 6]]) add(rough(.06, k, 20, 14), 'klepon', [x, y, z], [8.4, 7.6, 8.4], [k, k * 2, 0]);
+    add(displace(blob(1, 2), .12, 1.6, 3), '#6a2f0a', [11, 1.7, 15], [8, 1.4, 5]);
+    add(ball(12, 8), '#7c3a0e', [10.5, 7.5, 14.6], [4.2, 3.8, 2.4]);
+  });
+
+  KINDS.onde = () => dishOf(add => { // onde-onde: sesame balls, one halved to its mung bean paste
+    for (const [x, y, z, k] of [[-17, 9, -4, 1], [2, 9, -10, 2], [19, 9, -2, 3], [0, 17, -3, 4]]) add(rough(.05, k, 20, 14), 'sesame', [x, y, z], [9.4, 8.8, 9.4], [k, k * 2, 0]);
+    add(new T.SphereGeometry(1, 20, 12, 0, Math.PI), 'sesame', [0, 9, 8], [9.4, 8.8, 9.4], [.35, Math.PI, 0]); // its cut side to the camera
+    const face = (r, look, z) => add(new T.CylinderGeometry(r, r, .6, 22), look, [0, 9 - z * .35, 8 + z], [1, 1, .95], [Math.PI / 2 + .35, 0, 0]);
+    face(9.2, '#d29a4e', 0); face(8.2, '#fbeccb', .4); face(5.8, '#b5b04a', .8);
+  });
+
+  KINDS.gado = () => dishOf(add => { // gado-gado: greens, bean sprouts, tofu, egg and peanut sauce, a red kerupuk on top
+    add(rough(.1, 3, 24, 14), 'greens', [0, 6.6, 0], [31, 6.4, 22]);
+    const random = Rules.makeRandom(221);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28, r = .8 + random() * .16; add(ball(8, 5), i % 3 ? 'greens' : '#a5d86a', [Math.cos(a) * 31 * r, 4 + random() * 3, Math.sin(a) * 22 * r], [8, 1.3, 5], [random() - .5, -a, .35]); }
+    for (let i = 0; i < 12; i++) { // tauge
+      const a = random() * 6.28, x = Math.cos(a) * 23, z = Math.sin(a) * 16;
+      add(new T.TubeGeometry(curve([[x - 4, 9, z], [x, 11.4, z + 1.5], [x + 4, 9.4, z + 3]]), 6, .8, 5), '#fbf6de', [0, 0, 0]); add(ball(6, 5), '#ecd86a', [x + 4, 9.6, z + 3], [1.5, 1.2, 1.2]);
+    }
+    for (const [x, z, turn] of [[-22, 9, .3], [-15, 14, .8], [23, 6, .2]]) add(new T.BoxGeometry(8, 6, 7), 'fried', [x, 8, z], [1, 1, 1], [.15, turn, .1]); // tahu
+    for (const [x, z] of [[14, 14], [21, -6], [-24, -5]]) add(new T.CylinderGeometry(3.4, 3.4, 1.4, 12), '#f07a1e', [x, 9.6, z], [1, 1, 1], [.4, 0, .2]);
+    add(rough(.2, 5, 20, 12), 'peanut', [0, 11, 1], [19, 4.4, 13]);
+    add(ball(16, 10), '#fffaf0', [-5, 15, 4], [7.6, 3.4, 5.8], [.35, .3, 0]); add(ball(12, 8), '#f6a011', [-5, 17, 5], [3.7, 1.9, 3.2], [.35, 0, 0]);
+    for (const [x, turn] of [[9, .3], [14, -.4]]) add(ball(12, 8), '#e2321e', [x, 14.6, 5], [5, 2, 3], [.3, turn, .1]);
+  });
+
+  KINDS.ketupat = () => dishOf(add => { // two woven diamonds of young palm leaf, leaning back so that the weave is seen
+    const pillow = () => { // a square cushion, its corner to the camera
+      const g = new T.BoxGeometry(2, 2, 2, 10, 4, 10), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setXYZ(i, x, p.getY(i) * (.42 + .58 * Math.sqrt(Math.max(0, (1 - x * x) * (1 - z * z)))), z); }
+      g.computeVertexNormals(); return g;
+    };
+    for (const [x, z, k] of [[-15, 1, .06], [15, -2, -.08]]) add(pillow(), 'weave', [x, 11.4, z], [12.6, 5.8, 12.6], [.62, Math.PI / 4 + k, 0]);
+    for (const [side, y, z] of [[-1, 9, 0], [-1, 6, 4], [1, 9, -3], [1, 6, 1]]) { // the ends of the leaves
+      add(new T.TubeGeometry(curve([[side * 30, 11, z], [side * 35, y + 4, z + 2], [side * 39, y, z + 4], [side * 41, y - 5, z + 6]]), 10, 1.5, 5), y > 7 ? '#c4d65c' : '#9cc044', [0, 0, 0]);
+    }
+  });
+
+  KINDS.udang = () => dishOf(add => { // three curled prawns in red sauce
+    pool(add, '#bf230e', 0, 0, 31, 19, 2.6);
+    for (const [x, z, turn, k] of [[-15, 3, .3, 1], [14, 5, -.5, 2], [1, -9, 2.6, 3]]) {
+      const points = Array.from({ length: 7 }, (_, i) => { const a = -.5 + i / 6 * 4.1, r = 9 - i * .35; return [Math.cos(a) * r, 6 + Math.sin(i / 6 * Math.PI) * 1.6, -Math.sin(a) * r]; });
+      const place = ([px, py, pz]) => [x + px * Math.cos(turn) + pz * Math.sin(turn), py, z - px * Math.sin(turn) + pz * Math.cos(turn)];
+      const at = points.map(place);
+      at.slice(0, 6).forEach((from, i) => { // its rings, thinner to the tail
+        const to = at[i + 1], mid = from.map((v, j) => (v + to[j]) / 2), angle = Math.atan2(-(to[2] - from[2]), to[0] - from[0]), r = 5.2 - i * .5;
+        add(ball(12, 8), 'prawn', mid, [5, r, r], [0, angle, 0]);
+      });
+      const tail = at[6], head = at[0], back = Math.atan2(-(tail[2] - at[5][2]), tail[0] - at[5][0]);
+      for (const s of [-.45, .45]) add(ball(8, 5), '#c93a12', [tail[0] + Math.cos(back + s) * 4, tail[1], tail[2] - Math.sin(back + s) * 4], [5, .9, 2.2], [0, back + s, .15]);
+      add(ball(6, 5), '#1a0d10', [head[0], head[1] + 3.4, head[2] + 2.4], [1.1, 1.1, 1.1]);
+      add(ball(6, 5), '#ffd23f', [x + k - 2, 4.4, z], [1.5, .8, 1.5]);
+    }
+    for (const [x, z] of [[-3, 12], [25, -6], [-25, -7]]) add(new T.TorusGeometry(2.1, .8, 5, 10), '#4fae3a', [x, 4.2, z], [1, 1, 1], [FLAT, 0, 0]);
+  });
+
+  KINDS.lapis = () => dishOf(add => { // kue lapis: slices of pink, white and green layers, on a leaf
+    add(new T.BoxGeometry(72, 1, 32), 'leaf', [0, .5, 0]);
+    for (const [x, z, turn] of [[-18.5, -2, .08], [2, 2, -.06], [21, -1, .1]]) {
+      add(new T.BoxGeometry(17, 15.4, 24), 'layers', [x, 8.7, z], [1, 1, 1], [0, turn, 0]);
+      add(new T.BoxGeometry(17.1, .7, 24.1), '#e0245e', [x, 16.6, z], [1, 1, 1], [0, turn, 0]); // the glossy top
+    }
+  });
+
+  KINDS.pempek = () => dishOf(add => { // pempek kapal selam cut to its egg, two lenjer, noodles and cucumber in dark cuko
+    pool(add, '#3a1608', 0, 1, 36, 21, 2.8);
+    add(rough(.05, 2, 24, 16), 'fishcake', [-12, 8.6, -5], [20, 7.8, 11], [0, .12, 0]);
+    const half = new T.SphereGeometry(1, 22, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); // the other half, its cut side up to the camera
+    add(half, 'fishcake', [2, 10, 8], [16, 8, 9.6], [.55, -.08, 0]);
+    const face = (rx, rz, look, up) => add(new T.CylinderGeometry(1, 1, .7, 24), look, [2, 10 + up * .85, 8 + up * .52], [rx, 1, rz], [.55, -.08, 0]);
+    face(15.8, 9.4, '#fbecd0', .1); face(10, 6.2, '#fffdf4', .5); face(6, 4, '#f5a315', .9);
+    for (const [x, y, z, turn] of [[20, 5.6, -9, .3], [23, 5.6, 2, -.2]]) { add(displace(new T.CylinderGeometry(4.8, 4.8, 17, 14, 4), .3, .3, x), 'fishcake', [x, y, z], [1, 1, 1], [0, turn, Math.PI / 2]); for (const s of [-1, 1]) add(ball(12, 6), 'fishcake', [x + s * 8.4 * Math.cos(turn), y, z - s * 8.4 * Math.sin(turn)], [2.2, 4.7, 4.7]); }
+    const random = Rules.makeRandom(222);
+    for (let i = 0; i < 7; i++) { const x = -27 + random() * 9, z = 5 + random() * 10; add(new T.TubeGeometry(curve([[x - 6, 3.4, z], [x - 2, 6, z + 2], [x + 3, 4.6, z - 1], [x + 7, 3.6, z + 2]]), 10, .95, 5), '#f6d045', [0, 0, 0]); }
+    for (let i = 0; i < 7; i++) { const x = 17 + random() * 13, z = 10 + random() * 6, turn = random() * 3; add(new T.BoxGeometry(4.2, 3.6, 4.2), '#c9eb9c', [x, 4.2 + random() * 2, z], [1, 1, 1], [0, turn, .1]); add(new T.BoxGeometry(4.3, .8, 4.3), '#2f7a2a', [x, 6.4 + random() * .6, z], [1, 1, 1], [0, turn, .1]); }
+  });
+
+  KINDS.dawet = () => dishOf(add => { // es dawet in a tall straight glass: palm sugar, green cendol, coconut milk, ice on top
+    add(lathe([[17, 0], [18, 1], [21.4, 27], [22, 30.4], [21, 30.6]], 36), 'glass', [0, 0, 0], [1, 1, 1], [0, Math.PI, 0]);
+    add(new T.CylinderGeometry(17, 17, .8, 28), '#5e2a08', [0, .5, 0]);
+    add(new T.CylinderGeometry(20.6, 20.6, 1, 32), '#fdf8ea', [0, 28.4, 0]);
+    add(new T.TorusGeometry(21.4, .8, 6, 36), '#ffffff', [0, 30.4, 0], [1, 1, 1], [FLAT, 0, 0]);
+    const random = Rules.makeRandom(223);
+    for (let i = 0; i < 16; i++) { // cendol floating
+      const a = random() * 6.28, r = 4 + random() * 12, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      add(new T.TubeGeometry(curve([[x - 4, 29, z], [x - 1, 30.4, z + 1.5], [x + 3, 29.4, z - 1]]), 7, 1.5, 6), '#4fb23e', [0, 0, 0]);
+    }
+    for (const [x, z, k] of [[-7, 3, 1], [6, 6, 2], [3, -8, 3]]) add(new T.BoxGeometry(7.4, 5.4, 7.4), '#eaf6fb', [x, 30.4, z], [1, 1, 1], [.2 * k, k, .15]);
+    add(new T.TubeGeometry(curve([[-13, 29.4, -4], [-4, 31, 9], [8, 30, 12], [14, 29.4, 3]]), 16, 1.2, 6), '#7c3a0e', [0, 0, 0]); // the last of the sugar
+  });
+
   // ----- the dish materials -----
   // Food that looks good to eat: sauces and glazes shine (low roughness in their regions), and a little of its own colour glows,
   // so that it stays rich and warm in the shade instead of going grey, as under a food photographer's lamps.

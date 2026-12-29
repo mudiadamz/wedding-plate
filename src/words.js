@@ -49,7 +49,9 @@ const WORDS = {
     caught: ['Ketahuan kamera mulu wkwk 📸 Lagi yuk', 'Kamu masuk video nikahan 😂 sekali lagi?'] },
   // The dishes by name, in a sentence: "{dish}nya aja 6".
   dishNames: { kerupuk: 'kerupuk', nasi: 'nasi', sate: 'sate', bakso: 'bakso', rendang: 'rendang', ayam: 'ayam goreng', telur: 'telur balado',
-    mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur' },
+    mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur',
+    mendoan: 'tempe mendoan', lumpia: 'lumpia', siomay: 'siomay', kambing: 'kambing guling', ikan: 'ikan bakar', klepon: 'klepon', onde: 'onde-onde',
+    gado: 'gado-gado', ketupat: 'ketupat', udang: 'udang', lapis: 'kue lapis', pempek: 'pempek', dawet: 'es dawet' },
   randomName: 'Nama acak', editName: 'Ganti nama', // the dice and the pencil, to a screen reader
   slider: { back: 'Tamu sebelumnya', next: 'Tamu berikutnya' },
   // The leaderboard everyone shares.

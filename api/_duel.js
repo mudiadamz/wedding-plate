@@ -3,7 +3,7 @@
 // seats of a room, an invitation on its way. Only the handles are kept for good, in one small Blob file.
 // Every key has one writer wherever it can, because the cache cannot lock: a lost write is made good by the next ask.
 const { createHash, createHmac, timingSafeEqual } = require('node:crypto');
-const { TUNING } = require('../src/rules.js');
+const { TUNING, Rules } = require('../src/rules.js');
 const Board = require('./_board.js');
 
 const LIMITS = {
@@ -14,7 +14,7 @@ const LIMITS = {
   roomSeconds: 3 * 24 * 3600, freshMs: 6000, dishes: 100,
 };
 const RESERVED = ['admin', 'adam', 'admuiux', 'piring', 'piringkondangan', 'kondangan', 'bot', 'tamu', 'official', 'system'];
-const KINDS = Object.keys(TUNING.dishes).length, DAY = 24 * 3600 * 1000;
+const NAMES = Object.keys(TUNING.dishes), KINDS = NAMES.length, DAY = 24 * 3600 * 1000;
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 32);
 const roomOf = tickets => [...tickets].sort().join(' ');
 const codeOf = value => BigInt('0x' + hash(value)).toString(36).slice(0, 10).padStart(10, '0');
@@ -23,6 +23,11 @@ const isCode = value => typeof value === 'string' && /^[0-9a-z]{10}$/.test(value
 const isSecret = value => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 const isHandle = value => typeof value === 'string' && /^[a-z0-9_]{3,15}$/.test(value) && /[a-z]/.test(value);
 const isWhole = (value, from, to) => Number.isInteger(value) && value >= from && value <= to;
+
+// A phone with an old copy of the game knows fewer dishes and does not say which menu it knows: that is 1.
+const buffetOf = value => isWhole(value, 1, Rules.BUFFET) ? value : 1;
+const FIRST_BUFFET = NAMES.map(kind => NAMES.indexOf(TUNING.menu.find(row => row.includes(kind))[0])); // each kind as the old one like it
+const logFor = (log, buffet) => buffet > 1 ? log : log.map(([at, kind, x, score]) => [at, FIRST_BUFFET[kind], x, score]);
 
 const PHASES = ['wait', 'play', 'over', 'left', 'no'];
 // What a phone says of its own round: the dishes that landed as [tenths of a second, kind, place, score after it].
@@ -33,7 +38,7 @@ function cleanState(state) {
   if (!log.every(dish => Array.isArray(dish) && dish.length === 4 && isWhole(dish[0], 0, 760) && isWhole(dish[1], 0, KINDS - 1) && isWhole(dish[2], -60, 60) && isWhole(dish[3], 0, 20000))) return null;
   const ending = state.phase === 'over' ? state.ending : null;
   if (state.phase === 'over' && !['party', 'caught', 'toppled'].includes(ending)) return null;
-  return { phase: state.phase, score: state.score ?? 0, log, ending, time: isWhole(state.time ?? 0, 0, 760) ? state.time ?? 0 : 0 };
+  return { buffet: buffetOf(state.buffet), phase: state.phase, score: state.score ?? 0, log, ending, time: isWhole(state.time ?? 0, 0, 760) ? state.time ?? 0 : 0 };
 }
 
 function createDuel({ cache, handles, secret, now = Date.now }) {
@@ -81,7 +86,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
   }
 
   async function invite(body) {
-    const { player, handle, to, room, look } = body;
+    const { player, handle, to, room, look, buffet } = body;
     if (!owns(body) || !isHandle(to) || !isCode(room)) return [403, { error: 'handle' }];
     if (to === handle) return [200, { refused: 'self' }];
     const recent = (inviters.get(player) || []).filter(at => now() - at < 60000);
@@ -96,7 +101,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     if (await get(`no:${to}:${handle}`)) return [200, { refused: 'busy' }]; // said no a moment ago
     const waiting = await get(`inbox:${to}`);
     if (waiting && waiting.from !== handle && now() - waiting.at < LIMITS.inviteSeconds * 1000) return [200, { refused: 'busy' }];
-    await set(`inbox:${to}`, { from: handle, room, look, at: now() }, LIMITS.inviteSeconds);
+    await set(`inbox:${to}`, { from: handle, room, look, buffet: buffetOf(buffet), at: now() }, LIMITS.inviteSeconds);
     return [200, { sent: true }];
   }
   async function inbox(body) { // what waits for this handle; answered: the room of the invitation that was taken or declined
@@ -111,16 +116,17 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
       }
       return [200, { invite: null }];
     }
-    return [200, { invite: isFresh ? { from: waiting.from, look: waiting.look, room: waiting.room } : null }];
+    return [200, { invite: isFresh ? { from: waiting.from, look: waiting.look, room: waiting.room, buffet: buffetOf(waiting.buffet) } : null }];
   }
 
   // ----- somebody who waits as well: pairs by the order in the lobby, certain once each has written down the other -----
-  async function find({ ticket }) {
-    const matched = partner => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b' }];
+  async function find({ ticket, buffet }) {
+    const matched = (partner, theirs) => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b',
+      buffet: Math.min(buffetOf(buffet), buffetOf(theirs.buffet)) }]; // the menu both know
     const mine = await get(`seat:${ticket}`);
     if (mine) {
       const theirs = await get(`seat:${mine.partner}`);
-      if (theirs && theirs.partner === ticket) return matched(mine.partner);
+      if (theirs && theirs.partner === ticket) return matched(mine.partner, theirs);
     }
     const there = await get('lobby') || [], before = there.find(entry => entry.ticket === ticket);
     const lobby = there.filter(entry => now() - entry.at < LIMITS.freshMs && entry.ticket !== ticket);
@@ -130,13 +136,13 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     if (mine && now() - mine.at < LIMITS.freshMs) return [200, { waiting: true }];
     const at = lobby.findIndex(entry => entry.ticket === ticket), other = lobby[at % 2 ? at - 1 : at + 1];
     if (!other) return [200, { waiting: true }];
-    await set(`seat:${ticket}`, { partner: other.ticket, at: now() }, 30);
+    await set(`seat:${ticket}`, { partner: other.ticket, buffet: buffetOf(buffet), at: now() }, 30);
     const theirs = await get(`seat:${other.ticket}`);
-    return theirs && theirs.partner === ticket ? matched(other.ticket) : [200, { waiting: true }];
+    return theirs && theirs.partner === ticket ? matched(other.ticket, theirs) : [200, { waiting: true }];
   }
 
   // ----- a room: seat a is the one who invited, seat b the first who came. Each writes only its own. -----
-  async function sync({ player, room, seat, name, look, state }) {
+  async function sync({ player, room, seat, name, look, state, buffet }) {
     const clean = cleanState(state);
     if (!isCode(room) || !['a', 'b'].includes(seat) || !clean || !Board.LOOKS.includes(look) || typeof name !== 'string') return [400, { error: 'room' }];
     const id = hash(player), own = `room:${room}:${seat}`;
@@ -144,7 +150,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     const isFull = !!taken && taken.id !== id;
     // A round that is over stays as it was: its score is what a friend plays against.
     if (!isFull && !(taken && taken.phase === 'over')) await set(own, { id, at: now(), name: Board.cleanName(name), look, ...clean }, LIMITS.roomSeconds);
-    const show = other && { name: other.name, look: other.look, phase: other.phase, score: other.score, log: other.log, ending: other.ending, time: other.time, age: Math.max(0, now() - other.at) };
+    const show = other && { name: other.name, look: other.look, phase: other.phase, score: other.score, log: logFor(other.log, buffetOf(buffet)), ending: other.ending, time: other.time, buffet: buffetOf(other.buffet), age: Math.max(0, now() - other.at) };
     return [200, { other: show || null, full: isFull }];
   }
 

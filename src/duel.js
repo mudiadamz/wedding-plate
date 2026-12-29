@@ -41,7 +41,7 @@ const Duel = (() => {
       own.log.push([Math.round(dish.landedAt * 10), kinds.indexOf(dish.kind), Math.round(dish.x), game.score]);
     }
   }
-  const stateOf = game => ({ phase: game.over ? 'over' : 'play', score: game.score, log: own.game === game ? own.log : [], time: Math.min(760, Math.round(game.time * 10)),
+  const stateOf = game => ({ buffet: game.buffet, phase: game.over ? 'over' : 'play', score: game.score, log: own.game === game ? own.log : [], time: Math.min(760, Math.round(game.time * 10)),
     ...(game.over ? { ending: game.endReason } : {}) });
 
   // ----- the other's plate -----
@@ -56,8 +56,8 @@ const Duel = (() => {
     if (game.over) return;
     game.time = time;
     while (game.pile.length < log.length && log[game.pile.length][0] <= time * 10) {
-      const [at, kind, x, score] = log[game.pile.length], dish = TUNING.dishes[kinds[kind]];
-      game.pile.push({ kind: kinds[kind], x, bottom: game.height, tilt: ((game.pile.length * 37) % 24 - 12) / 100, landedAt: at / 10 });
+      const [at, kind, x, score] = log[game.pile.length], name = kinds[kind] || kinds[0], dish = TUNING.dishes[name]; // a dish newer than this copy of the game
+      game.pile.push({ kind: name, x, bottom: game.height, tilt: ((game.pile.length * 37) % 24 - 12) / 100, landedAt: at / 10 });
       game.height += dish.height; game.score = score;
     }
     if (!hasEnded(other)) return;
@@ -72,22 +72,23 @@ const Duel = (() => {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), MS.reply);
     try {
       const response = await fetch(ADDRESS, { method: 'POST', signal: stop.signal, credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, player: player(), ...body }) });
+        body: JSON.stringify({ action, player: player(), buffet: Rules.BUFFET, ...body }) });
       if (!response.ok) throw Object.assign(new Error(`play ${response.status}`), { status: response.status });
       return await response.json();
     } finally { clearTimeout(timer); }
   }
   const me = () => ({ name: playerName, look });
-  const sync = (match, state) => ask('sync', { room: match.code, seat: match.seat, ...me(), state });
+  const sync = (match, state) => ask('sync', { room: match.code, seat: match.seat, ...me(), state: { buffet: Rules.BUFFET, ...state } });
 
   // ----- a match: from waiting to the last word on the result. One at a time. -----
   let match = null, hooks = null;
   function begin(other, isBot = false) {
     const now = match;
     hide(); now.phase = 'play';
+    now.buffet = other ? Math.max(1, Math.min(Rules.BUFFET, other.buffet || 1)) : Rules.BUFFET; // the menu both know: a phone may still have an old copy
     now.rival = isBot ? null : createRival(other, now.code);
     now.isRecorded = !!now.rival && hasEnded(other); // the friend has played already and waits for nothing
-    hooks.play({ code: now.code, rival: now.rival });
+    hooks.play({ code: now.code, rival: now.rival, buffet: now.buffet });
     follow(now);
   }
   const isGone = now => match !== now;
@@ -159,9 +160,9 @@ const Duel = (() => {
       if (!found.room) return null;
       Object.assign(now, { code: found.room, seat: found.seat });
       const { other } = await sync(now, { phase: 'play' }); // the name and the face, when they are there already
-      if (other) return { ...other, isLive: true };
+      if (other) return { ...other, isLive: true, buffet: found.buffet };
       await pause(900);
-      return { ...((await sync(now, { phase: 'play' })).other || {}), isLive: true };
+      return { ...((await sync(now, { phase: 'play' })).other || {}), isLive: true, buffet: found.buffet };
     });
   }
   const waitInRoom = now => waitFor(now, async () => {
@@ -176,8 +177,8 @@ const Duel = (() => {
   const isOwn = code => { try { return JSON.parse(read(OWN_KEY)).includes(code); } catch { return false; } };
 
   // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
-  function linkTo(code, score) {
-    const more = new URLSearchParams({ m: code, ...(score ? { s: score } : {}), g: ART.LOOKS.indexOf(look), ...(nameIsOwn() ? { n: playerName } : {}) });
+  function linkTo(code, score, buffet = Rules.BUFFET) {
+    const more = new URLSearchParams({ m: code, b: buffet, ...(score ? { s: score } : {}), g: ART.LOOKS.indexOf(look), ...(nameIsOwn() ? { n: playerName } : {}) });
     return `${GAME_LINK}/#${more}`;
   }
   function openWhatsApp(message) {
@@ -193,7 +194,7 @@ const Duel = (() => {
     const now = openRoom('link', newCode(code));
     if (game.pile.every(dish => dish.landedAt >= 0)) record(game); // a result kept over a reload has lost the times
     sync(now, stateOf(game)).catch(() => {}); // the plate; without it the score in the link is enough
-    openWhatsApp(fillWords(words().challenge, { score: formatScore(game.score), link: linkTo(now.code, game.score) }));
+    openWhatsApp(fillWords(words().challenge, { score: formatScore(game.score), link: linkTo(now.code, game.score, game.buffet) }));
   }
 
   // ----- opening a friend's link -----
@@ -201,7 +202,7 @@ const Duel = (() => {
     const more = new URLSearchParams(location.hash.slice(1)), code = more.get('m'), score = Number(more.get('s'));
     if (!isCode(code) || isOwn(code)) return null;
     const isScore = Number.isInteger(score) && score > 0 && score <= 20000;
-    return { code, name: cleanName(more.get('n')), look: ART.LOOKS[Number(more.get('g'))] || ART.LOOKS[0], phase: isScore ? 'over' : 'wait', score: isScore ? score : 0, log: [] };
+    return { code, name: cleanName(more.get('n')), look: ART.LOOKS[Number(more.get('g'))] || ART.LOOKS[0], phase: isScore ? 'over' : 'wait', score: isScore ? score : 0, log: [], buffet: Number(more.get('b')) || 1 };
   }
   async function openLink() {
     const friend = readLink();
@@ -314,7 +315,7 @@ const Duel = (() => {
     if (!isYes) return;
     hooks.toStart(); // out of whatever is open
     match = { kind: 'invited', code: invite.room, seat: 'b' };
-    begin({ name: invite.from, look: invite.look, phase: 'play', log: [], isLive: true });
+    begin({ name: invite.from, look: invite.look, phase: 'play', log: [], isLive: true, buffet: invite.buffet });
   }
 
   // ----- the screen: the ways to a person, or who is waited for. One thing at a time. -----

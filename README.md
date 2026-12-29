@@ -18,13 +18,13 @@
 ## Yang bikin nagih
 
 - **Porsi terakhir.** Pas kamera hampir menyorot, lewat satu lauk di nampan emas. Poinnya tiga kali lipat. Diambil, atau senyum aja?
-- **Sebelas lauk Nusantara.** Nasi, kerupuk, sate, bakso, rendang, ayam goreng, telur balado, mie goreng, pete, martabak, es campur. Kerupuk ringan dan aman, martabak berat, pete tipis tapi poinnya gede, es campur paling tinggi.
+- **24 lauk Nusantara.** Tiap kondangan menunya beda: sebelas lauk, dari nasi, sate, rendang, dan bakso sampai siomay, pempek, kambing guling, gado-gado, klepon, dan es dawet. Kerupuk ringan dan aman, martabak berat, pete tipis tapi poinnya gede, es campur dan es dawet paling tinggi.
 - **Tingginya nggak ada ujungnya.** Dari janur kuning ke Monas, Gunung Semeru, Everest, bulan, sampai ujung semesta, lalu Semesta ke-2, ke-3, dan seterusnya.
 - **8 tamu buat dipilih.** Batik, kebaya, peci, ikat kepala, sanggul, hijab.
 - **Kondangan beneran, dalam 3D.** Prasmanan dengan chafing dish dan kaleng kerupuk, pelaminan penuh bunga, organ tunggal, tamu-tamu pakai jas dan gaun. Kameramennya datang jalan kaki, lalu naik drone kalau tumpukanmu sudah tinggi.
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
-- **26 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
+- **39 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
 - **Ada lawannya.** Tiap ronde ada tamu lain di sebelahmu yang ikut numpuk di prasmanan yang sama. Siapa yang lebih tinggi?
 - **Setinggi apa piringmu?** Dari setinggi kue, Monas, Menara Eiffel, Puncak Everest, sampai bulan, dan terus lagi.
 - **Pakai namamu.** Udah diisiin, ganti sesukamu.
@@ -71,7 +71,7 @@ Sebelum commit cukup `npm test`. Cek browser (`tests/*_check.py`) berat dan lama
 
 ## English summary
 
-A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, a rival played by the computer, and 26 titles to collect. Plain JavaScript, no build step, no accounts. Anonymous play counts leave the page, and for the shared leaderboard the nickname, the chosen guest and the score. MIT licence.
+A one-thumb browser game set at an Indonesian wedding buffet. Tap to drop the passing dish on your plate, hold to smile while the wedding camera looks, and dare to grab the golden last portion just before its light comes on. Drawn in 3D with three.js (flat without WebGL), a dangdut koplo beat made with Web Audio, a rival played by the computer, and 39 titles to collect. Plain JavaScript, no build step, no accounts. Anonymous play counts leave the page, and for the shared leaderboard the nickname, the chosen guest and the score. MIT licence.
 
 ## Pembuatnya
 

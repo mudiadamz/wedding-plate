@@ -114,7 +114,8 @@ function dashedLine(from, to, y, color, unit, edge = 'rgba(42,16,32,.45)') {
 
 // Where the dishes of the pile are drawn, sideways. The rules only count weight; here a dish that landed past the edge
 // of the one below slides back until its middle is held, so nothing hangs in the air.
-const REST_HALF_WIDTH = { kerupuk: 34, nasi: 26, sate: 38, bakso: 24, rendang: 26, ayam: 26, telur: 22, mie: 28, pete: 24, martabak: 30, escampur: 18 };
+const REST_HALF_WIDTH = { kerupuk: 34, nasi: 26, sate: 38, bakso: 24, rendang: 26, ayam: 26, telur: 22, mie: 28, pete: 24, martabak: 30, escampur: 18,
+  mendoan: 34, lumpia: 34, siomay: 26, kambing: 28, ikan: 34, klepon: 21, onde: 22, gado: 27, ketupat: 25, udang: 24, lapis: 28, pempek: 28, dawet: 16 };
 function settledPile(pile) {
   let below = 0, hold = 44;
   return pile.map(item => {

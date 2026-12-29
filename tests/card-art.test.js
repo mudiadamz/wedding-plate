@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const page = vm.createContext({});
-for (const name of ['words', 'results', 'card-art']) {
+for (const name of ['rules', 'words', 'results', 'card-art']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', `${name}.js`), 'utf8'), page, { filename: `${name}.js` });
 }
 const LINK = 'https://example.com';

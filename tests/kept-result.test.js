@@ -71,12 +71,17 @@ test('a result is read for half an hour, and not from the future', () => {
   }
 });
 
+test('the menu of the round is kept, so that a challenge from the result is played on the same one', () => {
+  assert.equal(openPage(keptStore())('readKeptResult().round.buffet'), 2);
+  for (const change of [kept => { delete kept.buffet; }, kept => { kept.buffet = 'x'; }]) assert.equal(openPage(changed(change))('readKeptResult().round.buffet'), 1);
+});
+
 test('broken or foreign JSON is not read', () => {
   const whole = keptStore().get(KEY);
   for (const value of ['', '{', whole.slice(0, -9), 'null', '7', '"result"', '[]', '{}', '{"score":1}']) {
     assert.equal(isRead(new Map([[KEY, value]])), false, value);
   }
-  for (const name of Object.keys(JSON.parse(whole)).filter(name => name !== 'rival')) { // a round may have had no rival
+  for (const name of Object.keys(JSON.parse(whole)).filter(name => !['rival', 'buffet'].includes(name))) { // a round may have had no rival; one kept by an older copy does not say its menu: that is 1
     assert.equal(isRead(changed(kept => { delete kept[name]; })), false, `without ${name}`);
     assert.equal(isRead(changed(kept => { kept[name] = 'x'; })), false, `strange ${name}`);
   }

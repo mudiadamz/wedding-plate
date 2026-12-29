@@ -14,12 +14,12 @@ function server() {
   const handles = { read: async () => file && { board: JSON.parse(file), version }, write: async (board, at) => { if ((at || 0) !== version) return false; file = JSON.stringify(board); version++; return true; } };
   return { isUp: true, asked: [], handler: createDuel({ cache, handles, secret: () => 'secret', now }) };
 }
-function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) {
+function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld = false } = {}) {
   const parts = {}, store = new Map(), opened = [], rounds = [], settled = [], heard = {};
   const part = id => (parts[id] ??= { id, hidden: new RegExp(`id="${id}"[^>]* hidden`).test(html), value: '', textContent: '', heard: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; }, focus() {}, select() {}, addEventListener(type, run) { this.heard[type] = run; } });
   const fetch = async (to, { body }) => {
     if (!host.isUp) throw new Error('offline');
-    const answer = {}, asked = JSON.parse(body); host.asked.push(asked);
+    const answer = {}, asked = JSON.parse(body); if (isOld) { delete asked.buffet; if (asked.state) delete asked.state.buffet; } host.asked.push(asked);
     await host.handler({ method: 'POST', body: asked, headers: { host: HOST, origin: `https://${HOST}`, 'content-type': 'application/json', 'content-length': String(body.length), 'x-forwarded-for': `${name}${asked.action}${host.asked.length}` } },
       { setHeader() {}, status(code) { answer.status = code; return this; }, json(value) { answer.body = value; } });
     return { ok: answer.status === 200, status: answer.status, json: async () => answer.body };
@@ -31,7 +31,8 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) 
     cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
   for (const file of ['rules', 'words', 'rival', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
   const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
-  me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code)); me.game.code = code; me.isPlaying = true; },
+  if (isOld) me.Rules.BUFFET = 1; // a copy from before 29 Dec: one menu, and it says nothing of it
+  me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code), given.buffet); me.game.code = code; me.isPlaying = true; },
     game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() {}, challenge: send => send(me.game, me.game.code) });
   me.tap = (id, type = 'click') => part(id).heard[type]({ preventDefault() {} });
   me.playOut = () => { // the whole round at once
@@ -63,6 +64,41 @@ test('a plate is built again as it was: the same dishes, height and score', () =
   a.Duel.stepRival(rival, 76);
   assert.ok(log.length > 2 && early < log.length);
   assert.deepEqual([rival.game.pile.map(dish => dish.kind).join(), rival.game.height, rival.game.score, rival.game.over], [a.game.pile.map(dish => dish.kind).join(), a.game.height, a.game.score, true]);
+});
+test('a phone with an old copy of the game and a new one still get the same dishes, whoever asks and however', async () => {
+  for (const [first, second] of [[false, false], [true, false], [false, true]]) {
+    const same = (a, b, how) => { assert.deepEqual([...a.game.menu], [...b.game.menu], how); assert.equal(a.game.buffet, first || second ? 1 : 2, how); };
+    let host = server(), a = phone(host, 'Sari', { isOld: first }), b = phone(host, 'Budi', { isOld: second });
+    a.tap('find'); b.tap('find'); await until(() => a.rival && b.rival, 'found'); same(a, b, 'found');
+    a.playOut(); b.playOut(); await until(() => a.settled.length && b.settled.length, 'both results');
+
+    host = server(); a = phone(host, 'Sari', { isOld: first }); a.tap('ask-whatsapp');
+    await until(() => host.asked.length > 1, 'the room');
+    const hash = new URL(linkIn(a.opened[0])).hash;
+    b = phone(host, 'Budi', { isOld: second, hash: first ? hash.replace('&b=1', '') : hash }); await b.Duel.openLink(); b.tap('people-go');
+    await until(() => a.rival && b.rival, 'by link'); same(a, b, 'by link');
+
+    host = server(); a = phone(host, 'Sari', { isOld: first }); b = phone(host, 'Budi', { isOld: second });
+    for (const who of [a, b]) { who.tap('pick-friend'); who.tap('own-row', 'submit'); await until(() => who.part('own-save').hidden, 'a handle'); }
+    b.tap('people-close'); a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit');
+    await until(() => !b.part('invite').hidden, 'the invitation'); b.tap('invite-yes');
+    await until(() => a.rival && b.rival, 'by handle'); same(a, b, 'by handle');
+  }
+});
+test('a challenge is played on the menu it was won on, also with an old copy or without the server', async () => {
+  for (const isOld of [true, false]) for (const isUp of [true, false]) {
+    const host = server(), a = phone(host, 'Sari', { isOld });
+    a.tap('people-bot'); if (isOld) a.game = a.Rules.createGame(a.Duel.seedOf(a.game.code = a.Duel.newCode()), 1), a.game.code = 'abcdefghij'; a.playOut(); a.tap('challenge');
+    await new Promise(done => setTimeout(done, 20)); host.isUp = isUp;
+    const hash = new URL(linkIn(a.opened[0])).hash, b = phone(host, 'Budi', { hash: isOld ? hash.replace('&b=1', '') : hash });
+    await b.Duel.openLink(); b.tap('people-go');
+    assert.equal(b.game.buffet, isOld ? 1 : 2); assert.deepEqual([...b.game.menu], [...b.Rules.menuOf(b.Duel.seedOf(b.game.code), b.game.buffet)]);
+  }
+});
+test('a dish newer than this copy of the game does not stop the round', () => {
+  const a = phone(server(), 'Sari'), rival = a.Duel.createRival({ name: 'Budi', phase: 'over', score: 20, ending: 'party', log: [[10, 99, 0, 10], [20, 1, 0, 20]], time: 750 }, 'abcdefghij');
+  a.Duel.stepRival(rival, 76);
+  assert.deepEqual([rival.game.pile.length, rival.game.score, rival.game.over], [2, 20, true]);
 });
 test('nobody there: the bot is one tap away, and the one who gives up is not matched as a player for ever', async () => {
   const a = phone(server(), 'Sari');

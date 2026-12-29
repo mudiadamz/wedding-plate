@@ -165,6 +165,13 @@ function askOpponent() {
   if (typeof Duel === 'undefined' || !Duel.choose()) { startRound(); return; } // only the bot is there
   choiceOpenedAt = performance.now();
 }
+// The code of a new round with the bot: the dish that the next title asks for is on its menu.
+function newRoundCode() {
+  const next = Collection.next(Collection.read(titleStore), readBest());
+  let code = Duel.newCode();
+  for (let i = 0; i < 20 && next && next.dish && !Rules.menuOf(Duel.seedOf(code)).includes(next.dish); i++) code = Duel.newCode();
+  return code;
+}
 function startRound(given) { // given: { code, rival } from the choice, the rival null for the bot; none when there was nothing to choose
   const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
   if (hasDuel && !match) Duel.leave();
@@ -172,11 +179,11 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
   sendPicture = null; pictureFile = null; pictureFailed = false; resultPhoto = null;
-  const code = hasDuel ? match && match.code || Duel.newCode() : null, seed = hasDuel ? Duel.seedOf(code) : Date.now();
-  game = Rules.createGame(seed);
+  const code = hasDuel ? match && match.code || newRoundCode() : null, seed = hasDuel ? Duel.seedOf(code) : Date.now();
+  game = Rules.createGame(seed, match && match.code ? match.buffet : undefined);
   if (code) game.code = code; // whoever has it plays the same dishes and the same camera
   // the other guest: a person, or the bot, about as good as this player has been lately
-  rival = match && match.rival || Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { name: WORDS.rival.bot, first: WORDS.rival.bot, look: 'bot' });
+  rival = match && match.rival || Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { name: WORDS.rival.bot, first: WORDS.rival.bot, look: 'bot' }, game.buffet);
   loadFaces(look, rival.look);
   if (in3d()) World3D.setRivalLook(ART.baseLook(rival.look));
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];

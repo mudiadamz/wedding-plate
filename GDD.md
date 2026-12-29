@@ -32,7 +32,7 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
   able to read how much time is left.
 - Beam shorter: `beamSeconds: [0.9, 1.1]` (sketch 1.3-1.7: too long with nothing to do).
 
-## 3. Six dishes, nothing floats
+## 3. The dishes, nothing floats
 | dish | halfWidth | height | weight | points | how it stacks |
 |---|---|---|---|---|---|
 | kerupuk | 40 | 10 | 0.7 | 10 | flat and light, safe anywhere |
@@ -45,7 +45,22 @@ take it early (safe, off-centre) or wait for the middle (more points, may be fil
 | mie | 37 | 16 | 1.5 | 14 | mie goreng: soft, a good middle |
 | pete | 34 | 8 | 0.6 | 25 | thin and light, many points for so little |
 | martabak | 40 | 15 | 2.0 | 24 | wide and heavy |
-| escampur | 26 | 30 | 2.4 | 30 | es campur: a tall glass, the narrowest, most points |
+| escampur | 26 | 30 | 2.4 | 30 | es campur: a tall glass, narrow, most points |
+| mendoan | 40 | 9 | 0.8 | 10 | tempe mendoan: wide, thin and light, as safe as kerupuk |
+| lumpia | 42 | 11 | 1.1 | 15 | rolls: long and flat |
+| siomay | 34 | 18 | 1.5 | 18 | dumplings under peanut sauce, middling |
+| kambing | 38 | 18 | 2.1 | 22 | kambing guling: ribs, as heavy as rendang |
+| ikan | 44 | 14 | 1.6 | 17 | ikan bakar: a long whole fish |
+| klepon | 29 | 15 | 1.3 | 17 | small round balls on a leaf |
+| onde | 30 | 16 | 1.4 | 17 | onde-onde: small and round |
+| gado | 36 | 15 | 1.4 | 14 | gado-gado: soft and wide |
+| ketupat | 34 | 17 | 1.6 | 14 | two diamonds, a firm middle |
+| udang | 33 | 9 | 0.7 | 24 | thin and light, many points |
+| lapis | 35 | 16 | 1.9 | 24 | kue lapis: flat on top, heavy |
+| pempek | 38 | 15 | 2.0 | 24 | wide and heavy, in cuko |
+| dawet | 23 | 30 | 2.3 | 30 | es dawet: the other tall glass |
+
+Each round offers eleven of these: part 22.
 
 `height` is the stacking height, a little smaller than the drawing, so the dish above sinks in and nothing floats.
 The sate drawing moves down 5 px; the nasi gets a flat top at least 44 px wide.
@@ -139,6 +154,19 @@ The next title is the first not had in this order that is not a score the player
 | Muka Tanpa Dosa | 20 lauk sampai bubar, tanpa ketahuan |
 | Pemburu Paha Ayam | ayam goreng seperempat piring, minimal 4 |
 | Tim Es Campur | es campur seperempat piring, minimal 4 |
+| Penguasa Mendoan | tempe mendoan seperempat piring, minimal 4 |
+| Bandar Lumpia | lumpia seperempat piring, minimal 4 |
+| Tim Siomay | siomay seperempat piring, minimal 4 |
+| Raja Kambing Guling | kambing guling seperempat piring, minimal 4 |
+| Kapten Ikan Bakar | ikan bakar seperempat piring, minimal 4 |
+| Sobat Klepon | klepon seperempat piring, minimal 4 |
+| Kolektor Onde-Onde | onde-onde seperempat piring, minimal 4 |
+| Ahli Gado-Gado | gado-gado seperempat piring, minimal 4 |
+| Lebaran Kepagian | ketupat seperempat piring, minimal 4 |
+| Bos Udang | udang seperempat piring, minimal 4 |
+| Arkeolog Kue Lapis | kue lapis seperempat piring, minimal 4 |
+| Wong Kito | pempek seperempat piring, minimal 4 |
+| Tim Es Dawet | es dawet seperempat piring, minimal 4 |
 | Arsitek Prasmanan | 15 kali Pas! |
 | Pecinta Balado | telur balado seperempat piring, minimal 4 |
 | Bos Martabak | martabak seperempat piring, minimal 4 |
@@ -272,14 +300,15 @@ back as the address. The link in the message stays: in WhatsApp it is the way in
 ## What the scripts scored
 | style | median score | median length | ends by spilling |
 |---|---|---|---|
-| careful (leaves the last portion) | 1,648 | 75 s | 7% |
-| bold (takes it early) | 2,437 | 75 s | 7% |
-| greedy (waits for the middle) | 2,428 | 75 s | 7%, filmed out 1% |
-| bold, slow reactions | 2,207 | 75 s | 12% |
-| taps at anything | 508 | 29 s | 20%, filmed out 80% |
-| first time, cannot balance | 752 | 46 s | 78% (6% over before second 20) |
+| careful (leaves the last portion) | 1,654 | 75 s | 6% |
+| bold (takes it early) | 2,440 | 75 s | 7% |
+| greedy (waits for the middle) | 2,435 | 75 s | 6%, filmed out 2% |
+| bold, slow reactions | 2,223 | 75 s | 11% |
+| taps at anything | 506 | 29 s | 20%, filmed out 80% |
+| first time, cannot balance | 746 | 45 s | 78% (6% over before second 20) |
 
-Measured again on 28 Dec with the eleven dishes of part 12 (before: 1,678 / 2,481 / 2,480 / 2,209 / 497 / 681, spilling 15%
+Measured again on 29 Dec with the menus of part 22 (before: 1,648 / 2,437 / 2,428 / 2,207 / 508 / 752).
+Measured on 28 Dec with the eleven dishes of part 12 (before: 1,678 / 2,481 / 2,480 / 2,209 / 497 / 681, spilling 15%
 for the good players): the light, flat pete makes piles a little steadier.
 
 The sketch had good players spilling in 76% of rounds; the goal was at most half. People will likely do worse than
@@ -310,7 +339,7 @@ Titles 3 and 4 come from what is on the plate, so two friends get different titl
 Count the dishes that stayed on the plate; in a round that ended in a spill, the pile just before it.
 - "one dish": the kind with the most dishes, if it has at least 4 AND at least a quarter of the pile (5 and 30% until 28 Dec: with eleven dishes it almost never came). On a tie the one later in
   the dish table (more points).
-- "no nasi": at least 10 dishes on the pile, no nasi, and every other kind at least once.
+- "no nasi": at least 10 dishes on the pile, no nasi, and every other kind of that round's menu at least once.
 
 | one dish | title | line under it |
 |---|---|---|
@@ -325,6 +354,19 @@ Count the dishes that stayed on the plate; in a round that ended in a spill, the
 | pete | Duta Pete | Salaman sama pengantin, pengantinnya mundur. |
 | martabak | Bos Martabak | Martabak di kondangan? Cuma kamu yang nemu. |
 | escampur | Tim Es Campur | Panas-panas kondangan, yang dicari esnya. |
+| mendoan | Penguasa Mendoan | Setengah matang, sepenuh hati. |
+| lumpia | Bandar Lumpia | Rebungnya wangi, pengantinnya kalah wangi. |
+| siomay | Tim Siomay | Bumbu kacangnya nambah terus, malunya enggak. |
+| kambing | Raja Kambing Guling | Antrenya paling panjang, kamu paling depan. |
+| ikan | Kapten Ikan Bakar | Tinggal duri, kucingnya pun kecewa. |
+| klepon | Sobat Klepon | Gulanya muncrat ke batik orang. |
+| onde | Kolektor Onde-Onde | Wijennya nempel sampai foto keluarga. |
+| gado | Ahli Gado-Gado | Katanya makan sayur, bumbunya sekilo. |
+| ketupat | Lebaran Kepagian | Kondangan orang, kamu udah ketupatan. |
+| udang | Bos Udang | Kulitnya numpuk di piring sebelah. |
+| lapis | Arkeolog Kue Lapis | Dimakan selapis-selapis, yang antre nunggu. |
+| pempek | Wong Kito | Cukonya diminum, nggak pakai malu. |
+| dawet | Tim Es Dawet | Penjualnya sampai kehabisan santan. |
 
 Scripted players, 9 styles of 2,000 rounds: no title comes in more than 36% of the rounds of any style. People have not
 been counted yet; look first at the limits of Donatur Kucing and Viral di Grup Keluarga then.
@@ -621,3 +663,25 @@ My note: the dice was too small, and a tap for it opened the box to write in. So
 48 px each and the name between them. The box comes only after a tap on the pencil, in place of all three, and closes with Enter or a tap
 anywhere else. Unchanged, everything stays as it was; emptied, the start screen gives a name by chance and a handle stays. The dice never opens the box.
 A handle is claimed with "Pakai nama ini" under it, with Enter in its box, or with the first invitation; then pencil, dice and button are gone.
+
+## 22. Thirteen more dishes, and a menu for each wedding (29 Dec 2026, late)
+My note: even more Indonesian food. All of it is met at a wedding buffet or its stalls, from different regions: tempe mendoan
+(Banyumas), lumpia (Semarang), siomay (Bandung), kambing guling, ikan bakar, klepon, onde-onde, gado-gado (Betawi), ketupat, udang,
+kue lapis, pempek (Palembang) and es dawet (Java). With the eleven of part 12 that is 24. Left out because they look like one that is
+there: soto (bakso), gudeg (rendang), emping (kerupuk), perkedel (onde-onde).
+
+**A menu for each round.** With all 24 passing in one round, four of a kind would almost never come, and with it the dish titles.
+So a round offers eleven, one of each row of `TUNING.menu`: kerupuk or tempe mendoan; nasi, always; sate or lumpia; bakso or siomay; rendang or kambing guling; ayam goreng or ikan bakar; telur balado, klepon or onde-onde; mie goreng, gado-gado or ketupat; pete or udang; martabak, kue lapis or pempek; es campur or es dawet. The dishes of a row stack and pay about the same (at most 2 px, 0.2 of weight and 1 point apart),
+so no wedding is harder than the next; the scripted players score within 1% of before. Of the eleven, five or six are new ones on average.
+
+**Titles.** Each new dish has its own, so there are 39. "Diet, Katanya" asks for the ten others of that round's menu. The title to go
+for may ask for a dish: a new round against the bot is then drawn with that dish on its menu.
+
+**Two phones, one of them with an old copy.** The menu follows from the seed, so both see the same dishes. An open page may still be
+the version of before, which knows only the first eleven: `buffet` (1 then, 2 now) says which way to choose a menu a phone knows,
+and a match uses the lower of the two (`find`, `invite` and `sync` pass it on, `b=` in a link). Whoever says nothing is 1. The
+server tells an old copy of a new dish as the first of its row, and a dish that a copy does not know never stops its round. New
+dishes are only added at the end of the table: a match names a dish by its place there.
+
+**Drawn** flat (drawings.js) and in 3D (food3d.js). The thirteen models share one set of textures, and a dish that is not on the menu
+is not drawn at all.

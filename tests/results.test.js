@@ -20,6 +20,7 @@ test('the first title that fits is given', () => {
   assert.equal(titleOf({ pile: only('kerupuk', 12) }), 'Juragan Kerupuk'); // no nasi either, but nothing else was taken
   assert.equal(titleOf({ pile: [...mixed(5), ...only('escampur', 5)] }), 'Tim Es Campur');
   assert.equal(titleOf({ pile: [...mixed(5), ...only('pete', 5)] }), 'Duta Pete');
+  assert.equal(titleOf({ pile: [...mixed(5), ...only('siomay', 5)] }), 'Tim Siomay');
   assert.equal(titleOf({ lost: 4, endReason: 'caught' }), 'Donatur Kucing');
   assert.equal(titleOf({ endReason: 'caught', pile: mixed(18) }), 'Viral di Grup Keluarga');
   assert.equal(titleOf({ endReason: 'caught', pile: mixed(12) }), 'Artis Video Nikahan');
@@ -32,6 +33,14 @@ test('the first title that fits is given', () => {
   assert.equal(titleOf({ score: 141, time: 19.9, endReason: 'toppled', pile: mixed(6) }), 'Piringnya Kaget');
   assert.equal(titleOf({ score: 400, time: 30, endReason: 'toppled' }), 'Anak Kos Naik Level');
   assert.equal(titleOf({ score: 343, time: 30, endReason: 'toppled', pile: mixed(13) }), 'Tamu Pihak Siapa?');
+});
+
+test('"Diet, Katanya" asks for the rest of the menu of that round, whichever it is', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const rest = Rules.menuOf(seed).filter(kind => kind !== 'nasi').map(kind => ({ kind }));
+    assert.equal(titleOf({ pile: rest }), 'Diet, Katanya');
+    assert.notEqual(titleOf({ pile: [...rest.slice(1), rest[1]] }), 'Diet, Katanya');
+  }
 });
 
 test('a spill is counted as the dishes before it', () => {

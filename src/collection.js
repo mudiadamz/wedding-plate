@@ -22,6 +22,19 @@ const Collection = (() => {
     'Duta Pete': 'pete seperempat piring, minimal 4',
     'Bos Martabak': 'martabak seperempat piring, minimal 4',
     'Tim Es Campur': 'es campur seperempat piring, minimal 4',
+    'Penguasa Mendoan': 'tempe mendoan seperempat piring, minimal 4',
+    'Bandar Lumpia': 'lumpia seperempat piring, minimal 4',
+    'Tim Siomay': 'siomay seperempat piring, minimal 4',
+    'Raja Kambing Guling': 'kambing guling seperempat piring, minimal 4',
+    'Kapten Ikan Bakar': 'ikan bakar seperempat piring, minimal 4',
+    'Sobat Klepon': 'klepon seperempat piring, minimal 4',
+    'Kolektor Onde-Onde': 'onde-onde seperempat piring, minimal 4',
+    'Ahli Gado-Gado': 'gado-gado seperempat piring, minimal 4',
+    'Lebaran Kepagian': 'ketupat seperempat piring, minimal 4',
+    'Bos Udang': 'udang seperempat piring, minimal 4',
+    'Arkeolog Kue Lapis': 'kue lapis seperempat piring, minimal 4',
+    'Wong Kito': 'pempek seperempat piring, minimal 4',
+    'Tim Es Dawet': 'es dawet seperempat piring, minimal 4',
     'Donatur Kucing': 'jatuhkan 4 lauk atau lebih buat kucing',
     'Viral di Grup Keluarga': 'ketahuan kamera 3x, padahal sudah 18 lauk',
     'Artis Video Nikahan': 'ketahuan kamera 3x',
@@ -38,10 +51,12 @@ const Collection = (() => {
   // The next one to go for: about from easy to hard, so that there is always one within reach.
   const ORDER = [
     'Anak Kos Naik Level', 'Pejuang Prasmanan', 'Duta Pete', 'Sultan Rendang', 'Juragan Kerupuk', 'Karbo Garis Keras',
-    'Kesayangan Katering', 'Tim Bakso', 'Bos Sate', 'Muka Tanpa Dosa', 'Pemburu Paha Ayam', 'Tim Es Campur', 'Arsitek Prasmanan',
-    'Pecinta Balado', 'Bos Martabak', 'Tim Mie Goreng', 'Dikit Lagi Padahal', 'Pemburu Porsi Terakhir', 'Donatur Kucing',
-    'Artis Video Nikahan', 'Diet, Katanya', 'Viral di Grup Keluarga', 'Numpang Senyum', 'Legenda Kondangan', 'Piringnya Kaget',
-    'Tamu Pihak Siapa?'];
+    'Tim Siomay', 'Kesayangan Katering', 'Tim Bakso', 'Bos Udang', 'Bos Sate', 'Muka Tanpa Dosa', 'Raja Kambing Guling',
+    'Pemburu Paha Ayam', 'Wong Kito', 'Tim Es Campur', 'Sobat Klepon', 'Arsitek Prasmanan', 'Penguasa Mendoan',
+    'Pecinta Balado', 'Lebaran Kepagian', 'Bos Martabak', 'Kapten Ikan Bakar', 'Tim Mie Goreng', 'Tim Es Dawet',
+    'Dikit Lagi Padahal', 'Bandar Lumpia', 'Pemburu Porsi Terakhir', 'Arkeolog Kue Lapis', 'Donatur Kucing', 'Ahli Gado-Gado',
+    'Artis Video Nikahan', 'Kolektor Onde-Onde', 'Diet, Katanya', 'Viral di Grup Keluarga', 'Numpang Senyum',
+    'Legenda Kondangan', 'Piringnya Kaget', 'Tamu Pihak Siapa?'];
   // The titles that are for a score, and the best score from which they lie behind the player.
   const BEHIND = { 'Tamu Pihak Siapa?': 400, 'Anak Kos Naik Level': 1000, 'Pejuang Prasmanan': 1700, 'Kesayangan Katering': 2700 };
 
@@ -63,7 +78,7 @@ const Collection = (() => {
   function next(have, best = 0) {
     const open = ORDER.filter(name => !have.includes(name));
     const title = open.find(name => !(best >= BEHIND[name])) || open[0];
-    return title ? { title, hint: HINTS[title] } : null;
+    return title ? { title, hint: HINTS[title], dish: TITLES.find(entry => entry.title === title).dish } : null; // dish: what it is about, if one
   }
   return { KEY, ALL, HINTS, ORDER, read, add, next };
 })();

@@ -203,7 +203,34 @@ test('the dishes have the numbers of the design', () => {
   const rows = Object.entries(TUNING.dishes).map(([kind, d]) => [kind, d.halfWidth, d.height, d.weight, d.points]);
   assert.deepEqual(rows, [['kerupuk', 40, 10, 0.7, 10], ['nasi', 38, 21, 1.6, 12], ['sate', 46, 9, 1.1, 15],
     ['bakso', 33, 20, 1.5, 18], ['rendang', 36, 18, 2.1, 22], ['ayam', 34, 16, 1.6, 16], ['telur', 30, 15, 1.4, 17], ['mie', 37, 16, 1.5, 14],
-    ['pete', 34, 8, 0.6, 25], ['martabak', 40, 15, 2, 24], ['escampur', 26, 30, 2.4, 30]]);
+    ['pete', 34, 8, 0.6, 25], ['martabak', 40, 15, 2, 24], ['escampur', 26, 30, 2.4, 30],
+    ['mendoan', 40, 9, 0.8, 10], ['lumpia', 42, 11, 1.1, 15], ['siomay', 34, 18, 1.5, 18], ['kambing', 38, 18, 2.1, 22], ['ikan', 44, 14, 1.6, 17],
+    ['klepon', 29, 15, 1.3, 17], ['onde', 30, 16, 1.4, 17], ['gado', 36, 15, 1.4, 14], ['ketupat', 34, 17, 1.6, 14], ['udang', 33, 9, 0.7, 24],
+    ['lapis', 35, 16, 1.9, 24], ['pempek', 38, 15, 2, 24], ['dawet', 23, 30, 2.3, 30]]); // the order is how a match names them: only ever added to at the end
+});
+
+test('every dish is on the menu, in one row with dishes that stack and pay about the same', () => {
+  assert.deepEqual(TUNING.menu.flat().sort(), Object.keys(TUNING.dishes).sort());
+  for (const [first, ...others] of TUNING.menu) for (const kind of others) {
+    const a = TUNING.dishes[first], b = TUNING.dishes[kind];
+    assert.ok(Math.abs(a.height - b.height) <= 2 && Math.abs(a.weight - b.weight) <= .2 && Math.abs(a.points - b.points) <= 1, `${kind} for ${first}`);
+  }
+});
+
+test('each round has its own menu, the same for the same seed; every dish comes up, and buffet 1 is the one of before', () => {
+  const seen = new Set(), old = TUNING.menu.map(([first]) => first);
+  assert.deepEqual(old, Object.keys(TUNING.dishes).slice(0, 11));
+  for (let seed = 1; seed <= 200; seed++) {
+    const { menu } = Rules.createGame(seed);
+    assert.equal(new Set(menu).size, 11); assert.ok(menu.includes('nasi'));
+    assert.deepEqual(menu, Rules.menuOf(seed)); assert.deepEqual(Rules.createGame(seed, 1).menu, old);
+    menu.forEach(kind => seen.add(kind));
+  }
+  assert.equal(seen.size, Object.keys(TUNING.dishes).length);
+  const game = Rules.createGame(5), passed = new Set();
+  Rules.press(game);
+  while (!game.over) { Rules.step(game, STEP); for (const dish of game.dishes) passed.add(dish.kind); }
+  assert.ok(passed.size >= 10 && [...passed].every(kind => game.menu.includes(kind)));
 });
 
 // Holds the pile at a share of the limit, as if somebody pushed it.

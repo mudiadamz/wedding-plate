@@ -16,8 +16,8 @@ Four ideas were compared on six points: talked about, fun, culture, original, ca
 
 ## The first version
 It has one whole round that is fun to play, a result picture that can be sent to friends, and a link with its own
-picture. There are eleven Indonesian dishes: kerupuk, rice, satay, meatballs, rendang, fried chicken, eggs in balado, fried
-noodles, pete, martabak and es campur. It passes both release checks. Everything else comes after.
+picture. There are 24 Indonesian dishes, from kerupuk, rice, satay and rendang to siomay, pempek, ketupat and es dawet;
+each round offers eleven of them. It passes both release checks. Everything else comes after.
 
 ## Parts to the release
 Ticked when it is made and tried. Tried so far means scripted players on emulated phones; real people are a part of their own.
@@ -168,7 +168,7 @@ Dropped: the rival who walks the same party (he stays in the game now) and the r
   numbers say that people do not come back.
 - 28 Jan: a second invitation, the garden.
 - 4 Feb: the hall or the iftar table, not both.
-- The Padang menu and other regional dishes: when players ask for them. The Lebaran table is decided after 21 Jan.
+- The Padang menu: when players ask for it. Thirteen dishes from different regions are in since Tue 29 Dec. The Lebaran table is decided after 21 Jan.
 
 Playing two at a time came in on Tue 29 Dec, on my call, with a small server. More than two at once is not promised.
 
@@ -311,3 +311,8 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   answered: two new browsers since the post for testers, and nobody who said they played. Challenging a friend was planned for
   4 and 5 Jan and is in already, so those days get smaller. The weak point: it was written two days before the release, and two
   real phones have never played each other. The release date did not move.
+- Tue 29 Dec, late: on my call, thirteen more Indonesian dishes: tempe mendoan, lumpia, siomay, kambing guling, ikan bakar, klepon,
+  onde-onde, gado-gado, ketupat, udang, kue lapis, pempek and es dawet, so 24 in all, and 39 titles. Each round has its own menu of
+  eleven, as hard as before in a count with scripted players (GDD.md part 22). A phone with an older copy still plays the same dishes
+  as its opponent. Unit tests only. The weak point: nobody has seen the new dishes in a round yet, in a browser or on a real phone.
+  The release date did not move.

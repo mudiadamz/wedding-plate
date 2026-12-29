@@ -11,8 +11,9 @@ const World3D = (() => {
   const MAX_DISHES = 140;                           // of one kind on screen at once
   const STEAM = 9;                                  // puffs of steam at once
   const CLOSE_UP = 6;                               // dishes of a tall pile in the result's photo: close, as a food photo
-  const HOT = { nasi: 1, bakso: 1.3, rendang: .8, ayam: .9, mie: 1.1, telur: .6, martabak: .7 }; // how much each dish steams; es campur is cold
-  const YAW = { kerupuk: .8, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, ayam: .7, telur: .6, mie: 3.14, pete: .35, martabak: .5, escampur: 3.14 }; // how far a dish may turn about itself
+  const HOT = { nasi: 1, bakso: 1.3, rendang: .8, ayam: .9, mie: 1.1, telur: .6, martabak: .7, lumpia: .6, siomay: 1.2, kambing: 1, ikan: .9, udang: .7, pempek: .6 }; // how much each dish steams; the rest is cold
+  const YAW = { kerupuk: .8, nasi: 3.14, sate: .35, bakso: .45, rendang: 3.14, ayam: .7, telur: .6, mie: 3.14, pete: .35, martabak: .5, escampur: 3.14,
+    mendoan: .5, lumpia: .2, siomay: .5, kambing: .45, ikan: .25, klepon: 3.14, onde: .5, gado: 3.14, ketupat: .3, udang: .6, lapis: .4, pempek: .5, dawet: 3.14 }; // how far a dish may turn about itself
   let ready = false, renderer = null, ratio = 1;
   let fg, bg, cam, quadScene, quadCam, quad, blur, copy, bgTarget, blurTarget;
   let rivalGroup, rivalPlate, rivalArm; // the other guest's plate and hand, a step behind on the left
@@ -222,7 +223,7 @@ const World3D = (() => {
     m.compose(v.set(x, y, z), q, sc.set(size, size, size));
     d.mesh.setMatrixAt(d.n++, m);
   }
-  function endDishes() { for (const kind in dishes) { const d = dishes[kind]; d.mesh.count = d.n; d.mesh.instanceMatrix.needsUpdate = true; } }
+  function endDishes() { for (const kind in dishes) { const d = dishes[kind]; d.mesh.count = d.n; d.mesh.visible = d.n > 0 || !d.isLoaded; d.isLoaded = true; d.mesh.instanceMatrix.needsUpdate = d.n > 0; } }
   const yawOf = item => (item.tilt || 0) / .12 * YAW[item.kind];
 
   const EXAMPLE = [['nasi', 0, 0], ['rendang', 5, .06], ['martabak', -5, -.06], ['telur', 3, .1]];

@@ -23,7 +23,7 @@ const Rival = (() => {
   }
 
   // The median score of 400 rounds at each skill (0, .1, ... 1), measured with tests/rival.test.js: `node tests/rival.test.js calibrate`.
-  const SKILL_SCORES = [526, 667, 781, 942, 1076, 1223, 1883, 2043, 2264, 2403, 2527];
+  const SKILL_SCORES = [520, 667, 813, 943, 1097, 1226, 1944, 2122, 2281, 2446, 2537];
   function skillFor(target) { // the skill whose median score is the target, between the ends of the table
     const table = SKILL_SCORES;
     if (target <= table[0]) return 0;
@@ -41,9 +41,9 @@ const Rival = (() => {
 
   const TAP_SECONDS = .08, FURTHEST_FIX = 32;
   // seed: the player's round's, so the buffet and the camera are the same. Its own hands have their own luck.
-  function create(seed, skill, who) {
+  function create(seed, skill, who, buffet) {
     const random = Rules.makeRandom(seed * 7 + 13);
-    return { ...who, skill, style: style(skill), game: Rules.createGame(seed), random,
+    return { ...who, skill, style: style(skill), game: Rules.createGame(seed, buffet), random,
       noticing: [], seen: 'away', phase: 'away', liftAt: 0, lastTried: 0, errors: new Map(), balances: new Map(), awayUntil: 0 };
   }
 

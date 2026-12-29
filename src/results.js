@@ -1,6 +1,6 @@
 'use strict';
 // What a finished round is called and how it is told. No drawing and no browser here.
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./words.js')); // in the page words.js is loaded before
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./words.js'), require('./rules.js')); // in the page both are loaded before
 
 const ONE_DISH_TITLES = { // in the order of the dish table: on a tie the later one wins
   kerupuk: { title: 'Juragan Kerupuk', line: 'Kriuknya kedengeran sampai pelaminan.' },
@@ -14,6 +14,19 @@ const ONE_DISH_TITLES = { // in the order of the dish table: on a tie the later 
   pete: { title: 'Duta Pete', line: 'Salaman sama pengantin, pengantinnya mundur.' },
   martabak: { title: 'Bos Martabak', line: 'Martabak di kondangan? Cuma kamu yang nemu.' },
   escampur: { title: 'Tim Es Campur', line: 'Panas-panas kondangan, yang dicari esnya.' },
+  mendoan: { title: 'Penguasa Mendoan', line: 'Setengah matang, sepenuh hati.' },
+  lumpia: { title: 'Bandar Lumpia', line: 'Rebungnya wangi, pengantinnya kalah wangi.' },
+  siomay: { title: 'Tim Siomay', line: 'Bumbu kacangnya nambah terus, malunya enggak.' },
+  kambing: { title: 'Raja Kambing Guling', line: 'Antrenya paling panjang, kamu paling depan.' },
+  ikan: { title: 'Kapten Ikan Bakar', line: 'Tinggal duri, kucingnya pun kecewa.' },
+  klepon: { title: 'Sobat Klepon', line: 'Gulanya muncrat ke batik orang.' },
+  onde: { title: 'Kolektor Onde-Onde', line: 'Wijennya nempel sampai foto keluarga.' },
+  gado: { title: 'Ahli Gado-Gado', line: 'Katanya makan sayur, bumbunya sekilo.' },
+  ketupat: { title: 'Lebaran Kepagian', line: 'Kondangan orang, kamu udah ketupatan.' },
+  udang: { title: 'Bos Udang', line: 'Kulitnya numpuk di piring sebelah.' },
+  lapis: { title: 'Arkeolog Kue Lapis', line: 'Dimakan selapis-selapis, yang antre nunggu.' },
+  pempek: { title: 'Wong Kito', line: 'Cukonya diminum, nggak pakai malu.' },
+  dawet: { title: 'Tim Es Dawet', line: 'Penjualnya sampai kehabisan santan.' },
 };
 const countOf = (game, kind) => game.pile.filter(dish => dish.kind === kind).length;
 function mostTaken(game) { // the kind that fills the plate, or null
@@ -27,9 +40,9 @@ const filmedOut = game => game.endReason === 'caught', spilled = game => game.en
 const TITLES = [ // the first that fits
   { fits: game => stayed(game) && game.pile.length < 3, title: 'Numpang Senyum', line: 'Sibuk senyum ke gebetan, lupa ngisi piring.' },
   { fits: game => game.score >= 2700, title: 'Legenda Kondangan', line: 'Pengantinnya sampai hafal mukamu.' },
-  { fits: game => game.pile.length >= 10 && Object.keys(ONE_DISH_TITLES).every(kind => (kind === 'nasi') === !countOf(game, kind)),
+  { fits: game => game.pile.length >= 10 && !countOf(game, 'nasi') && new Set(game.pile.map(dish => dish.kind)).size === TUNING.menu.length - 1, // the rest of the menu
     title: 'Diet, Katanya', line: 'Nggak ambil nasi. Yang lain diambil semua.', tells: 'noRice' },
-  ...Object.entries(ONE_DISH_TITLES).map(([kind, words]) => ({ fits: game => mostTaken(game) === kind, ...words })),
+  ...Object.entries(ONE_DISH_TITLES).map(([kind, words]) => ({ fits: game => mostTaken(game) === kind, dish: kind, ...words })),
   { fits: game => game.lost >= 4 && game.lost >= .18 * (game.lost + game.pile.length), title: 'Donatur Kucing', line: 'Yang jatuh banyak, kucingnya kenyang.', tells: 'lost' },
   { fits: game => filmedOut(game) && game.pile.length >= 18, title: 'Viral di Grup Keluarga', line: 'Piringmu lebih sering disorot daripada pengantin.' },
   { fits: filmedOut, title: 'Artis Video Nikahan', line: 'Masuk video tiga kali. Gebetan nonton semua.' },

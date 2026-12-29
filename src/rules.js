@@ -30,7 +30,25 @@ const TUNING = {
     pete:    { halfWidth: 34, height: 8, weight: 0.6, points: 25 },
     martabak:{ halfWidth: 40, height: 15, weight: 2.0, points: 24 }, // martabak manis
     escampur:{ halfWidth: 26, height: 30, weight: 2.4, points: 30 }, // es campur, the tallest
+    // new kinds go to the end: a match tells a dish by its place in this list
+    mendoan: { halfWidth: 40, height: 9, weight: 0.8, points: 10 }, // tempe mendoan
+    lumpia:  { halfWidth: 42, height: 11, weight: 1.1, points: 15 },
+    siomay:  { halfWidth: 34, height: 18, weight: 1.5, points: 18 },
+    kambing: { halfWidth: 38, height: 18, weight: 2.1, points: 22 }, // kambing guling
+    ikan:    { halfWidth: 44, height: 14, weight: 1.6, points: 17 }, // ikan bakar
+    klepon:  { halfWidth: 29, height: 15, weight: 1.3, points: 17 },
+    onde:    { halfWidth: 30, height: 16, weight: 1.4, points: 17 }, // onde-onde
+    gado:    { halfWidth: 36, height: 15, weight: 1.4, points: 14 }, // gado-gado
+    ketupat: { halfWidth: 34, height: 17, weight: 1.6, points: 14 },
+    udang:   { halfWidth: 33, height: 9, weight: 0.7, points: 24 },
+    lapis:   { halfWidth: 35, height: 16, weight: 1.9, points: 24 }, // kue lapis
+    pempek:  { halfWidth: 38, height: 15, weight: 2.0, points: 24 },
+    dawet:   { halfWidth: 23, height: 30, weight: 2.3, points: 30 }, // es dawet
   },
+  // What a round's buffet offers: one dish of each row, so each wedding has another menu and none is harder than the next.
+  // The first of each row, in the order of the table, was the whole buffet until 29 Dec 2026: buffet 1, which phones with an old copy still play.
+  menu: [['kerupuk', 'mendoan'], ['nasi'], ['sate', 'lumpia'], ['bakso', 'siomay'], ['rendang', 'kambing'], ['ayam', 'ikan'],
+    ['telur', 'klepon', 'onde'], ['mie', 'gado', 'ketupat'], ['pete', 'udang'], ['martabak', 'lapis', 'pempek'], ['escampur', 'dawet']],
   heightPerPoint: 20,          // one more point per dish for each 20 pixels of pile
   centredPixels: 8, centredFactor: 1.5,
 
@@ -61,7 +79,7 @@ const TUNING = {
 };
 
 const Rules = (() => {
-  const T = TUNING, KINDS = Object.keys(T.dishes);
+  const T = TUNING, BUFFET = 2; // the newest way to choose a menu
 
   function makeRandom(seed) { // mulberry32
     let a = seed >>> 0;
@@ -77,10 +95,15 @@ const Rules = (() => {
   const lever = height => T.leverHeight * (1 - Math.exp(-height / T.leverHeight));
   const emit = (game, type, data) => game.events.push(Object.assign({ type }, data));
 
-  function createGame(seed) {
+  function menuOf(seed, buffet = BUFFET) {
+    const random = makeRandom(seed + 3);
+    return T.menu.map(row => row[buffet < 2 ? 0 : Math.floor(random() * row.length)]);
+  }
+
+  function createGame(seed, buffet = BUFFET) {
     // Three sources, so that how a dish happens to lie never changes the food or the camera.
     const random = makeRandom(seed), cameraRandom = makeRandom(seed + 1), looksRandom = makeRandom(seed + 2);
-    return { time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
+    return { buffet, menu: menuOf(seed, buffet), time: 0, over: false, endReason: null, score: 0, caught: 0, strikesLeft: T.strikes,
       dishes: [], pile: [], falling: [], height: 0, moment: 0, lean: 0, leanSpeed: 0, strain: 0, tipping: 0, travelled: 0,
       camera: { phase: 'away', until: T.cameraFirstAt, side: 1, exposed: 0, struck: false, visits: 0, jitter: null },
       press: null, lost: 0, centred: 0, golden: 0, warned: false, nextId: 1, phaseShift: random() * 6,
@@ -200,7 +223,7 @@ const Rules = (() => {
     const last = game.dishes[game.dishes.length - 1], gap = speed * ramp(T.dishEverySeconds, game.time);
     if (!last || last.x < 260 - gap) {
       const x = last ? last.x + gap : game.time < 1 ? T.firstDishAt : 260;
-      game.dishes.push({ id: game.nextId++, kind: KINDS[Math.floor(game.random() * KINDS.length)], x });
+      game.dishes.push({ id: game.nextId++, kind: game.menu[Math.floor(game.random() * game.menu.length)], x });
     }
     while (game.falling.length && game.time >= game.falling[0].landsAt) land(game, game.falling.shift());
 
@@ -233,6 +256,6 @@ const Rules = (() => {
     return game.dishes.some(dish => dish.golden && dish.x > game.lean * lever(game.height));
   }
 
-  return { createGame, step, warningLeft, canGrabGolden, leanLimit, press, dishToTake, release, lever, makeRandom, ramp };
+  return { BUFFET, menuOf, createGame, step, warningLeft, canGrabGolden, leanLimit, press, dishToTake, release, lever, makeRandom, ramp };
 })();
 if (typeof module !== 'undefined') module.exports = { Rules, TUNING };
