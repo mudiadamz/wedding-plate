@@ -30,7 +30,7 @@ and automated touches has played it. The drawings are the final ones.
   as people write it, a town, a face, a few words). The message and picture that are sent leave it out. **Changed 28 Dec,
   my call:** it now wears a green "online" dot and writes a chat after the round to bring the player back. That says
   more than before about a computer player, so the round says it plainly, in a small line under the heights: "lawanmu
-  dimainkan komputer".
+  dimainkan komputer". **Changed 29 Dec:** now that real people can play, it is a robot called Bot, without a dot or that line.
 - **Its pile in 3D** stands 60 behind the player's plane, in front of the buffet table (which begins 115 behind: at 280 the
   table hid it), made 1/size larger and moved up or down with the camera, so it is seen as large as the player's and every
   height of it at its line of the ladder. Flat, it is drawn smaller and pressed towards its top, so its top stays true.
@@ -179,6 +179,14 @@ and automated touches has played it. The drawings are the final ones.
   It cannot tell a cheat who makes up a believable round; that needs the round played again from its taps.
 - **Kept on the server:** name, guest, score, and hashes: of a random number the browser made, and of the address with a salt that is
   thrown away each day (for the limit of 150 writes a day). Browsers driven by a script never send, but `?uji` testers do.
+- **Playing against a person** (29 Dec, my call): `api/play.js` keeps what goes on in the Runtime Cache of Vercel, which needs no account
+  and no key; the handles are in `handles.json` in the Blob store. Asked every 2 to 3 s, not a socket: an open socket would burn the free
+  memory hours that admuiux.com shares. The cache may answer with something 1 to 2 s old and may forget: so each seat is written by
+  one phone, and everything is asked again. The free plan has 200,000 writes a month for all our sites, so the game stops at 5,000
+  a day (about 80 to 100 matches); then "Lagi penuh", and the bot and the links go on.
+- **A code of ten letters:** the first six are the round (the seed), the last four the room. A link has the code, the score, the guest, and
+  the name only when the player wrote their own; behind a #, so no server log has it.
+- **The score in a match is what the phone says.** It is not checked against the rules; only the leaderboard is.
 - **Take a name off by hand:** `vercel blob get production/leaderboard.json --access private`, take the lines out, `vercel blob put` it back.
 
 ## What the scripts scored

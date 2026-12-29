@@ -1,0 +1,337 @@
+'use strict';
+// Playing against a real person (api/play.js): somebody who waits as well, a friend by handle, or a friend who opens a link.
+// Both play the round of the same code. The other's plate comes as a list of the dishes that landed, and is built again here at the
+// same second of the round; so it works live, a few seconds late, and just as well for a round played yesterday.
+// The game plays without this file and without its server.
+const Duel = (() => {
+  const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms';
+  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, gone: 20000, here: 30000 };
+  const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
+  const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
+  const part = id => document.getElementById(id), words = () => WORDS.people;
+  const isAvailable = () => location.protocol === 'https:' && !navigator.webdriver && typeof fetch === 'function';
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const kept = {}; // when the browser allows no storage
+  const read = key => { try { return localStorage.getItem(key) ?? kept[key] ?? null; } catch { return kept[key] ?? null; } };
+  const keep = (key, value) => { kept[key] = value; try { localStorage.setItem(key, value); } catch { /* for this visit */ } };
+  const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  function player() { // the same number as on the leaderboard
+    if (!/^[0-9a-f]{32}$/.test(read(PLAYER_KEY) || '')) keep(PLAYER_KEY, secret());
+    return read(PLAYER_KEY);
+  }
+  function ownHandle() { try { const own = JSON.parse(read(HANDLE_KEY)); return own && own.handle && own.pass ? own : null; } catch { return null; } }
+
+  // ----- a code: the first six letters are the round, the last four the room. The same round can so be played with another friend. -----
+  const letters = n => Array.from({ length: n }, () => LETTERS[Math.floor(Math.random() * 36)]).join('');
+  const isCode = value => /^[0-9a-z]{10}$/.test(value || '');
+  const newCode = round => (round ? round.slice(0, 6) : letters(6)) + letters(4);
+  function seedOf(code) { // FNV-1a over the round's part
+    let h = 2166136261;
+    for (const letter of code.slice(0, 6)) h = Math.imul(h ^ letter.charCodeAt(0), 16777619);
+    return h >>> 0;
+  }
+
+  // ----- the player's own round, as it is told -----
+  let own = { game: null, log: [] };
+  function record(game) {
+    if (own.game !== game) own = { game, log: [] };
+    const kinds = Object.keys(TUNING.dishes);
+    while (own.log.length < game.pile.length) {
+      const dish = game.pile[own.log.length];
+      own.log.push([Math.round(dish.landedAt * 10), kinds.indexOf(dish.kind), Math.round(dish.x), game.score]);
+    }
+  }
+  const stateOf = game => ({ phase: game.over ? 'over' : 'play', score: game.score, log: own.game === game ? own.log : [], time: Math.min(760, Math.round(game.time * 10)),
+    ...(game.over ? { ending: game.endReason } : {}) });
+
+  // ----- the other's plate -----
+  function shorten(name) { const all = [...name]; return all.length > 10 ? all.slice(0, 9).join('') + '…' : name; }
+  function createRival(other, code) {
+    return { name: other.name || words().someone, first: shorten(other.name || words().someone), look: ART.LOOKS.includes(other.look) ? other.look : ART.LOOKS[0],
+      remote: true, isLive: !!other.isLive, other, game: Rules.createGame(seedOf(code)) };
+  }
+  const hasEnded = other => !!other && other.phase === 'over';
+  function stepRival(rival, time) { // what had happened on the other's plate by this second
+    const game = rival.game, other = rival.other, log = other.log || [], kinds = Object.keys(TUNING.dishes);
+    if (game.over) return;
+    game.time = time;
+    while (game.pile.length < log.length && log[game.pile.length][0] <= time * 10) {
+      const [at, kind, x, score] = log[game.pile.length], dish = TUNING.dishes[kinds[kind]];
+      game.pile.push({ kind: kinds[kind], x, bottom: game.height, tilt: ((game.pile.length * 37) % 24 - 12) / 100, landedAt: at / 10 });
+      game.height += dish.height; game.score = score;
+    }
+    if (!hasEnded(other)) return;
+    if (!log.length) game.score = other.score; // only the score is known: it stands there from the start
+    if (other.time && other.time > time * 10) return;
+    game.score = other.score; game.over = true; game.endReason = other.ending || 'party';
+    if (other.ending) game.events.push({ type: 'over', reason: other.ending });
+  }
+
+  // ----- the server -----
+  async function ask(action, body) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), MS.reply);
+    try {
+      const response = await fetch(ADDRESS, { method: 'POST', signal: stop.signal, credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, player: player(), ...body }) });
+      if (!response.ok) throw Object.assign(new Error(`play ${response.status}`), { status: response.status });
+      return await response.json();
+    } finally { clearTimeout(timer); }
+  }
+  const me = () => ({ name: playerName, look });
+  const sync = (match, state) => ask('sync', { room: match.code, seat: match.seat, ...me(), state });
+
+  // ----- a match: from waiting to the last word on the result. One at a time. -----
+  let match = null, hooks = null;
+  function begin(other, isBot = false) {
+    const now = match;
+    hide(); now.phase = 'play';
+    now.rival = isBot ? null : createRival(other, now.code);
+    now.isRecorded = !!now.rival && hasEnded(other); // the friend has played already and waits for nothing
+    hooks.play({ code: now.code, rival: now.rival });
+    follow(now);
+  }
+  const isGone = now => match !== now;
+
+  // While the round runs and until both have ended: tells ours, hears theirs.
+  async function follow(now) {
+    const game = hooks.game();
+    now.game = game; now.heardAt = now.otherAt = Date.now();
+    for (;;) {
+      const state = stateOf(game), isLast = state.phase === 'over';
+      try {
+        const { other } = isLast || !now.isRecorded ? await sync(now, state) : {};
+        if (isGone(now)) return;
+        now.heardAt = Date.now(); if (isLast) now.isTold = true;
+        if (other) now.otherAt = Date.now();
+        if (other && now.rival && !hasEnded(now.rival.other)) hear(now, other);
+      } catch { if (isGone(now)) return; }
+      const isSettled = () => !now.rival || hasEnded(now.rival.other) || now.lost;
+      if (isLast && !isSettled() && Date.now() - Math.min(now.heardAt, now.otherAt) > MS.gone) now.lost = 'signal';
+      if (isLast && now.rival && isSettled()) { now.rival.outcome = outcome(now); hooks.settled(game, now.rival.outcome); }
+      if (isLast && (now.isTold || Date.now() - now.heardAt > MS.gone) && isSettled()) { match = null; return; }
+      if (hooks.game() !== game) { match = null; return; }
+      for (let i = 0; i < MS.play / 250 && !(game.over && !isLast); i++) await pause(250); // the end is told at once
+      if (isGone(now)) return;
+    }
+  }
+  function hear(now, other) {
+    const before = now.rival.other;
+    if (other.name) { now.rival.name = other.name; now.rival.first = shorten(other.name); }
+    if (ART.LOOKS.includes(other.look)) now.rival.look = other.look;
+    now.rival.other = { ...other, log: (other.log || []).length >= (before.log || []).length ? other.log : before.log }; // the cache may answer with something older
+    now.rival.isLive = other.phase === 'play' && other.age < MS.gone;
+    if (other.phase === 'left' || (other.phase !== 'over' && other.age > MS.gone && now.game.over)) now.lost = 'left';
+  }
+  // For the result: { name, look, score } once it is certain, else { pending }, { left } or { signal }.
+  function outcome(now) {
+    const { name, look: face, other } = now.rival;
+    if (hasEnded(other)) return { name, look: face, score: other.score };
+    return { name, look: face, [now.lost === 'left' ? 'left' : now.lost ? 'signal' : 'pending']: true };
+  }
+  const resultOf = rival => rival.outcome || (match && match.rival === rival ? outcome(match) : hasEnded(rival.other) ? { name: rival.name, look: rival.look, score: rival.other.score } : { name: rival.name, look: rival.look, signal: true });
+
+  function leave() { // out of the waiting or the round. The other is told, unless the score is there already.
+    const now = match; match = null;
+    if (!now || !now.code) return;
+    if (now.game && now.game.over) { if (!now.isTold) sync(now, stateOf(now.game)).catch(() => {}); } // the last word, when the next round comes quickly
+    else if (now.kind !== 'link' || now.phase === 'play') sync(now, { phase: 'left' }).catch(() => {}); // a link stays good for the friend who has it
+  }
+
+  // ----- waiting -----
+  async function waitFor(now, step) {
+    match = now;
+    const until = Date.now() + WAIT_LIMIT[now.kind] * 1000;
+    let failed = 0;
+    while (!isGone(now)) {
+      if (Date.now() > until) { match = null; show('nobody'); return; }
+      try {
+        if (document.visibilityState !== 'hidden') { const other = await step(); failed = 0; if (isGone(now)) return; if (other) { if (other.phase === 'no') { match = null; show('declined', now); } else begin(other); return; } }
+      } catch (error) { if (isGone(now)) return; if (++failed >= 3 || error.status === 429) { match = null; show(error.status === 429 ? 'full' : 'down'); return; } }
+      await pause(MS.wait + Math.random() * 400);
+    }
+  }
+  function find() {
+    const now = { kind: 'find' }, ticket = secret();
+    show('finding');
+    return waitFor(now, async () => {
+      const found = await ask('find', { ticket });
+      if (!found.room) return null;
+      Object.assign(now, { code: found.room, seat: found.seat });
+      const { other } = await sync(now, { phase: 'play' }); // the name and the face, when they are there already
+      if (other) return { ...other, isLive: true };
+      await pause(900);
+      return { ...((await sync(now, { phase: 'play' })).other || {}), isLive: true };
+    });
+  }
+  const waitInRoom = now => waitFor(now, async () => {
+    const { other } = await sync(now, { phase: 'wait' });
+    return other && other.phase !== 'wait' && other.phase !== 'left' ? { ...other, isLive: other.phase === 'play' } : null;
+  });
+  function openRoom(kind, code = newCode()) {
+    let codes = []; try { codes = JSON.parse(read(OWN_KEY)) || []; } catch { /* none */ }
+    keep(OWN_KEY, JSON.stringify([...codes, code].slice(-20)));
+    return { kind, code, seat: 'a' };
+  }
+  const isOwn = code => { try { return JSON.parse(read(OWN_KEY)).includes(code); } catch { return false; } };
+
+  // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
+  function linkTo(code, score) {
+    const more = new URLSearchParams({ m: code, ...(score ? { s: score } : {}), g: ART.LOOKS.indexOf(look), ...(nameIsOwn() ? { n: playerName } : {}) });
+    return `${GAME_LINK}/#${more}`;
+  }
+  function openWhatsApp(message) {
+    const address = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    if (!window.open(address, '_blank')) location.href = address;
+  }
+  function askByWhatsApp() {
+    const now = openRoom('link');
+    show('link'); waitInRoom(now);
+    openWhatsApp(fillWords(words().message, { link: linkTo(now.code) }));
+  }
+  function challenge(game, code) { // from the result: the same round, against this score
+    const now = openRoom('link', newCode(code));
+    if (game.pile.every(dish => dish.landedAt >= 0)) record(game); // a result kept over a reload has lost the times
+    sync(now, stateOf(game)).catch(() => {}); // the plate; without it the score in the link is enough
+    openWhatsApp(fillWords(words().challenge, { score: formatScore(game.score), link: linkTo(now.code, game.score) }));
+  }
+
+  // ----- opening a friend's link -----
+  function readLink() {
+    const more = new URLSearchParams(location.hash.slice(1)), code = more.get('m'), score = Number(more.get('s'));
+    if (!isCode(code) || isOwn(code)) return null;
+    const isScore = Number.isInteger(score) && score > 0 && score <= 20000;
+    return { code, name: cleanName(more.get('n')), look: ART.LOOKS[Number(more.get('g'))] || ART.LOOKS[0], phase: isScore ? 'over' : 'wait', score: isScore ? score : 0, log: [] };
+  }
+  async function openLink() {
+    const friend = readLink();
+    if (!friend) return false;
+    history.replaceState(null, '', location.pathname + location.search); // read once
+    const now = { kind: 'friend', code: friend.code, seat: 'b', friend };
+    match = now; show('friend', now);
+    try {
+      const { other } = await sync(now, { phase: 'wait' });
+      if (isGone(now) || now.phase === 'play' || !other || other.phase === 'left') return true;
+      if (hasEnded(other) || !hasEnded(friend)) { now.friend = { ...other, name: friend.name || other.name, heardAt: Date.now() }; show('friend', now); }
+    } catch { /* the link alone is enough for the round and the score */ }
+    return true;
+  }
+  function playFriend() {
+    const { friend } = match, isHere = friend.heardAt && friend.age + Date.now() - friend.heardAt < MS.here && friend.phase !== 'over';
+    if (hasEnded(friend)) begin(friend); else begin({ ...friend, isLive: true }, !isHere); // nobody there and no score yet: the bot, in the same round
+  }
+
+  // ----- by handle -----
+  const toHandle = value => String(value || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 15);
+  async function claim() {
+    const own = ownHandle();
+    if (own) return own;
+    const answer = await ask('claim', { handle: toHandle(part('own-handle').value) });
+    if (answer.refused) { show('ways'); tell(words()[answer.refused === 'full' ? 'handlesFull' : answer.refused === 'taken' ? 'taken' : 'badName']); part('own-handle').focus(); return null; }
+    keep(HANDLE_KEY, JSON.stringify({ handle: answer.handle, pass: answer.pass })); showHandle(); watchInbox();
+    return answer;
+  }
+  function forgetHandle() { keep(HANDLE_KEY, 'null'); showHandle(); } // the server knows it no more: another can be taken
+  async function saveHandle() { try { if (await claim()) tell(words().saved); } catch { tell(words().down); } }
+  async function askByHandle() {
+    const to = toHandle(part('handle').value);
+    if (to.length < 3) { part('handle').focus(); return; }
+    try {
+      tell('...');
+      const own = await claim();
+      if (!own) return;
+      const now = openRoom('handle'); now.to = to;
+      const answer = await ask('invite', { handle: own.handle, pass: own.pass, to, room: now.code, look });
+      if (part('people').hidden) return;
+      if (answer.refused) { tell(fillWords(words()[{ unknown: 'unknown', self: 'self' }[answer.refused] || 'busy'], { name: to })); return; }
+      show('handle', now); waitInRoom(now);
+    } catch (error) { if (error.status === 403) forgetHandle(); tell(words()[error.status === 429 ? 'full' : 'down']); }
+  }
+  let inviting = null, isWatching = false, touchedAt = Date.now();
+  const answered = new Set();
+  async function watchInbox() { // only with a handle, with the page in sight, between rounds, and not for ever
+    if (isWatching || !isAvailable()) return;
+    isWatching = true;
+    while (ownHandle()) {
+      const isFree = document.visibilityState !== 'hidden' && !hooks.isPlaying() && !match && Date.now() - touchedAt < IDLE_MINUTES * 60000;
+      if (isFree) {
+        try {
+          const { handle, pass } = ownHandle(), { invite } = await ask('inbox', { handle, pass });
+          inviting = invite && !answered.has(invite.room) && !hooks.isPlaying() && !match ? invite : null;
+        } catch (error) { if (error.status === 403) { forgetHandle(); break; } }
+      } else inviting = null;
+      showInvite();
+      await pause(MS.inbox);
+    }
+    isWatching = false;
+  }
+  function showInvite() {
+    part('invite').hidden = !inviting;
+    if (inviting) part('invite-line').textContent = fillWords(words().invites, { name: inviting.from });
+  }
+  function answerInvite(isYes) {
+    const invite = inviting;
+    if (!invite) return;
+    answered.add(invite.room); inviting = null; showInvite();
+    ask('inbox', { ...ownHandle(), answered: invite.room, ...(isYes ? {} : { declined: true }) }).catch(() => {});
+    if (!isYes) return;
+    hooks.toStart(); // out of whatever is open
+    match = { kind: 'invited', code: invite.room, seat: 'b' };
+    begin({ name: invite.from, look: invite.look, phase: 'play', log: [], isLive: true });
+  }
+
+  // ----- the screen: the ways to a person, or who is waited for. One thing at a time. -----
+  function tell(message) { part('people-note').textContent = message; }
+  function showHandle() {
+    const own = ownHandle();
+    part('own-handle').value = own ? own.handle : part('own-handle').value || toHandle(playerName);
+    part('own-handle').readOnly = !!own; part('own-save').hidden = !!own;
+  }
+  function show(what, now) {
+    const isWaiting = ['finding', 'link', 'handle'].includes(what), isFriend = what === 'friend';
+    part('people').hidden = false; part('start').inert = part('result').inert = true;
+    part('people-ways').hidden = what !== 'ways';
+    part('people-dots').hidden = !isWaiting;
+    part('people-go').hidden = !isFriend;
+    part('people-bot').hidden = what === 'ways' || isFriend;
+    part('people-face').hidden = !isFriend;
+    if (what === 'ways') { showHandle(); tell(''); return; }
+    if (isFriend) {
+      const { name, score, look: face } = now.friend, who = name || words().someone;
+      tell(fillWords(hasEnded(now.friend) ? words().dare : words().asks, { name: who, score: formatScore(score) }));
+      paintOn(part('people-face'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', face); });
+      return;
+    }
+    tell(fillWords(words()[what], { name: now && now.to ? now.to : '' }));
+  }
+  function hide() { part('people').hidden = true; part('start').inert = part('result').inert = false; }
+  function close() { leave(); hide(); hooks.closed(); }
+  function playBot() { // now, and in the round of the link, so that the friend who comes later finds a score
+    const now = match;
+    if (now && now.kind === 'link') { begin(null, true); return; }
+    leave(); hide(); hooks.play({ code: null, rival: null });
+  }
+
+  function start(given) { // called once by main.js. hooks: play, game, isPlaying, settled, closed, toStart
+    hooks = given;
+    if (!isAvailable()) return false;
+    part('people-open').hidden = false;
+    part('people-open').addEventListener('click', () => show('ways'));
+    part('challenge').addEventListener('click', () => hooks.challenge(challenge));
+    part('people-close').addEventListener('click', close);
+    part('people-go').addEventListener('click', playFriend);
+    part('people-bot').addEventListener('click', playBot);
+    part('find').addEventListener('click', find);
+    part('ask-whatsapp').addEventListener('click', askByWhatsApp);
+    part('ask-handle').addEventListener('submit', event => { event.preventDefault(); askByHandle(); });
+    part('own-row').addEventListener('submit', event => { event.preventDefault(); saveHandle(); });
+    part('invite-yes').addEventListener('click', () => answerInvite(true));
+    part('invite-no').addEventListener('click', () => answerInvite(false));
+    window.addEventListener('pointerdown', () => { touchedAt = Date.now(); }, true);
+    window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) close(); });
+    window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
+    watchInbox();
+    return true;
+  }
+  return { start, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
+})();
+if (typeof module !== 'undefined') module.exports = { Duel };

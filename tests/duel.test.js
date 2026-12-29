@@ -1,0 +1,169 @@
+'use strict';
+// src/duel.js in the page, two phones against the real server code (api/_duel.js) on a stand-in for the cache. Time runs 30 times faster.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const { createDuel } = require('../api/_duel.js');
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const html = read('index.html'), HOST = 'piring.admuiux.com', FAST = 30;
+const begun = Date.now(), now = () => begun + (Date.now() - begun) * FAST;
+class FastDate extends Date { static now() { return now(); } }
+
+function server() {
+  const kept = new Map(); let file = null, version = 0;
+  const cache = { get: async key => kept.has(key) ? JSON.parse(kept.get(key)) : null, set: async (key, value) => { kept.set(key, JSON.stringify(value)); } };
+  const handles = { read: async () => file && { board: JSON.parse(file), version }, write: async (board, at) => { if ((at || 0) !== version) return false; file = JSON.stringify(board); version++; return true; } };
+  return { isUp: true, asked: [], handler: createDuel({ cache, handles, secret: () => 'secret', now }) };
+}
+function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) {
+  const parts = {}, store = new Map(), opened = [], rounds = [], settled = [], heard = {};
+  const part = id => (parts[id] ??= { id, hidden: new RegExp(`id="${id}"[^>]* hidden`).test(html), value: '', textContent: '', heard: {}, focus() {}, addEventListener(type, run) { this.heard[type] = run; } });
+  const fetch = async (to, { body }) => {
+    if (!host.isUp) throw new Error('offline');
+    const answer = {}, asked = JSON.parse(body); host.asked.push(asked);
+    await host.handler({ method: 'POST', body: asked, headers: { host: HOST, origin: `https://${HOST}`, 'content-type': 'application/json', 'content-length': String(body.length), 'x-forwarded-for': `${name}${asked.action}${host.asked.length}` } },
+      { setHeader() {}, status(code) { answer.status = code; return this; }, json(value) { answer.body = value; } });
+    return { ok: answer.status === 200, status: answer.status, json: async () => answer.body };
+  };
+  const page = vm.createContext({ Date: FastDate, URLSearchParams, crypto, AbortController, fetch, clearTimeout, setTimeout: (run, ms) => setTimeout(run, ms / FAST).unref(), console,
+    location: { protocol, hash, pathname: '/', search: '' }, history: { replaceState() { page.location.hash = ''; } }, navigator: {}, localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    window: { open: to => { opened.push(to); return {}; }, addEventListener: (type, run) => { heard[type] = run; } }, document: { getElementById: part, visibilityState: 'visible' },
+    ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintOn() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
+    cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
+  for (const file of ['rules', 'words', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
+  const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
+  me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code)); me.game.code = code; me.isPlaying = true; },
+    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() {}, challenge: send => send(me.game, me.game.code) });
+  me.tap = (id, type = 'click') => part(id).heard[type]({ preventDefault() {} });
+  me.playOut = () => { // the whole round at once
+    while (!me.game.over) { if (me.game.dishes.some(dish => Math.abs(dish.x) < 6)) { me.Rules.press(me.game); me.Rules.release(me.game, .05); } me.Rules.step(me.game, 1 / 60); me.Duel.record(me.game); if (me.rival) me.Duel.stepRival(me.rival, me.game.time); }
+    me.isPlaying = false; return me.game.score;
+  };
+  return me;
+}
+const until = async (is, what) => { for (let i = 0; i < 1200; i++) { if (is()) return; await new Promise(done => setTimeout(done, 5)); } assert.fail(`never happened: ${what}`); };
+const linkIn = address => new URL(address).searchParams.get('text').match(/https:\S+/)[0];
+
+test('two who look for an opponent play the same round, and each hears the other\'s true score', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  a.tap('people-open'); a.tap('find'); b.tap('find');
+  assert.equal(a.part('people-dots').hidden, false); assert.equal(a.part('people-bot').hidden, false);
+  await until(() => a.rival && b.rival, 'both play');
+  assert.equal(a.game.code, b.game.code); assert.equal(a.part('people').hidden, true);
+  assert.equal(a.rival.remote, true);
+  const [first, second] = [a.playOut(), b.playOut()];
+  await until(() => a.settled.length && b.settled.length, 'both results');
+  assert.deepEqual([a.settled[0].name, a.settled[0].score, b.settled[0].name, b.settled[0].score], ['Budi', second, 'Sari', first]);
+});
+test('a plate is built again as it was: the same dishes, height and score', () => {
+  const a = phone(server(), 'Sari');
+  a.tap('people-bot'); a.playOut();
+  const kinds = Object.keys(vm.runInContext('TUNING.dishes', a.page)), log = a.game.pile.map((dish, i) => [Math.round(dish.landedAt * 10), kinds.indexOf(dish.kind), Math.round(dish.x), i]);
+  const rival = a.Duel.createRival({ name: 'Budi', phase: 'over', score: a.game.score, ending: a.game.endReason, log, time: Math.round(a.game.time * 10) }, a.game.code);
+  a.Duel.stepRival(rival, 5); const early = rival.game.pile.length;
+  a.Duel.stepRival(rival, 76);
+  assert.ok(log.length > 2 && early < log.length);
+  assert.deepEqual([rival.game.pile.map(dish => dish.kind).join(), rival.game.height, rival.game.score, rival.game.over], [a.game.pile.map(dish => dish.kind).join(), a.game.height, a.game.score, true]);
+});
+test('nobody there: the bot is one tap away, and the one who gives up is not matched as a player for ever', async () => {
+  const a = phone(server(), 'Sari');
+  a.tap('find'); a.tap('people-bot');
+  assert.deepEqual([a.rounds.length, a.rounds[0].rival, a.part('people').hidden, a.Duel.match], [1, null, true, null]);
+  a.tap('find'); a.tap('people-close');
+  assert.deepEqual([a.part('people').hidden, a.Duel.match], [true, null]);
+});
+test('who leaves the round is told of; who falls silent does not keep the other waiting', async () => {
+  for (const way of ['left', 'signal']) {
+    const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+    a.tap('find'); b.tap('find');
+    await until(() => a.rival && b.rival, 'both play');
+    await until(() => a.rival.name === 'Budi', 'the name');
+    if (way === 'left') b.Duel.leave(); else host.isUp = false;
+    a.playOut();
+    await until(() => a.settled.length, way);
+    assert.equal(a.settled[0][way], true);
+  }
+});
+test('by handle: taken once, found exactly, asked and accepted', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  for (const [who, handle] of [[a, 'sari'], [b, 'budi']]) { who.tap('people-open'); assert.equal(who.part('own-handle').value, handle); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, handle); }
+  b.tap('people-close');
+  a.part('handle').value = '@Budi'; a.tap('ask-handle', 'submit');
+  await until(() => !b.part('invite').hidden, 'the invitation');
+  assert.match(b.part('invite-line').textContent, /@sari/);
+  b.tap('invite-yes');
+  await until(() => a.rival && b.rival, 'both play');
+  assert.equal(a.game.code, b.game.code); assert.equal(b.part('invite').hidden, true);
+});
+test('by handle: declined, unknown and somebody else\'s', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Sari');
+  for (const who of [a, b]) { who.tap('people-open'); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, 'a handle'); }
+  c.tap('people-open'); c.tap('own-row', 'submit');
+  await until(() => /udah dipakai/.test(c.part('people-note').textContent), 'taken');
+  a.part('handle').value = 'nobody'; a.tap('ask-handle', 'submit');
+  await until(() => /@nobody/.test(a.part('people-note').textContent), 'unknown');
+  b.tap('people-close'); a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit');
+  await until(() => !b.part('invite').hidden, 'the invitation'); b.tap('invite-no');
+  await until(() => /lagi nggak bisa/.test(a.part('people-note').textContent), 'declined');
+  assert.equal(a.rounds.length + b.rounds.length, 0);
+});
+test('by WhatsApp: the friend who opens the link while the first waits joins the same round', async () => {
+  const host = server(), a = phone(host, 'Sari');
+  a.tap('ask-whatsapp');
+  assert.match(a.opened[0], /^https:\/\/wa\.me\/\?text=/);
+  await until(() => host.asked.filter(({ action }) => action === 'sync').length > 1, 'the room');
+  const b = phone(host, 'Budi', { hash: new URL(linkIn(a.opened[0])).hash });
+  assert.ok(b.Duel.hasLink()); await b.Duel.openLink();
+  assert.match(b.part('people-note').textContent, /^Sari/);
+  b.tap('people-go');
+  await until(() => a.rival, 'the first plays too');
+  assert.equal(a.game.code, b.game.code); assert.ok(b.rival.remote);
+});
+test('by WhatsApp: a round already played is played against, also when the server is down', async () => {
+  for (const isUp of [true, false]) {
+    const host = server(), a = phone(host, 'Sari');
+    a.tap('people-bot'); const score = a.playOut();
+    a.tap('challenge');
+    await new Promise(done => setTimeout(done, 20));
+    host.isUp = isUp;
+    const b = phone(host, 'Budi', { hash: new URL(linkIn(a.opened[0])).hash });
+    await b.Duel.openLink();
+    assert.match(b.part('people-note').textContent, new RegExp(`Sari dapet ${score}\\.`));
+    b.tap('people-go');
+    assert.equal(a.Duel.seedOf(a.game.code), b.Duel.seedOf(b.game.code));
+    if (isUp) assert.equal(b.rival.other.log.length, a.game.pile.length);
+    b.playOut();
+    assert.deepEqual([b.Duel.resultOf(b.rival).score, b.Duel.resultOf(b.rival).name], [score, 'Sari']);
+  }
+});
+test('the link names nobody who has not written a name, and a broken or own link opens nothing', () => {
+  const host = server(), a = phone(host, 'Rina', { own: false });
+  assert.doesNotMatch(a.Duel.linkTo('abcdefghij', 5), /Rina|n=/);
+  for (const hash of ['', '#m=short', '#m=ABCDEFGHIJ', '#x=1', '#m=%3Cscript%3E']) assert.equal(phone(host, 'x', { hash }).Duel.hasLink(), false, hash);
+  a.tap('ask-whatsapp'); a.page.location.hash = new URL(linkIn(a.opened[0])).hash;
+  assert.equal(a.Duel.hasLink(), false);
+});
+test('without a server: said so, and the bot plays at once; from disk no button at all', async () => {
+  const host = server(), a = phone(host, 'Sari'); host.isUp = false;
+  a.tap('find');
+  await until(() => /nggak nyambung/.test(a.part('people-note').textContent), 'down');
+  a.tap('people-bot'); assert.equal(a.rounds.length, 1);
+  assert.equal(phone(host, 'x', { protocol: 'file:' }).part('people-open').hidden, true);
+});
+test('every element and word the match uses is on the page', () => {
+  const code = read('src/duel.js'), words = vm.runInContext('WORDS.people', phone(server(), 'x').page);
+  for (const [, id] of code.matchAll(/part\('([a-z-]+)'\)/g)) assert.match(html, new RegExp(`id="${id}"`), id);
+  for (const [, key] of code.matchAll(/words\(\)\.(\w+)/g)) assert.ok(words[key], key);
+  for (const key of ['finding', 'link', 'handle', 'nobody', 'declined', 'full', 'down', 'handlesFull', 'taken', 'badName', 'unknown', 'self', 'busy']) assert.ok(words[key], key);
+  for (const [key, id] of [['find', 'find'], ['askFriend', 'ask-whatsapp'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}</button>`), key);
+  for (const key of ['open', 'cancel', 'ask', 'use', 'yes', 'no', 'challengeLabel']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
+});
+test('the ways, the waiting and the friend: each thing is there once', () => {
+  const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<div id="invite"'));
+  assert.equal([...part.matchAll(/<canvas/g)].length, 1);
+  const shown = [...part.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)/g)].map(found => found[1]).filter(Boolean);
+  assert.equal(new Set(shown).size, shown.length);
+  const a = phone(server(), 'Sari'); a.tap('people-open');
+  assert.deepEqual(['people-go', 'people-bot', 'people-face', 'people-dots'].map(id => a.part(id).hidden), [true, true, true, true]);
+  a.tap('find');
+  assert.deepEqual(['people-ways', 'people-go', 'people-face'].map(id => a.part(id).hidden), [true, true, true]);
+});

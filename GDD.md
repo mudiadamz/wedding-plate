@@ -192,12 +192,10 @@ gedung, a careful one Puncak Jaya Wijaya, a bold one Puncak Everest, the best ro
 Passing a line says its name with its picture in the second line from the top, as before. The result lists
 "Piring {height}" (Piring Setinggi Monas), and the result picture shows the highest line passed, with its picture, under the player's name, large and with a dark edge: it is read in a chat, 240 px wide.
 
-**The rival.** Each round brings another guest: a name as people write their own (Dimas, Dimas P., dimas_pratama, dimas27,
-Dimas Pratama), a town, and the look of the name: cowok for a man, cewek or hijab for a woman. "Lawanmu: {name} dari {city}"
-opens the round. It fills its own plate a step behind the player on the left, on the same rules, from the same buffet: the
+**The rival.** (Who it is changed on 29 Dec: the bot, or a real person, part 17.) It fills its own plate a step behind the player on the left, on the same rules, from the same buffet: the
 same dishes and the same wedding camera (rival.js plays it with the round's seed). Its pile is drawn as large as the player's
 and its top as high on the screen as its height, so the lines measure both. Its face stands over its pile; its name and score
-stand at the top left ("{name} {score}"), gold while it leads. Under the next height, small and all round long: "lawanmu dimainkan komputer".
+stand at the top left ("{name} {score}"), gold while it leads.
 
 It plays as a person: it sees the camera late, its taps are early or late, it balances only some dishes, it looks away now and
 then; it can spill or be filmed out. How well is chosen each round from the player's last five scores, now a little above,
@@ -252,7 +250,7 @@ crush and the ex are at the same wedding: "Sibuk senyum ke gebetan, lupa ngisi p
 changed with the guest until the player writes their own, then kept on the phone. It stands under the score in the round,
 "{name} · {n} lauk", and at the top of the share picture: "{game} · {name}".
 
-**The rival is there.** A green dot by its face in the round. Three seconds after the result comes up, it writes: its face with the green dot
+**The rival is there.** (The bot only, and without a green dot since 29 Dec: part 17.) Three seconds after the result comes up, it writes: its face
 in the top right corner and a slim bubble beside it, with one line: its name stands in the result already, and Main lagi is the button below.
 The bubble may cover the heading, never the title or the score: people read and screenshot those just then. After six seconds
 only the face stays. A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
@@ -543,3 +541,28 @@ control or a piece of information once. So:
 - round: the other guest's name stands at the top only, its green dot by its face only; the picture of the next height at the top
   only, and by its tick once it is passed.
 - result: the chat has its line only, without the name and without a second "main lagi".
+
+## 17. Against a real person, or the bot at once (29 Dec 2026, night)
+
+My note: play with a real user when one is available (waiting for the opponent) or with a bot at once; invite somebody by handle, and
+from WhatsApp. This replaces what parts 9, 11 and 13 say about the other guest being shown as a person.
+
+**The bot** is there at one tap on Main, without a server. It is called "Bot", has a robot's face, no town and no green dot. Its jokes
+in the chat stay.
+
+**A person.** The button with two heads beside Main ("Main bareng orang") opens the ways to one: "Cari lawan" (somebody who waits as
+well), "Ajak teman" (WhatsApp opens with a link to send: "Tumpuk lauk bareng yuk, lawan aku!") and a friend's handle ("nama temanmu",
+"Ajak"). Waiting says for whom: "Nyari lawan", "Nunggu temanmu buka link", "Nunggu @{name}", with a cross ("Batal") and "Lawan bot aja".
+Both play the same dishes and the same camera; the other's plate grows beside the player's, a few seconds late, with a green dot while
+they play now. The result says who won, or "Nunggu {name} selesai...", "Menang! {name} keluar duluan.",
+"Sinyal putus, skor {name} nggak kebaca." No word is put in a person's mouth, so there is no chat.
+
+**The handle** ("Kamu @", "Pakai nama ini") starts as the name the player has already; once taken it stays. Who has one can be invited
+while the game is open: "@{name} ngajak main", "Terima" or "Tolak". An invitation lasts a minute.
+"Nama itu udah dipakai. Pilih yang lain." / "Pakai 3-15 huruf kecil, angka, atau _." / "Sip, temanmu bisa ngajak kamu." /
+"Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja." / "Nggak ada @{name}." / "Itu kamu sendiri." / "@{name} belum bisa diajak sekarang." /
+"@{name} lagi nggak bisa." / "Belum ada yang datang." / "Lagi penuh. Coba lagi nanti." / "Lagi nggak nyambung."
+
+**A friend's link.** "{name} ngajak tanding!" ("Temanmu" without a name), or with a score to beat: "{name} dapet {score}. Lauknya sama, bisa ngalahin?"
+If the friend waits, both play now; if they have played, against their score and plate; if neither, against the bot in the same
+round. The icon beside Main lagi ("Tantang teman lewat WhatsApp") sends the round just played: "Aku dapet {score} poin. Lauknya sama, bisa ngalahin?"

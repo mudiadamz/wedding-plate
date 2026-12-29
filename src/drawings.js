@@ -357,7 +357,18 @@ const ART = (() => {
     }
   }
   const FACE_GROUND = '#EDD6DC'; // a soft blush
+  function robot(c, mood) { // the bot: nobody can take it for a person
+    dot(c, 0, 0, 46, FACE_GROUND);
+    line(c, 'M0 -24V-33', INK, 3.5); dot(c, 0, -35, 4.5, '#F2C14E');
+    for (const x of [-31, 31]) dot(c, x, 0, 6, '#8FA3B8');
+    const box = new Path2D(); box.roundRect(-29, -24, 58, 48, 13); paint(c, box, '#C9D6E2');
+    const screen = new Path2D(); screen.roundRect(-22, -16, 44, 31, 9); paint(c, screen, '#22303F', null);
+    if (mood === 'calm') line(c, 'M-14 -3Q-9.5 -9 -5 -3M5 -3Q9.5 -9 14 -3M-7 6Q0 11 7 6', '#7dffb2', 3);
+    else if (mood === 'shock') { line(c, 'M-13 -9L-6 -2M-6 -9L-13 -2M6 -9L13 -2M13 -9L6 -2', '#ff8c8c', 3); dot(c, 0, 8, 3.5, null, '#ff8c8c', 2.5); }
+    else { for (const x of [-9.5, 9.5]) dot(c, x, -5, 4, '#7dd3ff'); line(c, 'M-6 7H6', '#7dd3ff', 3); }
+  }
   function face(c, mood = 'hungry', look = 'cowok') {
+    if (look === 'bot') { robot(c, mood); return; }
     const spec = LOOK_SPECS[look] || LOOK_SPECS.cowok, skin = spec.skin || LIGHT;
     dot(c, 0, 0, 46, FACE_GROUND); // one solid colour behind the face, no ring (Adam: plain, no border)
     c.save(); const clip = new Path2D(); clip.arc(0, 0, 46, 0, 6.2832); c.clip(clip);

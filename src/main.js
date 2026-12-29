@@ -63,6 +63,7 @@ const RIVAL_TALK_GAP = 5; // seconds between two things it says
 let rivalTalkAt = -99, rivalLead = 0;
 const anyOf = list => list[Math.floor(Math.random() * list.length)];
 function rivalSays(list, always = false) {
+  if (rival.remote) return; // no words are put in the mouth of a person
   if (!always && clock - rivalTalkAt < RIVAL_TALK_GAP) return;
   rivalTalkAt = clock; rivalSaid = { message: anyOf(list), until: clock + 1.8 };
 }
@@ -120,7 +121,9 @@ function frame(now) {
   lastFrame = now; clock += dt;
   if (!paused) resumeIn = Math.max(0, resumeIn - elapsed);
   if (mode === 'play') {
-    for (unspent += dt; unspent >= STEP; unspent -= STEP) { Rules.step(game, STEP); if (rival) Rival.step(rival, STEP); }
+    for (unspent += dt; unspent >= STEP; unspent -= STEP) { Rules.step(game, STEP); if (rival && !rival.remote) Rival.step(rival, STEP); }
+    if (rival && rival.remote) Duel.stepRival(rival, game.time);
+    if (typeof Duel !== 'undefined') Duel.record(game);
     handleEvents(); handleRival();
     if (typeof Sound !== 'undefined') Sound.setPace(game.time, game.camera.phase === 'beam' && !game.over);
     if (game.over && clock - endedAt > END_PAUSE[game.endReason]) showResult();
@@ -153,23 +156,24 @@ function keepBest(score) {
   try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* still kept while the page is open */ }
 }
 
-function startRound() {
+function startRound(given) { // given: { code, rival } when a person plays along; a tap on Main gives none
+  const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
+  if (hasDuel && !match) Duel.leave();
   start3d();
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
   sendPicture = null; pictureFile = null; pictureFailed = false; resultPhoto = null;
-  const seed = Date.now();
+  const code = hasDuel ? match && match.code || Duel.newCode() : null, seed = hasDuel ? Duel.seedOf(code) : Date.now();
   game = Rules.createGame(seed);
-  if (typeof Rival !== 'undefined') { // the other guest: same buffet, about as good as this player has been lately
-    const who = Rival.identity(Math.random);
-    rival = Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { ...who, look: ART.lookLike(who.look, Math.random) });
-    if (in3d()) World3D.setRivalLook(ART.baseLook(rival.look));
-  }
+  if (code) game.code = code; // whoever has it plays the same dishes and the same camera
+  // the other guest: a person, or the bot, about as good as this player has been lately
+  rival = match && match.rival || Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { name: WORDS.rival.bot, first: WORDS.rival.bot, look: 'bot' });
+  if (in3d()) World3D.setRivalLook(ART.baseLook(rival.look));
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesAnnounced = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
   element('start').hidden = true; element('result').hidden = true; element('exit').hidden = false;
   rivalTalkAt = -99; rivalLead = 0; rivalSaid = null;
-  if (rival) { say(fillWords(WORDS.rival.meet, rival), '#fff', 2); rivalSays(WORDS.rival.hello); }
+  rivalSays(WORDS.rival.hello);
   forgetResult();
   countPlayer();
 }
@@ -186,7 +190,8 @@ function keepScore(score) {
   try { localStorage.setItem(SCORES_KEY, JSON.stringify(scoresInMemory)); } catch { /* kept while the page is open */ }
 }
 function showResult() {
-  if (rival) { Rival.finish(rival); game.rival = { name: rival.name, score: rival.game.score, look: rival.look }; } // it plays its round to the end
+  if (rival && rival.remote) game.rival = Duel.resultOf(rival); // may still be playing: settled() tells the rest
+  else if (rival) { Rival.finish(rival); game.rival = { name: rival.name, score: rival.game.score, look: rival.look }; } // the bot plays its round to the end
   keepScore(game.score);
   const before = readBest(), isBest = game.score > before;
   if (isBest) keepBest(game.score);
@@ -270,20 +275,24 @@ function openResult(isBest, best = readBest()) {
   element('score').textContent = result.score;
   element('best').hidden = !isBest;
   element('line').textContent = result.line;
-  const versus = game.rival, words = WORDS.rival;
-  element('versus').hidden = !versus;
-  if (versus) {
-    const which = game.score > versus.score ? words.won : game.score < versus.score ? words.lost : words.tie;
-    element('versus').textContent = fillWords(which, { name: versus.name, score: formatScore(versus.score) });
-    element('versus').classList.toggle('won', game.score > versus.score);
-  }
+  showVersus();
+  element('challenge').hidden = !game.code || !game.score || typeof Duel === 'undefined' || !Duel.isAvailable();
   element('counts').replaceChildren(...result.counts.map(words => Object.assign(document.createElement('li'), { textContent: words })));
   element('copied').textContent = '';
   showProgress(isBest, best); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
-  showChat(versus);
+  showChat(game.rival);
   paintPictures();
   prepareResultPicture();
+}
+// Who won. A person may still be playing, or be gone.
+function showVersus() {
+  const versus = game.rival, words = WORDS.rival;
+  element('versus').hidden = !versus;
+  if (!versus) return;
+  const which = ['pending', 'left', 'signal'].find(key => versus[key]) || (game.score > versus.score ? 'won' : game.score < versus.score ? 'lost' : 'tie');
+  element('versus').textContent = fillWords(words[which], { name: versus.name, score: formatScore(versus.score) });
+  element('versus').classList.toggle('won', which === 'won' || which === 'left');
 }
 
 // The picture is made while the buttons still wait, because a phone opens its share menu only right inside the tap.
@@ -315,11 +324,11 @@ async function sendResult() {
   if (outcome !== 'failed') return;
   if (pictureFile) openCover(); else sendText();
 }
-// The other guest writes once the round is over, as a chat comes in: a tap on it is a rematch.
+// The bot writes once the round is over, as a chat comes in: a tap on it is a rematch.
 let chatTimer = null;
 function showChat(versus) {
   clearTimeout(chatTimer); element('chat').hidden = true;
-  if (!versus) return;
+  if (!versus || versus.look !== 'bot') return; // a person says what they want to say themselves
   const round = game;
   chatTimer = setTimeout(() => {
     if (game !== round || mode !== 'end' || element('result').hidden) return;
@@ -327,14 +336,13 @@ function showChat(versus) {
     element('chat').classList.remove('head');
     element('chat').hidden = false; // shown first: a hidden canvas has no size to paint at
     paintOn(element('chat').querySelector('canvas'), 104, 104, () => {
-      ctx.translate(0, -52); ART.face(ctx, round.score < versus.score ? 'calm' : 'shock', versus.look || 'cowok');
-      onlineDot(34, 34, 8);
+      ctx.translate(0, -52); ART.face(ctx, round.score < versus.score ? 'calm' : 'shock', versus.look);
     });
     sound('land');
     chatTimer = setTimeout(() => {
       if (game !== round) return;
       element('chat').classList.add('head');
-      paintOn(element('chat').querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', versus.look || 'cowok'); onlineDot(34, 34, 8); });
+      paintOn(element('chat').querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', versus.look); });
     }, CHAT_STAYS * 1000);
   }, CHAT_SECONDS * 1000);
 }
@@ -418,7 +426,7 @@ element('look').addEventListener('pointerup', event => {
 element('look').addEventListener('pointercancel', () => { swipeFrom = null; });
 window.addEventListener('keydown', event => {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  if (!by || mode !== 'start' || event.target === element('name') || !element('board').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!by || mode !== 'start' || event.target === element('name') || !element('board').hidden || !element('people').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault(); turnLook(by);
 });
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
@@ -426,6 +434,7 @@ element('again').addEventListener('click', startRound);
 if (typeof Leaderboard !== 'undefined') Leaderboard.start(() => { if (mode === 'end') setResultReady(false); }); // closed: a second tap must not hit what lies beneath
 // Out of the round or the result, back to the start screen: to choose another guest or name, or to stop. A round left counts nothing.
 function leaveToStart() {
+  if (typeof Duel !== 'undefined') Duel.leave();
   if (typeof Sound !== 'undefined') Sound.stopMusic();
   clearTimeout(chatTimer); element('chat').hidden = true;
   if (!element('picture').hidden) closeCover();
@@ -523,7 +532,15 @@ setLook(keptLook(), false);
 element('name').addEventListener('input', event => { if (cleanName(event.target.value)) setName(event.target.value, true); });
 element('name').addEventListener('change', event => setName(event.target.value, !!cleanName(event.target.value)));
 element('name').addEventListener('keydown', event => { if (event.key === 'Enter') event.target.blur(); });
-const reopened = reopenResult();
+const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
+const reopened = !isInvited && reopenResult();
+if (typeof Duel !== 'undefined') {
+  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
+    settled: (round, outcome) => { if (game === round && mode === 'end') { game.rival = outcome; showVersus(); } },
+    closed: () => { if (mode === 'end') setResultReady(false); },
+    challenge: send => { keepResult(game, !element('best').hidden); send(game, game.code); } });
+  if (isInvited) requestAnimationFrame(() => Duel.openLink());
+}
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice();

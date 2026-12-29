@@ -25,10 +25,19 @@ const WORDS = {
   record: 'Skor terbaik {score} · {n}/{total} gelar',
   sound: { on: 'Suara: nyala', off: 'Suara: mati' },
   // The other guest. What it says is short, as a person types in a game.
-  rival: { meet: 'Lawanmu: {name} dari {city}', badge: '{name} {score}', computer: 'lawanmu dimainkan komputer',
+  rival: { bot: 'Bot', badge: '{name} {score}',
     hello: ['gas!', 'laper parah', 'halo!', 'jangan kalah ya', 'siap!', 'mabar yuk'], ahead: ['duluan ya', 'kejar dong', 'hehe'],
     behind: ['eh cepet amat', 'tunggu!!', 'wkwk jago'], spilled: ['yahhh', 'tanganku licin', 'NOOO'], caught: ['ketahuan', 'aduh kamera'],
-    won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})' },
+    won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})',
+    pending: 'Nunggu {name} selesai...', left: 'Menang! {name} keluar duluan.', signal: 'Sinyal putus, skor {name} nggak kebaca.' },
+  // Playing against a real person: the ways to one, who is waited for, and what can go wrong.
+  people: { open: 'Main bareng orang', find: 'Cari lawan', askFriend: 'Ajak teman', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
+    cancel: 'Batal', ask: 'Ajak', use: 'Pakai nama ini', yes: 'Terima', no: 'Tolak', challengeLabel: 'Tantang teman lewat WhatsApp',
+    finding: 'Nyari lawan', link: 'Nunggu temanmu buka link', handle: 'Nunggu @{name}', nobody: 'Belum ada yang datang.', declined: '@{name} lagi nggak bisa.',
+    full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: 'Nggak ada @{name}.', self: 'Itu kamu sendiri.',
+    taken: 'Nama itu udah dipakai. Pilih yang lain.', badName: 'Pakai 3-15 huruf kecil, angka, atau _.', handlesFull: 'Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja.', saved: 'Sip, temanmu bisa ngajak kamu.',
+    invites: '@{name} ngajak main', asks: '{name} ngajak tanding!', dare: '{name} dapet {score}. Lauknya sama, bisa ngalahin?', someone: 'Temanmu',
+    message: 'Tumpuk lauk bareng yuk, lawan aku!\n{link}', challenge: 'Aku dapet {score} poin. Lauknya sama, bisa ngalahin?\n{link}' },
   // The chat it sends after the round, from its own point of view: won (it beat the player), lost, tie; toppled and caught
   // are added when it won and the player spilled or was filmed out. {you}: the player's name; {score}: theirs; {theirs}: its.
   chat: {

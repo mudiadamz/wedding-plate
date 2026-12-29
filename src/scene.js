@@ -244,7 +244,7 @@ function drawRival() {
   if (!rival || mode !== 'play') return;
   const y = rivalTagY(), mood = rivalMood();
   stamp(`rival face ${mood} ${rival.look}`, [-17, -17, 34, 34], () => { ctx.scale(.31, .31); ART.face(ctx, mood, rival.look); }, 20, y);
-  onlineDot(31, y + 11, 4.5);
+  if (rival.isLive) onlineDot(31, y + 11, 4.5); // a person who plays right now
   if (leanHint && clock < leanHint.until && y > 165 && y < 250) return; // its words would run under the hint that saves the plate
   if (rivalSaid && clock < rivalSaid.until) text(rivalSaid.message, 40, y - 19, 14, INK, 'left', '#ffffff');
 }
@@ -286,9 +286,7 @@ function drawHud() {
   if (rival) { // the race: the other guest's score on the left, gold while it leads
     const leads = rival.game.score > game.score;
     const badge = fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) });
-    text(badge, HUD.left, 30, 17, leads ? '#f5d79a' : '#fff', 'left');
-    // said plainly, so that nobody takes it for a person; out of the way while its own words stand there
-    if (!(rivalSaid && clock < rivalSaid.until && rivalTagY() < 112)) text(WORDS.rival.computer, HUD.left, 77, 12, '#fff', 'left');
+    text(badge, HUD.left, 30, Math.min(17, Math.floor(17 * 136 / textWidth(badge, 17))), leads ? '#f5d79a' : '#fff', 'left'); // up to the button in the middle
   }
   const watched = !game.over && game.camera.phase !== 'away', calm = !!game.press;
   const filmed = game.camera.phase === 'beam' && game.camera.struck; // too late to hold

@@ -32,6 +32,7 @@
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
 - **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
+- **Lawan orang beneran.** Cari lawan yang lagi online, ajak teman pakai @namanya, atau kirim link lewat WhatsApp. Lauknya sama persis.
 - **Papan skor bareng.** Siapa paling tinggi hari ini, dan sepanjang masa? Kamu urutan berapa?
 - **Tinggal kirim ke grup.** Hasilmu jadi foto makanan: tumpukanmu sendiri dari dekat, muka tamumu, gelar, dan skor buat ditantang. Biar temanmu yang panas.
 
@@ -45,6 +46,7 @@
 - Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
 - Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
 - Papan skor: sesudah ronde, nama, tamu yang dipilih, skor, dan isi piring dikirim ke `api/leaderboard.js` (Vercel Function), lalu disimpan di Vercel Blob. Tanpa akun; alamat IP tidak disimpan. Skor dicocokkan dengan aturan main. Tanpa server ini gamenya tetap jalan.
+- Main bareng: `api/play.js` menyimpan ronde yang sedang jalan di Runtime Cache Vercel (sementara), dan nama @ di Vercel Blob. Game tidak membaca kontak dan tidak mengirim pesan sendiri.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.
 
 ```js

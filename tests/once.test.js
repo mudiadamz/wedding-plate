@@ -46,7 +46,7 @@ test('start: when a file is lost, the message has its place', () => {
 test('round: the other guest has one face, one name and one dot', () => {
   const { faces, written, run } = open();
   run(`mode = 'play'; game = Rules.createGame(1); let dots = 0; { const dot = onlineDot; onlineDot = (...at) => { dots++; dot(...at); }; }
-    rival = { name: 'Dimas Pratama', first: 'Dimas', look: 'cowok', game: Rules.createGame(1) };
+    rival = { name: 'Dimas Pratama', first: 'Dimas', look: 'cowok', remote: true, isLive: true, game: Rules.createGame(1) };
     drawHeightLines(); drawRival(); drawHud(); drawHudPictures();`);
   assert.equal(written.filter(words => /Dimas/.test(words)).length, 1);
   assert.equal(run('dots'), 1);
@@ -65,6 +65,7 @@ test('round: no picture of a height is there twice, also while a note tells of o
 test('result: one button to play again, and the chat adds neither a name nor a second one', () => {
   const result = html.slice(html.indexOf('<section id="result"'), html.indexOf('<section id="picture"'));
   assert.equal([...result.matchAll(/main lagi/gi)].length, 1);
+  assert.equal([...html.matchAll(/id="start"[\s\S]*?<\/main>/g)][0][0].match(/people-open/g).length, 1);
   assert.doesNotMatch(result, /chat-name|chat-reply/);
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);

@@ -61,7 +61,7 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #look canvas { display: block; width: 100%; height: 100%; }
 .arrow { flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--gold); background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
 .arrow:active { transform: scale(.92); }
-.arrow svg, .cup svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.arrow svg, .cup svg, .icon svg, .second svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* The leaderboard: a cup in the corner of the start screen, and one with the player's place beside the score of the round */
 .cup { display: grid; place-items: center; padding: 0; color: var(--gold); background: rgba(16, 12, 18, .55); border: 1px solid var(--line); }
 #board-open { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; }
@@ -112,6 +112,35 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #chat.head .bubble { display: none; }
 #chat.head::after { content: "1"; position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px;
   line-height: 18px; text-align: center; color: #fff; background: #ff3b30; }
+/* Playing against a person: beside Main, and beside Main lagi a challenge to a friend */
+.icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; color: var(--gold); background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
+.icon:active { transform: scale(.94); }
+.play-row, .again-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.play-row .big { min-width: 200px; }
+.again-row #again { flex: 1; }
+.again-row .icon { width: 48px; height: 48px; }
+.second svg { width: 22px; height: 22px; margin-right: 8px; vertical-align: -5px; stroke-width: 2; }
+#people { z-index: 7; gap: 18px; text-align: center; background: var(--night); }
+#people-close { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; width: 44px; height: 44px; color: var(--cream); }
+#people-face { width: 120px; height: 120px; }
+#people-note { max-width: 320px; font-size: 19px; text-wrap: balance; overflow-wrap: anywhere; }
+#people-note:empty { display: none; }
+#people-dots { display: flex; gap: 10px; }
+#people-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); animation: waiting 1.2s ease-in-out infinite; }
+#people-dots i:nth-child(2) { animation-delay: .2s; } #people-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes waiting { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+#people .second { padding: 0 24px; }
+#people-ways { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: min(100%, 300px); }
+.handle-row { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 999px; background: rgba(251, 246, 241, .08); border: 1.5px solid var(--line); }
+.handle-row label { flex: none; }
+.handle-row input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; font: inherit; color: var(--cream); background: none; user-select: text; -webkit-user-select: text; }
+.handle-row input:focus { outline: none; } .handle-row:focus-within { border-color: var(--gold); }
+.handle-row .icon { width: 44px; height: 44px; }
+#own-row:has(input:read-only) { border-color: transparent; background: none; }
+#invite { position: fixed; z-index: 8; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 16px), 380px); display: flex; align-items: center; gap: 8px;
+  padding: 6px 6px 6px 16px; border-radius: 999px; background: #2b2130; border: 1.5px solid var(--gold); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+#invite-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#invite .icon { width: 44px; height: 44px; } #invite-yes { color: var(--night); background: var(--gold); }
 #picture { z-index: 6; }
 #record { margin-top: -6px; font-size: 14px !important; color: var(--gold); }
 #start .sound { margin-top: -10px; color: #fff; }

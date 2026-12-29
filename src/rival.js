@@ -1,7 +1,7 @@
 'use strict';
-// The other guest: someone with an Indonesian name who fills a plate at the same buffet, beside the player, at the same time.
+// The other guest when no person plays along: a bot, shown as one, that fills a plate at the same buffet, beside the player, at the same time.
 // It plays on the game's own rules (rules.js), with the same dishes and the same wedding camera as the player's round, and
-// its hands are a person's: it notices the camera late, taps a little early or late, now and then looks away, and it can
+// its hands work as a person's: it notices the camera late, taps a little early or late, now and then looks away, and it can
 // spill or be filmed out. How good it is follows the player's own last rounds, so that either may win.
 // No drawing and no browser here: the tests play it in Node.
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./rules.js'), require('./words.js'));
@@ -11,20 +11,8 @@ const Rival = (() => {
     'Wahyu', 'Hendra', 'Aldi', 'Farhan', 'Teguh', 'Gilang'];
   const WOMEN = ['Siti', 'Putri', 'Ayu', 'Nadia', 'Wulan', 'Dewi', 'Rina', 'Intan', 'Nurul', 'Salsa', 'Anisa', 'Fitri', 'Indah', 'Mega',
     'Tiara', 'Nabila', 'Citra', 'Dinda', 'Laras', 'Sekar'];
-  const FAMILY = { man: ['Pratama', 'Saputra', 'Kurniawan', 'Hidayat', 'Nugroho', 'Wibowo', 'Setiawan', 'Santoso', 'Purnomo', 'Siregar', 'Nasution', 'Sinaga'],
-    woman: ['Lestari', 'Utami', 'Anggraini', 'Maharani', 'Rahayu', 'Permata', 'Wulandari', 'Puspita', 'Siregar', 'Nasution', 'Sinaga', 'Hutapea'] };
-  const CITIES = ['Bekasi', 'Depok', 'Bogor', 'Bandung', 'Surabaya', 'Medan', 'Makassar', 'Semarang', 'Yogyakarta', 'Palembang', 'Malang',
-    'Solo', 'Denpasar', 'Balikpapan', 'Pontianak', 'Padang', 'Tangerang', 'Cirebon', 'Manado', 'Lampung'];
 
   const one = (list, random) => list[Math.floor(random() * list.length)];
-  // A name as people write their own in a game: plain, with an initial, as a handle, or in full.
-  function identity(random) {
-    const woman = random() < .5, first = one(woman ? WOMEN : MEN, random), family = one(FAMILY[woman ? 'woman' : 'man'], random);
-    const styles = [first, `${first} ${family[0]}.`, `${first.toLowerCase()}_${family.toLowerCase()}`,
-      `${first.toLowerCase()}${10 + Math.floor(random() * 90)}`, `${first} ${family}`];
-    const name = one(styles, random);
-    return { name, first, city: one(CITIES, random), look: woman ? (random() < .5 ? 'cewek' : 'hijab') : 'cowok' };
-  }
 
   // skill 0..1 -> how its hands work. react: seconds to see the camera; timing: spread of a tap, seconds; balance: the share of
   // dishes it aims against the lean; lastPortion: goes for the golden dish; distracted: looks away this often, per second.
@@ -113,6 +101,6 @@ const Rival = (() => {
     return fillWords(one(pool, random), { you, score: dots(round.score), theirs: dots(theirs) });
   }
 
-  return { identity, style, skillFor, targetFor, create, step, finish, defaultName, chatLine, SKILL_SCORES, MEN, WOMEN, CITIES };
+  return { style, skillFor, targetFor, create, step, finish, defaultName, chatLine, SKILL_SCORES, MEN, WOMEN };
 })();
 if (typeof module !== 'undefined') module.exports = { Rival };

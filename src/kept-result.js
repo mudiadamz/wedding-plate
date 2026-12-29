@@ -11,7 +11,7 @@ function keepResult(round, isBest) {
   const pile = round.pile.map(dish => pick(dish, ['kind', ...KEPT_DISH_NUMBERS]));
   try {
     const rival = round.rival ? pick(round.rival, ['name', 'score', 'look']) : null; // the other guest, if there was one
-    sessionStorage.setItem(KEPT_KEY, JSON.stringify({ keptAt: Date.now(), isBest, pile, rival, ...pick(round, ['endReason', ...KEPT_NUMBERS]) }));
+    sessionStorage.setItem(KEPT_KEY, JSON.stringify({ keptAt: Date.now(), isBest, pile, rival, code: round.code, ...pick(round, ['endReason', ...KEPT_NUMBERS]) }));
   } catch { /* no storage: coming back shows the start screen */ }
 }
 function forgetResult() {
@@ -31,6 +31,7 @@ function readKeptResult() {
     if (!isUsable(kept)) return null;
     const round = Object.assign(Rules.createGame(1), pick(kept, ['endReason', 'pile', ...KEPT_NUMBERS]), { over: true });
     const rival = kept.rival;
+    if (/^[0-9a-z]{10}$/.test(kept.code || '')) round.code = kept.code; // the same round can still be given to a friend
     if (rival && typeof rival.name === 'string' && rival.name.length <= 30 && Number.isFinite(rival.score)) round.rival = { name: rival.name, score: rival.score, ...(typeof rival.look === 'string' ? { look: rival.look } : {}) };
     return { round, isBest: kept.isBest };
   } catch { return null; } // nothing there, not ours, or no storage

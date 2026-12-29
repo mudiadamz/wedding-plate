@@ -14,16 +14,9 @@ const medianScore = (skill, rounds) => {
 if (process.argv[2] === 'calibrate') {
   console.log(JSON.stringify(Array.from({ length: 11 }, (_, k) => medianScore(k / 10, 400))));
 } else {
-  test('a rival has an Indonesian name, a town, and the look of a man or a woman', () => {
-    const random = Rules.makeRandom(5);
-    for (let i = 0; i < 300; i++) {
-      const who = Rival.identity(random);
-      const man = Rival.MEN.includes(who.first), woman = Rival.WOMEN.includes(who.first);
-      assert.ok(man !== woman, who.first);
-      assert.equal(who.look === 'cowok', man, `${who.name} looks ${who.look}`);
-      assert.ok(Rival.CITIES.includes(who.city));
-      assert.ok(who.name.toLowerCase().includes(who.first.toLowerCase()) && who.name.length <= 20, who.name);
-    }
+  test('the bot has no name, town or face made up for it: nothing passes it off as a person', () => {
+    assert.equal(Rival.identity, undefined);
+    assert.equal(Rival.CITIES, undefined);
   });
 
   test('the rival is at the same buffet: the same dishes and the same camera as the player', () => {
