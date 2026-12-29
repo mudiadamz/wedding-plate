@@ -45,7 +45,7 @@ const linkIn = address => new URL(address).searchParams.get('text').match(/https
 
 test('two who look for an opponent play the same round, and each hears the other\'s true score', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
-  a.tap('people-open'); a.tap('find'); b.tap('find');
+  assert.equal(a.Duel.choose(), true); a.tap('find'); b.tap('find');
   assert.equal(a.part('people-dots').hidden, false); assert.equal(a.part('people-bot').hidden, false);
   await until(() => a.rival && b.rival, 'both play');
   assert.equal(a.game.code, b.game.code); assert.equal(a.part('people').hidden, true);
@@ -85,7 +85,7 @@ test('who leaves the round is told of; who falls silent does not keep the other 
 });
 test('by handle: taken once, found exactly, asked and accepted', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
-  for (const [who, handle] of [[a, 'sari'], [b, 'budi']]) { who.tap('people-open'); assert.equal(who.part('own-handle').value, handle); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, handle); }
+  for (const [who, handle] of [[a, 'sari'], [b, 'budi']]) { who.tap('pick-friend'); assert.equal(who.part('own-handle').value, handle); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, handle); }
   b.tap('people-close');
   a.part('handle').value = '@Budi'; a.tap('ask-handle', 'submit');
   await until(() => !b.part('invite').hidden, 'the invitation');
@@ -96,8 +96,8 @@ test('by handle: taken once, found exactly, asked and accepted', async () => {
 });
 test('by handle: declined, unknown and somebody else\'s', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Sari');
-  for (const who of [a, b]) { who.tap('people-open'); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, 'a handle'); }
-  c.tap('people-open'); c.tap('own-row', 'submit');
+  for (const who of [a, b]) { who.tap('pick-friend'); who.tap('own-row', 'submit'); await until(() => who.part('own-handle').readOnly, 'a handle'); }
+  c.tap('pick-friend'); c.tap('own-row', 'submit');
   await until(() => /udah dipakai/.test(c.part('people-note').textContent), 'taken');
   a.part('handle').value = 'nobody'; a.tap('ask-handle', 'submit');
   await until(() => /@nobody/.test(a.part('people-note').textContent), 'unknown');
@@ -142,17 +142,46 @@ test('the link names nobody who has not written a name, and a broken or own link
   a.tap('ask-whatsapp'); a.page.location.hash = new URL(linkIn(a.opened[0])).hash;
   assert.equal(a.Duel.hasLink(), false);
 });
-test('without a server: said so, and the bot plays at once; from disk no button at all', async () => {
+test('without a server: said so, and the bot plays at once; from disk no choice at all', async () => {
   const host = server(), a = phone(host, 'Sari'); host.isUp = false;
   a.tap('find');
   await until(() => /nggak nyambung/.test(a.part('people-note').textContent), 'down');
   a.tap('people-bot'); assert.equal(a.rounds.length, 1);
-  assert.equal(phone(host, 'x', { protocol: 'file:' }).part('people-open').hidden, true);
+  assert.equal(phone(host, 'x', { protocol: 'file:' }).Duel.choose(), false);
+});
+test('a new round asks against whom: nothing starts before the pick, and the bot is one tap', () => {
+  const a = phone(server(), 'Sari'), shown = () => ['people-choose', 'people-ways', 'people-bot', 'people-back', 'people-close'].filter(id => !a.part(id).hidden);
+  assert.equal(a.Duel.choose(), true);
+  assert.deepEqual([a.part('people').hidden, a.rounds.length, shown()], [false, 0, ['people-choose', 'people-close']]);
+  a.tap('pick-friend'); assert.deepEqual(shown(), ['people-ways', 'people-back']);
+  a.tap('people-back'); assert.deepEqual(shown(), ['people-choose', 'people-close']);
+  a.tap('people-close'); assert.deepEqual([a.part('people').hidden, a.rounds.length], [true, 0]);
+  a.Duel.choose(); a.tap('pick-bot'); assert.deepEqual([a.part('people').hidden, a.rounds.length, a.rounds[0].rival], [true, 1, null]);
+});
+test('opening the choice over a result and closing it again still brings the score of the other, who plays on', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  a.tap('find'); b.tap('find'); await until(() => a.rival && b.rival, 'both play');
+  a.playOut(); a.Duel.choose(); a.tap('people-close');
+  const score = b.playOut();
+  await until(() => a.settled.some(outcome => outcome.score === score), 'the score of the other');
+});
+test('the bot after a round by link that still waits for the friend is a new round, not the old one', async () => {
+  const host = server(), a = phone(host, 'Sari'); a.tap('ask-whatsapp');
+  const b = phone(host, 'Budi', { hash: new URL(linkIn(a.opened[0])).hash }); await b.Duel.openLink(); b.tap('people-go');
+  await until(() => a.rival, 'both play'); a.playOut();
+  a.Duel.choose(); a.tap('pick-bot');
+  assert.deepEqual([a.rounds.length, a.rounds[1].code, a.rounds[1].rival], [2, null, null]);
+});
+test('every button for a match has a picture', () => {
+  const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<section id="board"'));
+  for (const [button] of part.matchAll(/<button.*?<\/button>/g)) assert.match(button, /<svg|✕/, button);
+  const picture = id => part.match(new RegExp(`id="${id}".*?(<svg.*?</svg>)`))[1];
+  assert.equal(picture('pick-bot'), picture('people-bot')); assert.notEqual(picture('pick-bot'), picture('find')); assert.notEqual(picture('find'), picture('pick-friend'));
 });
 const claims = host => host.asked.filter(asked => asked.action === 'claim').map(asked => asked.handle);
 test('the dice fills in a handle by chance, claims nothing by itself, and gives back what was written', async () => {
   const host = server(), a = phone(host, 'Sari'), box = a.part('own-handle'), isOn = () => a.part('own-dice').attributes['aria-pressed'];
-  a.tap('people-open'); assert.deepEqual([box.value, isOn()], ['sari', 'false']);
+  a.tap('pick-friend'); assert.deepEqual([box.value, isOn()], ['sari', 'false']);
   box.value = 'sari_cantik'; a.tap('own-handle', 'input');
   for (let i = 0; i < 20; i++) {
     a.tap('own-dice'); assert.equal(isOn(), 'true'); assert.match(box.value, /^[a-z]{3,}\d\d$/);
@@ -160,12 +189,12 @@ test('the dice fills in a handle by chance, claims nothing by itself, and gives 
   }
   a.tap('own-dice'); box.value += 'x'; a.tap('own-handle', 'input'); assert.equal(isOn(), 'false'); // written over: their own
   assert.deepEqual(claims(host), []);
-  const given = phone(host, 'rizky94', { own: false }); given.tap('people-open');
+  const given = phone(host, 'rizky94', { own: false }); given.tap('pick-friend');
   assert.deepEqual([given.part('own-handle').value, given.part('own-dice').attributes['aria-pressed']], ['rizky94', 'true']);
 });
 test('a handle by chance that is taken gives way to another; one the player wrote does not; a claimed one stays', async () => {
   const host = server(), first = phone(host, 'rizky94'), a = phone(host, 'rizky94', { own: false }), b = phone(host, 'rizky94');
-  for (const each of [first, a, b]) each.tap('people-open');
+  for (const each of [first, a, b]) each.tap('pick-friend');
   first.tap('own-row', 'submit'); await until(() => first.part('own-handle').readOnly, 'the first has it');
   a.tap('own-row', 'submit'); await until(() => a.part('own-handle').readOnly, 'another is found');
   const mine = a.part('own-handle').value;
@@ -179,16 +208,16 @@ test('every element and word the match uses is on the page', () => {
   for (const [, id] of code.matchAll(/part\('([a-z-]+)'\)/g)) assert.match(html, new RegExp(`id="${id}"`), id);
   for (const [, key] of code.matchAll(/words\(\)\.(\w+)/g)) assert.ok(words[key], key);
   for (const key of ['finding', 'link', 'handle', 'nobody', 'declined', 'full', 'down', 'handlesFull', 'taken', 'badName', 'unknown', 'self', 'busy']) assert.ok(words[key], key);
-  for (const [key, id] of [['find', 'find'], ['askFriend', 'ask-whatsapp'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}</button>`), key);
-  for (const key of ['open', 'cancel', 'ask', 'use', 'yes', 'no', 'challengeLabel']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
+  for (const [key, id] of [['find', 'find'], ['askFriend', 'pick-friend'], ['whatsapp', 'ask-whatsapp'], ['pickBot', 'pick-bot'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}</button>`), key);
+  for (const key of ['back', 'cancel', 'ask', 'use', 'yes', 'no', 'challengeLabel']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
 });
 test('the ways, the waiting and the friend: each thing is there once', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<div id="invite"'));
   assert.equal([...part.matchAll(/<canvas/g)].length, 1);
   const shown = [...part.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)/g)].map(found => found[1]).filter(Boolean);
   assert.equal(new Set(shown).size, shown.length);
-  const a = phone(server(), 'Sari'); a.tap('people-open');
-  assert.deepEqual(['people-go', 'people-bot', 'people-face', 'people-dots'].map(id => a.part(id).hidden), [true, true, true, true]);
+  const a = phone(server(), 'Sari'); a.tap('pick-friend');
+  assert.deepEqual(['people-choose', 'people-close', 'people-go', 'people-bot', 'people-face', 'people-dots'].map(id => a.part(id).hidden), [true, true, true, true, true, true]);
   a.tap('find');
   assert.deepEqual(['people-ways', 'people-go', 'people-face'].map(id => a.part(id).hidden), [true, true, true]);
 });

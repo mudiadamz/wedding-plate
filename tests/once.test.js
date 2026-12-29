@@ -72,8 +72,16 @@ test('round: no picture of a height is there twice, also while a note tells of o
 test('result: one button to play again, and the chat adds neither a name nor a second one', () => {
   const result = html.slice(html.indexOf('<section id="result"'), html.indexOf('<section id="picture"'));
   assert.equal([...result.matchAll(/main lagi/gi)].length, 1);
-  assert.equal([...html.matchAll(/id="start"[\s\S]*?<\/main>/g)][0][0].match(/people-open/g).length, 1);
+  assert.doesNotMatch(html, /people-open/); // Main is the one way to a round
+  for (const screen of [result, html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'))]) assert.equal([...screen.matchAll(/class="cup"/g)].length, 1);
   assert.doesNotMatch(result, /chat-name|chat-reply/);
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);
+});
+test('Main, Main lagi and the chat ask against whom; only without a choice does the round start at once', () => {
+  const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
+  const tap = duel => { const page = vm.createContext({ started: 0, performance, ...(duel ? { Duel: duel } : {}) }); vm.runInContext(`${piece}; function startRound() { started++; } askOpponent();`, page); return page.started; };
+  assert.deepEqual([tap({ choose: () => true }), tap({ choose: () => false }), tap(null)], [0, 1, 1]);
+  assert.doesNotMatch(main, /addEventListener\('click', startRound\)/);
+  assert.equal([...main.matchAll(/askOpponent\(\); \}\);|'click', askOpponent\)/g)].length, 3);
 });

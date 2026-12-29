@@ -139,6 +139,7 @@ const Duel = (() => {
 
   // ----- waiting -----
   async function waitFor(now, step) {
+    if (match) leave(); // the round before may not have told its score yet
     match = now;
     const until = Date.now() + WAIT_LIMIT[now.kind] * 1000;
     let failed = 0;
@@ -230,7 +231,7 @@ const Duel = (() => {
   function setRandom(on) { isRandom = on; part('own-dice').setAttribute('aria-pressed', String(on)); }
   function toggleDice() {
     const box = part('own-handle');
-    tell('');
+    tell(words().askFriend);
     if (!isRandom) { written = box.value; box.value = randomHandle(); setRandom(true); return; }
     box.value = written || box.value; setRandom(false); box.focus(); box.select();
   }
@@ -307,12 +308,13 @@ const Duel = (() => {
   function show(what, now) {
     const isWaiting = ['finding', 'link', 'handle'].includes(what), isFriend = what === 'friend';
     part('people').hidden = false; part('start').inert = part('result').inert = true;
-    part('people-ways').hidden = what !== 'ways';
+    part('people-choose').hidden = what !== 'choose';
+    part('people-ways').hidden = part('people-back').hidden = what !== 'ways'; part('people-close').hidden = what === 'ways';
     part('people-dots').hidden = !isWaiting;
     part('people-go').hidden = !isFriend;
-    part('people-bot').hidden = what === 'ways' || isFriend;
+    part('people-bot').hidden = what === 'choose' || what === 'ways' || isFriend;
     part('people-face').hidden = !isFriend;
-    if (what === 'ways') { showHandle(); tell(''); return; }
+    if (what === 'ways') { showHandle(); tell(words().askFriend); return; }
     if (isFriend) {
       const { name, score, look: face } = now.friend, who = name || words().someone;
       tell(fillWords(hasEnded(now.friend) ? words().dare : words().asks, { name: who, score: formatScore(score) }));
@@ -322,18 +324,28 @@ const Duel = (() => {
     tell(fillWords(words()[what], { name: now && now.to ? now.to : '' }));
   }
   function hide() { part('people').hidden = true; part('start').inert = part('result').inert = false; }
-  function close() { leave(); hide(); hooks.closed(); }
+  function choose() { // a new round: against whom? False when there is only the bot (no server from disk)
+    if (!hooks || !isAvailable()) return false;
+    show('choose');
+    return true;
+  }
+  function close() { // the round on the result behind it may still wait for the other's score: only what is waited for here ends
+    if (match && match.phase !== 'play') leave();
+    hide(); hooks.closed();
+  }
+  function goBack() { if (part('people-ways').hidden) close(); else show('choose'); }
   function playBot() { // now, and in the round of the link, so that the friend who comes later finds a score
     const now = match;
-    if (now && now.kind === 'link') { begin(null, true); return; }
+    if (now && now.kind === 'link' && now.phase !== 'play') { begin(null, true); return; }
     leave(); hide(); hooks.play({ code: null, rival: null });
   }
 
   function start(given) { // called once by main.js. hooks: play, game, isPlaying, settled, closed, toStart
     hooks = given;
     if (!isAvailable()) return false;
-    part('people-open').hidden = false;
-    part('people-open').addEventListener('click', () => show('ways'));
+    part('pick-bot').addEventListener('click', playBot);
+    part('pick-friend').addEventListener('click', () => show('ways'));
+    part('people-back').addEventListener('click', goBack);
     part('challenge').addEventListener('click', () => hooks.challenge(challenge));
     part('people-close').addEventListener('click', close);
     part('people-go').addEventListener('click', playFriend);
@@ -347,11 +359,11 @@ const Duel = (() => {
     part('invite-yes').addEventListener('click', () => answerInvite(true));
     part('invite-no').addEventListener('click', () => answerInvite(false));
     window.addEventListener('pointerdown', () => { touchedAt = Date.now(); }, true);
-    window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) close(); });
+    window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) goBack(); });
     window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
     watchInbox();
     return true;
   }
-  return { start, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
+  return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Duel };

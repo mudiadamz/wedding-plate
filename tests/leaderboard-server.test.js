@@ -74,8 +74,9 @@ test('the best comes first, a player stands once, and on a tie the earlier one i
   await page.send(1, roundOf(10)); await page.send(2, roundOf(20)); await page.send(3, roundOf(10));
   const answer = await page.send(1, roundOf(5));
   assert.deepEqual(answer.body.today.top.map(entry => entry.name), ['tamu 2', 'tamu 1', 'tamu 3']);
-  assert.deepEqual(answer.body.all.mine, { rank: 2, name: 'tamu 1', look: 'hijab', score: roundOf(10).score });
-  assert.equal((await page.send(3, roundOf(30))).body.today.mine.rank, 1);
+  assert.deepEqual(answer.body.all.mine, { rank: 2, name: 'tamu 1', look: 'hijab', score: roundOf(10).score, next: { name: 'tamu 2', score: roundOf(20).score } });
+  const { mine } = (await page.send(3, roundOf(30))).body.today;
+  assert.deepEqual([mine.rank, mine.next], [1, null]);
 });
 test('a worse round writes nothing; a new name or guest does, and the score stays', async () => {
   const page = open();

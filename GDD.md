@@ -550,6 +550,8 @@ from WhatsApp. This replaces what parts 9, 11 and 13 say about the other guest b
 **The bot** is there at one tap on Main, without a server. It is called "Bot", has a robot's face, no town and no green dot. Its jokes
 in the chat stay.
 
+(Since the same night Main asks first, and the button with two heads is gone: part 19.)
+
 **A person.** The button with two heads beside Main ("Main bareng orang") opens the ways to one: "Cari lawan" (somebody who waits as
 well), "Ajak teman" (WhatsApp opens with a link to send: "Tumpuk lauk bareng yuk, lawan aku!") and a friend's handle ("nama temanmu",
 "Ajak"). Waiting says for whom: "Nyari lawan", "Nunggu temanmu buka link", "Nunggu @{name}", with a cross ("Batal") and "Lawan bot aja".
@@ -579,3 +581,20 @@ asks for less motion they move by hand only. The guest never changes by itself.
 has. Off: their own, and the one they wrote before is back. Writing turns it off. A name by chance stays until the dice or the guest changes it.
 For a handle the dice only fills the box; it is claimed with the tick or the first invitation. If a handle by chance is taken,
 another is tried by itself. Once claimed it stays, and its dice is gone.
+
+## 19. Against whom, and a race for the top (29 Dec 2026, night)
+
+My note: Main must not start against the bot by itself, but show the choice, bot or cari lawan; those buttons need icons; and the button of
+the leaderboard does not make anybody want to compete.
+
+**Against whom.** Main, Main lagi and a tap on the bot's chat ask "Lawan siapa?": two large pictures, a robot ("Bot") and two people
+("Cari lawan"), and under them "Ajak teman". Nothing starts before a pick. "Ajak teman" opens WhatsApp and the handles, with an arrow
+back ("Kembali"). The button with two heads beside Main is gone. A friend's link and an accepted invitation start as before. Opened from disk,
+where there is only the bot, Main starts at once. Every button there has a picture.
+
+**The race.** The cup is a wide button now that tells how today stands, from the board only:
+- start, above Main: "{name} · {score}" of the leader, and "Juara hari ini. Bisa ngalahin?" or, with a score today, "Kamu #{n} · {points} poin lagi ke #{next}";
+- result, above Main lagi: "Kamu #{n} hari ini" and "{points} poin lagi nyalip {name}": what this round was short of the next one up;
+- in the lead: "Kamu juara hari ini!" and "{name} ngejar, beda {points}" or "Belum ada yang ngejar"; nobody yet today: "Jadi yang pertama hari ini!";
+- while the board is not there: the cup alone, which still opens it.
+It reads once a minute at most and writes nothing. Who has no score today reads the answer that the network keeps for everyone.

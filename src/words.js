@@ -31,7 +31,7 @@ const WORDS = {
     won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})',
     pending: 'Nunggu {name} selesai...', left: 'Menang! {name} keluar duluan.', signal: 'Sinyal putus, skor {name} nggak kebaca.' },
   // Playing against a real person: the ways to one, who is waited for, and what can go wrong.
-  people: { open: 'Main bareng orang', find: 'Cari lawan', askFriend: 'Ajak teman', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
+  people: { choose: 'Lawan siapa?', pickBot: 'Bot', find: 'Cari lawan', askFriend: 'Ajak teman', whatsapp: 'WhatsApp', back: 'Kembali', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
     cancel: 'Batal', ask: 'Ajak', use: 'Pakai nama ini', yes: 'Terima', no: 'Tolak', challengeLabel: 'Tantang teman lewat WhatsApp',
     finding: 'Nyari lawan', link: 'Nunggu temanmu buka link', handle: 'Nunggu @{name}', nobody: 'Belum ada yang datang.', declined: '@{name} lagi nggak bisa.',
     full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: 'Nggak ada @{name}.', self: 'Itu kamu sendiri.',
@@ -53,8 +53,11 @@ const WORDS = {
   randomName: 'Nama acak', // the dice, to a screen reader
   slider: { back: 'Tamu sebelumnya', next: 'Tamu berikutnya' },
   // The leaderboard everyone shares.
-  board: { title: 'Papan skor', today: 'Hari ini', all: 'Sepanjang masa', close: 'Tutup', rank: '#{n}', empty: 'Masih kosong. Jadi yang pertama!',
-    down: 'Papannya lagi nggak kebuka.', note: 'Nama dan skormu tampil di sini.' },
+  board: { title: 'Papan skor', today: 'Hari ini', all: 'Sepanjang masa', close: 'Tutup', empty: 'Masih kosong. Jadi yang pertama!',
+    down: 'Papannya lagi nggak kebuka.', note: 'Nama dan skormu tampil di sini.',
+    // On the way to it, today's race. Start screen: the leader, and what this player is short of the next place. Result: the place, and whom to pass.
+    first: 'Jadi yang pertama hari ini!', leader: '{name} · {score}', dare: 'Juara hari ini. Bisa ngalahin?', mine: 'Kamu #{n} · {points} poin lagi ke #{next}',
+    place: 'Kamu #{n} hari ini', chase: '{points} poin lagi nyalip {name}', top: 'Kamu juara hari ini!', behind: '{name} ngejar, beda {points}', alone: 'Belum ada yang ngejar' },
   looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab', 'cowok-ikal': 'Kacamata', 'cewek-bob': 'Bob', 'hijab-navy': 'Navy', 'cowok-gondrong': 'Gondrong', 'cewek-sanggul': 'Sanggul', 'hijab-sage': 'Sage', 'cowok-peci': 'Peci', 'cewek-kuncir': 'Kuncir', 'hijab-turban': 'Turban', 'cowok-ash': 'Jas' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },

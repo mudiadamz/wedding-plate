@@ -6,7 +6,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const { isPossible } = require('../api/_board.js');
 const { STYLES, playRound } = require('./players.js');
 
-const answer = (rank = 3, top = []) => ({ today: { top, mine: rank && { rank, name: 'a', look: 'cowok', score: 5 } }, all: { top, mine: null } });
+const answer = (rank = 3, top = [{ name: 'Rina', look: 'cowok', score: 1234 }]) => ({ today: { top, mine: rank && { rank, name: 'a', look: 'cowok', score: 5, next: { name: 'Budi', score: 9 } } }, all: { top, mine: null } });
 function open({ protocol = 'https:', webdriver = false, store = new Map(), storage = true, fetch, body = answer() } = {}) {
   const sent = [], parts = {}, refuse = () => { throw new Error('no storage'); };
   const makeElement = () => ({ hidden: true, textContent: '', className: '', dataset: {}, children: [], heard: {}, attributes: {},
@@ -30,7 +30,7 @@ test('a finished round goes out with the name, the guest and what proves the sco
   assert.deepEqual(JSON.parse(JSON.stringify(sent[0])), { player: store.get('piring-kondangan.player'), ...me,
     round: { score: 27, ending: 'toppled', seconds: 30.12, lost: 1, centred: 2, golden: 0, caught: 0, pile: ['nasi', 'sate'] } });
   assert.match(sent[0].player, /^[0-9a-f]{32}$/);
-  assert.equal(part('rank-number').textContent, '#3');
+  assert.equal(part('rank-lead').textContent, 'Kamu #3 hari ini');
 });
 test('what the page sends of a real round is believed by the server', () => {
   const { board } = open();
@@ -60,7 +60,7 @@ test('without the server, or without storage, a round still ends quietly', async
     () => Promise.resolve({ ok: true, status: 200, json: async () => { throw new Error('html'); } }), () => Promise.resolve({ ok: true, status: 200, json: async () => ({}) })]) {
     const { board, part } = open({ fetch });
     await board.finished(round(30), me);
-    assert.equal(part('rank-number').textContent, '');
+    assert.equal(part('rank-lead').textContent + part('rank-chase').textContent, '');
   }
   const { board, sent } = open({ storage: false });
   await board.finished(round(30), me); await board.finished(round(20), me);
@@ -83,6 +83,36 @@ test('the buttons appear, open the board, and closing tells main.js', async () =
   assert.deepEqual(part('board-list').children[0].children.map(child => child.textContent), ['1', '', 'Budi', '1.234']);
   part('board-close').heard.click();
   assert.deepEqual([board.isOpen(), closed], [false, 1]);
+});
+const strip = (page, id) => [page.part(`${id}-lead`).textContent, page.part(`${id}-chase`).textContent];
+const raceBody = (mine, ...scores) => ({ today: { top: scores.map(([name, score]) => ({ name, score, look: 'cowok' })), mine }, all: { top: [], mine: null } });
+const playedToday = () => { const day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); return new Map([['piring-kondangan.player', 'a'.repeat(32)], ['piring-kondangan.board', JSON.stringify({ day, score: 50, name: 'Sari', look: 'hijab' })]]); };
+test('start screen: the leader and the score to beat, the own place and what is short of the next', async () => {
+  const cases = [
+    [raceBody(null, ['Rina', 1234], ['Budi', 80]), ['Rina · 1.234', 'Juara hari ini. Bisa ngalahin?']],
+    [raceBody({ rank: 3, score: 50, next: { name: 'Budi', score: 80 } }, ['Rina', 1234], ['Budi', 80], ['Sari', 50]), ['Rina · 1.234', 'Kamu #3 · 31 poin lagi ke #2']],
+    [raceBody({ rank: 1, score: 90, next: null }, ['Sari', 90], ['Budi', 80]), ['Kamu juara hari ini!', 'Budi ngejar, beda 10']],
+    [raceBody({ rank: 1, score: 90, next: null }, ['Sari', 90]), ['Kamu juara hari ini!', 'Belum ada yang ngejar']],
+    [raceBody(null), ['Jadi yang pertama hari ini!', '']]];
+  for (const [body, lines] of cases) { const page = open({ body }); page.board.start(); await page.board.refresh(); assert.deepEqual(strip(page, 'board-open'), lines); }
+});
+test('result: the place, and what this round was short of the next one up; a worse round needs more', async () => {
+  const page = open({ store: playedToday(), body: raceBody({ rank: 3, score: 50, next: { name: 'Budi', score: 80 } }, ['Rina', 1234], ['Budi', 80], ['Sari', 50]) });
+  await page.board.finished(round(50), me); assert.deepEqual(strip(page, 'rank'), ['Kamu #3 hari ini', '31 poin lagi nyalip Budi']);
+  await page.board.finished(round(20), me); assert.deepEqual(strip(page, 'rank'), ['Kamu #3 hari ini', '61 poin lagi nyalip Budi']);
+  assert.equal(page.sent.length, 1); assert.equal(page.sent[0].round, undefined); // read once, written never
+});
+test('the race reads little: the answer for everyone until there is a score today, and once a minute', async () => {
+  const stranger = open(); await stranger.board.refresh(); await stranger.board.refresh();
+  assert.deepEqual(stranger.sent, [undefined]); assert.equal(stranger.store.size, 0);
+  const known = open({ store: playedToday() }); await known.board.refresh();
+  assert.deepEqual(Object.keys(known.sent[0]), ['player']);
+});
+test('a board that cannot be read leaves the plain button, which still opens it', async () => {
+  const page = open({ fetch: () => Promise.reject(new Error('down')) });
+  page.board.start(); await page.board.refresh();
+  assert.deepEqual([...strip(page, 'board-open'), page.part('board-open').hidden], ['', '', false]);
+  await page.part('board-open').heard.click(); assert.ok(page.board.isOpen());
 });
 test('names are put in as text, never as HTML', async () => {
   const { board, part } = open({ body: answer(0, [{ name: '<img src=x onerror=alert(1)>', look: '"><b>', score: 'x' }]) });

@@ -156,7 +156,14 @@ function keepBest(score) {
   try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* still kept while the page is open */ }
 }
 
-function startRound(given) { // given: { code, rival } when a person plays along; a tap on Main gives none
+// Main, Main lagi and the bot's chat ask first against whom; nothing starts before the player has picked. A friend's link or invitation starts by itself.
+const CHOICE_DEAF_SECONDS = .4; // the pictures come up where the thumb has just tapped
+let choiceOpenedAt = -1e9; // performance.now()
+function askOpponent() {
+  if (typeof Duel === 'undefined' || !Duel.choose()) { startRound(); return; } // only the bot is there
+  choiceOpenedAt = performance.now();
+}
+function startRound(given) { // given: { code, rival } from the choice, the rival null for the bot; none when there was nothing to choose
   const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
   if (hasDuel && !match) Duel.leave();
   start3d();
@@ -415,8 +422,11 @@ element('result').addEventListener('click', event => {
   event.preventDefault(); event.stopImmediatePropagation();
 }, true);
 
-element('play').addEventListener('click', startRound);
-element('chat').addEventListener('click', () => { element('chat').hidden = true; startRound(); });
+element('play').addEventListener('click', askOpponent);
+element('people').addEventListener('click', event => {
+  if (performance.now() - choiceOpenedAt < CHOICE_DEAF_SECONDS * 1000) event.stopImmediatePropagation();
+}, true);
+element('chat').addEventListener('click', () => { element('chat').hidden = true; askOpponent(); });
 // The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
 function turnLook(by) {
   setLook(ART.LOOKS[(ART.LOOKS.indexOf(look) + by + ART.LOOKS.length) % ART.LOOKS.length]);
@@ -440,7 +450,7 @@ window.addEventListener('keydown', event => {
   event.preventDefault(); turnLook(by);
 });
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
-element('again').addEventListener('click', startRound);
+element('again').addEventListener('click', askOpponent);
 if (typeof Leaderboard !== 'undefined') Leaderboard.start(() => { if (mode === 'end') setResultReady(false); }); // closed: a second tap must not hit what lies beneath
 // Out of the round or the result, back to the start screen: to choose another guest or name, or to stop. A round left counts nothing.
 function leaveToStart() {
@@ -452,6 +462,7 @@ function leaveToStart() {
   climb = 0; cameramanIn = 0; flash = 0; banner = null; note = null; leanHint = null; floats = []; ripples = []; tumbling = [];
   element('result').hidden = true; element('exit').hidden = true; element('start').hidden = false;
   forgetResult(); showRecord(); paintPictures(); forgetStill();
+  if (typeof Leaderboard !== 'undefined') Leaderboard.refresh();
 }
 element('exit').addEventListener('click', leaveToStart);
 element('leave').addEventListener('click', leaveToStart);
@@ -555,6 +566,7 @@ if (typeof Duel !== 'undefined') {
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice(); Hints.start();
+if (typeof Leaderboard !== 'undefined') Leaderboard.refresh(reopened ? game : null);
 // A computer with a mouse is told about the space bar; a phone is not.
 element('keys').hidden = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 // and, on a screen wide enough for it, how to play on a phone: the QR code of the game

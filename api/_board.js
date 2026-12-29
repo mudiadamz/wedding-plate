@@ -116,13 +116,14 @@ function submit(board, { player, address, name, look, score }, now, makeSalt) {
   return 'saved';
 }
 
-// What a phone gets to see: the top of both lists, and where this player stands. Never an id.
+// What a phone gets to see: the top of both lists, where this player stands, and who is next above. Never an id.
 function view(board, player, now) {
   const id = player && hash(player);
   const show = list => {
     const at = id ? list.findIndex(entry => entry.id === id) : -1;
     return { top: list.slice(0, LIMITS.shown).map(({ name, look, score }) => ({ name, look, score })),
-      mine: at < 0 ? null : { rank: at + 1, name: list[at].name, look: list[at].look, score: list[at].score } };
+      mine: at < 0 ? null : { rank: at + 1, name: list[at].name, look: list[at].look, score: list[at].score,
+        next: at ? { name: list[at - 1].name, score: list[at - 1].score } : null } };
   };
   return { today: show(board.day === jakartaDay(now) ? board.today : []), all: show(board.all) };
 }

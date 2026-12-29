@@ -5,7 +5,7 @@ const Leaderboard = (() => {
   const ADDRESS = '/api/leaderboard', PLAYER_KEY = 'piring-kondangan.player', SENT_KEY = 'piring-kondangan.board';
   const WAIT_SECONDS = 8, FRESH_SECONDS = 60; // the server's own copy may be a minute old: until then ours is the newer one
   const kept = { player: null, sent: null }; // when the browser allows no storage
-  let latest = null;   // { at, board } of the last answer
+  let latest = null;   // { at, day, isOurs, board } of the last answer; isOurs: asked with this player's number, so with their place
   let list = 'today', opened = 0;
   const part = id => document.getElementById(id);
   const today = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // a day in Jakarta
@@ -45,31 +45,57 @@ const Leaderboard = (() => {
       if (!response.ok) throw new Error(`leaderboard ${response.status}`);
       const board = await response.json();
       if (!board || !board.today || !board.all) throw new Error('leaderboard: not an answer');
-      latest = { at: Date.now(), board };
+      latest = { at: Date.now(), day: today(), isOurs: !!body, board };
       return board;
     } finally { clearTimeout(timer); }
   }
 
   // A finished round. Only a better score of the day, or a new name or guest, is sent: the free store has a limit on writes.
   async function finished(round, { name, look }) {
-    showRank(null);
+    showRace('rank', null);
     if (!isAvailable()) return;
     const sent = readSent(), day = today(), sameDay = sent.day === day;
     let best = round.score > 0 && round.pile.length ? report(round) : null;
     if (sameDay && sent.waiting && (!best || sent.waiting.score > best.score)) best = sent.waiting;
     const isNews = best && (!sameDay || best === sent.waiting || best.score > sent.score || name !== sent.name || look !== sent.look);
-    if (!isNews) { if (latest && sameDay) showRank(latest.board.today.mine); return; }
+    if (!isNews) return refresh(round);
     try {
       const board = await ask({ player: player(true), name, look, round: best });
       const score = Math.max(best.score, sameDay ? sent.score || 0 : 0);
       keepSent({ day, score, name, look });
-      if (!board.refused && !isNextRound(round)) showRank(board.today.mine);
+      if (!board.refused && !isNextRound(round)) showRace('rank', board.today, round);
     } catch { keepSent({ day, score: 0, ...(sameDay ? sent : {}), waiting: best }); } // it goes along with the next round
   }
   const isNextRound = round => typeof game !== 'undefined' && game !== round;
 
-  function showRank(mine) { // under the cup on the result screen
-    part('rank-number').textContent = mine ? fillWords(WORDS.board.rank, { n: mine.rank }) : '';
+  // The race of today, only from what the board says: two short lines, or none while it is not there. Start screen: the leader and what
+  // this player is short of the next place. Result: the place, and what this round was short of the next one up. On a tie the
+  // earlier one stays ahead, so it takes a point more.
+  function raceOf({ top, mine }, round) {
+    const words = WORDS.board, say = (line, values) => fillWords(line, values), first = top[0];
+    const points = (more, less) => formatScore(Math.max(1, Number(more) - Number(less) + 1));
+    if (!first) return [words.first, ''];
+    if (mine && mine.rank === 1) return [words.top, top[1] ? say(words.behind, { name: top[1].name, points: formatScore(Math.max(0, mine.score - top[1].score)) }) : words.alone];
+    if (!mine || !mine.next) return [say(words.leader, { name: first.name, score: formatScore(Number(first.score) || 0) }), words.dare];
+    if (round) return [say(words.place, { n: mine.rank }), say(words.chase, { name: mine.next.name, points: points(mine.next.score, Math.min(round.score, mine.score)) })];
+    return [say(words.leader, { name: first.name, score: formatScore(Number(first.score) || 0) }), say(words.mine, { n: mine.rank, next: mine.rank - 1, points: points(mine.next.score, mine.score) })];
+  }
+  function showRace(id, day, round) {
+    const [lead, chase] = day && day.top ? raceOf(day, round) : ['', ''];
+    part(`${id}-lead`).textContent = lead; part(`${id}-chase`).textContent = chase;
+  }
+  const isFresh = () => !!latest && latest.day === today() && Date.now() - latest.at < FRESH_SECONDS * 1000;
+  // The race on the start screen, or on the result of a round. It only reads, once a minute at most: who has no score today gets the
+  // answer that is the same for everyone, which the network keeps and the store is not asked for.
+  async function refresh(round = null) {
+    if (!isAvailable()) return;
+    const id = round ? 'rank' : 'board-open', isGone = () => round && isNextRound(round);
+    if (latest && latest.day === today()) showRace(id, latest.board.today, round); else showRace(id, null);
+    if (isFresh()) return;
+    try {
+      const own = readSent().day === today() && player(false), board = await ask(own ? { player: own } : null);
+      if (!isGone()) showRace(id, board.today, round);
+    } catch { /* what stood there stays: the last race, or the cup alone */ }
   }
 
   // ----- the screen -----
@@ -98,11 +124,13 @@ const Leaderboard = (() => {
     part('board').hidden = false; part('start').inert = part('result').inert = true;
     part('board-close').focus();
     paint(latest && latest.board);
-    if (latest && Date.now() - latest.at < FRESH_SECONDS * 1000) return;
+    const id = player(false);
+    if (isFresh() && (latest.isOurs || !id)) return;
     if (!latest) tell('...');
     try {
-      const id = player(false), board = await ask(id ? { player: id } : null);
+      const board = await ask(id ? { player: id } : null);
       if (turn === opened && isOpen()) paint(board);
+      if (!part('start').hidden) showRace('board-open', board.today);
     } catch { if (turn === opened && isOpen() && !latest) tell(WORDS.board.down); }
   }
   const isOpen = () => !part('board').hidden;
@@ -120,6 +148,6 @@ const Leaderboard = (() => {
     for (const button of part('board').querySelectorAll('[data-list]')) button.addEventListener('click', () => { list = button.dataset.list; paint(latest && latest.board); });
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) shut(); });
   }
-  return { start, finished, isOpen, report };
+  return { start, finished, refresh, isOpen, report };
 })();
 if (typeof module !== 'undefined') module.exports = { Leaderboard };
