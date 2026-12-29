@@ -101,14 +101,15 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #board .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #board .points { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
 .board-foot { flex: none; text-align: center; font-size: 12px; font-weight: 500; opacity: .7; }
-@media (max-height: 640px) { #name-row { padding-block: 2px; } #name { padding-block: 5px; }
-  #start { gap: 10px; } .how canvas { height: 80px; } }
-/* the player's name: filled in already, theirs to change */
-#name-row { max-width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 16px; border-radius: 999px; background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
-#name-row label { font-size: 13px; opacity: .8; }
-#name { flex: 0 1 150px; width: 150px; min-width: 0; padding: 8px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; color: var(--cream); background: rgba(251, 246, 241, .1);
-  user-select: text; -webkit-user-select: text; }
-#name:focus { outline: 2px solid var(--gold); }
+@media (max-height: 640px) { #start { gap: 10px; } .how canvas { height: 80px; } }
+/* A name is plain text, between a pencil on its left and the dice on its right: far apart, and in the same place however long the name is.
+   The box to write in takes the place of all three, only after a tap on the pencil. */
+.name-line { flex: none; width: min(100%, 288px); height: 48px; display: flex; align-items: center; gap: 8px; }
+.name-line .icon { width: 48px; height: 48px; }
+.name { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.name-line input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1.5px solid var(--gold); border-radius: 999px; outline: none; font: inherit; font-size: 16px; text-align: center;
+  color: var(--cream); background: rgba(16, 12, 18, .8); user-select: text; -webkit-user-select: text; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* for a screen reader */
 /* the other guest's chat after the round: its face in the corner and a slim bubble beside it, over the heading and never over the title */
 #chat { position: fixed; z-index: 5; top: max(6px, env(safe-area-inset-top)); right: 8px; max-width: calc(100% - 16px); min-height: 44px; padding: 0;
   display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; text-align: left; color: var(--cream); background: none;
@@ -128,9 +129,6 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .icon:active { transform: scale(.94); }
 /* A name by chance (gold: on) or one's own */
 .dice[aria-pressed="true"] { color: var(--night); background: var(--gold); }
-#name-row .dice { position: relative; width: 36px; height: 36px; }
-#name-row .dice::before { content: ""; position: absolute; inset: -5px; } /* a larger target than it looks */
-#name-row .dice svg { width: 22px; height: 22px; }
 .again-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .again-row #again { flex: 1; }
 .again-row .icon { width: 48px; height: 48px; }
@@ -159,8 +157,9 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .handle-row label { flex: none; }
 .handle-row input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; font: inherit; color: var(--cream); background: none; user-select: text; -webkit-user-select: text; }
 .handle-row input:focus { outline: none; } .handle-row:focus-within { border-color: var(--gold); }
-.handle-row .icon { width: 44px; height: 44px; }
-#own-row:has(input:read-only) { border-color: transparent; background: none; }
+.handle-row .icon { width: 48px; height: 48px; }
+#own-row { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+#own-row .name-line { width: 100%; }
 #invite { position: fixed; z-index: 8; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 16px), 380px); display: flex; align-items: center; gap: 8px;
   padding: 6px 6px 6px 16px; border-radius: 999px; background: #2b2130; border: 1.5px solid var(--gold); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
 #invite-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

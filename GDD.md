@@ -613,3 +613,11 @@ the one most like it: Bob the long hair, Navy, Sage and Turban the hijab, Jas th
 
 The pictures are in guests/, about 100 KB for all eight, and come one by one: first the chosen one and its two neighbours. Until one is there, a plain
 shape stands in its place.
+
+## 21. A pencil and a dice for the name (29 Dec 2026, night)
+
+My note: the dice was too small, and a tap for it opened the box to write in. So a name is plain text now, "yoga77" on the start screen and
+"Kamu @yoga77" with the ways to a friend, with a pencil on its left ("Ganti nama" to a screen reader) and the dice on its right ("Nama acak"),
+48 px each and the name between them. The box comes only after a tap on the pencil, in place of all three, and closes with Enter or a tap
+anywhere else. Unchanged, everything stays as it was; emptied, the start screen gives a name by chance and a handle stays. The dice never opens the box.
+A handle is claimed with "Pakai nama ini" under it, with Enter in its box, or with the first invitation; then pencil, dice and button are gone.

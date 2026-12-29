@@ -229,40 +229,60 @@ const Duel = (() => {
   let isRandom = false, written = ''; // the handle the player wrote, back when the dice goes off
   const randomHandle = () => toHandle(Rival.defaultName(look, Math.random));
   function setRandom(on) { isRandom = on; part('own-dice').setAttribute('aria-pressed', String(on)); }
+  function setHandle(handle) { part('own-handle').value = handle; part('own-text').textContent = words().you + handle; }
   function toggleDice() {
-    const box = part('own-handle');
+    const handle = part('own-handle').value;
     tell(words().askFriend);
-    if (!isRandom) { written = box.value; box.value = randomHandle(); setRandom(true); return; }
-    box.value = written || box.value; setRandom(false); box.focus(); box.select();
+    if (isRandom) setHandle(written || handle); else { written = handle; setHandle(randomHandle()); }
+    setRandom(!isRandom);
   }
+  // The pencil: the box takes the place of the handle and its two buttons, until Enter or a tap anywhere else. Claimed: neither pencil nor dice.
+  let before = ''; // the handle when the box was opened
+  function showHandleBox(isOpen) {
+    part('own-handle').hidden = !isOpen; part('own-text').hidden = isOpen;
+    part('own-edit').hidden = part('own-dice').hidden = isOpen || !!ownHandle();
+  }
+  function editHandle() {
+    before = part('own-handle').value; tell(words().askFriend); showHandleBox(true);
+    part('own-handle').focus(); part('own-handle').select();
+  }
+  function finishHandle() { // emptied or unchanged: as it was
+    if (part('own-handle').hidden) return;
+    showHandleBox(false);
+    const handle = toHandle(part('own-handle').value) || before;
+    setHandle(handle); if (handle !== before) setRandom(false);
+  }
+  // A slow answer about a handle is told only where it was asked: the player may have gone back meanwhile, or be in a round.
+  const isOnWays = () => !part('people').hidden && !part('people-ways').hidden;
+  const tellWays = message => { if (isOnWays()) tell(message); };
   async function claim() {
     const own = ownHandle();
     if (own) return own;
     let answer;
     for (let i = 0; i < RANDOM_TRIES; i++) {
       answer = await ask('claim', { handle: toHandle(part('own-handle').value) });
-      if (answer.refused !== 'taken' || !isRandom) break;
-      part('own-handle').value = randomHandle();
+      if (answer.refused !== 'taken' || !isRandom || !isOnWays()) break;
+      setHandle(randomHandle());
     }
-    if (answer.refused) { show('ways'); tell(words()[answer.refused === 'full' ? 'handlesFull' : answer.refused === 'taken' ? 'taken' : 'badName']); part('own-handle').focus(); return null; }
+    if (answer.refused) { tellWays(words()[answer.refused === 'full' ? 'handlesFull' : answer.refused === 'taken' ? 'taken' : 'badName']); return null; }
     keep(HANDLE_KEY, JSON.stringify({ handle: answer.handle, pass: answer.pass })); showHandle(); watchInbox();
     return answer;
   }
   function forgetHandle() { keep(HANDLE_KEY, 'null'); showHandle(); } // the server knows it no more: another can be taken
-  async function saveHandle() { try { if (await claim()) tell(words().saved); } catch { tell(words().down); } }
+  async function saveHandle() { try { if (await claim()) tellWays(words().saved); } catch { tellWays(words().down); } }
   async function askByHandle() {
     const to = toHandle(part('handle').value);
     if (to.length < 3) { part('handle').focus(); return; }
     try {
       tell('...');
       const own = await claim();
-      if (!own) return;
+      if (!own || !isOnWays()) return; // nobody is invited any more
       const now = openRoom('handle'); now.to = to;
       const answer = await ask('invite', { handle: own.handle, pass: own.pass, to, room: now.code, look });
-      if (part('people').hidden) return;
+      if (!isOnWays()) { if (!answer.refused) sync(now, { phase: 'left' }).catch(() => {}); return; } // the friend must not wait for nobody
       if (answer.refused) { tell(fillWords(words()[{ unknown: 'unknown', self: 'self' }[answer.refused] || 'busy'], { name: to })); return; }
       show('handle', now); waitInRoom(now);
-    } catch (error) { if (error.status === 403) forgetHandle(); tell(words()[error.status === 429 ? 'full' : 'down']); }
+    } catch (error) { if (error.status === 403) forgetHandle(); tellWays(words()[error.status === 429 ? 'full' : 'down']); }
   }
   let inviting = null, isWatching = false, touchedAt = Date.now();
   const answered = new Set();
@@ -301,9 +321,12 @@ const Duel = (() => {
   function tell(message) { part('people-note').textContent = message; }
   function showHandle() {
     const own = ownHandle();
-    if (own) part('own-handle').value = own.handle;
-    else if (!part('own-handle').value) { part('own-handle').value = toHandle(playerName); setRandom(!nameIsOwn()); }
-    part('own-handle').readOnly = !!own; part('own-save').hidden = part('own-dice').hidden = !!own;
+    if (own) setHandle(own.handle);
+    else if (!part('own-handle').value) {
+      const handle = toHandle(playerName), isShort = handle.length < 3; // a name of emoji, say
+      setHandle(isShort ? randomHandle() : handle); setRandom(isShort || !nameIsOwn());
+    }
+    part('own-save').hidden = !!own; showHandleBox(false);
   }
   function show(what, now) {
     const isWaiting = ['finding', 'link', 'handle'].includes(what), isFriend = what === 'friend';
@@ -354,11 +377,12 @@ const Duel = (() => {
     part('ask-whatsapp').addEventListener('click', askByWhatsApp);
     part('ask-handle').addEventListener('submit', event => { event.preventDefault(); askByHandle(); });
     part('own-dice').addEventListener('click', toggleDice);
-    part('own-handle').addEventListener('input', () => setRandom(false));
-    part('own-row').addEventListener('submit', event => { event.preventDefault(); saveHandle(); });
+    part('own-edit').addEventListener('click', editHandle);
+    part('own-handle').addEventListener('blur', finishHandle);
+    part('own-row').addEventListener('submit', event => { event.preventDefault(); finishHandle(); saveHandle(); });
     part('invite-yes').addEventListener('click', () => answerInvite(true));
     part('invite-no').addEventListener('click', () => answerInvite(false));
-    window.addEventListener('pointerdown', () => { touchedAt = Date.now(); }, true);
+    window.addEventListener('pointerdown', event => { touchedAt = Date.now(); if (event.target !== part('own-handle')) finishHandle(); }, true);
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) goBack(); });
     window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
     watchInbox();

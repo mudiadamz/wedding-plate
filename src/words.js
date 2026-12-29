@@ -50,7 +50,7 @@ const WORDS = {
   // The dishes by name, in a sentence: "{dish}nya aja 6".
   dishNames: { kerupuk: 'kerupuk', nasi: 'nasi', sate: 'sate', bakso: 'bakso', rendang: 'rendang', ayam: 'ayam goreng', telur: 'telur balado',
     mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur' },
-  randomName: 'Nama acak', // the dice, to a screen reader
+  randomName: 'Nama acak', editName: 'Ganti nama', // the dice and the pencil, to a screen reader
   slider: { back: 'Tamu sebelumnya', next: 'Tamu berikutnya' },
   // The leaderboard everyone shares.
   board: { title: 'Papan skor', today: 'Hari ini', all: 'Sepanjang masa', close: 'Tutup', empty: 'Masih kosong. Jadi yang pertama!',

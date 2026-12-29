@@ -78,9 +78,15 @@ test('result: one button to play again, and the chat adds neither a name nor a s
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);
 });
+test('sound starts in the tap that asks against whom, and a double tap does not take what comes up under the thumb', () => {
+  const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
+  const page = vm.createContext({ did: [], performance, finishName() {} }); page.Sound = { unlock: () => page.did.push('unlock') }; page.Duel = { choose: () => { page.did.push('choose'); return true; } };
+  vm.runInContext(`${piece}; askOpponent();`, page); assert.deepEqual([...page.did], ['unlock', 'choose']);
+  assert.match(main, /for \(const id of \['find', 'pick-friend'\]\) element\(id\)\.addEventListener\('click', \(\) => \{ choiceOpenedAt = performance\.now\(\); \}\)/);
+});
 test('Main, Main lagi and the chat ask against whom; only without a choice does the round start at once', () => {
   const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
-  const tap = duel => { const page = vm.createContext({ started: 0, performance, ...(duel ? { Duel: duel } : {}) }); vm.runInContext(`${piece}; function startRound() { started++; } askOpponent();`, page); return page.started; };
+  const tap = duel => { const page = vm.createContext({ started: 0, performance, finishName() {}, ...(duel ? { Duel: duel } : {}) }); vm.runInContext(`${piece}; function startRound() { started++; } askOpponent();`, page); return page.started; };
   assert.deepEqual([tap({ choose: () => true }), tap({ choose: () => false }), tap(null)], [0, 1, 1]);
   assert.doesNotMatch(main, /addEventListener\('click', startRound\)/);
   assert.equal([...main.matchAll(/askOpponent\(\); \}\);|'click', askOpponent\)/g)].length, 3);

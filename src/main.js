@@ -160,6 +160,8 @@ function keepBest(score) {
 const CHOICE_DEAF_SECONDS = .4; // the pictures come up where the thumb has just tapped
 let choiceOpenedAt = -1e9; // performance.now()
 function askOpponent() {
+  finishName();
+  if (typeof Sound !== 'undefined') Sound.unlock(); // inside the tap, as an iPhone wants it: a round against a person starts later, by itself
   if (typeof Duel === 'undefined' || !Duel.choose()) { startRound(); return; } // only the bot is there
   choiceOpenedAt = performance.now();
 }
@@ -255,16 +257,29 @@ const nameIsOwn = () => isOwnName;
 const cleanName = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 18);
 function setName(value, own) {
   playerName = cleanName(value) || Rival.defaultName(look, Math.random);
-  if (document.activeElement !== element('name')) element('name').value = playerName;
+  element('name-text').textContent = playerName;
   isOwnName = own; if (own) writtenName = playerName;
   element('name-dice').setAttribute('aria-pressed', String(!own));
   try { localStorage.setItem(NAME_KEY, playerName); localStorage.setItem(OWN_NAME_KEY, own ? '1' : '0'); if (own) localStorage.setItem(WRITTEN_NAME_KEY, playerName); } catch { /* for this visit */ }
 }
 function toggleNameDice() {
-  element('name').blur(); // what is being written counts first
-  if (nameIsOwn()) { setName(Rival.defaultName(look, Math.random), false); return; }
-  setName(writtenName || playerName, true);
+  if (nameIsOwn()) setName(Rival.defaultName(look, Math.random), false);
+  else setName(writtenName || playerName, true);
+}
+// The pencil: the box takes the place of the name and its two buttons, until Enter or a tap anywhere else.
+function showNameBox(isOpen) {
+  element('name').hidden = !isOpen;
+  for (const id of ['name-edit', 'name-text', 'name-dice']) element(id).hidden = isOpen;
+}
+function editName() {
+  element('name').value = playerName; showNameBox(true);
   element('name').focus(); element('name').select();
+}
+function finishName() { // only now it counts, whole: nothing half typed is kept. Emptied: a name by chance; unchanged: as it was
+  if (element('name').hidden) return;
+  showNameBox(false);
+  const name = cleanName(element('name').value);
+  if (name !== playerName) setName(name, !!name);
 }
 function showSoundChoice() {
   const off = typeof Sound === 'undefined' || Sound.muted;
@@ -429,6 +444,8 @@ element('play').addEventListener('click', askOpponent);
 element('people').addEventListener('click', event => {
   if (performance.now() - choiceOpenedAt < CHOICE_DEAF_SECONDS * 1000) event.stopImmediatePropagation();
 }, true);
+// The next screen has a button where the thumb is: the bot under "Cari lawan", WhatsApp under "Ajak teman". A double tap must not take it.
+for (const id of ['find', 'pick-friend']) element(id).addEventListener('click', () => { choiceOpenedAt = performance.now(); });
 element('chat').addEventListener('click', () => { element('chat').hidden = true; askOpponent(); });
 // The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
 function turnLook(by) {
@@ -553,10 +570,12 @@ function start3d() {
 }
 setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), nameIsOwn());
 setLook(keptLook(), false);
-element('name').addEventListener('input', event => { if (cleanName(event.target.value)) setName(event.target.value, true); });
-element('name').addEventListener('change', event => setName(event.target.value, !!cleanName(event.target.value)));
+element('name-edit').addEventListener('click', editName);
 element('name-dice').addEventListener('click', toggleNameDice);
-element('name').addEventListener('keydown', event => { if (event.key === 'Enter') event.target.blur(); });
+element('name').addEventListener('blur', finishName);
+element('name').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); finishName(); element('name-edit').focus(); } }); // prevented: or the same key would press the pencil
+window.addEventListener('pointerdown', event => { if (event.target !== element('name')) finishName(); }, true); // an iPhone does not always let go of the box
+window.addEventListener('pagehide', finishName);
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
 if (typeof Duel !== 'undefined') {
