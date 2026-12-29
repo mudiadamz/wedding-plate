@@ -11,6 +11,7 @@ const LIMITS = {
   perMinute: 90,           // asks of one address; several phones may share it
   handlesPerMonth: 300,    // in any 31 days: each is a write to the Blob store that the leaderboard uses too
   invitesPerMinute: 5, inviteSeconds: 60, declinedSeconds: 600,
+  onlineMs: 150000, onlineShareMs: 60000, onlineMost: 2000, onlineBudget: .5, // who is online: over what time, how often it is written down, and up to which share of the day
   roomSeconds: 3 * 24 * 3600, freshMs: 6000, dishes: 100,
 };
 const RESERVED = ['admin', 'adam', 'admuiux', 'piring', 'piringkondangan', 'kondangan', 'bot', 'tamu', 'official', 'system'];
@@ -49,9 +50,14 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
   const set = (key, value, ttl) => { unsaved.writes++; return cache.set(key, value, { ttl }); };
 
   // How much of the day's share of the free plan is gone. Told to the other instances now and then, so it is about right.
-  async function budget() {
+  // isSaving false: only read, so that a look at it costs no write.
+  async function budget(isSaving = true) {
     if (!used || used.day !== day() || now() - used.at > 30000 || unsaved.writes > 40) {
       const kept = await cache.get(`used:${day()}`) || { reads: 0, writes: 0 };
+      if (!isSaving && unsaved.writes <= 40) {
+        unsaved.reads++; used = { day: day(), at: now(), reads: kept.reads, writes: kept.writes };
+        return Math.max((used.writes + unsaved.writes) / LIMITS.writesPerDay, (used.reads + unsaved.reads) / LIMITS.readsPerDay);
+      }
       used = { day: day(), at: now(), reads: kept.reads + unsaved.reads + 1, writes: kept.writes + unsaved.writes + 1 };
       unsaved = { reads: 0, writes: 0 };
       await cache.set(`used:${day()}`, { reads: used.reads, writes: used.writes }, { ttl: 2 * 24 * 3600 });
@@ -141,6 +147,30 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     return theirs && theirs.partner === ticket ? matched(other.ticket, theirs) : [200, { waiting: true }];
   }
 
+  // ----- who is online: every phone with the game open says so once a minute -----
+  // Counted in this instance's memory. Once in onlineShareMs it is put together with what the other instances saw, in one entry, so
+  // the cost does not grow with the players. Two that write at once may lose a phone for a minute, never add one.
+  const present = new Map(); // short hash of the player -> last heard of
+  let sharedAt = -Infinity, sharing = null, isKnown = false;
+  async function sharePresent() {
+    try {
+      if (await budget(false) >= LIMITS.onlineBudget) { isKnown = false; return; } // the rest of the day is for matches
+      for (const [id, at] of Object.entries(await get('online') || {})) if (at > (present.get(id) || 0)) present.set(id, at);
+      forgetGone();
+      await set('online', Object.fromEntries(present), LIMITS.onlineMs / 1000);
+      isKnown = true;
+    } catch (error) { isKnown = false; console.error('online:', error && error.name); }
+  }
+  function forgetGone() { for (const [id, at] of present) if (now() - at >= LIMITS.onlineMs) present.delete(id); }
+  async function online({ player }) { // null: not known, and no number is shown
+    const id = hash(player).slice(0, 12);
+    if (present.has(id) || present.size < LIMITS.onlineMost) present.set(id, now());
+    if (now() - sharedAt >= LIMITS.onlineShareMs) { sharedAt = now(); sharing = sharePresent(); }
+    await sharing;
+    forgetGone();
+    return [200, { online: isKnown ? present.size : null }];
+  }
+
   // ----- a room: seat a is the one who invited, seat b the first who came. Each writes only its own. -----
   async function sync({ player, room, seat, name, look, state, buffet }) {
     const clean = cleanState(state);
@@ -154,7 +184,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     return [200, { other: show || null, full: isFull }];
   }
 
-  const ACTIONS = { claim, invite, inbox, find, sync };
+  const ACTIONS = { claim, invite, inbox, find, sync, online };
   return async function handler(request, response) {
     const answer = (status, body) => response.status(status).json(body);
     response.setHeader('Cache-Control', 'no-store');
@@ -167,6 +197,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
       if (isTooFast(String(request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown')) return answer(429, { error: 'busy' });
       const body = request.body || {}, action = Object.hasOwn(ACTIONS, body.action) && ACTIONS[body.action];
       if (!action || !isSecret(body.player) || (action === find && !isSecret(body.ticket)) || (body.look !== undefined && !Board.LOOKS.includes(body.look))) return answer(400, { error: 'request' });
+      if (action === online) return answer(...await online(body)); // mostly from memory; it looks after its own share
       const spent = await budget();
       if (spent >= 1 || (spent >= .85 && action !== sync)) return answer(429, { error: 'full' }); // what is left is for the rounds under way
       return answer(...await action(body));

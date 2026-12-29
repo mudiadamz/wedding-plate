@@ -184,6 +184,12 @@ and automated touches has played it. The drawings are the final ones.
   memory hours that admuiux.com shares. The cache may answer with something 1 to 2 s old and may forget: so each seat is written by
   one phone, and everything is asked again. The free plan has 200,000 writes a month for all our sites, so the game stops at 5,000
   a day (about 80 to 100 matches); then "Lagi penuh", and the bot and the links go on.
+- **Who is online** (29 Dec): an open page says so once a minute (`online` in `api/_duel.js`). Each server instance counts in its memory, and
+  once a minute at most puts its list together with the others' in one entry of the Runtime Cache: 1 write and 2 reads a minute
+  (now and then one more of each), however many play, at most about 1,440 writes a day for each instance out of our 5,000; none
+  when nobody is there. From half of the day's share on it stops and the rest is for matches. Each asking is one function call. The list
+  has short hashes and times and is gone after 2.5 minutes. The caches of two instances may differ for a minute. Somebody who sends
+  made-up player numbers could push the count up; it is only a number to look at.
 - **A code of ten letters:** the first six are the round (the seed), the last four the room. A link has the code, the score, the guest, and
   the name only when the player wrote their own; behind a #, so no server log has it.
 - **The score in a match is what the phone says.** It is not checked against the rules; only the leaderboard is.

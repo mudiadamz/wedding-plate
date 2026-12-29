@@ -685,3 +685,14 @@ dishes are only added at the end of the table: a match names a dish by its place
 
 **Drawn** flat (drawings.js) and in 3D (food3d.js). The thirteen models share one set of textures, and a dish that is not on the menu
 is not drawn at all.
+
+## 23. How many are online (29 Dec 2026, late)
+My note: the total online with a green dot on "Cari lawan". So the card says "{n} online" with the green dot that a live opponent has in
+the round, at its lower edge; its place is kept, so nothing jumps. After the tap the same line stands under the three dots of "Nyari lawan".
+Never on both, and on no other screen.
+
+**Online** is every phone or computer that had the game open and in sight in the last two and a half minutes, wherever in the game,
+this player among them. So who is alone sees 1, and 0 never comes. It is no promise that somebody is looking for an opponent. The
+bot is not counted. A page that nobody touches for ten minutes outside a round stops counting.
+
+**No number** (no server, too slow, or half of the day's share used up): the line is left out, and all else works as ever.

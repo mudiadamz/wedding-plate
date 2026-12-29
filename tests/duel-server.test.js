@@ -131,6 +131,31 @@ test('nobody invites in another\'s name, reads another\'s invitations, or floods
   assert.deepEqual([answers[0], answers[5]], [{ sent: true }, { refused: 'busy' }]);
 });
 
+test('online: each phone once, gone after the window, and told to the other instances', async () => {
+  const page = open(), say = async (n, where = page) => (await where.ask('online', { player: hex(n) })).body.online;
+  assert.deepEqual([await say(1), await say(1), await say(2)], [1, 1, 2]);
+  const other = open(); other.kept = page.kept; // another instance on the same cache
+  page.time += LIMITS.onlineShareMs; other.time = page.time; await say(1);
+  assert.equal(await say(3, other), 3);
+  assert.ok(![...page.kept.values()].some(({ text }) => text.includes(hex(1))), 'no id of a player is kept');
+  page.time += LIMITS.onlineMs - LIMITS.onlineShareMs; // 2 was silent all this time
+  assert.equal(await say(1), 2); // 1 and the 3 that the other instance wrote down
+  page.time += LIMITS.onlineMs; assert.equal(await say(4), 1);
+});
+test('online costs one write a minute however many ask, leaves half of the day to the matches, and breaks nothing', async () => {
+  const page = open(); let writes = 0; const set = page.kept.set.bind(page.kept);
+  page.kept.set = (...entry) => { writes++; return set(...entry); };
+  for (let second = 0; second < 600; second += 2) { page.time += 2000; await page.ask('online', { player: hex(second % 100 + 1) }); }
+  assert.ok(writes >= 9 && writes <= 11, `${writes} writes in ten minutes`);
+  assert.ok(24 * 60 < LIMITS.writesPerDay * .3);
+  const late = open();
+  late.kept.set('used:2026-12-31', { text: JSON.stringify({ reads: 0, writes: LIMITS.writesPerDay * LIMITS.onlineBudget }), until: Infinity });
+  assert.deepEqual((await late.ask('online', { player: hex(1) })).body, { online: null });
+  assert.equal(late.kept.has('online'), false);
+  assert.equal((await late.ask('find', { player: hex(1), ticket: hex(1) })).status, 200);
+  const down = open(); down.kept.get = () => { throw new Error('down'); };
+  assert.deepEqual((await down.ask('online', { player: hex(1) })).body, { online: null });
+});
 test('the day\'s share of the free plan is never passed; rounds under way go on a little longer', async () => {
   const page = open();
   page.kept.set('used:2026-12-31', { text: JSON.stringify({ reads: 0, writes: LIMITS.writesPerDay * .9 }), until: Infinity });

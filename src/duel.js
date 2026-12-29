@@ -5,7 +5,7 @@
 // The game plays without this file and without its server.
 const Duel = (() => {
   const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms';
-  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, gone: 20000, here: 30000 };
+  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 60000, gone: 20000, here: 30000 };
   const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
   const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
   const part = id => document.getElementById(id), words = () => WORDS.people;
@@ -318,6 +318,26 @@ const Duel = (() => {
     begin({ name: invite.from, look: invite.look, phase: 'play', log: [], isLive: true, buffet: invite.buffet });
   }
 
+  // ----- how many are online: the server's own number, this player among them. Not known: nothing is shown. -----
+  let online = null, onlineAt = 0, screen = '';
+  function showOnline() { // on the way to somebody, then while looking for one: never both
+    for (const [id, where] of [['find-online', 'choose'], ['wait-online', 'finding']]) {
+      part(id).textContent = online ? fillWords(words().online, { n: formatScore(online) }) : '';
+      part(id).hidden = !online || screen !== where;
+    }
+  }
+  async function sayOnline() {
+    onlineAt = Date.now();
+    try { const answer = await ask('online', {}); online = Number.isInteger(answer.online) && answer.online > 0 ? answer.online : null; } catch { online = null; }
+    showOnline();
+  }
+  async function keepOnline() { // while the page is in sight and somebody is there
+    for (;;) {
+      if (document.visibilityState !== 'hidden' && (hooks.isPlaying() || Date.now() - touchedAt < IDLE_MINUTES * 60000)) await sayOnline(); else { online = null; showOnline(); }
+      await pause(MS.online);
+    }
+  }
+
   // ----- the screen: the ways to a person, or who is waited for. One thing at a time. -----
   function tell(message) { part('people-note').textContent = message; }
   function showHandle() {
@@ -335,6 +355,7 @@ const Duel = (() => {
     part('people-choose').hidden = what !== 'choose';
     part('people-ways').hidden = part('people-back').hidden = what !== 'ways'; part('people-close').hidden = what === 'ways';
     part('people-dots').hidden = !isWaiting;
+    screen = what; showOnline(); if (what === 'choose' && Date.now() - onlineAt > 10000) sayOnline();
     part('people-go').hidden = !isFriend;
     part('people-bot').hidden = what === 'choose' || what === 'ways' || isFriend;
     part('people-face').hidden = !isFriend;
@@ -386,7 +407,7 @@ const Duel = (() => {
     window.addEventListener('pointerdown', event => { touchedAt = Date.now(); if (event.target !== part('own-handle')) finishHandle(); }, true);
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) goBack(); });
     window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
-    watchInbox();
+    watchInbox(); keepOnline();
     return true;
   }
   return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };

@@ -73,7 +73,7 @@ test('a phone with an old copy of the game and a new one still get the same dish
     a.playOut(); b.playOut(); await until(() => a.settled.length && b.settled.length, 'both results');
 
     host = server(); a = phone(host, 'Sari', { isOld: first }); a.tap('ask-whatsapp');
-    await until(() => host.asked.length > 1, 'the room');
+    await until(() => host.asked.filter(({ action }) => action === 'sync').length > 1, 'the room');
     const hash = new URL(linkIn(a.opened[0])).hash;
     b = phone(host, 'Budi', { isOld: second, hash: first ? hash.replace('&b=1', '') : hash }); await b.Duel.openLink(); b.tap('people-go');
     await until(() => a.rival && b.rival, 'by link'); same(a, b, 'by link');
@@ -208,6 +208,24 @@ test('the bot after a round by link that still waits for the friend is a new rou
   a.Duel.choose(); a.tap('pick-bot');
   assert.deepEqual([a.rounds.length, a.rounds[1].code, a.rounds[1].rival], [2, null, null]);
 });
+test('how many are online stands on Cari lawan, then on the waiting screen, never on both; it is the number of the server', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), shown = who => ['find-online', 'wait-online'].filter(id => !who.part(id).hidden);
+  await until(() => host.asked.filter(({ action }) => action === 'online').length >= 2, 'both said so');
+  a.Duel.choose(); await until(() => a.part('find-online').textContent === '2 online', 'the number'); assert.deepEqual(shown(a), ['find-online']);
+  a.tap('pick-friend'); assert.deepEqual(shown(a), []);
+  a.tap('people-back'); a.tap('find'); assert.deepEqual([shown(a), a.part('wait-online').textContent], [['wait-online'], '2 online']);
+  b.Duel.choose(); assert.notEqual(shown(b)[0], 'wait-online');
+  assert.match(html, /<button id="find"(?:(?!<\/button>).)*id="find-online" class="online" hidden/);
+});
+test('the number cannot be had: none is shown, and the bot and the match work as ever', async () => {
+  const host = server(), handler = host.handler;
+  host.handler = (request, response) => request.body.action === 'online' ? response.status(503).json({ error: 'down' }) : handler(request, response);
+  const a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  a.Duel.choose(); await until(() => host.asked.length > 2, 'asked'); assert.equal(a.part('find-online').hidden, true);
+  a.tap('find'); b.tap('find'); await until(() => a.rival && b.rival, 'both play');
+  assert.equal(a.part('wait-online').hidden, true);
+  const c = phone(host, 'Rina'); c.tap('pick-bot'); assert.equal(c.rounds.length, 1);
+});
 test('every button for a match has a picture', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<section id="board"'));
   for (const [button] of part.matchAll(/<button.*?<\/button>/g)) assert.match(button, /<svg|✕/, button);
@@ -275,7 +293,7 @@ test('every element and word the match uses is on the page', () => {
   for (const [, id] of code.matchAll(/part\('([a-z-]+)'\)/g)) assert.match(html, new RegExp(`id="${id}"`), id);
   for (const [, key] of code.matchAll(/words\(\)\.(\w+)/g)) assert.ok(words[key], key);
   for (const key of ['finding', 'link', 'handle', 'nobody', 'declined', 'full', 'down', 'handlesFull', 'taken', 'badName', 'unknown', 'self', 'busy']) assert.ok(words[key], key);
-  for (const [key, id] of [['find', 'find'], ['askFriend', 'pick-friend'], ['whatsapp', 'ask-whatsapp'], ['pickBot', 'pick-bot'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}</button>`), key);
+  for (const [key, id] of [['find', 'find'], ['askFriend', 'pick-friend'], ['whatsapp', 'ask-whatsapp'], ['pickBot', 'pick-bot'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}(<span id="find-online"[^>]*></span>)?</button>`), key);
   assert.ok(html.includes(`</svg>${words.use}</button>`));
   for (const key of ['back', 'cancel', 'ask', 'yes', 'no', 'challengeLabel']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
 });

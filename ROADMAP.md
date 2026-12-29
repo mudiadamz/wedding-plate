@@ -316,3 +316,5 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   eleven, as hard as before in a count with scripted players (GDD.md part 22). A phone with an older copy still plays the same dishes
   as its opponent. Unit tests only. The weak point: nobody has seen the new dishes in a round yet, in a browser or on a real phone.
   The release date did not move.
+- Tue 29 Dec, late: on my call, "Cari lawan" says how many are online, with a green dot, and so does the wait for an opponent (GDD.md part
+  23). A true number: with few players it will often say 1. Unit tests only. The release date did not move.

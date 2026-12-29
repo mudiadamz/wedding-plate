@@ -31,7 +31,7 @@ const WORDS = {
     won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})',
     pending: 'Nunggu {name} selesai...', left: 'Menang! {name} keluar duluan.', signal: 'Sinyal putus, skor {name} nggak kebaca.' },
   // Playing against a real person: the ways to one, who is waited for, and what can go wrong.
-  people: { choose: 'Lawan siapa?', pickBot: 'Bot', find: 'Cari lawan', askFriend: 'Ajak teman', whatsapp: 'WhatsApp', back: 'Kembali', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
+  people: { online: '{n} online', choose: 'Lawan siapa?', pickBot: 'Bot', find: 'Cari lawan', askFriend: 'Ajak teman', whatsapp: 'WhatsApp', back: 'Kembali', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
     cancel: 'Batal', ask: 'Ajak', use: 'Pakai nama ini', yes: 'Terima', no: 'Tolak', challengeLabel: 'Tantang teman lewat WhatsApp',
     finding: 'Nyari lawan', link: 'Nunggu temanmu buka link', handle: 'Nunggu @{name}', nobody: 'Belum ada yang datang.', declined: '@{name} lagi nggak bisa.',
     full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: 'Nggak ada @{name}.', self: 'Itu kamu sendiri.',
