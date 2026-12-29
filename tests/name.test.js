@@ -10,7 +10,7 @@ const startPiece = main.slice(main.indexOf('setName(keptName() ||'), main.indexO
 
 function visit(store = new Map(), hasStorage = true) {
   const parts = {}, refuse = () => { throw new Error('no storage'); };
-  const page = vm.createContext({ document: { activeElement: null }, look: 'cowok', playerName: '', in3d: () => false, paintPictures() {}, forgetStill() {}, ART: { LOOKS: ['cowok', 'cewek'] },
+  const page = vm.createContext({ document: { activeElement: null }, look: 'cowok', playerName: '', in3d: () => false, paintPictures() {}, forgetStill() {}, loadFaces() {}, ART: { CHOICES: ['cowok', 'cewek'], choiceOf: look => look || 'cowok' },
     localStorage: hasStorage ? { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) } : { getItem: refuse, setItem: refuse },
     element: id => (parts[id] ??= { value: '', attributes: {}, heard: {}, blur() {}, focus() { this.isFocused = true; }, select() {}, setAttribute(name, value) { this.attributes[name] = value; }, addEventListener(type, run) { this.heard[type] = run; } }) });
   for (const name of ['rules', 'words', 'rival']) vm.runInContext(read(`src/${name}.js`), page);

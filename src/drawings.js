@@ -1,5 +1,5 @@
 'use strict';
-// What everything looks like. All of it is canvas code: no image files, sharp on every phone, a few KB.
+// What everything looks like. All of it is canvas code, sharp on every phone, a few KB; only the guests' portraits are image files.
 // Each painter draws around its own (0, 0) on the context it is given, in view units (the screen is 360 x 740).
 // BOX = [left, top, width, height] around (0, 0), ready for a sprite cache.
 // Dishes stand on (0, 0): the middle of their bottom edge.
@@ -183,180 +183,40 @@ const ART = (() => {
   }
 
   // ----- the guest's face (hud): hungry | calm | shock, for each look the player can choose -----
-  // A young adult dressed up for a kondangan, drawn like an illustration rather than a sticker: true proportions, brows that
-  // carry the mood, soft lines in a darker skin tone. Behind them one solid colour, no ring.
-  const FACE_BOX = [-52, -52, 104, 104];
-  // Every guest to choose from: who they are (base: cowok, cewek or hijab, for the 3D sleeve and the name given), their hair, what
-  // they wear, their skin. Two skin tones, light and sawo matang, as at any kondangan.
-  const LIGHT = ['#EDB894', '#CF8F6A', '#7A4434'], SAWO = ['#C98C62', '#A86E4A', '#5E3324'];
-  const LOOK_SPECS = {
-    cowok: { shape: 'square', base: 'cowok', hair: 'fringe', hairColor: '#1C1218', top: 'batik', topColor: '#24305E' },
-    cewek: { shape: 'heart', base: 'cewek', hair: 'waves', hairColor: '#24141C', top: 'kebaya', topColor: '#9DB8A6' },
-    hijab: { shape: 'oval', base: 'hijab', hijab: 'pashmina', cloth: '#C9867F' },
-    'cowok-ikal': { shape: 'round', base: 'cowok', hair: 'curly', hairColor: '#1A1014', top: 'jas', topColor: '#5B4636', glasses: true },
-    'cewek-bob': { shape: 'round', base: 'cewek', hair: 'bob', hairColor: '#1E1218', top: 'kebaya', topColor: '#E7B7C3', glasses: true },
-    'hijab-navy': { shape: 'round', base: 'hijab', hijab: 'pashmina', cloth: '#2F3E66', skin: SAWO },
-    'cowok-gondrong': { shape: 'long', base: 'cowok', hair: 'manbun', hairColor: '#2A1A12', top: 'batik', topColor: '#2E5E3A', skin: SAWO },
-    'cewek-sanggul': { shape: 'oval', base: 'cewek', hair: 'sanggul', hairColor: '#1A0F14', top: 'kebaya', topColor: '#B5233A' },
-    'hijab-sage': { shape: 'heart', base: 'hijab', hijab: 'pashmina', cloth: '#8FAE8B' },
-    'cowok-peci': { shape: 'diamond', base: 'cowok', hair: 'peci', hairColor: '#1C1218', top: 'batik', topColor: '#7A2E1E', skin: SAWO },
-    'cewek-kuncir': { shape: 'diamond', base: 'cewek', hair: 'ponytail', hairColor: '#4A2C1E', top: 'kebaya', topColor: '#E9C46A', skin: SAWO },
-    'hijab-turban': { shape: 'long', base: 'hijab', hijab: 'turban', cloth: '#D9A441', top: 'kebaya', topColor: '#F4EBDD' },
-    'cowok-ash': { shape: 'oval', base: 'cowok', hair: 'fringe', hairColor: '#8E7A6C', top: 'jas', topColor: '#1F1F2A', tie: '#B5233A' },
+  // Eight portraits, pictures in guests/ (Adam's sheet, cut by tools/cut_guests.py). A picture has one expression, so the mood is told by
+  // what is drawn over it: stars for the smile, a drop and a tilt in a cold light for a fright.
+  const FACE_BOX = [-52, -52, 104, 104], FACE_RADIUS = 46;
+  // Every guest there has been, in this order for good: a friend's link holds the number, and the board, the server and older pages
+  // the name. [who they are, for the 3D sleeve and the name given; the picture, when it is another one's]. Without one of their own
+  // they can no longer be chosen, and are shown as the guest most like them.
+  const GUESTS = {
+    cowok: ['cowok'], cewek: ['cewek'], hijab: ['hijab'], 'cowok-ikal': ['cowok'], 'cewek-bob': ['cewek', 'cewek-kuncir'], 'hijab-navy': ['hijab', 'hijab'],
+    'cowok-gondrong': ['cowok'], 'cewek-sanggul': ['cewek'], 'hijab-sage': ['hijab', 'hijab'], 'cowok-peci': ['cowok'], 'cewek-kuncir': ['cewek'],
+    'hijab-turban': ['hijab', 'hijab'], 'cowok-ash': ['cowok', 'cowok'],
   };
-  const LOOKS = Object.keys(LOOK_SPECS); // in the order of the grid on the start screen: the three kinds side by side
-  const baseLook = look => (LOOK_SPECS[look] || LOOK_SPECS.cowok).base;
-  // Another guest of the same kind, for the rival: so that the other guests are not all dressed alike.
-  const lookLike = (base, random) => { const same = LOOKS.filter(look => LOOK_SPECS[look].base === base); return same[Math.floor(random() * same.length)]; };
-  const CHEEK = 'rgba(226, 104, 104, .15)', HAIR_LINE = '#120A10';
-  const darker = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
-  // Soft light from the top left, as from the lamps of the tent: what is lit is lighter, what turns away darker.
-  const fromAbove = (c, color, top, bottom, lift = 1.18, sink = .8) => {
-    const g = c.createLinearGradient(-10, top, 10, bottom); g.addColorStop(0, darker(color, lift)); g.addColorStop(.55, color); g.addColorStop(1, darker(color, sink)); return g;
-  };
-  const hairFill = (c, color) => { // glossy hair: lit on the crown, deep at the ends
-    const g = c.createLinearGradient(-14, -34, 10, 34); g.addColorStop(0, darker(color, 1.9)); g.addColorStop(.18, darker(color, 1.25)); g.addColorStop(.5, color); g.addColorStop(1, darker(color, .7)); return g;
-  };
-  const SHINE = 'rgba(255, 236, 220, .3)';
-  const SHOULDERS = 'M-44 54Q-42 33 -13 29H13Q42 33 44 54Z';
-  function batik(c, color) { // a batik shirt with gold kawung, the collar open
-    path(c, SHOULDERS, fromAbove(c, color, 28, 56), HAIR_LINE, 1.6);
-    for (const [x, y] of [[-30, 42], [-18, 48], [18, 48], [30, 42], [-34, 51], [34, 51], [-24, 36], [24, 36]]) {
-      for (let i = 0; i < 4; i++) oval(c, x + 2.4 * Math.cos(i * 1.5708), y + 2.4 * Math.sin(i * 1.5708), 2, 1.2, '#D9A441', null, 0, i * 1.5708);
+  const LOOKS = Object.keys(GUESTS);
+  const CHOICES = ['cowok', 'cewek', 'cowok-ikal', 'hijab', 'cowok-peci', 'cewek-sanggul', 'cowok-gondrong', 'cewek-kuncir']; // in the order of the slider
+  const guestOf = look => Object.hasOwn(GUESTS, look) ? GUESTS[look] : GUESTS.cowok;
+  const baseLook = look => guestOf(look)[0];
+  const choiceOf = look => guestOf(look)[1] || (CHOICES.includes(look) ? look : CHOICES[0]); // whose picture it is
+  // The pictures come when they are asked for. One that did not arrive is asked for again the next time.
+  const portraits = new Map(); // choice -> { image, isReady, done: a promise, true once it is there }
+  function loadFace(look) {
+    const choice = choiceOf(look);
+    if (look === 'bot' || typeof Image === 'undefined') return Promise.resolve(false);
+    if (!portraits.has(choice)) {
+      const portrait = { image: new Image(), isReady: false };
+      portraits.set(choice, portrait);
+      portrait.done = new Promise(done => {
+        portrait.image.onload = () => { portrait.isReady = true; done(true); };
+        portrait.image.onerror = () => { portraits.delete(choice); done(false); };
+      });
+      portrait.image.src = `./guests/${choice}.webp`;
     }
-    path(c, 'M-12 28L-3 41L0 33L3 41L12 28L7 26L0 32L-7 26Z', '#F4EBDD', HAIR_LINE, 1.4);
+    return portraits.get(choice).done;
   }
-  function kebaya(c, color) { // a modern kebaya: a soft colour, a lace neckline, a small brooch
-    path(c, SHOULDERS, fromAbove(c, color, 28, 56), HAIR_LINE, 1.6);
-    path(c, 'M-12 29Q0 45 12 29', null, '#F7F1E6', 3.2);
-    for (let x = -10; x <= 10; x += 4) dot(c, x, 31 + (10 - Math.abs(x)) * .9, 1.4, '#F7F1E6');
-    dot(c, 0, 41, 2.6, '#F2C14E', HAIR_LINE, 1);
-  }
-  function jas(c, color, tie) { // a suit over a white shirt, a tie or the collar open
-    path(c, SHOULDERS, fromAbove(c, color, 28, 56), HAIR_LINE, 1.6);
-    path(c, 'M-11 28L0 50L11 28Z', '#F7F4EE', HAIR_LINE, 1.2);
-    if (tie) path(c, 'M-2.4 31H2.4L3.4 46L0 50L-3.4 46Z', tie, HAIR_LINE, 1);
-    line(c, 'M-11 28L-3 47M11 28L3 47', darker(color, .7), 2.2);
-  }
-  // The shapes of a face, all with the eyes on y 0 and the mouth near y 13: no two guests of a kind share one. ear: where the
-  // ears stand, for those whose ears show.
-  const FACE_SHAPES = {
-    oval: { d: 'M-18.5 -3Q-19 17 -8.5 24.5Q0 29.5 8.5 24.5Q19 17 18.5 -3Q18.5 -26 0 -26Q-18.5 -26 -18.5 -3Z', ear: 18.8 },
-    round: { d: 'M-22 -2Q-22.5 14 -13.5 21.5Q0 26 13.5 21.5Q22.5 14 22 -2Q22 -26 0 -26Q-22 -26 -22 -2Z', ear: 22 },
-    square: { d: 'M-20.5 -4L-20.5 12Q-20 20.5 -13.5 24L-7.5 26.5H7.5L13.5 24Q20 20.5 20.5 12L20.5 -4Q20.5 -26 0 -26Q-20.5 -26 -20.5 -4Z', ear: 20.6 },
-    heart: { d: 'M-21 -6Q-20.5 6 -13.5 16Q-6 25 0 30Q6 25 13.5 16Q20.5 6 21 -6Q21 -26 0 -26Q-21 -26 -21 -6Z', ear: 20.8 },
-    long: { d: 'M-16 -4Q-16.5 20 -7.5 28.5Q0 33.5 7.5 28.5Q16.5 20 16 -4Q16 -28 0 -28Q-16 -28 -16 -4Z', ear: 16.2 },
-    diamond: { d: 'M-14.5 -12Q-22 0 -19 10Q-13.5 23 0 28.5Q13.5 23 19 10Q22 0 14.5 -12Q12.5 -26 0 -26Q-12.5 -26 -14.5 -12Z', ear: 20.2 },
-  };
-  const shapeOf = spec => FACE_SHAPES[spec.shape] || FACE_SHAPES.oval;
-  function head(c, [skin, shade, edge], shape = FACE_SHAPES.oval) { // neck in the chin's shadow, then the face, lit from the top left
-    const neck = c.createLinearGradient(0, 16, 0, 33); neck.addColorStop(0, darker(shade, .78)); neck.addColorStop(1, shade);
-    path(c, 'M-7 16H7V31Q0 35 -7 31Z', neck);
-    const lit = c.createRadialGradient(-6, -8, 3, 0, 0, 30);
-    lit.addColorStop(0, darker(skin, 1.1)); lit.addColorStop(.62, skin); lit.addColorStop(1, darker(skin, .86));
-    path(c, shape.d, lit, edge, 1.6);
-    oval(c, -8, -14, 5, 2.6, 'rgba(255,255,255,.16)', null, 0, -.3); // light on the forehead
-  }
-  function brows(c, mood, color, thick) {
-    const lift = mood === 'shock' ? -3.5 : 0;
-    for (const side of [-1, 1]) {
-      const raise = mood === 'hungry' && side === 1 ? -2 : 0; // the hungry one raises one brow
-      line(c, `M${side * 14.5} ${-7 + lift + raise}Q${side * 10} ${-10.5 + lift + raise} ${side * 4} ${-8.5 + lift}`, color, thick);
-    }
-  }
-  function eyes(c, mood, lashes) {
-    if (mood === 'calm') { // the smile for the camera: eyes closed in a curve
-      for (const side of [-1, 1]) line(c, `M${side * 13.5} 0.5Q${side * 9.25} -3.5 ${side * 5} 0.5`, HAIR_LINE, 2);
-      return;
-    }
-    const open = mood === 'shock' ? 5 : 4.1, iris = mood === 'shock' ? 2.3 : 3.1, half = 5.7;
-    for (const side of [-1, 1]) {
-      const x = side * 9.25, look = mood === 'hungry' ? .9 : 0, up = mood === 'hungry' ? -.5 : 0; // the hungry eyes look up at the food
-      const shape = new Path2D(`M${x - half} 0Q${x} ${-open * 1.35} ${x + half} 0Q${x} ${open * 1.1} ${x - half} 0Z`);
-      c.fillStyle = '#FFFDF8'; c.fill(shape);
-      c.save(); c.clip(shape);
-      const colour = c.createRadialGradient(x + look, up + 1.4, .3, x + look, up, iris);
-      colour.addColorStop(0, '#B07A45'); colour.addColorStop(.6, '#5A3420'); colour.addColorStop(1, '#2A160E');
-      dot(c, x + look, up, iris, colour);
-      dot(c, x + look, up, iris * .45, '#0E0806');
-      oval(c, x, -open * .9, half, 1.6, 'rgba(60, 30, 30, .22)'); // the lid's shadow on the eye
-      dot(c, x + look + 1.3, up - 1.3, 1.15, '#FFFFFF'); dot(c, x + look - 1.1, up + 1.2, .55, 'rgba(255,255,255,.85)'); // two lights
-      c.restore();
-      line(c, `M${x - half - .2} .3Q${x} ${-open * 1.45} ${x + half + .2} .3`, HAIR_LINE, 2); // the upper lid
-      if (lashes) { // a little wing of liner and lashes at the outer corner
-        path(c, `M${x + side * (half - .6)} -.6L${x + side * (half + 2.6)} -3.2L${x + side * (half + .6)} .6Z`, HAIR_LINE, null);
-      }
-    }
-  }
-  function mouth(c, mood, lips) {
-    if (mood === 'calm') { // a wide smile, teeth and the lower lip shining
-      path(c, 'M-7 12.2Q0 19.5 7 12.2Q0 14.4 -7 12.2Z', '#FFFFFF', lips, 1.6);
-      path(c, 'M-4.5 17Q0 19.4 4.5 17Q0 18.4 -4.5 17Z', darker(lips, 1.15), null); dot(c, 1.6, 17.6, .7, 'rgba(255,255,255,.7)');
-      return;
-    }
-    if (mood === 'shock') { oval(c, 0, 15, 3.2, 4, '#5E1A26', lips, 1.6); return; }
-    line(c, 'M-5.5 13.6Q0.5 15.6 6 11.8', lips, 1.8); // a smirk, and the tongue at its corner: the food looks good
-    path(c, 'M4.2 12.8q2.8 -.4 3.2 1.8q-1.8 1.6 -3.6 -.4Z', '#E86A7E', lips, 1);
-  }
-  function features(c, mood, { hair, skin, lips = '#A9544C', lashes = false, thick = 2.4, glasses = false }) {
-    for (const side of [-1, 1]) { // a soft blush
-      const blush = c.createRadialGradient(side * 11.5, 8.5, 0, side * 11.5, 8.5, 5.5);
-      blush.addColorStop(0, 'rgba(240, 110, 120, .42)'); blush.addColorStop(1, 'rgba(240, 110, 120, 0)');
-      oval(c, side * 11.5, 8.5, 5.5, 3.6, blush);
-    }
-    dot(c, 1.2, 6.2, .9, 'rgba(255,255,255,.45)'); // light on the tip of the nose
-    brows(c, mood, hair, thick);
-    eyes(c, mood, lashes);
-    line(c, 'M.8 2.5q2 4.8 -1.4 6.6', skin[1], 1.6);
-    mouth(c, mood, lips);
-    if (glasses) { // round frames, thin and dark
-      for (const x of [-9.25, 9.25]) { const p = new Path2D(); p.roundRect(x - 6.4, -4.6, 12.8, 9.6, 4); paint(c, p, 'rgba(255,255,255,.12)', '#2A1A1E', 1.5); }
-      line(c, 'M-2.8 -1.5Q0 -3 2.8 -1.5', '#2A1A1E', 1.4);
-    }
-  }
-  function hairBack(c, spec) { // what is behind the head
-    const h = spec.hairColor, fillH = hairFill(c, h);
-    if (spec.hair === 'waves') path(c, 'M-22 -4Q-27 -33 0 -33Q27 -33 22 -4Q28 14 24 30Q29 42 23 56H-23Q-29 42 -24 30Q-28 14 -22 -4Z', fillH, HAIR_LINE, 1.4);
-    if (spec.hair === 'bob') path(c, 'M-22 -4Q-26 -33 0 -33Q26 -33 22 -4Q24 10 22 19Q12 22 0 21Q-12 22 -22 19Q-24 10 -22 -4Z', fillH, HAIR_LINE, 1.4);
-    if (spec.hair === 'sanggul') { dot(c, 0, -30, 11, fillH, HAIR_LINE, 1.4); for (let i = 0; i < 9; i++) dot(c, 11 * Math.cos(i * .7 - 2.9), -30 + 11 * Math.sin(i * .7 - 2.9), 2.2, '#FFFFFF', HAIR_LINE, .8); }
-    if (spec.hair === 'ponytail') path(c, 'M12 -24Q30 -26 27 -2Q26 14 31 26Q22 22 20 4Q19 -12 10 -16Z', fillH, HAIR_LINE, 1.4);
-    if (spec.hair === 'manbun') dot(c, 0, -31, 7, fillH, HAIR_LINE, 1.4);
-  }
-  function hairFront(c, spec) { // what is over the forehead
-    const h = spec.hairColor, fillH = hairFill(c, h), shine = SHINE;
-    switch (spec.hair) {
-      case 'fringe':
-        path(c, 'M-19.5 -2Q-22 -30 0 -31Q22 -30 19.5 -2Q18.5 -14 14 -18Q16 -12 12 -9Q11 -16 4 -19Q5 -13 0 -10Q-2 -17 -9 -18Q-6 -13 -10 -10Q-13 -15 -17 -14Q-18.5 -9 -19.5 -2Z', fillH, HAIR_LINE, 1.4);
-        line(c, 'M-12 -25Q0 -30 12 -24M-4 -22Q4 -25 10 -21', shine, 1.8); break;
-      case 'curly':
-        path(c, 'M-19.5 -2Q-22 -26 0 -27Q22 -26 19.5 -2Q16 -14 0 -15Q-16 -14 -19.5 -2Z', fillH, HAIR_LINE, 1.4);
-        for (let i = 0; i < 11; i++) { const a = Math.PI + i / 10 * Math.PI; dot(c, 17 * Math.cos(a), -12 + 15 * Math.sin(a), 5, fillH, HAIR_LINE, 1.2); }
-        break;
-      case 'manbun':
-        path(c, 'M-19.5 -2Q-21 -29 0 -30Q21 -29 19.5 -2Q18 -18 0 -20Q-18 -18 -19.5 -2Z', fillH, HAIR_LINE, 1.4);
-        line(c, 'M-12 -24Q-4 -28 0 -29M12 -24Q4 -28 0 -29M-6 -22Q0 -26 6 -22', shine, 1.4); break;
-      case 'peci': // short hair at the temples, the black peci over it
-        path(c, 'M-19 -2Q-20 -16 -16 -18L-15 -6ZM19 -2Q20 -16 16 -18L15 -6Z', h);
-        path(c, 'M-18 -13L-16 -31H16L18 -13Q0 -9 -18 -13Z', '#141014', HAIR_LINE, 1.4);
-        line(c, 'M-17 -16Q0 -12.5 17 -16', '#3A3038', 1.2); break;
-      case 'waves':
-        path(c, 'M-20.5 8Q-23 -27 3 -28Q22 -27 20.5 4Q18 -13 7 -18Q-4 -10 -15 -15Q-19 -6 -20.5 8Z', fillH, HAIR_LINE, 1.4);
-        line(c, 'M-19 2Q-22 16 -17 26M19.5 2Q22 16 17.5 26', h, 4);
-        line(c, 'M-8 -24Q4 -27 13 -21', shine, 2);
-        path(c, 'M11 -21l7 -3l1 2.2l-7 3Z', '#F2C14E', HAIR_LINE, 1); break;
-      case 'bob':
-        path(c, 'M-20.5 4Q-22 -27 0 -28Q22 -27 20.5 4L19 -9Q10 -6 0 -7Q-10 -6 -19 -9Z', fillH, HAIR_LINE, 1.4);
-        line(c, 'M-10 -24Q0 -27 10 -24', shine, 1.8); break;
-      case 'sanggul':
-        path(c, 'M-20 2Q-22 -27 0 -28Q22 -27 20 2Q17 -14 0 -19Q-17 -14 -20 2Z', fillH, HAIR_LINE, 1.4);
-        line(c, 'M0 -28V-19', darker(h, 1.6), 1.2); // the middle parting
-        dot(c, 15, -22, 3.2, '#FFFFFF', HAIR_LINE, 1); dot(c, 15, -22, 1.2, '#F2C14E'); break;
-      case 'ponytail':
-        path(c, 'M-20 4Q-22 -27 2 -28Q22 -27 20 2Q16 -15 6 -19Q-6 -12 -17 -13Q-19 -6 -20 4Z', fillH, HAIR_LINE, 1.4);
-        dot(c, 15, -21, 2.6, '#F2C14E', HAIR_LINE, 1); break;
-    }
-  }
-  const FACE_GROUND = '#EDD6DC'; // a soft blush
+  const isFaceReady = look => look === 'bot' || !!(portraits.get(choiceOf(look)) || {}).isReady;
+  const FACE_GROUND = '#EDD6DC'; // a soft blush, behind the bot
   function robot(c, mood) { // the bot: nobody can take it for a person
     dot(c, 0, 0, 46, FACE_GROUND);
     line(c, 'M0 -24V-33', INK, 3.5); dot(c, 0, -35, 4.5, '#F2C14E');
@@ -369,41 +229,18 @@ const ART = (() => {
   }
   function face(c, mood = 'hungry', look = 'cowok') {
     if (look === 'bot') { robot(c, mood); return; }
-    const spec = LOOK_SPECS[look] || LOOK_SPECS.cowok, skin = spec.skin || LIGHT;
-    dot(c, 0, 0, 46, FACE_GROUND); // one solid colour behind the face, no ring (Adam: plain, no border)
-    c.save(); const clip = new Path2D(); clip.arc(0, 0, 46, 0, 6.2832); c.clip(clip);
-    c.translate(0, -1); c.scale(1.06, 1.06);
-    if (spec.hijab === 'pashmina') { // a pashmina over an inner cap, pinned at the side and laid over one shoulder
-      const cloth = fromAbove(c, spec.cloth, -34, 56, 1.2, .78), fold = darker(spec.cloth, .82);
-      path(c, 'M-29 56Q-31 8 -26 -11Q-21 -34 0 -34Q21 -34 26 -11Q31 8 29 56Z', cloth, HAIR_LINE, 1.6);
-      head(c, skin, shapeOf(spec));
-      path(c, 'M-19 -6Q-19 -25 0 -25Q19 -25 19 -6Q12 -16 0 -16.5Q-12 -16 -19 -6Z', '#3A2230');
-      path(c, 'M-20 -4Q-22 -27 0 -28Q22 -27 20 -4Q22 14 14 24Q24 14 26 -6Q24 -31 0 -31Q-24 -31 -26 -6Q-24 14 -14 24Q-22 14 -20 -4Z', cloth, HAIR_LINE, 1.4);
-      path(c, 'M-24 14Q-8 36 18 24L34 56H-34Z', cloth, HAIR_LINE, 1.6);
-      line(c, 'M-16 34Q0 41 16 30M-6 46Q10 44 24 36', fold, 2);
-      dot(c, 17, 22, 2.8, '#F2C14E', HAIR_LINE, 1);
-      features(c, mood, { hair: '#2A1A1E', skin, lips: '#B04A5C', lashes: true, thick: 2 });
-    } else if (spec.hijab === 'turban') { // a turban knotted at the front, the neck and a kebaya showing
-      kebaya(c, spec.topColor);
-      head(c, skin, shapeOf(spec));
-      features(c, mood, { hair: '#2A1A1E', skin, lips: '#B04A5C', lashes: true, thick: 2 });
-      path(c, 'M-20.5 -1Q-25 -33 0 -34Q25 -33 20.5 -1Q15 -15 0 -16Q-15 -15 -20.5 -1Z', fromAbove(c, spec.cloth, -34, -1, 1.25, .8), HAIR_LINE, 1.4);
-      line(c, 'M-15 -22Q0 -30 15 -22M-12 -15Q0 -22 12 -15', darker(spec.cloth, .82), 1.6);
-      oval(c, 0, -21, 5.5, 4.5, darker(spec.cloth, .92), HAIR_LINE, 1.2);
-      for (const x of [-19.5, 19.5]) dot(c, x, 9, 1.8, '#F2C14E');
-    } else {
-      const woman = spec.base === 'cewek';
-      hairBack(c, spec);
-      if (spec.top === 'kebaya') kebaya(c, spec.topColor); else if (spec.top === 'jas') jas(c, spec.topColor, spec.tie); else batik(c, spec.topColor);
-      if (!woman) { const ear = shapeOf(spec).ear; oval(c, -ear, 2, 3, 5, skin[0], skin[2], 1.4); oval(c, ear, 2, 3, 5, skin[0], skin[2], 1.4); }
-      head(c, skin, shapeOf(spec));
-      features(c, mood, woman ? { hair: spec.hairColor, skin, lips: '#B8475E', lashes: true, thick: 2, glasses: spec.glasses }
-        : { hair: spec.hairColor, skin, lips: '#9A4E44', glasses: spec.glasses });
-      hairFront(c, spec);
-    }
+    const R = FACE_RADIUS;
+    dot(c, 0, 0, R, '#E3C3A0'); // the paper of the pictures, no ring (Adam: plain, no border)
+    c.save(); const clip = new Path2D(); clip.arc(0, 0, R, 0, 6.2832); c.clip(clip);
+    if (isFaceReady(look)) {
+      if (mood === 'shock') { c.rotate(-.16); c.scale(1.1, 1.1); }
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(portraits.get(choiceOf(look)).image, -R, -R, R * 2, R * 2);
+      if (mood === 'shock') dot(c, 0, 0, R, 'rgba(70, 90, 190, .26)');
+    } else { dot(c, 0, -9, 15, '#B58F70'); oval(c, 0, 38, 30, 27, '#B58F70'); } // until it is there: somebody
     c.restore();
-    if (mood === 'shock') path(c, 'M34 -34q9 13 0 17q-9 -4 0 -17Z', '#8FD8FF', HAIR_LINE, 1.6);
-    if (mood === 'calm') for (const [x, y, r] of [[-34, -30, 6], [36, -22, 4]]) path(c, `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`, '#FFF3A8', HAIR_LINE, 1.2);
+    if (mood === 'shock') path(c, 'M34 -34q9 13 0 17q-9 -4 0 -17Z', '#8FD8FF', INK, 1.6);
+    if (mood === 'calm') for (const [x, y, r] of [[-34, -30, 6], [36, -22, 4]]) path(c, `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`, '#FFF3A8', INK, 1.2);
   }
 
   // ----- the party: wall with curtains, janur and jasmine garlands -----
@@ -607,5 +444,5 @@ const ART = (() => {
   }
 
   return { INK, FONT, words, landmark, LANDMARK_BOX, LADDER_PICTURES, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
-    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, holding, face, FACE_BOX, LOOKS, baseLook, lookLike, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, holding, face, FACE_BOX, LOOKS, CHOICES, choiceOf, baseLook, loadFace, isFaceReady, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();

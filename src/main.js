@@ -175,6 +175,7 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   if (code) game.code = code; // whoever has it plays the same dishes and the same camera
   // the other guest: a person, or the bot, about as good as this player has been lately
   rival = match && match.rival || Rival.create(seed, Rival.skillFor(Rival.targetFor(readScores(), Math.random)), { name: WORDS.rival.bot, first: WORDS.rival.bot, look: 'bot' });
+  loadFaces(look, rival.look);
   if (in3d()) World3D.setRivalLook(ART.baseLook(rival.look));
   mode = 'play'; climb = 0; cameramanIn = 0; flash = 0; unspent = 0; floats = []; ripples = []; tumbling = [];
   banner = null; note = null; leanHint = null; linesAnnounced = 0; goldenExplained = false; touch = null; isStill = false; paused = false; resumeIn = 0;
@@ -234,14 +235,16 @@ function showRecord() { // under Main: the best score and the titles so far, onc
 // The guest the player chose, kept on the phone.
 const LOOK_KEY = 'piring-kondangan.look';
 function setLook(chosen, keep = true) {
-  look = ART.LOOKS.includes(chosen) ? chosen : ART.LOOKS[0];
+  look = ART.choiceOf(chosen); // one kept from before may be gone: then the one most like it
   if (keep) try { localStorage.setItem(LOOK_KEY, look); } catch { /* chosen for this visit */ }
-  element('look').setAttribute('aria-valuenow', String(ART.LOOKS.indexOf(look) + 1));
+  element('look').setAttribute('aria-valuenow', String(ART.CHOICES.indexOf(look) + 1));
   element('look').setAttribute('aria-valuetext', WORDS.looks[look]);
   if (in3d()) World3D.setLook(ART.baseLook(look));
   if (keep && !nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen; at the next visit it stays
   paintPictures(); forgetStill();
+  loadFaces(look, nextLook(1), nextLook(-1)); // and those one tap away
 }
+const nextLook = by => ART.CHOICES[(ART.CHOICES.indexOf(look) + by + ART.CHOICES.length) % ART.CHOICES.length];
 function keptLook() { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } }
 // The player's name: one by chance while the dice is on, else their own. The one they wrote is kept, and is back when the dice goes off.
 const NAME_KEY = 'piring-kondangan.name', OWN_NAME_KEY = 'piring-kondangan.name-own', WRITTEN_NAME_KEY = 'piring-kondangan.name-written';
@@ -317,10 +320,12 @@ function showVersus() {
 let sendPicture = null, pictureFile = null, pictureFailed = false, resultPhoto = null; // all of this round
 // What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
 const pictureOptions = round => PiringCard.options(round, GAME_LINK, look, resultPhoto, playerName);
+const FACE_WAIT_SECONDS = 1.5; // the face on the picture, when it is still on its way
 async function prepareResultPicture() {
   const round = game, text = messageFor(round, GAME_LINK);
   try {
     await new Promise(done => setTimeout(done, 350)); // the result slides in first
+    if (!ART.isFaceReady(look)) await Promise.race([ART.loadFace(look), new Promise(done => setTimeout(done, FACE_WAIT_SECONDS * 1000))]);
     if (game !== round) return; // the next round has begun
     resultPhoto = in3d() ? World3D.photo(round, ShareCard.PHOTO.width, ShareCard.PHOTO.height) : null; // the pile in 3D, or drawn flat
     const file = await ShareCard.makePicture(pictureOptions(round));
@@ -352,14 +357,12 @@ function showChat(versus) {
     element('chat-line').textContent = Rival.chatLine(round, versus.score, playerName, Math.random);
     element('chat').classList.remove('head');
     element('chat').hidden = false; // shown first: a hidden canvas has no size to paint at
-    paintOn(element('chat').querySelector('canvas'), 104, 104, () => {
-      ctx.translate(0, -52); ART.face(ctx, round.score < versus.score ? 'calm' : 'shock', versus.look);
-    });
+    paintFace(element('chat').querySelector('canvas'), round.score < versus.score ? 'calm' : 'shock', versus.look);
     sound('land');
     chatTimer = setTimeout(() => {
       if (game !== round) return;
       element('chat').classList.add('head');
-      paintOn(element('chat').querySelector('canvas'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', versus.look); });
+      paintFace(element('chat').querySelector('canvas'), 'calm', versus.look);
     }, CHAT_STAYS * 1000);
   }, CHAT_SECONDS * 1000);
 }
@@ -386,7 +389,7 @@ function closeCover() {
 function paintPictures() {
   if (mode === 'start') {
     paintOn(element('take-picture'), 160, 114, paintTaking); paintOn(element('hold-picture'), 104, 104, paintHolding);
-    paintOn(element('look').firstElementChild, 104, 104, paintGuest); // the only place on this screen with the guest's face
+    paintFace(element('look').firstElementChild, 'calm', look); // the only place on this screen with the guest's face
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }
@@ -429,7 +432,7 @@ element('people').addEventListener('click', event => {
 element('chat').addEventListener('click', () => { element('chat').hidden = true; askOpponent(); });
 // The guests come one at a time: the arrows beside the face, a swipe over it, or the arrow keys. After the last comes the first again.
 function turnLook(by) {
-  setLook(ART.LOOKS[(ART.LOOKS.indexOf(look) + by + ART.LOOKS.length) % ART.LOOKS.length]);
+  setLook(nextLook(by));
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   element('look').firstElementChild.animate?.([{ transform: `translateX(${by * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
 }

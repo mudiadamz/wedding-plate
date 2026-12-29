@@ -114,9 +114,7 @@ const Leaderboard = (() => {
     const rows = top.map((entry, i) => row({ ...entry, rank: i + 1 }, !!mine && mine.rank === i + 1));
     part('board-list').replaceChildren(...rows);
     part('board-mine').replaceChildren(...(mine && mine.rank > top.length ? [row(mine, true)] : [])); // below the top: a line of its own
-    for (const face of part('board').querySelectorAll('li canvas')) {
-      paintOn(face, 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', face.dataset.look); });
-    }
+    for (const face of part('board').querySelectorAll('li canvas')) paintFace(face, 'calm', face.dataset.look);
     if (board) tell(top.length ? '' : WORDS.board.empty);
   }
   async function open() {

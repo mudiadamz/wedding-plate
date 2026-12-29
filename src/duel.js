@@ -117,7 +117,7 @@ const Duel = (() => {
   function hear(now, other) {
     const before = now.rival.other;
     if (other.name) { now.rival.name = other.name; now.rival.first = shorten(other.name); }
-    if (ART.LOOKS.includes(other.look)) now.rival.look = other.look;
+    if (ART.LOOKS.includes(other.look) && other.look !== now.rival.look) { now.rival.look = other.look; loadFaces(other.look); }
     now.rival.other = { ...other, log: (other.log || []).length >= (before.log || []).length ? other.log : before.log }; // the cache may answer with something older
     now.rival.isLive = other.phase === 'play' && other.age < MS.gone;
     if (other.phase === 'left' || (other.phase !== 'over' && other.age > MS.gone && now.game.over)) now.lost = 'left';
@@ -318,7 +318,7 @@ const Duel = (() => {
     if (isFriend) {
       const { name, score, look: face } = now.friend, who = name || words().someone;
       tell(fillWords(hasEnded(now.friend) ? words().dare : words().asks, { name: who, score: formatScore(score) }));
-      paintOn(part('people-face'), 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, 'calm', face); });
+      paintFace(part('people-face'), 'calm', face);
       return;
     }
     tell(fillWords(words()[what], { name: now && now.to ? now.to : '' }));

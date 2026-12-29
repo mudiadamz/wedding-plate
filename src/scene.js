@@ -225,7 +225,7 @@ function drawCameraman() {
   drawLamp(x + side * ART.LAMP.x, y + ART.LAMP.y, lit);
 }
 
-let look = 'cowok'; // the guest the player chose: one of ART.LOOKS
+let look = 'cowok'; // the guest the player chose: one of ART.CHOICES
 let playerName = 'tamu'; // the name the player goes by, filled in for them until they write their own
 
 // ----- the other guest, beside the player: its pile stands on the left, a step behind, its top as high on the screen as its
@@ -264,6 +264,10 @@ function drawRivalPile() {
     g.pile.forEach((item, i) => { const place = placeOnPile(item.bottom, settled[i], g.lean); stampDish(item.kind, place.x, place.y, item.tilt + place.angle); });
   }
   ctx.restore();
+}
+// The faces of a round are kept as sprites: those painted before the picture had come are thrown away when it has.
+function loadFaces(...looks) {
+  for (const who of looks) if (!ART.isFaceReady(who)) ART.loadFace(who).then(isThere => { if (isThere) { sprites.clear(); forgetStill(); } });
 }
 const stampFace = (mood, x, y) => stamp(`face ${mood} ${look}`, ART.FACE_BOX, () => ART.face(ctx, mood, look), x, y);
 
@@ -405,15 +409,23 @@ function drawPauseCover(isPaused) {
 
 // ----- pictures inside the start and result screens -----
 // Sizes a small canvas to its place on the page, then paints on it in the units of the game.
-function paintOn(picture, width, height, paint) {
+function paintOn(picture, width, height, paint, sharpest = MAX_PIXEL_RATIO) {
   picture.width = picture.height = 1; // or the size of the last painting stretches the place that is measured now
-  const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1), box = picture.getBoundingClientRect();
+  const ratio = Math.min(sharpest, window.devicePixelRatio || 1), box = picture.getBoundingClientRect();
   picture.width = Math.max(1, Math.round(box.width * ratio)); picture.height = Math.max(1, Math.round(box.height * ratio));
   const before = ctx, scale = Math.min(picture.width / width, picture.height / height);
   ctx = picture.getContext('2d');
   ctx.setTransform(scale, 0, 0, scale, picture.width / 2, picture.height);
   paint(picture.width / scale, picture.height / scale);
   ctx = before;
+}
+// A guest's face, or the bot's. Its picture may still be on its way: then once more when it is there, unless the place shows another by then.
+const FACE_PIXEL_RATIO = 3;
+function paintFace(picture, mood, who) {
+  const paint = () => paintOn(picture, 104, 104, () => { ctx.translate(0, -52); ART.face(ctx, mood, who); }, FACE_PIXEL_RATIO);
+  picture.painted = `${mood} ${who}`;
+  paint();
+  if (!ART.isFaceReady(who)) ART.loadFace(who).then(isThere => { if (isThere && picture.painted === `${mood} ${who}`) paint(); });
 }
 function paintDish(kind, x, y, tilt = 0) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); paintDishShape(kind); ctx.restore();
@@ -427,7 +439,6 @@ function paintTaking() { // one dish on its way down to an empty plate
   for (const [x, from, to] of [[-20, -98, -88], [0, -106, -92], [20, -98, -88]]) { ctx.beginPath(); ctx.moveTo(x, from); ctx.lineTo(x, to); ctx.stroke(); }
 }
 function paintHolding() { ctx.translate(0, -52); ART.holding(ctx); }
-function paintGuest() { ctx.translate(0, -52); ART.face(ctx, 'calm', look); }
 
 // The empty room above a small plate says what to reach next; a full frame has none.
 function paintNextHeights(reached, below, scale, wide, high) {

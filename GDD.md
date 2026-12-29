@@ -598,3 +598,18 @@ where there is only the bot, Main starts at once. Every button there has a pictu
 - in the lead: "Kamu juara hari ini!" and "{name} ngejar, beda {points}" or "Belum ada yang ngejar"; nobody yet today: "Jadi yang pertama hari ini!";
 - while the board is not there: the cup alone, which still opens it.
 It reads once a minute at most and writes nothing. Who has no score today reads the answer that the network keeps for everyone.
+
+## 20. Eight portraits to choose from (29 Dec 2026, night)
+
+My note: "use this as avatars choice", with a sheet of eight portraits. They take the place of the thirteen drawn guests everywhere a guest has
+a face: the slider, the round, the picture to send, the leaderboard, a friend's link and the other guest. The bot keeps its robot. In the slider,
+to a screen reader: "Batik hitam", "Kebaya merah", "Kacamata", "Hijab", "Peci", "Sanggul", "Ikat kepala", "Rambut panjang".
+
+**Moods.** A portrait has one expression. In a round it stays the same and the mood is drawn over it, as before: it grows with stars and a green glow
+while the player smiles, and for a fright it tilts in a cold light with a drop of sweat. No second face.
+
+**Guests from before** keep their names in the data, so older pages, the board and links already sent go on. Who had one that is gone gets
+the one most like it: Bob the long hair, Navy, Sage and Turban the hijab, Jas the black batik.
+
+The pictures are in guests/, about 100 KB for all eight, and come one by one: first the chosen one and its two neighbours. Until one is there, a plain
+shape stands in its place.

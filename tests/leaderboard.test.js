@@ -16,7 +16,7 @@ function open({ protocol = 'https:', webdriver = false, store = new Map(), stora
   const page = vm.createContext({ location: { protocol }, navigator: { webdriver }, crypto, AbortController, setTimeout, clearTimeout,
     document: { getElementById: part, createElement: makeElement }, window: { addEventListener() {} },
     localStorage: storage ? { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) } : { getItem: refuse, setItem: refuse },
-    ART: { LOOKS: ['cowok', 'hijab'] }, paintOn() {},
+    ART: { LOOKS: ['cowok', 'hijab'] }, paintFace() {},
     fetch: (to, options) => { sent.push(options.body && JSON.parse(options.body)); return fetch ? fetch() : Promise.resolve({ ok: true, status: 200, json: async () => body }); } });
   for (const name of ['src/words.js', 'src/results.js', 'src/leaderboard.js']) vm.runInContext(read(name), page, { filename: name });
   return { sent, parts, part, store, page, board: vm.runInContext('Leaderboard', page) };

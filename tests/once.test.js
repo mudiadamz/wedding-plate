@@ -5,14 +5,14 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const html = read('index.html'), main = read('src/main.js');
 const count = (list, wanted) => list.filter(item => item === wanted).length;
-const { LOOKS } = (() => { const page = vm.createContext({}); vm.runInContext(read('src/drawings.js'), page); return vm.runInContext('ART', page); })();
+const { LOOKS, CHOICES } = (() => { const page = vm.createContext({}); vm.runInContext(read('src/drawings.js'), page); return vm.runInContext('ART', page); })();
 
 // faces: every face painted; stamps: every picture put on the canvas; written: every text.
 function open() {
   const seen = { faces: [], stamps: [], written: [] };
   const pen = () => new Proxy({}, { get: (own, key) => own[key] ?? (key === 'canvas' ? { width: 100 } : () => ({ addColorStop() {} })), set: (own, key, value) => { own[key] = value; return true; } });
   const element = id => ({ id, firstElementChild: { id: `${id} canvas` } });
-  const ART = new Proxy({ LOOKS, LADDER_PICTURES: Array(40).fill(0), face: (c, mood, look) => seen.faces.push(look) },
+  const ART = new Proxy({ LOOKS, isFaceReady: () => true, LADDER_PICTURES: Array(40).fill(0), face: (c, mood, look) => seen.faces.push(look) },
     { get: (own, key) => own[key] ?? (/_BOX$/.test(String(key)) ? [0, 0, 1, 1] : key === 'dishes' ? new Proxy({}, { get: () => () => {} }) : () => {}) });
   const page = vm.createContext({ ...seen, element, ART, document: { createElement: () => ({ getContext: pen }) }, PLATE_Y: 600, FLATTEN: {},
     stamp: (name, box, paint) => { seen.stamps.push(name); paint(); }, text: message => seen.written.push(message), textWidth: () => 50, in3d: () => false,
@@ -25,7 +25,7 @@ function open() {
 }
 
 test('start: the face of the chosen guest is there once, whoever is chosen', () => {
-  for (const look of LOOKS) {
+  for (const look of CHOICES) {
     const { faces, run } = open();
     run(`mode = 'start'; look = '${look}'; paintPictures();`);
     assert.deepEqual(faces, [look]);

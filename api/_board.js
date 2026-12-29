@@ -3,7 +3,7 @@
 const { createHash } = require('node:crypto');
 const { TUNING } = require('../src/rules.js');
 
-// The guests of src/drawings.js (a browser file); tests/leaderboard-server.test.js keeps the two lists the same.
+// Every guest there has been, also those who can no longer be chosen: older pages still send them. As in src/drawings.js (a browser file); tests/leaderboard-server.test.js keeps the two lists the same.
 const LOOKS = ['cowok', 'cewek', 'hijab', 'cowok-ikal', 'cewek-bob', 'hijab-navy', 'cowok-gondrong', 'cewek-sanggul', 'hijab-sage',
   'cowok-peci', 'cewek-kuncir', 'hijab-turban', 'cowok-ash'];
 const LIMITS = {

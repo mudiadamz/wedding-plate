@@ -27,7 +27,7 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) 
   const page = vm.createContext({ Date: FastDate, URLSearchParams, crypto, AbortController, fetch, clearTimeout, setTimeout: (run, ms) => setTimeout(run, ms / FAST).unref(), console,
     location: { protocol, hash, pathname: '/', search: '' }, history: { replaceState() { page.location.hash = ''; } }, navigator: {}, localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
     window: { open: to => { opened.push(to); return {}; }, addEventListener: (type, run) => { heard[type] = run; } }, document: { getElementById: part, visibilityState: 'visible' },
-    ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintOn() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
+    ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintFace() {}, loadFaces() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
     cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
   for (const file of ['rules', 'words', 'rival', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
   const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };

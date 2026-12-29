@@ -58,7 +58,7 @@ const WORDS = {
     // On the way to it, today's race. Start screen: the leader, and what this player is short of the next place. Result: the place, and whom to pass.
     first: 'Jadi yang pertama hari ini!', leader: '{name} · {score}', dare: 'Juara hari ini. Bisa ngalahin?', mine: 'Kamu #{n} · {points} poin lagi ke #{next}',
     place: 'Kamu #{n} hari ini', chase: '{points} poin lagi nyalip {name}', top: 'Kamu juara hari ini!', behind: '{name} ngejar, beda {points}', alone: 'Belum ada yang ngejar' },
-  looks: { choose: 'Pilih tamumu', cowok: 'Cowok', cewek: 'Cewek', hijab: 'Hijab', 'cowok-ikal': 'Kacamata', 'cewek-bob': 'Bob', 'hijab-navy': 'Navy', 'cowok-gondrong': 'Gondrong', 'cewek-sanggul': 'Sanggul', 'hijab-sage': 'Sage', 'cowok-peci': 'Peci', 'cewek-kuncir': 'Kuncir', 'hijab-turban': 'Turban', 'cowok-ash': 'Jas' },
+  looks: { choose: 'Pilih tamumu', cowok: 'Batik hitam', cewek: 'Kebaya merah', 'cowok-ikal': 'Kacamata', hijab: 'Hijab', 'cowok-peci': 'Peci', 'cewek-sanggul': 'Sanggul', 'cowok-gondrong': 'Ikat kepala', 'cewek-kuncir': 'Rambut panjang' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',
