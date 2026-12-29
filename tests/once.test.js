@@ -99,6 +99,19 @@ test('out of a round and out of the result it is the same house, to the lobby', 
   assert.equal(house('exit'), house('leave'));
   for (const id of ['exit', 'leave']) assert.ok(main.includes(`element('${id}').addEventListener('click', leaveToStart)`));
 });
+test('challenge: one face, one name, one bell, one tick and one cross; what lies beneath does not show the same buttons', () => {
+  const card = html.slice(html.indexOf('<div id="invite"'), html.indexOf('<section id="chat"')), css = read('styles.css');
+  assert.equal([...card.matchAll(/<canvas/g)].length, 1); assert.deepEqual([...card.matchAll(/<button id="([^"]+)"/g)].map(found => found[1]), ['invite-quiet', 'invite-yes', 'invite-no']);
+  assert.match(css, /:is\(#asks-start, #people-close, #board-close\) \{ visibility: hidden/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ #invite, #invite-box/);
+});
+test('a challenge waits while the player types, picks a photo, has a thumb down or has just tapped', () => {
+  const piece = main.slice(main.indexOf('const canStay ='), main.indexOf("// The player's last scores"));
+  const may = (change = {}) => { const page = vm.createContext({ mode: 'start', rival: null, thumbs: new Map(), lastTouchAt: 0, RESULT_READY: { quietSeconds: .7 }, performance: { now: () => 5000 }, resultReady: true, touch: null,
+    document: { visibilityState: 'visible', activeElement: null }, Photo: { isPicking: false }, element: () => ({ hidden: true }), ...change }); return vm.runInContext(`${piece}; canAsk();`, page); };
+  assert.equal(may(), true); assert.equal(may({ mode: 'end' }), true);
+  for (const change of [{ document: { activeElement: { tagName: 'INPUT' } } }, { document: { visibilityState: 'hidden' } }, { Photo: { isPicking: true } }, { thumbs: new Map([[1, {}]]) }, { lastTouchAt: 4800 }, { mode: 'end', resultReady: false }, { Chat: { isOpen: () => true } }]) assert.equal(may(change), false, JSON.stringify(change));
+});
 test('Main and Main lagi ask against whom; only without a choice does the round start at once', () => {
   const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
   const tap = duel => { const page = vm.createContext({ started: 0, performance, finishName() {}, ...(duel ? { Duel: duel } : {}) }); vm.runInContext(`${piece}; function startRound() { started++; } askOpponent();`, page); return page.started; };

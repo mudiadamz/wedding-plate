@@ -30,10 +30,10 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld =
     ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintFace() {}, loadFaces() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
     cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
   for (const file of ['rules', 'words', 'rival', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
-  const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, canAsk: true, toStart: 0, held: 0, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
+  const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, canAsk: true, toStart: 0, held: 0, arrived: 0, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
   if (isOld) me.Rules.BUFFET = 1; // a copy from before 29 Dec: one menu, and it says nothing of it
   me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code), given.buffet); me.game.code = code; me.isPlaying = true; },
-    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() { me.isPlaying = false; me.toStart++; }, canAsk: () => me.canAsk, canStay: () => me.canAsk, hold() { me.held++; } });
+    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() { me.isPlaying = false; me.toStart++; }, canAsk: () => me.canAsk, canStay: () => me.canAsk, hold() { me.held++; }, arrived() { me.arrived++; } });
   me.challenge = () => { const { link, open } = me.Duel.challenge(me.game); open(); open(); return link; };
   me.tap = (id, type = 'click') => part(id).heard[type]({ preventDefault() {} });
   me.playOut = () => { // the whole round at once
@@ -128,7 +128,7 @@ test('by handle: taken once, found exactly, asked and accepted', async () => {
   b.tap('people-close');
   a.part('handle').value = '@Budi'; a.tap('ask-handle', 'submit');
   await until(() => !b.part('invite').hidden, 'the invitation');
-  assert.match(b.part('invite-line').textContent, /@sari/); await settle();
+  assert.match(b.part('invite-name').textContent, /^@sari$/); await settle();
   b.tap('invite-yes');
   await until(() => a.rival && b.rival, 'both play');
   assert.equal(a.game.code, b.game.code); assert.equal(b.part('invite').hidden, true);
@@ -240,7 +240,7 @@ test('somebody looks for an opponent: who plays the bot is asked, says yes, and 
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
   b.tap('pick-bot'); assert.equal(b.isPlaying, true);
   a.tap('find'); await until(() => isAsked(b), 'the question');
-  assert.match(b.part('invite-line').textContent, /^Sari/); assert.equal(isAsked(a), false); // never the seeker
+  assert.match(b.part('invite-name').textContent, /^Sari/); assert.equal(isAsked(a), false); // never the seeker
   b.tap('invite-yes'); assert.equal(b.held, 0); // too soon: the thumb was on its way
   await settle(); b.tap('invite-yes'); assert.equal(b.held, 1); // the round against the bot waits
   await until(() => a.rival && b.rival, 'both play');
@@ -248,6 +248,27 @@ test('somebody looks for an opponent: who plays the bot is asked, says yes, and 
   const [first, second] = [a.playOut(), b.playOut()];
   await until(() => a.settled.length && b.settled.length, 'both results');
   assert.deepEqual([a.settled[0].name, a.settled[0].score, b.settled[0].name, b.settled[0].score], ['Budi', second, 'Sari', first]);
+});
+const form = who => who.part('invite').attributes['data-form'];
+test('between rounds a large card with the face, a sound and the time left; in a round only a line, and the card once it is over', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), painted = []; b.page.paintFace = (canvas, mood, who) => painted.push([canvas.id, who]);
+  b.tap('pick-bot'); a.tap('find'); await until(() => isAsked(b), 'the line');
+  assert.deepEqual([form(b), b.arrived, painted.length], ['line', 0, 0]);
+  await until(() => !isAsked(b), 'no answer'); b.canAsk = false; b.isPlaying = false; await rest(3); assert.equal(isAsked(b), false); // the thumb still taps, say
+  b.canAsk = true; await until(() => isAsked(b), 'the card');
+  assert.deepEqual([form(b), b.arrived, painted], ['card', 1, [['invite-face', 'hijab']]]);
+  assert.match(read('styles.css'), new RegExp(`run-out ${read('src/duel.js').match(/asks: (\d+)000/)[1]}s`)); // the ring tells the truth
+});
+test('a friend\'s invitation waits until the player is free, and is gone when it is no longer good', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
+  for (const who of [a, b]) { who.tap('pick-friend'); who.tap('own-row', 'submit'); await until(() => who.part('own-save').hidden, 'a handle'); }
+  b.tap('people-close'); b.canAsk = false; a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit'); await rest(12);
+  assert.equal(b.part('invite').hidden, true); b.tap('invite-yes'); assert.equal(b.rounds.length, 0);
+  b.canAsk = true; await until(() => !b.part('invite').hidden, 'the card'); assert.deepEqual([form(b), b.part('invite-name').textContent, b.part('invite-line').textContent], ['card', '@sari', 'nantang kamu!']);
+  await until(() => b.part('invite').hidden, 'no answer');
+  const c = phone(host, 'Rina'); c.tap('pick-friend'); c.tap('own-row', 'submit'); await until(() => c.part('own-save').hidden, 'a handle');
+  b.canAsk = false; await rest(50); c.part('handle').value = 'budi'; c.tap('ask-handle', 'submit'); await rest(80); b.canAsk = true; await rest(8);
+  assert.equal(b.part('invite').hidden, true); // older than a minute
 });
 test('no is no for this seeker; the question goes when the seeker does, and never comes when it may not', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina'), d = phone(host, 'Tiara');
@@ -262,9 +283,9 @@ test('a question stands for a few seconds and is followed by a minute without on
   const host = server(), handler = host.handler, b = phone(host, 'Budi');
   let names = ['Sari', 'Rina'];
   host.handler = (request, response) => request.body.action === 'online' ? response.status(200).json({ online: 2, seekers: names.map((name, i) => ({ id: name, name })) }) : handler(request, response);
-  await until(() => isAsked(b), 'the first'); const from = now(); assert.match(b.part('invite-line').textContent, /^Sari/);
-  await until(() => !isAsked(b), 'gone by itself'); const gone = now(); assert.ok(gone - from > 4000 && gone - from < 12000, `${gone - from} ms`);
-  await until(() => isAsked(b), 'the second'); assert.match(b.part('invite-line').textContent, /^Rina/); assert.ok(now() - gone >= 58000, `${now() - gone} ms`);
+  await until(() => isAsked(b), 'the first'); const from = now(); assert.match(b.part('invite-name').textContent, /^Sari/);
+  await until(() => !isAsked(b), 'gone by itself'); const gone = now(); assert.ok(gone - from > 4000 && gone - from < 15000, `${gone - from} ms`);
+  await until(() => isAsked(b), 'the second'); assert.match(b.part('invite-name').textContent, /^Rina/); assert.ok(now() - gone >= 58000, `${now() - gone} ms`);
 });
 test('in a round the question leaves as soon as a camera comes', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'); b.tap('pick-bot'); a.tap('find');
@@ -285,8 +306,8 @@ test('the bell on the question stops all of them for half an hour, the phone rem
 test('two say yes: one plays, the other is told and keeps the round', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina');
   a.tap('find'); await until(() => isAsked(b) && isAsked(c), 'the question');
-  for (const who of [b, c]) who.tap('pick-bot'); // the question stays up into the round
-  await settle();
+  for (const who of [b, c]) who.tap('pick-bot');
+  await until(() => [b, c].every(who => isAsked(who) && form(who) === 'line'), 'the small line in the round'); await settle();
   b.tap('invite-yes'); c.tap('invite-yes');
   await until(() => a.rival && (b.rival || c.rival), 'a match');
   const other = b.rival ? c : b;

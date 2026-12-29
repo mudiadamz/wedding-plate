@@ -5,7 +5,7 @@
 // The game plays without this file and without its server.
 const Duel = (() => {
   const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms', QUIET_KEY = 'piring-kondangan.quiet';
-  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 7000, gap: 60000, rest: 600000, quiet: 1800000, gone: 20000, here: 30000 };
+  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 10000, gap: 60000, rest: 600000, quiet: 1800000, gone: 20000, here: 30000 };
   const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
   const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
   const part = id => document.getElementById(id), words = () => WORDS.people;
@@ -181,11 +181,18 @@ const Duel = (() => {
 
   // ----- somebody is looking for an opponent right now: a small question to everybody else, also in a round against the bot -----
   const JOIN_TRIES = 7;
-  let seekers = [], seeking = null, isJoining = false; // seeking: the one asked about now, { id, name, since, isGone }
+  let seekers = [], seeking = null, isJoining = false; // seeking: the one asked about now, { id, name, look, since, isLine, isGone }
   const notBefore = new Map(); // id -> when this seeker may be asked about again: in ten minutes; never, once refused
-  let nextAskAt = 0; // a minute of rest after each question, whoever is next
-  const mayAsk = seeker => !(notBefore.get(seeker.id) > Date.now());
-  function closeSeeker(restMs = MS.rest) { notBefore.set(seeking.id, Date.now() + restMs); nextAskAt = Date.now() + MS.gap; seeking = null; showInvite(); }
+  // A minute of rest after each question, whoever is next. In a round it is only a small line, easily missed: it is counted apart, and
+  // who was in the line without an answer still gets the large card once the round is over, if they are still looking.
+  const rests = { card: { nextAt: 0, until: notBefore }, line: { nextAt: 0, until: new Map() } };
+  const restOf = isLine => rests[isLine ? 'line' : 'card'];
+  const mayAsk = (seeker, isLine) => !(notBefore.get(seeker.id) > Date.now()) && !(restOf(isLine).until.get(seeker.id) > Date.now());
+  function closeSeeker(restMs = MS.rest) {
+    const rest = restOf(seeking.isLine);
+    (restMs === Infinity ? notBefore : rest.until).set(seeking.id, Date.now() + restMs); rest.nextAt = Date.now() + MS.gap;
+    seeking = null; showInvite();
+  }
   // The bell: no question for half an hour, neither a seeker's nor a friend's. The phone remembers until when.
   const isQuiet = () => Number(read(QUIET_KEY)) > Date.now();
   function showQuiet() { part('asks-start').setAttribute('aria-pressed', String(!isQuiet())); }
@@ -195,20 +202,23 @@ const Duel = (() => {
   }
   async function keepAsking() {
     for (;;) {
-      if (inviting && Date.now() - invitedAt > MS.asks) { answered.add(inviting.room); inviting = null; showInvite(); } // no answer: it goes too
+      if (inviting && !isFriendUp && !seeking && hooks.canAsk()) { isFriendUp = true; showInvite(); }
+      else if (inviting && isFriendUp && Date.now() - invitedAt > MS.asks) { answered.add(inviting.room); inviting = null; showInvite(); } // no answer: it goes too
       offerSeeker(); showQuiet();
       await pause(500);
     }
   }
   function offerSeeker() { // several times a second: a new question, or the end of the one that is up
     if (isJoining || (seeking && seeking.isGone)) return;
+    const isLine = hooks.isPlaying();
+    if (seeking && seeking.isLine !== isLine) { seeking = null; showInvite(); } // a round has begun or ended: the other form, when it may
     if (seeking) {
       // no answer: it leaves by itself, and at once when the seeker is gone, a friend asks, or a camera comes in the round
       if (match || inviting || Date.now() - seeking.since > MS.asks || !seekers.some(({ id }) => id === seeking.id) || (hooks.isPlaying() && !hooks.canStay())) closeSeeker();
       return;
     }
-    const next = !match && !inviting && !isQuiet() && Date.now() >= nextAskAt && hooks.canAsk() && seekers.find(mayAsk);
-    if (next) { seeking = { ...next, since: Date.now() }; showInvite(); }
+    const next = !match && !inviting && !isQuiet() && Date.now() >= restOf(isLine).nextAt && hooks.canAsk() && seekers.find(seeker => mayAsk(seeker, isLine));
+    if (next) { seeking = { ...next, isLine, since: Date.now() }; showInvite(); }
   }
   async function joinSeeker() { // the round against the bot waits, and is only given up once the seeker has answered
     const ticket = secret(), now = { kind: 'find' };
@@ -376,22 +386,34 @@ const Duel = (() => {
     }
     isWatching = false;
   }
-  let invitedAt = 0, invitedBy = ''; // since when the question is up: a thumb that was on its way there does not answer it
+  let isFriendUp = false; // a friend's invitation may have to wait until the player is free
+  let invitedAt = 0, invitedBy = '', focusBefore = null; // since when the question is up: a thumb that was on its way there does not answer it
   function showInvite() { // one question at a time: a friend's comes first
-    const who = isJoining || !inviting ? seeking : null, isAsked = !!inviting || !!who, by = who ? who.id : inviting ? inviting.room : '';
-    if (by !== invitedBy) { invitedBy = by; invitedAt = Date.now(); }
-    part('invite').hidden = !isAsked; part('invite').setAttribute('data-kind', who ? 'seek' : 'friend');
-    part('invite-yes').hidden = part('invite-no').hidden = part('invite-quiet').hidden = isJoining || !!(who && who.isGone);
-    if (!isAsked) return;
-    part('invite-line').textContent = who ? isJoining ? '...' : fillWords(who.isGone ? words().gone : words().seeks, { name: shorten(who.name || words().someone) })
-      : fillWords(words().invites, { name: inviting.from });
+    if (!inviting) isFriendUp = false;
+    const friend = isFriendUp && !isJoining ? inviting : null, who = friend ? null : seeking, by = who ? `${who.id} ${who.isLine}` : friend ? friend.room : '';
+    const box = part('invite'), isLine = !!who && who.isLine, isNew = by !== invitedBy;
+    for (const id of ['yes', 'no', 'quiet']) part(`invite-${id}`).hidden = isJoining || !!(who && who.isGone);
+    if (by) {
+      part('invite-name').textContent = who ? isLine ? shorten(who.name || words().someone) : who.name || words().someone : `@${friend.from}`;
+      part('invite-line').textContent = isJoining ? '...' : words()[friend ? 'invites' : who.isGone ? 'gone' : 'seeks'];
+    }
+    if (!isNew) return;
+    invitedBy = by; invitedAt = Date.now();
+    box.hidden = true; if (by) void box.offsetWidth; // the motion and the time left begin anew
+    box.setAttribute('data-form', isLine ? 'line' : 'card'); box.hidden = !by;
+    if (by && !isLine) {
+      const face = (who || friend).look;
+      part('invite-face').hidden = !ART.LOOKS.includes(face); if (ART.LOOKS.includes(face)) paintFace(part('invite-face'), 'calm', face);
+      focusBefore = document.activeElement; box.focus(); // or Enter would still press what lies beneath
+      if (hooks.arrived) hooks.arrived();
+    } else if (focusBefore) { if (!by && focusBefore.focus) focusBefore.focus(); focusBefore = null; }
   }
-  const INVITE_DEAF_MS = 600;
+  const INVITE_DEAF_MS = 900; // the card has landed by then
   const isDeaf = () => Date.now() - invitedAt < INVITE_DEAF_MS || isJoining;
   function answerInvite(isYes) {
     if (isDeaf()) return;
-    if (!inviting && seeking) { if (isYes) joinSeeker(); else closeSeeker(Infinity); return; }
-    const invite = inviting;
+    if (!isFriendUp && seeking) { if (isYes) joinSeeker(); else closeSeeker(Infinity); return; }
+    const invite = isFriendUp ? inviting : null;
     if (!invite) return;
     answered.add(invite.room); inviting = null; showInvite();
     ask('inbox', { ...ownHandle(), answered: invite.room, ...(isYes ? {} : { declined: true }) }).catch(() => {});
@@ -491,6 +513,10 @@ const Duel = (() => {
     part('asks-start').hidden = false;
     part('asks-start').addEventListener('click', () => setQuiet(!isQuiet()));
     window.addEventListener('pointerdown', event => { touchedAt = Date.now(); if (event.target !== part('own-handle')) finishHandle(); }, true);
+    window.addEventListener('keydown', event => { // the card is on top: Escape closes it alone
+      if (event.key !== 'Escape' || part('invite').hidden) return;
+      event.stopImmediatePropagation(); answerInvite(false);
+    }, true);
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) goBack(); });
     window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
     watchInbox(); keepOnline(); keepAsking();

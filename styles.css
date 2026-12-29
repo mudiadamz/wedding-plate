@@ -176,17 +176,38 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .handle-row .icon { width: 48px; height: 48px; }
 #own-row { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
 #own-row .name-line { width: 100%; }
-#invite { position: fixed; z-index: 8; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 16px), 380px); display: flex; align-items: center; gap: 8px;
-  padding: 6px; border-radius: 999px; background: #2b2130; border: 1.5px solid var(--gold); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
-#invite-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* somebody looks for an opponent: the same green dot */
-#invite[data-kind="seek"] #invite-line::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #31d158; }
-#invite { min-height: 58px; }
-/* on the result it lies over the maker's line, not over the title */
-body:has(#result:not([hidden])) #invite { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
-/* in a round it leaves the way out free */
-body:has(#exit:not([hidden])) #invite { top: calc(max(8px, env(safe-area-inset-top)) + 44px); }
-#invite .icon { width: 44px; height: 44px; } #invite-quiet { border: 0; background: none; } #invite-line { font-size: 15px; } #invite-yes { color: var(--night); background: var(--gold); }
+/* Somebody wants to play. Between rounds a large card over everything, dimmed; it comes up from below. No blur: it costs frames. */
+#invite { position: fixed; z-index: 8; outline: none; }
+#invite[data-form="card"] { inset: 0; overflow: auto; display: flex; background: rgba(10, 8, 12, .78); animation: dim .2s ease-out;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+[data-form="card"] #invite-box { position: relative; margin: auto; width: min(100%, 340px); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 20px 30px; text-align: center;
+  border-radius: 32px; background: #2b2130; border: 2px solid var(--gold); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); animation: jump-in .55s ease-out; }
+#invite-face { width: 132px; height: 132px; }
+[data-form="card"] #invite-words { max-width: 100%; font-size: 21px; overflow-wrap: anywhere; }
+[data-form="card"] #invite-name { display: block; font-size: 32px; font-weight: 800; line-height: 1.15; color: var(--gold); }
+#invite-yes { position: relative; color: var(--night); background: var(--gold); }
+[data-form="card"] #invite-yes { width: 96px; height: 96px; margin-top: 6px; border: 0; animation: beat 1.2s ease-in-out .6s infinite; }
+[data-form="card"] #invite-yes svg:last-child { width: 48px; height: 48px; stroke-width: 3; }
+/* the time left runs out around the tick, as long as MS.asks in src/duel.js */
+#invite-time { position: absolute; top: -9px; left: -9px; width: calc(100% + 18px); height: calc(100% + 18px); transform: rotate(-90deg); }
+#invite-time circle { stroke: #7dffb0; stroke-width: 5; stroke-dasharray: 100; animation: run-out 10s linear forwards; }
+#invite #invite-quiet, #invite #invite-no { width: 44px; height: 44px; }
+#invite-quiet { border: 0; background: none; }
+[data-form="card"] #invite-quiet, [data-form="card"] #invite-no { position: absolute; top: 10px; left: 10px; color: var(--cream); }
+[data-form="card"] #invite-no { left: auto; right: 10px; }
+/* the same bell and crosses are not there twice */
+body:has(#invite[data-form="card"]:not([hidden])) :is(#asks-start, #people-close, #board-close) { visibility: hidden; }
+@keyframes dim { from { opacity: 0; } }
+@keyframes jump-in { 0% { transform: translateY(60vh); } 55% { transform: translateY(-22px); } 78% { transform: translateY(8px); } 100% { transform: none; } }
+@keyframes run-out { to { stroke-dashoffset: 100; } }
+@media (prefers-reduced-motion: reduce) { #invite, #invite-box, [data-form="card"] #invite-yes { animation: none !important; } }
+@media (max-height: 460px) { #invite-face { width: 72px; height: 72px; } [data-form="card"] #invite-box { gap: 6px; padding: 14px 20px 18px; } }
+/* In a round against the bot only a small line under the way out, and never while a camera is near */
+#invite[data-form="line"] { top: calc(max(8px, env(safe-area-inset-top)) + 44px); left: 50%; transform: translateX(-50%); width: min(calc(100% - 16px), 380px); }
+[data-form="line"] #invite-box { min-height: 58px; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: #2b2130; border: 1.5px solid var(--gold); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+[data-form="line"] #invite-words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+[data-form="line"] #invite-yes { width: 44px; height: 44px; }
+[data-form="line"] #invite-face, [data-form="line"] #invite-time { display: none; }
 #picture { z-index: 6; }
 #record { display: flex; align-items: center; gap: 6px; font-size: 15px !important; font-variant-numeric: tabular-nums; color: var(--gold); }
 #record svg { width: 20px; height: 20px; } #record b + svg { margin-left: 12px; }

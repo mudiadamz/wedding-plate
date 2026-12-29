@@ -715,8 +715,7 @@ to the same round against this score. The QR code on the picture still leads to 
 **The lobby** is the start screen: a house ("Ke lobi"), in the round and on the result. There the sound is a picture in the corner, and the best score and
 the titles stand beside a star and a medal.
 
-**Somebody looks for an opponent.** Everybody else with the game open sees a small question at the top, "{name} cari lawan", with the green
-dot, a tick and a cross. On the result it lies at the bottom, over the maker's line. Yes: the round against the bot waits, and once both are found it is
+**Somebody looks for an opponent.** Everybody else with the game open is asked: "{name} cari lawan", with a tick and a cross (how it looks: part 28). Yes: the round against the bot waits, and once both are found it is
 dropped, nothing of it counts, and the match begins. Too late: "{name} udah dapet lawan", and the round goes on with a tap.
 - Only the first to say yes plays. A cross is for this visit: that person is not asked about again.
 - Never to who looks, never in a match against a person or while waiting for a friend.
@@ -725,12 +724,12 @@ dropped, nothing of it counts, and the match begins. Too late: "{name} udah dape
 ## 25. Calmer questions, and the maker (30 Dec 2026)
 My note: the question must not be spammy, a few seconds each, and the player can stop it for a while; and my name goes from the game.
 
-- **Seven seconds**, then the question leaves by itself, everywhere. In a round it also leaves as soon as a camera comes, never comes
+- **Ten seconds** (seven until 29 Dec), then the question leaves by itself, everywhere. In a round it also leaves as soon as a camera comes, never comes
   while a thumb is down, and lies under the house, so the way out stays free.
 - **A minute without any** after each question. The same person not again for ten minutes; after a cross not again in this visit.
 - **The bell** on the question ("Stop ajakan 30 menit") stops all of them for half an hour. In the lobby the same bell ("Ajakan main", top left, struck
   through while they are stopped) brings them back, or stops them. The phone remembers it.
-- **A friend's invitation** by handle keeps to the seven seconds and to the bell, not to the minute: the friend waits only a minute. No answer is
+- **A friend's invitation** by handle keeps to the ten seconds and to the bell, not to the minute: the friend waits only a minute. No answer is
   not a no: the friend may ask again. While the bell is off the friend sees that nobody came.
 
 **The maker** is "admuiux.com" on the result and on the picture, with a link to the site.
@@ -762,3 +761,15 @@ line on the leaderboard and on the picture they send. The camera again changes i
 **It stays on the phone.** Nobody could check photos of strangers, so the leaderboard, the chat and the other player go on seeing the drawn guest. The game says
 so once it is chosen: "Fotonya cuma di HP-mu. Pemain lain lihat tamu gambarmu." To a screen reader the face is then "Fotomu". A photo that cannot be read:
 "Foto itu nggak bisa dibuka. Coba yang lain.", and the face stays as it was. A phone that keeps nothing: "HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang."
+
+## 28. A challenge nobody misses (29 Dec 2026)
+My note: the thin line at the top is not noticeable enough, people will just not see it.
+
+**Between rounds**, in the lobby and on the result, a challenge is a large card in the middle over a dimmed screen: the other's guest, the name large,
+"cari lawan" or, from a friend, "nantang kamu!". One big gold tick that beats, with the time left as a green ring around it. The cross and the bell
+stay small, in the corners. It jumps in from below with a call of its own and a buzz, where the phone can. Less motion asked for: it is simply there.
+- It waits while a name is typed, the camera or gallery is open, the chat is open, or a thumb is down or has just tapped. It then comes if it still holds.
+- For its first .9 seconds it takes no tap. A tap beside it does nothing.
+- The bell of the lobby and the crosses beneath are away while it is up: nothing twice.
+
+**In a round** against the bot it stays the small line under the house. Left without an answer, the card comes after the round, if they still look.

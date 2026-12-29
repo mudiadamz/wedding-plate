@@ -144,9 +144,9 @@ test('online: each phone once and never the one who asks, gone after the window,
 });
 test('who looks for an opponent is told to the others by name, never by a secret, and not to themself', async () => {
   const page = open(), online = async n => (await page.ask('online', { player: hex(n) })).body.seekers;
-  await page.ask('find', { player: hex(1), ticket: hex(101), name: 'Sari' });
+  await page.ask('find', { player: hex(1), ticket: hex(101), name: 'Sari', look: 'hijab' });
   const seen = await online(2);
-  assert.deepEqual([seen.length, seen[0].name, Object.keys(seen[0])], [1, 'Sari', ['id', 'name']]); assert.match(seen[0].id, /^[0-9a-f]{12}$/);
+  assert.deepEqual([seen.length, seen[0].name, Object.keys(seen[0])], [1, 'Sari', ['id', 'name', 'look']]); assert.match(seen[0].id, /^[0-9a-f]{12}$/);
   assert.ok(!JSON.stringify(seen).includes(hex(101))); assert.deepEqual(await online(1), []);
   page.time += 15000; assert.deepEqual(await online(2), []); // gone again
 });

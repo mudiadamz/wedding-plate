@@ -136,13 +136,13 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
       try { waiting = { at: now(), list: await get('lobby') || [] }; } catch { waiting = { at: now(), list: [] }; }
     }
     return waiting.list.filter(entry => entry.id && entry.id !== shortId(player) && now() - entry.at < LIMITS.freshMs + LIMITS.seekersMs / 2)
-      .slice(0, 5).map(({ id, name }) => ({ id, name }));
+      .slice(0, 5).map(({ id, name, look }) => ({ id, name, look }));
   }
 
   // ----- somebody who waits as well: pairs by the order in the lobby, certain once each has written down the other -----
   const pair = (ticket, partner, buffet, theirs) => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b',
     buffet: Math.min(buffetOf(buffet), buffetOf(theirs.buffet)) }]; // the menu both know
-  async function find({ player, ticket, buffet, name }) {
+  async function find({ player, ticket, buffet, name, look }) {
     const matched = (partner, theirs) => {
       waiting.list = waiting.list.filter(entry => entry.ticket !== ticket && entry.ticket !== partner); // taken: nobody else is asked
       return pair(ticket, partner, buffet, theirs);
@@ -154,7 +154,7 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     }
     const there = await get('lobby') || [], before = there.find(entry => entry.ticket === ticket);
     const lobby = there.filter(entry => now() - entry.at < LIMITS.freshMs && entry.ticket !== ticket);
-    lobby.push({ ticket, id: shortId(player), name: Board.cleanName(name), at: now(), since: before ? before.since : now() });
+    lobby.push({ ticket, id: shortId(player), name: Board.cleanName(name), look, at: now(), since: before ? before.since : now() });
     lobby.sort((one, other) => one.since - other.since || (one.ticket < other.ticket ? -1 : 1));
     waiting = { at: now(), list: lobby };
     await set('lobby', lobby.slice(0, 200), 15);

@@ -37,7 +37,7 @@ const Sound = (() => {
     return true;
   }
   // Called inside a tap: a phone lets sound start only there.
-  function unlock() { if (ensure() && audio.state !== 'running') audio.resume().catch(() => {}); }
+  function unlock() { if (!muted && ensure() && audio.state !== 'running') audio.resume().catch(() => {}); }
 
   // ----- building blocks -----
   function tone({ at = 0, freq = 440, to = null, type = 'sine', attack = .005, decay = .2, gain = .3, bus = sfxBus, filter = null, vibrato = 0 }) {
@@ -240,6 +240,10 @@ const Sound = (() => {
     spill() { // BRUKK, and plates and bowls on the floor
       tone({ freq: 120, to: 40, decay: .5, gain: .9 }); noise({ decay: .7, gain: .5, type: 'lowpass', freq: 3000, to: 200 });
       for (let i = 0; i < 9; i++) tone({ at: .08 + Math.random() * .6, freq: 1800 + Math.random() * 2600, decay: .15 + Math.random() * .2, gain: .05 + Math.random() * .05 });
+    },
+    challenge() { // somebody wants to play: a gong, then a call that goes up twice
+      tone({ freq: 196, to: 185, decay: .9, gain: .3 }); tone({ freq: 392, decay: .5, gain: .1 });
+      [0, .34].forEach(at => [76, 81, 88].forEach((n, i) => tone({ at: at + i * .09, freq: midi(n), type: 'triangle', decay: .28, gain: .24 })));
     },
     end() { [[57, 60, 64], [62, 65, 69], [64, 68, 71], [57, 60, 64, 69]].forEach((chord, i) => chord.forEach(n => tone({ at: i * .16, freq: midi(n), type: 'square', decay: i === 3 ? .7 : .14, gain: .04, filter: { freq: 1800 } }))); },
     best() { [69, 73, 76, 81, 85].forEach((n, i) => tone({ at: i * .08, freq: midi(n), type: 'triangle', decay: .4, gain: .15 })); },

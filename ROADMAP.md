@@ -324,3 +324,5 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
 - Wed 30 Dec, first hours: on my call, calmer questions about a seeker with a bell to stop them, my name off the game, and a public chat in the lobby
   with challenges (GDD.md parts 25 and 26). The chat is one commit of its own and comes out if Wednesday's test goes wrong. Unit tests only. The
   weak point: strangers write to each other a day before the release, and only a list of words stands between. The release date did not move.
+- Tue 29 Dec, night: on my call, a challenge between rounds is a large card instead of a thin line (GDD.md part 28). Unit tests only. The release
+  date did not move.

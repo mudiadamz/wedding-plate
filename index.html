@@ -162,7 +162,13 @@
   </div>
 </section>
 
-<div id="invite" role="alert" hidden><button id="invite-quiet" class="icon" type="button" aria-label="Stop ajakan 30 menit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/><path d="M4 4l16 16"/></svg></button><span id="invite-line"></span><button id="invite-yes" class="icon" type="button" aria-label="Terima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="invite-no" class="icon" type="button" aria-label="Tolak"><span aria-hidden="true">✕</span></button></div>
+<div id="invite" role="alertdialog" aria-labelledby="invite-name invite-line" tabindex="-1" data-form="card" hidden><div id="invite-box">
+  <button id="invite-quiet" class="icon" type="button" aria-label="Stop ajakan 30 menit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/><path d="M4 4l16 16"/></svg></button>
+  <canvas id="invite-face" aria-hidden="true"></canvas>
+  <p id="invite-words"><b id="invite-name"></b> <span id="invite-line"></span></p>
+  <button id="invite-yes" class="icon" type="button" aria-label="Terima"><svg id="invite-time" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button id="invite-no" class="icon" type="button" aria-label="Tolak"><span aria-hidden="true">✕</span></button>
+</div></div>
 
 <section id="chat" class="screen" role="dialog" aria-modal="true" aria-label="Obrolan" hidden>
   <div class="chat-top">

@@ -35,7 +35,7 @@ const WORDS = {
     finding: 'Nyari lawan', link: 'Nunggu temanmu buka link', handle: 'Nunggu @{name}', nobody: 'Belum ada yang datang.', declined: '@{name} lagi nggak bisa.',
     full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: 'Nggak ada @{name}.', self: 'Itu kamu sendiri.',
     taken: 'Nama itu udah dipakai. Pilih yang lain.', badName: 'Pakai 3-15 huruf kecil, angka, atau _.', handlesFull: 'Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja.', saved: 'Sip, temanmu bisa ngajak kamu.',
-    invites: '@{name} ngajak main', seeks: '{name} cari lawan', stop: 'Stop ajakan 30 menit', bell: 'Ajakan main', gone: '{name} udah dapet lawan', asks: '{name} ngajak tanding!', dare: '{name} dapet {score}. Lauknya sama, bisa ngalahin?', someone: 'Temanmu',
+    invites: 'nantang kamu!', seeks: 'cari lawan', stop: 'Stop ajakan 30 menit', bell: 'Ajakan main', gone: 'udah dapet lawan', asks: '{name} ngajak tanding!', dare: '{name} dapet {score}. Lauknya sama, bisa ngalahin?', someone: 'Temanmu',
     message: 'Tumpuk lauk bareng yuk, lawan aku!\n{link}' },
   // The chat of the lobby.
   chat: { open: 'Obrolan', dare: 'Ajak tanding', shown: 'Tampilkan yang disembunyikan', write: 'Tulis pesan', send: 'Kirim', foot: 'Semua orang bisa baca nama dan pesanmu. Hilang dalam 1 jam.',

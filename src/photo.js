@@ -70,13 +70,16 @@ const Photo = (() => {
     if (!small) return;
     try { if (!isPhoto(small)) throw new Error('photo: broken'); const image = await open(small); if (now === turn) show(image); } catch { if (now === turn) forget(); }
   }
+  let isPicking = false; // the phone's camera or gallery may be open, or its photo is still being made: nothing else comes up now
   let ready = Promise.resolve(); // settled once the photo of the last visit is there, or is not
   function start() { // called once by main.js
     part('photo').hidden = false;
-    part('photo').addEventListener('click', () => part('photo-file').click()); // the phone asks: gallery or camera
-    part('photo-file').addEventListener('change', event => { const [file] = event.target.files; if (file) use(file); event.target.value = ''; }); // the same photo can be picked again
+    part('photo').addEventListener('click', () => { isPicking = true; part('photo-file').click(); }); // the phone asks: gallery or camera
+    part('photo-file').addEventListener('cancel', () => { isPicking = false; });
+    window.addEventListener('pointerdown', () => { isPicking = false; }, true); // the page is touched again, on a phone that does not tell
+    part('photo-file').addEventListener('change', event => { const [file] = event.target.files; if (file) use(file).finally(() => { isPicking = false; }); else isPicking = false; event.target.value = ''; }); // the same photo can be picked again
     ready = restore();
   }
-  return { start, use, drop, get ready() { return ready; } };
+  return { start, use, drop, get isPicking() { return isPicking; }, get ready() { return ready; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Photo };

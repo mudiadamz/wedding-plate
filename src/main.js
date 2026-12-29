@@ -198,11 +198,14 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
 }
 
 // May a small question about somebody who looks for an opponent come up now? In a round against the bot only while no camera is
-// near and no thumb is down; it stays through a tap, and leaves when a camera comes.
+// near and no thumb is down; it stays through a tap, and leaves when a camera comes. Between rounds it is a large card: not while
+// the player types, picks a photo or has just tapped, so that no tap meant for something else lands on it.
 const canStay = () => !(rival && rival.remote) && !game.over && !standsStill() && game.camera.phase === 'away';
 function canAsk() {
   if (mode === 'play') return canStay() && !touch;
   if (typeof Chat !== 'undefined' && Chat.isOpen()) return false; // challenges stand there already
+  const isTyping = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || ''), isPicking = typeof Photo !== 'undefined' && Photo.isPicking;
+  if (document.visibilityState === 'hidden' || isTyping || isPicking || thumbs.size || performance.now() - lastTouchAt < RESULT_READY.quietSeconds * 1000) return false;
   return mode !== 'end' || (resultReady && element('picture').hidden);
 }
 
@@ -588,9 +591,10 @@ window.addEventListener('pagehide', finishName);
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
 if (typeof Duel !== 'undefined') {
-  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, canStay, hold: pauseRound, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
+  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, canStay, hold: pauseRound, arrived: () => { sound('challenge'); buzz([90, 60, 90, 60, 200]); }, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
     settled: (round, outcome) => { if (game === round && mode === 'end') { game.rival = outcome; showVersus(); } },
     closed: () => { if (mode === 'end') setResultReady(false); } });
+  window.addEventListener('click', () => { if (mode !== 'play' && typeof Sound !== 'undefined') Sound.unlock(); }, true); // so that a challenge can be heard in the lobby
   element('invite-yes').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.unlock(); }); // the round starts later, by itself
   if (isInvited) requestAnimationFrame(() => Duel.openLink());
 }
