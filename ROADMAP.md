@@ -210,7 +210,7 @@ Two weeks in which nothing moves: stop, and say why.
   pictures to send were whole, and the maker's name could still be read at 240 px wide, so nothing needed mending. It was an
   emulated Chrome, not a real phone or real WhatsApp. Still nobody has told us they played; the release date did not move.
 - Sun 27 Dec, late: I asked for the game to be more 3D and realistic, more addictive, and more Indonesian to hook Indonesian
-  players. This comes before "no new content after Mon 28 Dec", as it is his. The round is drawn in 3D (three.js): modelled
+  players. This comes before "no new content after Mon 28 Dec", as it is my own call. The round is drawn in 3D (three.js): modelled
   dishes, the buffet with chafing dishes and a kerupuk tin, the tent with guests, pelaminan, organ tunggal and janur kuning, the
   kampung with its power poles above the roof, a videographer on foot and later a drone. A dangdut koplo beat and a sound for
   everything, Pas! in a row, and the 21 titles kept with the next one to go for (GDD.md part 7). The rules and the scores did
