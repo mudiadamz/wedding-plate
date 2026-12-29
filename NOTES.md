@@ -65,7 +65,9 @@ and automated touches has played it. The drawings are the final ones.
   stays flat). Nothing is stored. A phone that keeps up gets quality back with a new round. Without a graphics chip: flat.
 - **3D comes back** (29 Dec 2026, my phone fell to flat): the limit was 25 frames a second and the tab remembered it. Now a lost
   WebGL context, or a browser with no graphics to give for a moment (after the camera), means flat until a new renderer on a
-  new canvas takes over: after 0.3, 1.5 and 5 s, when the page is seen again, and with each round. The scene itself is kept.
+  new canvas takes over: after 0.3, 1.5, 5 and 15 s, when the page is seen or touched again, and with each round. The scene
+  itself is kept. Coming back to the page also forgets what was slow or lost before. `?why` in the address writes on the screen
+  what 3D did and why it went, also over a reload.
   `tests/world3d.test.js` plays this with the real three.js and a stand-in for its renderer; not tried on a real phone.
 - **What counts as slow**: a pause, a new round or
   one long hiccup is not counted, and a steady 30 frames a second keeps 3D. `?3d` forces 3D for tests, `?flat` the flat drawing.
@@ -75,8 +77,8 @@ and automated touches has played it. The drawings are the final ones.
   Measured after it on an imitated phone (28 Dec, `be7c378` alone): no freeze at the cameraman's first visit in 6 rounds of 6,
   the longest gap 0.13 s. Drawing everything once at the start was tried too and left out, it brought nothing more.
 - **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
-  later. A result that comes back from WhatsApp stays on the flat drawing until the next round: building the world first made
-  its picture late (`tests/return_check.py` caught it).
+  later. A result that comes back with a page loaded anew is flat until its picture is made: building the world first made
+  that late (`tests/return_check.py` caught it). Until 29 Dec it stayed flat until the next round, also in the lobby after it.
 - **The game plays without the 3D files and without sound**: `food3d.js`, `set3d.js`, `world3d.js` and `sound.js` count like
   `count.js` for the inline loader. Without `vendor/three.min.js` or WebGL the round is the flat one.
 - **Sound with Web Audio, no files**: nothing more to download, and the beat can speed up with the round. It starts with the tap on

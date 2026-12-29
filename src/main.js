@@ -332,7 +332,8 @@ function openResult(isBest) {
   showProgress(); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
   paintPictures();
-  prepareResultPicture();
+  // Its picture is made: now the world, when this result came back with a page loaded anew (a fast phone too began flat then).
+  prepareResultPicture().then(() => { if (mode === 'end' && typeof World3D !== 'undefined' && !in3d()) start3d(); });
 }
 // Who won. A person may still be playing, or be gone.
 function showVersus() {
@@ -481,6 +482,7 @@ function leaveToStart() {
   element('result').hidden = true; element('exit').hidden = true; element('start').hidden = false;
   forgetResult(); showRecord(); paintPictures(); forgetStill();
   if (typeof Leaderboard !== 'undefined') Leaderboard.refresh();
+  if (typeof World3D !== 'undefined' && !in3d()) { World3D.newRound(); setTimeout(start3d, 30); } // after a round too slow for it, or a result that came back
 }
 element('exit').addEventListener('click', leaveToStart);
 element('leave').addEventListener('click', leaveToStart);
@@ -534,10 +536,12 @@ document.addEventListener('contextmenu', event => { if (event.target !== element
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') leavePage();
   else { // a phone may have thrown the picture away meanwhile, or the whole 3D
-    forgetStill();
-    if (typeof World3D !== 'undefined' && World3D.isAway) start3d();
+    forgetStill(); comeBack();
   }
 });
+const comeBack = () => { if (typeof World3D !== 'undefined' && document.visibilityState !== 'hidden') World3D.comeBack(); };
+window.addEventListener('pageshow', comeBack);
+window.addEventListener('focus', comeBack); // the camera or the gallery of an iPhone closes: the page was never hidden
 window.addEventListener('pagehide', leavePage);
 window.addEventListener('blur', leavePage);
 window.addEventListener('keydown', event => {
@@ -567,7 +571,7 @@ window.addEventListener('keyup', event => {
 window.addEventListener('resize', () => { resize(); if (in3d()) World3D.resize(); paintPictures(); });
 resize();
 // The 3D world is built once the start screen is up (it takes about half a second), or at once when Main is tapped before.
-// A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, the world with the next round.
+// A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, then the world.
 function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
   World3D.resize(); World3D.setLook(ART.baseLook(look)); if (rival) World3D.setRivalLook(ART.baseLook(rival.look)); forgetStill();

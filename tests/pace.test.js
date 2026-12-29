@@ -2,7 +2,7 @@
 // When a phone is too slow for the 3D round: the judgement of world3d.js, without a browser.
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const page = vm.createContext({ window: { THREE: new Proxy({}, { get: () => class {} }) } }); // three.js itself is not needed to judge
+const page = vm.createContext({ location: { search: '' }, window: { THREE: new Proxy({}, { get: () => class {} }) } }); // three.js itself is not needed to judge
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'world3d.js'), 'utf8'), page, { filename: 'world3d.js' });
 const World3D = vm.runInContext('World3D', page);
 

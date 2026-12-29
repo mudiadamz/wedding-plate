@@ -29,7 +29,9 @@ const Photo = (() => {
     const address = URL.createObjectURL(file);
     try {
       const image = await open(address), half = square(image, image.naturalWidth, image.naturalHeight, HALFWAY); // in two steps, or it gets grainy
+      image.src = ''; // a photo of 48 megapixels takes some 190 MB: given back now, or an iPhone may throw the whole page away
       const small = square(half, HALFWAY, HALFWAY, SIDE).toDataURL('image/jpeg', QUALITY);
+      half.width = half.height = 0;
       if (!isPhoto(small)) throw new Error('photo: no picture came out');
       return small;
     } finally { URL.revokeObjectURL(address); }

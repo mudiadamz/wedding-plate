@@ -27,8 +27,11 @@ const World3D = (() => {
   const forced = () => /[?&]3d\b/.test(location.search); // for our tests: always 3D, whatever it runs on, and never flat halfway
   const isSoftware = name => /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name || '');
   // Asked on a canvas of its own, as a canvas gives only one kind of context. 'none' may pass: right after the camera or another heavy
-  // app the browser has no graphics to give for a moment. A browser that hides the chip's name is believed when it finds it fast.
+  // app the browser has no graphics to give for a moment. Only a name says 'software': a browser may hide the chip's, and then the frame
+  // times judge. A chip once found is not asked for again: an iPhone keeps few contexts for a page, and drops the oldest.
+  let chip = null;
   function graphics() {
+    if (chip !== null) return 'chip';
     const probe = options => {
       const gl = document.createElement('canvas').getContext('webgl2', options);
       if (!gl) return null;
@@ -38,15 +41,16 @@ const World3D = (() => {
     };
     try {
       const fast = probe({ failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' });
-      if (fast) return isSoftware(fast.name) ? 'software' : 'chip';
-      const any = probe({});
-      return !any ? 'none' : any.name && !isSoftware(any.name) ? 'chip' : 'software';
+      const found = fast || probe({});
+      if (!found) return 'none';
+      if (isSoftware(found.name)) return 'software';
+      chip = found.name || 'unnamed'; return 'chip';
     } catch { return 'none'; }
   }
 
   // ----- on, off, and on again -----
   // The scene is built once. A renderer can go (the phone took its graphics away, or it was too slow) and another one takes its place.
-  const RETRY_MS = [300, 1500, 5000], MOST_LOSSES = 5, MOST_SLOW = 2;
+  const RETRY_MS = [300, 1500, 5000, 15000], MOST_LOSSES = 5, MOST_SLOW = 2;
   let initMs = 0, hasScene = false, isUsed = false, isAway = false; // isUsed: the canvas has had a renderer; isAway: 3D should come back
   let tries = 0, timer = null, losses = 0, slowRounds = 0, isResting = false, isSoftwareOnly = false;
   function init() {
@@ -55,20 +59,44 @@ const World3D = (() => {
     if (!forced()) {
       if (isResting || slowRounds >= MOST_SLOW) return false;
       const found = graphics();
-      if (found === 'software') { isSoftwareOnly = true; return false; }
-      if (found === 'none') { later(); return false; }
+      if (found === 'software') { isSoftwareOnly = true; tell('no graphics chip'); return false; }
+      if (found === 'none') { tell('no graphics now'); later(true); return false; }
     }
     const started = performance.now();
-    try { makeRenderer(); if (!hasScene) makeScene(); warmUp(); } catch (error) { console.info('No 3D:', error); release(); later(); return false; }
+    try { makeRenderer(); if (!hasScene) makeScene(); warmUp(); } catch (error) { console.info('No 3D:', error); tell(`not built: ${error.message}`); release(); later(); return false; }
     isAway = false; tries = 0; clearTimeout(timer); timer = null;
     initMs = Math.round(performance.now() - started);
+    tell(`3D on in ${initMs} ms, ${chip}`);
     return true;
   }
-  function later() { // tried again soon, a few times; after that when the page comes back or with the next round (main.js)
+  // Tried again soon, a few times; after that when the page comes back or with the next round (main.js). forLong: it goes on asking, as
+  // only the question is cheap. The camera of an iPhone lies over a page that never hears of it, for as long as the player likes.
+  function later(forLong = false) {
     isAway = true;
-    if (timer || tries >= RETRY_MS.length || losses > MOST_LOSSES) return;
-    timer = setTimeout(() => { timer = null; if (!ready && document.visibilityState !== 'hidden') start3d(); }, RETRY_MS[tries++]);
+    if (timer || !forLong && tries >= RETRY_MS.length || losses > MOST_LOSSES) return;
+    timer = setTimeout(() => { timer = null; if (!ready && document.visibilityState !== 'hidden') start3d(); }, RETRY_MS[Math.min(tries++, RETRY_MS.length - 1)]);
   }
+  // The player is back from another app, a tab or the camera: what went wrong before counts no more.
+  function comeBack() {
+    tries = losses = slowRounds = 0;
+    if (isAway && !ready) start3d();
+  }
+  // ?why in the address: what 3D did and why it went, in small letters over the game, also over a reload. Without it nothing is shown.
+  const WHY_KEY = 'piring-kondangan.why', asksWhy = /[?&]why\b/.test(location.search);
+  let told = null, whyPanel = null;
+  function tell(what) {
+    if (!asksWhy) return;
+    if (!told) { try { told = JSON.parse(sessionStorage.getItem(WHY_KEY)) || []; } catch { told = []; } }
+    told = [...told, `${new Date().toTimeString().slice(0, 8)} ${what}`].slice(-12);
+    try { sessionStorage.setItem(WHY_KEY, JSON.stringify(told)); } catch { /* then only until a reload */ }
+    if (!whyPanel) {
+      whyPanel = document.createElement('pre');
+      whyPanel.style.cssText = 'position:fixed;left:4px;top:25%;z-index:99;margin:0;padding:4px;font:10px/1.3 monospace;white-space:pre-wrap;color:#fff;background:#000a;pointer-events:none';
+      document.body.append(whyPanel);
+    }
+    whyPanel.textContent = told.join('\n');
+  }
+  tell('page opened');
   // The flat drawing goes on from this very frame. Nothing of the round itself changes.
   function release() {
     if (ready) for (const d of tumbling) if (d.wy !== undefined) d.y = 585 + climb - d.wy; // the view may have climbed since they flew off
@@ -82,8 +110,9 @@ const World3D = (() => {
   }
   function onLost(event) {
     if (!renderer || event.target !== renderer.domElement) return;
-    event.preventDefault(); losses++; release(); later();
+    event.preventDefault(); lose();
   }
+  function lose() { tell('graphics lost'); losses++; release(); later(); }
   // A new round: one that was too slow is tried again, once, and a phone that kept up gets a step of its quality back.
   let raises = 0;
   function newRound() {
@@ -235,6 +264,7 @@ const World3D = (() => {
     if (verdict === 'flat' && !forced()) goFlat();
     else if (verdict === 'less' || verdict !== 'keep' && verdict !== 'wait' && quality > PACE.lowest) {
       quality = verdict === 'less' ? Math.max(PACE.lowest, quality - .15) : PACE.lowest;
+      tell(`slow frames: quality ${quality.toFixed(2)}`);
       resize(); showShadows();
     }
   }
@@ -246,7 +276,7 @@ const World3D = (() => {
   // Too slow even so: flat for the rest of this round. The next one tries 3D again; after MOST_SLOW such rounds this page stays flat.
   function goFlat() {
     if (!ready) return;
-    slowRounds++; isResting = true; release();
+    tell('too slow: flat for this round'); slowRounds++; isResting = true; release();
   }
 
   // ----- the camera: the plane z = 0 is the view of scene.js -----
@@ -382,7 +412,8 @@ const World3D = (() => {
   let isBgDrawn = false, bgTurn = 0;
   function render() {
     if (!ready) return;
-    try { drawFrame(); } catch (error) { console.info('3D stopped:', error); losses++; release(); later(); } // the round goes on flat
+    if (renderer.getContext().isContextLost()) { lose(); return; } // seen before the browser says so, or when it never does
+    try { drawFrame(); } catch (error) { console.info('3D stopped:', error); tell(`stopped: ${error.message}`); losses++; release(); later(); } // the round goes on flat
   }
   function drawFrame() {
     const now = performance.now();
@@ -512,6 +543,6 @@ const World3D = (() => {
     return canvas;
   }
 
-  return { init, newRound, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  return { init, newRound, comeBack, tell, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();
