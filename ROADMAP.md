@@ -112,6 +112,7 @@ player finds goes before everything here. If the release slips, these days slip 
 | Day | What | Done means |
 |---|---|---|
 | Fri 1 Jan | Count the rounds that end in the flat drawing | The first number from real phones on whether 3D is too heavy for them |
+| Sun 3 Jan | A calmer start screen: icons for the sound and the name, faces without labels | Five short texts are left on a phone, and a page that loses its signal says so |
 | Sun 3 Jan | One small update, only if somebody new has played | The hint "Tahan: senyum" when the camera catches you, and a next title that keeps its promise |
 | Mon 4 - Tue 5 Jan | Challenge a friend: the friend gets the same round, with the sender's plate growing beside theirs | The side that opens the link is up before the button that sends it, so no link goes round that cannot be opened |
 
