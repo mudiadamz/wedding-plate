@@ -128,8 +128,8 @@ By Thu 7 Jan, to try at https://piring.admuiux.com/party/, a folder of its own. 
 | Day | Part | Done means |
 |---|---|---|
 | Fri 1 Jan | 1. The ground plan, a guest who walks, the view that follows, a crowd that stands still | The guest walks round with one thumb and does not pass through tables or stalls; the page shows its own frames a second, and takes guests away by itself under 45 |
-| Sat 2 Jan | 2. The plate sways with walking, braking and turning | Braking hard with a high pile spills it, braking gently does not; the rules tested apart from the drawing |
-| Wed 6 Jan | 3. Three stalls (satay, meatballs, es campur) and the buffet | Walk in, tap dishes, slide to leave |
+| Sat 2 Jan | 2. The plate sways with walking, braking and turning | With a high pile a jerk of the thumb can spill it, letting go does not; the rules tested apart from the drawing |
+| Wed 6 Jan | 3. All six stalls, five dishes at each | Walk in, tap dishes, slide to leave |
 | Thu 7 Jan | 5. Free chairs | Sitting ends the round, keeps the score and shows the result picture |
 
 By Thu 14 Jan, open to players through a small button, "Coba versi pesta", on the start screen of the game:
@@ -137,7 +137,7 @@ By Thu 14 Jan, open to players through a small button, "Coba versi pesta", on th
 |---|---|
 | 4. The cameraman comes to the player, his light on the floor | Standing still in the light is a smile; walking on costs a heart |
 | 6. A first round that teaches itself | The hints come in order and go once done |
-| 7. The martabak stall and "Rendang tinggal 1" | The golden rendang comes once a round and is a real choice against sitting down |
+| 7. "Rendang tinggal 1" | The golden rendang comes once a round and is a real choice against sitting down |
 | 8. The waiter | He takes the plate of who stands still too long |
 
 The party takes the place of the game only when at least 30 people have played it, as many finish a round as in the game now,
@@ -147,7 +147,7 @@ After part 1: it starts with the fewest guests until a real phone has shown a nu
 that. If a phone shows under 30 with the fewest guests, the guest walks along a path by himself and the thumb only sets the
 speed and the side. Nothing is called smooth before there is a number.
 
-Cut first when it slips, in this order: the martabak stall, then two of the three stalls of 7 Jan. Never cut: the chairs, the
+Cut first when it slips, in this order: the golden rendang, then two of the six stalls of 7 Jan. Never cut: the chairs, the
 frame rate shown on the page, the first round that teaches itself, a fault that a player found.
 Dropped: the rival who walks the same party (he stays in the game now) and the running children.
 
@@ -286,3 +286,6 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   5 Jan, as it is the one thing in the game that lets a player bring the next one. The party keeps its dates, 7 and 14 Jan, but
   with one invitation, and it stands beside the game until enough people have played it. The weak point: 30 players may not
   come, and most of the limits are guesses until there are numbers of our own. The release date did not move.
+- Tue 29 Dec, night: the first party to try gets all six stalls instead of four, and until the cameraman is in, the plate
+  sways twice as much. In a count with scripted players, four stalls without him left nothing to choose: who took everything
+  and then sat down did best every time. The weak point: scripted players are not people, and nobody has seen that sway yet.
