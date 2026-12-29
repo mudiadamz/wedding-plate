@@ -47,7 +47,7 @@ test("the maker's line is drawn under the address, and a card without a maker st
     return [...drawn];
   };
   const { card } = tell('party', mixed(12)), full = await draw(card);
-  assert.deepEqual(full.slice(-2).map(line => line.text), ['example.com', 'Dibuat oleh Adam Mudianto']);
+  assert.deepEqual(full.slice(-2).map(line => line.text), ['example.com', 'Dibuat oleh admuiux.com']);
   assert.ok(full.at(-1).y > full.at(-2).y);
   assert.deepEqual(await draw({ ...card, maker: undefined }), full.slice(0, -1), 'nothing else changes');
 });

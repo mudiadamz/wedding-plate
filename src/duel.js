@@ -4,8 +4,8 @@
 // same second of the round; so it works live, a few seconds late, and just as well for a round played yesterday.
 // The game plays without this file and without its server.
 const Duel = (() => {
-  const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms';
-  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 12000, gone: 20000, here: 30000 };
+  const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms', QUIET_KEY = 'piring-kondangan.quiet';
+  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 7000, gap: 60000, rest: 600000, quiet: 1800000, gone: 20000, here: 30000 };
   const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
   const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
   const part = id => document.getElementById(id), words = () => WORDS.people;
@@ -84,7 +84,7 @@ const Duel = (() => {
   let match = null, hooks = null;
   function begin(other, isBot = false) {
     const now = match;
-    hide(); now.phase = 'play'; if (seeking && !isJoining) closeSeeker(0);
+    hide(); now.phase = 'play'; if (seeking && !isJoining) closeSeeker();
     now.buffet = other ? Math.max(1, Math.min(Rules.BUFFET, other.buffet || 1)) : Rules.BUFFET; // the menu both know: a phone may still have an old copy
     now.rival = isBot ? null : createRival(other, now.code);
     now.isRecorded = !!now.rival && hasEnded(other); // the friend has played already and waits for nothing
@@ -181,21 +181,34 @@ const Duel = (() => {
 
   // ----- somebody is looking for an opponent right now: a small question to everybody else, also in a round against the bot -----
   const JOIN_TRIES = 7;
-  let seekers = [], seeking = null, isJoining = false; // seeking: the one asked about now, { id, name, since, inRound, isGone }
-  const notBefore = new Map(); // id -> when this seeker may be asked about again: never, once refused
+  let seekers = [], seeking = null, isJoining = false; // seeking: the one asked about now, { id, name, since, isGone }
+  const notBefore = new Map(); // id -> when this seeker may be asked about again: in ten minutes; never, once refused
+  let nextAskAt = 0; // a minute of rest after each question, whoever is next
   const mayAsk = seeker => !(notBefore.get(seeker.id) > Date.now());
-  function closeSeeker(quietMs) { if (quietMs) notBefore.set(seeking.id, Date.now() + quietMs); seeking = null; showInvite(); }
+  function closeSeeker(restMs = MS.rest) { notBefore.set(seeking.id, Date.now() + restMs); nextAskAt = Date.now() + MS.gap; seeking = null; showInvite(); }
+  // The bell: no question for half an hour, neither a seeker's nor a friend's. The phone remembers until when.
+  const isQuiet = () => Number(read(QUIET_KEY)) > Date.now();
+  function showQuiet() { part('asks-start').setAttribute('aria-pressed', String(!isQuiet())); }
+  function setQuiet(on) {
+    keep(QUIET_KEY, String(on ? Date.now() + MS.quiet : 0)); showQuiet();
+    if (on) { inviting = null; if (seeking && !isJoining) closeSeeker(); showInvite(); } // the friend waits a minute at most, and is told nothing
+  }
+  async function keepAsking() {
+    for (;;) {
+      if (inviting && Date.now() - invitedAt > MS.asks) { answered.add(inviting.room); inviting = null; showInvite(); } // no answer: it goes too
+      offerSeeker(); showQuiet();
+      await pause(500);
+    }
+  }
   function offerSeeker() { // several times a second: a new question, or the end of the one that is up
     if (isJoining || (seeking && seeking.isGone)) return;
     if (seeking) {
-      const inRound = hooks.isPlaying();
-      if (inRound !== seeking.inRound) Object.assign(seeking, { inRound, since: Date.now() });
-      if (match || !seekers.some(({ id }) => id === seeking.id)) closeSeeker(0);
-      else if (inRound && Date.now() - seeking.since > MS.asks) closeSeeker(Infinity); // no answer is a no: it does not stand over the round for long
+      // no answer: it leaves by itself, and at once when the seeker is gone, a friend asks, or a camera comes in the round
+      if (match || inviting || Date.now() - seeking.since > MS.asks || !seekers.some(({ id }) => id === seeking.id) || (hooks.isPlaying() && !hooks.canStay())) closeSeeker();
       return;
     }
-    const next = !match && !inviting && hooks.canAsk() && seekers.find(mayAsk);
-    if (next) { seeking = { ...next, since: Date.now(), inRound: hooks.isPlaying() }; showInvite(); }
+    const next = !match && !inviting && !isQuiet() && Date.now() >= nextAskAt && hooks.canAsk() && seekers.find(mayAsk);
+    if (next) { seeking = { ...next, since: Date.now() }; showInvite(); }
   }
   async function joinSeeker() { // the round against the bot waits, and is only given up once the seeker has answered
     const ticket = secret(), now = { kind: 'find' };
@@ -210,11 +223,11 @@ const Duel = (() => {
       }
     } catch { /* told as gone */ }
     isJoining = false;
-    if (other && !match) { closeSeeker(30000); hooks.toStart(); match = now; begin(other); return; }
+    if (other && !match) { closeSeeker(); hooks.toStart(); match = now; begin(other); return; }
     if (other) sync(now, { phase: 'left' }).catch(() => {}); // another match began meanwhile
     seeking.isGone = true; showInvite();
     await pause(MS.join * 2);
-    closeSeeker(30000);
+    closeSeeker();
   }
 
   // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
@@ -337,11 +350,11 @@ const Duel = (() => {
     if (isWatching || !isAvailable()) return;
     isWatching = true;
     while (ownHandle()) {
-      const isFree = document.visibilityState !== 'hidden' && !hooks.isPlaying() && !match && Date.now() - touchedAt < IDLE_MINUTES * 60000;
+      const isFree = document.visibilityState !== 'hidden' && !hooks.isPlaying() && !match && !isQuiet() && Date.now() - touchedAt < IDLE_MINUTES * 60000;
       if (isFree) {
         try {
           const { handle, pass } = ownHandle(), { invite } = await ask('inbox', { handle, pass });
-          inviting = invite && !answered.has(invite.room) && !hooks.isPlaying() && !match ? invite : null;
+          inviting = invite && !answered.has(invite.room) && !hooks.isPlaying() && !match && !isQuiet() ? invite : null;
         } catch (error) { if (error.status === 403) { forgetHandle(); break; } }
       } else inviting = null;
       showInvite();
@@ -354,14 +367,15 @@ const Duel = (() => {
     const who = isJoining || !inviting ? seeking : null, isAsked = !!inviting || !!who, by = who ? who.id : inviting ? inviting.room : '';
     if (by !== invitedBy) { invitedBy = by; invitedAt = Date.now(); }
     part('invite').hidden = !isAsked; part('invite').setAttribute('data-kind', who ? 'seek' : 'friend');
-    part('invite-yes').hidden = part('invite-no').hidden = isJoining || !!(who && who.isGone);
+    part('invite-yes').hidden = part('invite-no').hidden = part('invite-quiet').hidden = isJoining || !!(who && who.isGone);
     if (!isAsked) return;
     part('invite-line').textContent = who ? isJoining ? '...' : fillWords(who.isGone ? words().gone : words().seeks, { name: shorten(who.name || words().someone) })
       : fillWords(words().invites, { name: inviting.from });
   }
   const INVITE_DEAF_MS = 600;
+  const isDeaf = () => Date.now() - invitedAt < INVITE_DEAF_MS || isJoining;
   function answerInvite(isYes) {
-    if (Date.now() - invitedAt < INVITE_DEAF_MS || isJoining) return;
+    if (isDeaf()) return;
     if (!inviting && seeking) { if (isYes) joinSeeker(); else closeSeeker(Infinity); return; }
     const invite = inviting;
     if (!invite) return;
@@ -385,12 +399,12 @@ const Duel = (() => {
   async function sayOnline() {
     onlineAt = Date.now();
     try { const answer = await ask('online', {}); online = Number.isInteger(answer.online) && answer.online >= 0 ? answer.online : null; seekers = Array.isArray(answer.seekers) ? answer.seekers : []; } catch { online = null; seekers = []; }
-    showOnline(); offerSeeker();
+    showOnline();
   }
   async function keepOnline() { // while the page is in sight and somebody is there
     for (;;) {
       if (document.visibilityState !== 'hidden' && (hooks.isPlaying() || Date.now() - touchedAt < IDLE_MINUTES * 60000)) await sayOnline(); else { online = null; seekers = []; showOnline(); }
-      for (let waited = 0; waited < (seeking ? MS.asking : MS.online); waited += 500) { await pause(500); offerSeeker(); }
+      for (let waited = 0; waited < (seeking ? MS.asking : MS.online); waited += 500) await pause(500);
     }
   }
 
@@ -441,7 +455,7 @@ const Duel = (() => {
     leave(); hide(); hooks.play({ code: null, rival: null });
   }
 
-  function start(given) { // called once by main.js. hooks: play, game, isPlaying, canAsk, hold, settled, closed, toStart
+  function start(given) { // called once by main.js. hooks: play, game, isPlaying, canAsk, canStay, hold, settled, closed, toStart
     hooks = given;
     if (!isAvailable()) return false;
     part('pick-bot').addEventListener('click', playBot);
@@ -459,10 +473,13 @@ const Duel = (() => {
     part('own-row').addEventListener('submit', event => { event.preventDefault(); finishHandle(); saveHandle(); });
     part('invite-yes').addEventListener('click', () => answerInvite(true));
     part('invite-no').addEventListener('click', () => answerInvite(false));
+    part('invite-quiet').addEventListener('click', () => { if (!isDeaf()) setQuiet(true); });
+    part('asks-start').hidden = false;
+    part('asks-start').addEventListener('click', () => setQuiet(!isQuiet()));
     window.addEventListener('pointerdown', event => { touchedAt = Date.now(); if (event.target !== part('own-handle')) finishHandle(); }, true);
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && !part('people').hidden) goBack(); });
     window.addEventListener('hashchange', () => { if (readLink() && !hooks.isPlaying()) { leave(); hooks.toStart(); openLink(); } });
-    watchInbox(); keepOnline();
+    watchInbox(); keepOnline(); keepAsking();
     return true;
   }
   return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };

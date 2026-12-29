@@ -33,7 +33,7 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld =
   const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, canAsk: true, toStart: 0, held: 0, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
   if (isOld) me.Rules.BUFFET = 1; // a copy from before 29 Dec: one menu, and it says nothing of it
   me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code), given.buffet); me.game.code = code; me.isPlaying = true; },
-    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() { me.isPlaying = false; me.toStart++; }, canAsk: () => me.canAsk, hold() { me.held++; } });
+    game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() { me.isPlaying = false; me.toStart++; }, canAsk: () => me.canAsk, canStay: () => me.canAsk, hold() { me.held++; } });
   me.challenge = () => { const { link, open } = me.Duel.challenge(me.game); open(); open(); return link; };
   me.tap = (id, type = 'click') => part(id).heard[type]({ preventDefault() {} });
   me.playOut = () => { // the whole round at once
@@ -43,6 +43,7 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true, isOld =
   return me;
 }
 const until = async (is, what) => { for (let i = 0; i < 1200; i++) { if (is()) return; await new Promise(done => setTimeout(done, 5)); } assert.fail(`never happened: ${what}`); };
+const rest = seconds => new Promise(done => setTimeout(done, seconds * 1000 / FAST * 1.2));
 const settle = () => new Promise(done => setTimeout(done, 60)); // longer than the buttons stay deaf
 const linkIn = address => new URL(address).searchParams.get('text').match(/https:\S+/)[0];
 
@@ -254,8 +255,32 @@ test('no is no for this seeker; the question goes when the seeker does, and neve
   a.tap('find'); await until(() => isAsked(b) && isAsked(c), 'the question');
   await settle(); b.tap('invite-no'); assert.equal(b.part('invite').hidden, true);
   a.tap('people-close'); await until(() => c.part('invite').hidden, 'gone with the seeker');
-  a.tap('find'); await until(() => isAsked(c), 'asked again'); await settle();
-  assert.deepEqual([isAsked(b), isAsked(d), b.rounds.length], [false, false, 0]);
+  a.tap('find'); await rest(60); // a minute and more later
+  assert.deepEqual([isAsked(b), isAsked(c), isAsked(d), b.rounds.length], [false, false, false, 0]); // the same person not again so soon
+});
+test('a question stands for a few seconds and is followed by a minute without one, also from somebody else', async () => {
+  const host = server(), handler = host.handler, b = phone(host, 'Budi');
+  let names = ['Sari', 'Rina'];
+  host.handler = (request, response) => request.body.action === 'online' ? response.status(200).json({ online: 2, seekers: names.map((name, i) => ({ id: name, name })) }) : handler(request, response);
+  await until(() => isAsked(b), 'the first'); const from = now(); assert.match(b.part('invite-line').textContent, /^Sari/);
+  await until(() => !isAsked(b), 'gone by itself'); const gone = now(); assert.ok(gone - from > 4000 && gone - from < 12000, `${gone - from} ms`);
+  await until(() => isAsked(b), 'the second'); assert.match(b.part('invite-line').textContent, /^Rina/); assert.ok(now() - gone >= 58000, `${now() - gone} ms`);
+});
+test('in a round the question leaves as soon as a camera comes', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'); b.tap('pick-bot'); a.tap('find');
+  await until(() => isAsked(b), 'the question'); b.canAsk = false; const from = now();
+  await until(() => !isAsked(b), 'gone'); assert.ok(now() - from < 4000);
+});
+test('the bell on the question stops all of them for half an hour, the phone remembers it, and the bell in the lobby brings them back', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), bell = () => b.part('asks-start').attributes['aria-pressed'];
+  for (const who of [a, b]) { who.tap('pick-friend'); who.tap('own-row', 'submit'); await until(() => who.part('own-save').hidden, 'a handle'); }
+  b.tap('people-close'); assert.deepEqual([b.part('asks-start').hidden, bell()], [false, 'true']);
+  a.part('handle').value = 'budi'; a.tap('ask-handle', 'submit'); await until(() => !b.part('invite').hidden, 'the invitation');
+  await settle(); b.tap('invite-quiet'); assert.deepEqual([b.part('invite').hidden, bell()], [true, 'false']);
+  const until30 = Number(b.store.get('piring-kondangan.quiet')) - now(); assert.ok(until30 > 28 * 60000 && until30 <= 30 * 60000);
+  const c = phone(host, 'Rina'); c.tap('find'); await rest(15); assert.equal(b.part('invite').hidden, true);
+  b.tap('asks-start'); assert.equal(bell(), 'true');
+  b.store.set('piring-kondangan.quiet', String(now() - 1)); assert.equal(bell(), 'true'); // over by itself
 });
 test('two say yes: one plays, the other is told and keeps the round', async () => {
   const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), c = phone(host, 'Rina');
@@ -345,7 +370,7 @@ test('every element and word the match uses is on the page', () => {
   for (const key of ['finding', 'link', 'handle', 'nobody', 'declined', 'full', 'down', 'handlesFull', 'taken', 'badName', 'unknown', 'self', 'busy']) assert.ok(words[key], key);
   for (const [key, id] of [['find', 'find'], ['askFriend', 'pick-friend'], ['whatsapp', 'ask-whatsapp'], ['pickBot', 'pick-bot'], ['bot', 'people-bot']]) assert.match(html, new RegExp(`id="${id}"[^\\n]*${words[key]}(<span id="find-online"[^>]*></span>)?</button>`), key);
   assert.ok(html.includes(`</svg>${words.use}</button>`));
-  for (const key of ['back', 'cancel', 'ask', 'yes', 'no']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
+  for (const key of ['back', 'cancel', 'ask', 'yes', 'no', 'stop', 'bell']) assert.ok(html.includes(`aria-label="${words[key]}"`), key);
 });
 test('the ways, the waiting and the friend: each thing is there once', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<div id="invite"'));

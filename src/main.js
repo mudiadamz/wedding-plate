@@ -195,9 +195,11 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   countPlayer();
 }
 
-// May a small question about somebody who looks for an opponent come up now? In a round against the bot only while no camera is near.
+// May a small question about somebody who looks for an opponent come up now? In a round against the bot only while no camera is
+// near and no thumb is down; it stays through a tap, and leaves when a camera comes.
+const canStay = () => !(rival && rival.remote) && !game.over && !standsStill() && game.camera.phase === 'away';
 function canAsk() {
-  if (mode === 'play') return !(rival && rival.remote) && !game.over && !standsStill() && game.camera.phase === 'away';
+  if (mode === 'play') return canStay() && !touch;
   return mode !== 'end' || (resultReady && element('picture').hidden);
 }
 
@@ -573,7 +575,7 @@ window.addEventListener('pagehide', finishName);
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
 if (typeof Duel !== 'undefined') {
-  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, hold: pauseRound, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
+  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, canStay, hold: pauseRound, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
     settled: (round, outcome) => { if (game === round && mode === 'end') { game.rival = outcome; showVersus(); } },
     closed: () => { if (mode === 'end') setResultReady(false); } });
   element('invite-yes').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.unlock(); }); // the round starts later, by itself

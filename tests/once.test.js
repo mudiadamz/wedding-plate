@@ -84,6 +84,10 @@ test('result: few things, each once: one button to play again with words, all ot
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);
 });
+test('nobody\'s own name is on the game, only the maker\'s address', () => {
+  for (const file of ['index.html', 'src/card-art.js', 'src/share-card.js', 'src/words.js', 'src/share.js']) assert.doesNotMatch(read(file), /mudi|adam |threads\.com/i, file);
+  assert.equal([...html.matchAll(/admuiux\.com/g)].filter(({ index }) => !html.slice(index - 7, index).includes('piring.')).length, 2); // the link and its words
+});
 test('sound starts in the tap that asks against whom, and a double tap does not take what comes up under the thumb', () => {
   const piece = main.slice(main.indexOf('const CHOICE_DEAF_SECONDS'), main.indexOf('function startRound('));
   const page = vm.createContext({ did: [], performance, finishName() {} }); page.Sound = { unlock: () => page.did.push('unlock') }; page.Duel = { choose: () => { page.did.push('choose'); return true; } };

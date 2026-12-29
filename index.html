@@ -100,6 +100,7 @@
   <p id="keys" hidden>Di laptop: Spasi = ketuk, tahan Spasi = senyum</p>
   <p id="phone-code" hidden><canvas width="132" height="132" aria-hidden="true"></canvas><span>Lebih seru di HP.<br>Scan, langsung main.</span></p>
   <p id="record" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.3 5.8.7-4.3 4 1.2 5.7L12 16.6l-5.2 2.9L8 13.8l-4.3-4 5.8-.7z"/></svg><b id="record-best" aria-hidden="true"></b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M9.4 10.6L6 3.5M14.6 10.6L18 3.5"/></svg><b id="record-titles" aria-hidden="true"></b><span id="record-words" class="unseen"></span></p>
+  <button id="asks-start" class="icon bell" type="button" aria-label="Ajakan main" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/><path class="off" d="M4 4l16 16"/></svg></button>
   <button id="sound-start" class="icon sound" type="button" aria-label="Suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </main>
 
@@ -129,7 +130,7 @@
     </div>
     <p id="copied" role="status"></p>
   </div>
-  <a id="maker" href="https://www.threads.com/@adm.uiux" target="_blank" rel="noopener">Dibuat oleh Adam Mudianto</a>
+  <a id="maker" href="https://admuiux.com" target="_blank" rel="noopener">Dibuat oleh admuiux.com</a>
 </section>
 
 <section id="picture" class="screen" role="dialog" aria-modal="true" aria-labelledby="picture-line" hidden>
@@ -160,7 +161,7 @@
   </div>
 </section>
 
-<div id="invite" role="alert" hidden><span id="invite-line"></span><button id="invite-yes" class="icon" type="button" aria-label="Terima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="invite-no" class="icon" type="button" aria-label="Tolak"><span aria-hidden="true">✕</span></button></div>
+<div id="invite" role="alert" hidden><button id="invite-quiet" class="icon" type="button" aria-label="Stop ajakan 30 menit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/><path d="M4 4l16 16"/></svg></button><span id="invite-line"></span><button id="invite-yes" class="icon" type="button" aria-label="Terima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="invite-no" class="icon" type="button" aria-label="Tolak"><span aria-hidden="true">✕</span></button></div>
 
 <section id="board" class="screen" role="dialog" aria-modal="true" aria-label="Papan skor" hidden>
   <div class="board-top">

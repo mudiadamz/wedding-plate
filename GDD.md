@@ -380,7 +380,7 @@ Counts: after a spill "Tadinya {n} lauk", else "{n} lauk di piring"; "Porsi tera
 
 ## The picture and the message (first version: no challenge link)
 Picture 1080x1350: "Piring Kondangan", the title very big, the player's own pile as a frame of the wedding video,
-"{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address, and small under it "Dibuat oleh Adam Mudianto".
+"{n} lauk di satu piring", "Skor {score}. Bisa ngalahin?", the game's address, and small under it "Dibuat oleh admuiux.com".
 
 Message: the plate and how the round ended, then the score, the link alone on the last line. Sent in the player's name to
 groups with parents in them, so it never says "gue".
@@ -716,8 +716,21 @@ to the same round against this score. The QR code on the picture still leads to 
 the titles stand beside a star and a medal.
 
 **Somebody looks for an opponent.** Everybody else with the game open sees a small question at the top, "{name} cari lawan", with the green
-dot, a tick and a cross. On the result it lies at the bottom, over my name. Yes: the round against the bot waits, and once both are found it is
+dot, a tick and a cross. On the result it lies at the bottom, over the maker's line. Yes: the round against the bot waits, and once both are found it is
 dropped, nothing of it counts, and the match begins. Too late: "{name} udah dapet lawan", and the round goes on with a tap.
 - Only the first to say yes plays. A cross is for this visit: that person is not asked about again.
 - Never to who looks, never in a match against a person or while waiting for a friend.
-- In a round it comes only while no camera is near, lies above the dishes and the plate, and goes by itself after 12 seconds; the round runs on.
+- In a round it comes only while no camera is near, lies above the dishes and the plate; the round runs on.
+
+## 25. Calmer questions, and the maker (30 Dec 2026)
+My note: the question must not be spammy, a few seconds each, and the player can stop it for a while; and my name goes from the game.
+
+- **Seven seconds**, then the question leaves by itself, everywhere. In a round it also leaves as soon as a camera comes, never comes
+  while a thumb is down, and lies under the house, so the way out stays free.
+- **A minute without any** after each question. The same person not again for ten minutes; after a cross not again in this visit.
+- **The bell** on the question ("Stop ajakan 30 menit") stops all of them for half an hour. In the lobby the same bell ("Ajakan main", top left, struck
+  through while they are stopped) brings them back, or stops them. The phone remembers it.
+- **A friend's invitation** by handle keeps to the seven seconds and to the bell, not to the minute: the friend waits only a minute. No answer is
+  not a no: the friend may ask again. While the bell is off the friend sees that nobody came.
+
+**The maker** is "admuiux.com" on the result and on the picture, with a link to the site.

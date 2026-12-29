@@ -299,3 +299,5 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 - Listen on a phone's speaker: is the song too busy, too quiet next to the sounds of the round?
 - People: do they race the rival, and does losing to it bring them back or put them off?
 - People: do they choose a guest, and does the new picture make friends tap the link?
+- **Questions about a seeker** (30 Dec): `MS.asks`, `gap`, `rest` and `quiet` in `src/duel.js` say how long one stands, how long none comes, when the same
+  person may come again and how long the bell stops them. With the bell off the inbox is not read either.

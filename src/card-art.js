@@ -118,7 +118,7 @@ const PiringCard = (() => {
       // fewer than 2 dishes: no dish line, the score takes its place so that there is no hole
       fact: n >= 2 ? fillWords(words.dishes, { n }) + (standsOut(round) || words.onOnePlate) : score,
       score: n >= 2 ? `${score}. ${words.dare}` : words.dare,
-      address: link.replace(/^https?:\/\//, ''), maker: 'Dibuat oleh Adam Mudianto', color: COLORS[round.endReason], drawArt: art(round, photo),
+      address: link.replace(/^https?:\/\//, ''), maker: 'Dibuat oleh admuiux.com', color: COLORS[round.endReason], drawArt: art(round, photo),
       drawSticker: (c, radius) => { c.scale(radius / 46, radius / 46); ART.face(c, mood, look); },
       stickerSide: spilled && round.lean >= 0 ? 'left' : 'right', // away from where the dishes flew
       drawCode: typeof QR === 'undefined' ? null : (c, x, y, size) => QR.draw(c, x, y, size), scan: words.scan,
