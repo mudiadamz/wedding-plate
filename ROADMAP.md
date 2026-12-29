@@ -37,26 +37,36 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; kerupuk seen from behind no longer reads as plain rice)
 - [x] The last look at the result picture on small screens (done again on Mon 28 Dec on a copy of 81595ef, the version that is live: 26 titles, the QR code read in all of them)
 - [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)
-- [x] The release version named and up: 9c48e45, all 123 unit tests passed, the files on the public address are the same (Tue 29 Dec, a day early)
+- [ ] The release version named and up (was 9c48e45, ticked on Tue 29 Dec; open again since the leaderboard and playing against a person went in that evening; closes on Wed 30 Dec when its tests pass)
+- [x] A leaderboard everyone shares, and a round against a real person or the bot (made on Tue 29 Dec; unit tests only, never tried between two real phones)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-Dropped on Tue 29 Dec, so the list has 18 parts and not 19: the rehearsal of both release checks and the full playtest on
-the release version. They play whole rounds in a browser, and those checks run only when I ask for them.
+The list has 19 parts. It dropped to 18 on Tue 29 Dec, when the rehearsal of both release checks and the full playtest on the
+release version were taken out: they play whole rounds in a browser, and those checks run only when I ask for them. With the
+leaderboard and the real opponent, in that evening, it is 19 again.
 
 ## Where it stands (Tue 29 Dec, evening)
-Decided: the game goes out on Thu 31 Dec at 12:00 WIB as 9c48e45, the version that is live now.
-- One change may still go in, on Wed 30 Dec: counting how many players come back on a later day. Players of the release day
-  cannot be counted afterwards. No rule, drawing or word in the game changes. If one test fails, 9c48e45 goes out as it is.
-- Measured on the 3D version, on an emulated phone with the processor slowed 4x: 48 frames a second in the middle of six
-  rounds (the bar is 45), and no freeze over 0.5 s. After that only the styles of the result screen changed.
-- Not measured on the release version: three rounds in a row, the result after a reload, and sending. These three passed on a
-  copy of 9807baf, the version before it.
+The game still goes out on Thu 31 Dec at 12:00 WIB. The version is named on Wed 30 Dec in the evening. Live now is b0e1230,
+with the guest slider, the leaderboard and playing against a real person.
+- On Wed 30 Dec by 16:30 WIB two things go in together: three repairs of the leaderboard (ordinary names such as "Bang Satria"
+  are shown as "Tamu", a best score is lost when the signal drops, a player without a name of their own gets a new one at every
+  visit) and the count of players who come back on a later day. Then the tests at 20:30 WIB; after them nothing changes before
+  the release.
+- If playing against a person fails those tests, the game goes out without it, as f0da113 plus what passed. If the repairs
+  fail, it goes out without them.
+- Measured on the 3D version before this evening's changes, on an emulated phone with the processor slowed 4x: 48 frames a
+  second in the middle of six rounds (the bar is 45), and no freeze over 0.5 s. Not measured again since the slider, the
+  leaderboard and the real opponent went in.
+- Not measured on the version that is live now: three rounds in a row, the result after a reload, and sending. These three
+  passed on a copy of 9807baf, an older version.
 - Never measured in 3D: whether the buttons show on a very short screen, about 360x560.
-- Nobody from outside has told us yet that they played, and the counter showed no new player today (read at 18:17 WIB).
+- Never tried: two real phones playing against each other.
+- Nobody from outside has told us yet that they played. The counter shows one new browser today (20:56 WIB, while the game was
+  being changed, so we do not know who) and 8 finished rounds (read at 21:38 WIB).
 
 The steps:
-- Step 1, the round is fun: open. Only people who did not make the game can say so, and the post that looked for testers on
-  28 Dec brought nobody we know of. It does not hold the release.
+- Step 1, the round is fun: judged now, and not answered. The limit was five new players since the post of 28 Dec, and there
+  were two. It does not hold the release.
 - Step 2, drawings and words: finished.
 - Step 3, send to a friend: built. Left: someone else sending a result from their own phone.
 - Step 4, playtest and fix: closed smaller than planned. All six release checks passed on 27 Dec on 98198c7, before the round
@@ -84,8 +94,9 @@ The steps:
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
-Challenging a friend to the same round (4 and 5 Jan), the same daily round for everyone, the second menu, and the pause when the
-phone is turned sideways. A try on more real phones, Android and iPhone, is still wanted but does not hold the release.
+The same daily round for everyone, the second menu, and the pause when the phone is turned sideways. A try on more real phones,
+Android and iPhone, is still wanted but does not hold the release. Challenging a friend to the same round was on this list too;
+it came in on Tue 29 Dec.
 
 ## Cut first when it slips, in this order
 1. The height lines, if they are not in yet.
@@ -114,7 +125,7 @@ player finds goes before everything here. If the release slips, these days slip 
 | Fri 1 Jan | Count the rounds that end in the flat drawing | The first number from real phones on whether 3D is too heavy for them |
 | Sun 3 Jan | A calmer start screen: icons for the sound and the name, faces without labels | Five short texts are left on a phone, and a page that loses its signal says so |
 | Sun 3 Jan | One small update, only if somebody new has played | The hint "Tahan: senyum" when the camera catches you, and a next title that keeps its promise |
-| Mon 4 - Tue 5 Jan | Challenge a friend: the friend gets the same round, with the sender's plate growing beside theirs | The side that opens the link is up before the button that sends it, so no link goes round that cannot be opened |
+| Mon 4 Jan | Count the challenges: sent, opened, played to the end | The three numbers come in, so that on Tue 12 Jan we can see whether one player brings the next |
 
 ### The party you walk through
 On my call (28 Dec): the game felt small beside other 3D games, so the next big step is the whole wedding party. Walk between
@@ -158,7 +169,8 @@ Dropped: the rival who walks the same party (he stays in the game now) and the r
 - 28 Jan: a second invitation, the garden.
 - 4 Feb: the hall or the iftar table, not both.
 - The Padang menu and other regional dishes: when players ask for them. The Lebaran table is decided after 21 Jan.
-Playing together at the same moment is not promised: it needs a server.
+
+Playing two at a time came in on Tue 29 Dec, on my call, with a small server. More than two at once is not promised.
 
 Each menu changes how food stacks, not only how it looks, and regional dishes are checked first.
 
@@ -294,3 +306,8 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   face at a time, and there is a leaderboard everyone shares, today and all time (GDD.md part 15). The rules did not change. Unit
   tests only: not looked at in a browser or on a real phone. The weak point: the free store takes about 1,800 better scores a month,
   after which the board stands still while the game goes on. The release date did not move.
+- Tue 29 Dec, night: on my call, a real person can be the other guest: somebody who waits as well, a friend by handle, or a
+  friend who opens a link from WhatsApp; both get the same dishes. The bot is now shown as a bot. Is one round fun? Not
+  answered: two new browsers since the post for testers, and nobody who said they played. Challenging a friend was planned for
+  4 and 5 Jan and is in already, so those days get smaller. The weak point: it was written two days before the release, and two
+  real phones have never played each other. The release date did not move.
