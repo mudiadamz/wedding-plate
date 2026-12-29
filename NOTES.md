@@ -172,7 +172,7 @@ and automated touches has played it. The drawings are the final ones.
   no other account and no key to paste. Chosen over the database of admuiux.com, which needs a migration run by hand. Each write goes
   only over the version that was read (`ifMatch`), else it reads again. A preview writes to its own file.
 - **The free plan allows 2,000 writes a month, then shuts the store for 30 days**, reading too. So the page sends a round only when it is
-  better than what the player sent that day (or the name or guest changed), and the server stops writing at 1,800 in any 31 days: the
+  better than what the player sent that day (or the name or guest changed), and the server stops writing at 1,500 in any 31 days (the handles may take 300): the
   board stands still then, but is shown. Many more players than that: move it to a database table; only `api/_store.js` knows of Blob.
 - **What a round claims is checked against the rules** (`isPossible` in `api/_board.js`): the dishes in their order give the lowest and the
   highest score, and the time how many can have come past. After a change to TUNING nothing needs doing: it reads `src/rules.js`.

@@ -1,7 +1,7 @@
 'use strict';
-// The board is one small private file in Vercel Blob. Written only over the version that was read, so two rounds at once lose nothing.
-function createBlobStore(environment = process.env.VERCEL_ENV || 'development') {
-  const path = `${environment}/leaderboard.json`; // a preview never touches the real board
+// The board is one small private file in Vercel Blob, and so are the handles (api/play.js). Written only over the version that was read, so two rounds at once lose nothing.
+function createBlobStore(environment = process.env.VERCEL_ENV || 'development', file = 'leaderboard') {
+  const path = `${environment}/${file}.json`; // a preview never touches the real board
   const blob = () => require('@vercel/blob'); // asked for late: the unit tests run without it
   return {
     // fresh: straight from the store, needed before a write; else a copy up to a minute old, which costs nothing of the free plan.

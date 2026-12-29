@@ -1,0 +1,173 @@
+'use strict';
+// Two people at one buffet. What is going on right now lives in a cache that forgets (Vercel Runtime Cache): who waits, the two
+// seats of a room, an invitation on its way. Only the handles are kept for good, in one small Blob file.
+// Every key has one writer wherever it can, because the cache cannot lock: a lost write is made good by the next ask.
+const { createHash, createHmac, timingSafeEqual } = require('node:crypto');
+const { TUNING } = require('../src/rules.js');
+const Board = require('./_board.js');
+
+const LIMITS = {
+  writesPerDay: 5000, readsPerDay: 28000, // the free plan has 200,000 and 1,000,000 a month, shared with our other sites
+  perMinute: 90,           // asks of one address; several phones may share it
+  handlesPerMonth: 300,    // in any 31 days: each is a write to the Blob store that the leaderboard uses too
+  invitesPerMinute: 5, inviteSeconds: 60, declinedSeconds: 600,
+  roomSeconds: 3 * 24 * 3600, freshMs: 6000, dishes: 100,
+};
+const RESERVED = ['admin', 'adam', 'admuiux', 'piring', 'piringkondangan', 'kondangan', 'bot', 'tamu', 'official', 'system'];
+const KINDS = Object.keys(TUNING.dishes).length, DAY = 24 * 3600 * 1000;
+const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 32);
+const roomOf = tickets => [...tickets].sort().join(' ');
+const codeOf = value => BigInt('0x' + hash(value)).toString(36).slice(0, 10).padStart(10, '0');
+
+const isCode = value => typeof value === 'string' && /^[0-9a-z]{10}$/.test(value);
+const isSecret = value => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
+const isHandle = value => typeof value === 'string' && /^[a-z0-9_]{3,15}$/.test(value) && /[a-z]/.test(value);
+const isWhole = (value, from, to) => Number.isInteger(value) && value >= from && value <= to;
+
+const PHASES = ['wait', 'play', 'over', 'left', 'no'];
+// What a phone says of its own round: the dishes that landed as [tenths of a second, kind, place, score after it].
+function cleanState(state) {
+  if (!state || typeof state !== 'object' || !PHASES.includes(state.phase)) return null;
+  const log = state.log === undefined ? [] : state.log;
+  if (!Array.isArray(log) || log.length > LIMITS.dishes || !isWhole(state.score ?? 0, 0, 20000)) return null;
+  if (!log.every(dish => Array.isArray(dish) && dish.length === 4 && isWhole(dish[0], 0, 760) && isWhole(dish[1], 0, KINDS - 1) && isWhole(dish[2], -60, 60) && isWhole(dish[3], 0, 20000))) return null;
+  const ending = state.phase === 'over' ? state.ending : null;
+  if (state.phase === 'over' && !['party', 'caught', 'toppled'].includes(ending)) return null;
+  return { phase: state.phase, score: state.score ?? 0, log, ending, time: isWhole(state.time ?? 0, 0, 760) ? state.time ?? 0 : 0 };
+}
+
+function createDuel({ cache, handles, secret, now = Date.now }) {
+  let minute = 0, asked = new Map(), used = null, unsaved = { reads: 0, writes: 0 };
+  const inviters = new Map(); // player -> times of the last invitations
+  const day = () => Board.jakartaDay(now());
+  const get = key => { unsaved.reads++; return cache.get(key); };
+  const set = (key, value, ttl) => { unsaved.writes++; return cache.set(key, value, { ttl }); };
+
+  // How much of the day's share of the free plan is gone. Told to the other instances now and then, so it is about right.
+  async function budget() {
+    if (!used || used.day !== day() || now() - used.at > 30000 || unsaved.writes > 40) {
+      const kept = await cache.get(`used:${day()}`) || { reads: 0, writes: 0 };
+      used = { day: day(), at: now(), reads: kept.reads + unsaved.reads + 1, writes: kept.writes + unsaved.writes + 1 };
+      unsaved = { reads: 0, writes: 0 };
+      await cache.set(`used:${day()}`, { reads: used.reads, writes: used.writes }, { ttl: 2 * 24 * 3600 });
+    }
+    return Math.max((used.writes + unsaved.writes) / LIMITS.writesPerDay, (used.reads + unsaved.reads) / LIMITS.readsPerDay);
+  }
+  function isTooFast(address) {
+    const current = Math.floor(now() / 60000);
+    if (current !== minute) { minute = current; asked = new Map(); }
+    asked.set(address, (asked.get(address) || 0) + 1);
+    return asked.get(address) > LIMITS.perMinute;
+  }
+
+  // ----- handles: one for a player, for good. The pass proves it without reading the file each time. -----
+  const passOf = (handle, player) => createHmac('sha256', secret()).update(`${handle} ${hash(player)}`).digest('hex').slice(0, 32);
+  const owns = ({ handle, player, pass }) => isHandle(handle) && isSecret(pass) && timingSafeEqual(Buffer.from(passOf(handle, player)), Buffer.from(pass));
+
+  async function claim({ player, handle }) {
+    if (!isHandle(handle) || RESERVED.includes(handle) || Board.cleanName(handle) !== handle) return [200, { refused: 'name' }];
+    const id = hash(player);
+    for (let i = 0; i < 4; i++) {
+      const found = await handles.read({ fresh: true }), file = found ? found.board : { owners: {}, writes: {} };
+      const mine = Object.keys(file.owners).find(name => file.owners[name] === id);
+      if (mine) return [200, { handle: mine, pass: passOf(mine, player) }]; // once chosen it stays
+      if (Object.hasOwn(file.owners, handle)) return [200, { refused: 'taken' }];
+      for (const old of Object.keys(file.writes)) if (Date.parse(day()) - Date.parse(old) >= 31 * DAY) delete file.writes[old];
+      if (Object.values(file.writes).reduce((sum, n) => sum + n, 0) >= LIMITS.handlesPerMonth) return [200, { refused: 'full' }];
+      file.owners[handle] = id; file.writes[day()] = (file.writes[day()] || 0) + 1;
+      if (await handles.write(file, found && found.version)) return [200, { handle, pass: passOf(handle, player) }];
+    }
+    return [503, { error: 'down' }];
+  }
+
+  async function invite(body) {
+    const { player, handle, to, room, look } = body;
+    if (!owns(body) || !isHandle(to) || !isCode(room)) return [403, { error: 'handle' }];
+    if (to === handle) return [200, { refused: 'self' }];
+    const recent = (inviters.get(player) || []).filter(at => now() - at < 60000);
+    if (recent.length >= LIMITS.invitesPerMinute) return [200, { refused: 'busy' }];
+    if (inviters.size > 5000) inviters.clear();
+    inviters.set(player, [...recent, now()]);
+    const file = await handles.read({ fresh: false });
+    if (!file || !Object.hasOwn(file.board.owners, to)) {
+      const latest = await handles.read({ fresh: true }); // a handle taken a moment ago is not in the copy yet
+      if (!latest || !Object.hasOwn(latest.board.owners, to)) return [200, { refused: 'unknown' }];
+    }
+    if (await get(`no:${to}:${handle}`)) return [200, { refused: 'busy' }]; // said no a moment ago
+    const waiting = await get(`inbox:${to}`);
+    if (waiting && waiting.from !== handle && now() - waiting.at < LIMITS.inviteSeconds * 1000) return [200, { refused: 'busy' }];
+    await set(`inbox:${to}`, { from: handle, room, look, at: now() }, LIMITS.inviteSeconds);
+    return [200, { sent: true }];
+  }
+  async function inbox(body) { // what waits for this handle; answered: the room of the invitation that was taken or declined
+    if (!owns(body)) return [403, { error: 'handle' }];
+    const waiting = await get(`inbox:${body.handle}`);
+    const isFresh = waiting && waiting.room && now() - waiting.at < LIMITS.inviteSeconds * 1000;
+    if (body.answered && isFresh && waiting.room === body.answered) {
+      await set(`inbox:${body.handle}`, { at: 0 }, 1);
+      if (body.declined) {
+        await set(`no:${body.handle}:${waiting.from}`, true, LIMITS.declinedSeconds);
+        if (!await get(`room:${waiting.room}:b`)) await set(`room:${waiting.room}:b`, { id: hash(body.player), at: now(), name: body.handle, look: 'cowok', phase: 'no', score: 0, log: [], ending: null, time: 0 }, 120);
+      }
+      return [200, { invite: null }];
+    }
+    return [200, { invite: isFresh ? { from: waiting.from, look: waiting.look, room: waiting.room } : null }];
+  }
+
+  // ----- somebody who waits as well: pairs by the order in the lobby, certain once each has written down the other -----
+  async function find({ ticket }) {
+    const matched = partner => [200, { room: codeOf(roomOf([ticket, partner])), seat: ticket < partner ? 'a' : 'b' }];
+    const mine = await get(`seat:${ticket}`);
+    if (mine) {
+      const theirs = await get(`seat:${mine.partner}`);
+      if (theirs && theirs.partner === ticket) return matched(mine.partner);
+    }
+    const there = await get('lobby') || [], before = there.find(entry => entry.ticket === ticket);
+    const lobby = there.filter(entry => now() - entry.at < LIMITS.freshMs && entry.ticket !== ticket);
+    lobby.push({ ticket, at: now(), since: before ? before.since : now() });
+    lobby.sort((one, other) => one.since - other.since || (one.ticket < other.ticket ? -1 : 1));
+    await set('lobby', lobby.slice(0, 200), 15);
+    if (mine && now() - mine.at < LIMITS.freshMs) return [200, { waiting: true }];
+    const at = lobby.findIndex(entry => entry.ticket === ticket), other = lobby[at % 2 ? at - 1 : at + 1];
+    if (!other) return [200, { waiting: true }];
+    await set(`seat:${ticket}`, { partner: other.ticket, at: now() }, 30);
+    const theirs = await get(`seat:${other.ticket}`);
+    return theirs && theirs.partner === ticket ? matched(other.ticket) : [200, { waiting: true }];
+  }
+
+  // ----- a room: seat a is the one who invited, seat b the first who came. Each writes only its own. -----
+  async function sync({ player, room, seat, name, look, state }) {
+    const clean = cleanState(state);
+    if (!isCode(room) || !['a', 'b'].includes(seat) || !clean || !Board.LOOKS.includes(look) || typeof name !== 'string') return [400, { error: 'room' }];
+    const id = hash(player), own = `room:${room}:${seat}`;
+    const [taken, other] = await Promise.all([get(own), get(`room:${room}:${seat === 'a' ? 'b' : 'a'}`)]);
+    const isFull = !!taken && taken.id !== id;
+    // A round that is over stays as it was: its score is what a friend plays against.
+    if (!isFull && !(taken && taken.phase === 'over')) await set(own, { id, at: now(), name: Board.cleanName(name), look, ...clean }, LIMITS.roomSeconds);
+    const show = other && { name: other.name, look: other.look, phase: other.phase, score: other.score, log: other.log, ending: other.ending, time: other.time, age: Math.max(0, now() - other.at) };
+    return [200, { other: show || null, full: isFull }];
+  }
+
+  const ACTIONS = { claim, invite, inbox, find, sync };
+  return async function handler(request, response) {
+    const answer = (status, body) => response.status(status).json(body);
+    response.setHeader('Cache-Control', 'no-store');
+    try {
+      if (request.method !== 'POST') { response.setHeader('Allow', 'POST'); return answer(405, { error: 'method' }); }
+      let from = null;
+      try { from = new URL(request.headers.origin).host; } catch { /* none, or not an address */ }
+      if (from !== request.headers.host) return answer(403, { error: 'origin' });
+      if (!/^application\/json\b/.test(request.headers['content-type'] || '') || !(Number(request.headers['content-length']) <= 4096)) return answer(400, { error: 'request' });
+      if (isTooFast(String(request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown')) return answer(429, { error: 'busy' });
+      const body = request.body || {}, action = Object.hasOwn(ACTIONS, body.action) && ACTIONS[body.action];
+      if (!action || !isSecret(body.player) || (action === find && !isSecret(body.ticket)) || (body.look !== undefined && !Board.LOOKS.includes(body.look))) return answer(400, { error: 'request' });
+      const spent = await budget();
+      if (spent >= 1 || (spent >= .85 && action !== sync)) return answer(429, { error: 'full' }); // what is left is for the rounds under way
+      return answer(...await action(body));
+    } catch (error) {
+      console.error('duel:', error && error.name, error && error.message); // nothing about the player
+      return answer(503, { error: 'down' });
+    }
+  };
+}
+module.exports = { createDuel, LIMITS, isHandle, codeOf };

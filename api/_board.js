@@ -11,7 +11,7 @@ const LIMITS = {
   kept: 1000,              // players a list remembers; a rank beyond it is not told
   nameLength: 18,
   writesPerAddress: 150,   // a day; high, because many phones share one address on a mobile network
-  writesPerMonth: 1800,    // in any 31 days. The free Blob plan allows 2,000 and then shuts for 30 days, reading too
+  writesPerMonth: 1500,    // in any 31 days. The free Blob plan allows 2,000 and then shuts for 30 days, reading too; the handles take 300
 };
 const ANONYMOUS = 'Tamu';
 const DAY = 24 * 3600 * 1000;
