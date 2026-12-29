@@ -120,19 +120,21 @@ always the same: sit now, or one more stall? Still one thumb: slide to walk, let
 The dishes, the pile, the camera, the titles and the result picture are used again. The released game is not touched until the
 new one replaces it. Work starts on Fri 1 Jan at the earliest, and only when the release is up; if that slips, so do these days.
 
-By Thu 7 Jan, to try at an address of its own:
+By Thu 7 Jan, to try at https://piring.admuiux.com/party/, a folder of its own beside the released game. It is not linked,
+hidden from search engines, and not up yet. The released game's files stay as they are.
 | Day | Part | Done means |
 |---|---|---|
-| Fri 1 Jan | 1. The ground plan, a guest who walks, the camera that follows, a crowd that stands still | Frame rate measured that night, on a quiet computer, before anything else is built |
+| Fri 1 Jan | 1. The ground plan, a guest who walks, the camera that follows, a crowd that stands still | The guest walks round the party with one thumb and does not pass through tables or stalls; the page shows its own frames a second, and takes guests away by itself under 45 |
 | Sat 2 Jan | 2. The plate sways with walking, braking and turning | Braking hard with a high pile spills it, braking gently does not; the rules tested apart from the drawing |
 | Sun 3 Jan | 3. Three stalls (satay, meatballs, es campur) and the buffet | Walk in, tap dishes, slide to leave |
 | Mon 4 Jan | 4. The cameraman walks round, his light on the floor | Letting go in the light is a smile; walking in it costs a heart |
 | Tue 5 Jan | 5. Free chairs | Sitting ends the round, keeps the score and shows the result picture |
-| Wed 6 Jan | 6. A first round that teaches itself, then the playtest | Three rounds in a row to the end, no freeze over 0.5 s, 45 fps measured as for the release |
+| Wed 6 Jan | 6. A first round that teaches itself | The hints come in order and go once done; unit tests pass; frame rate and freezes are written as "not measured" unless a real phone showed a number |
 One real person who understands how to sit down without being told is wanted too, as with the release.
 
-After part 1: under 45 fps, fewer guests and less sharpness first. Still under 30, the guest walks along a path by himself and the
-thumb only sets the speed and the side.
+After part 1: it starts with the fewest guests until a real phone has shown a number, and part 2 goes on without waiting for
+that. If a phone shows under 30 with the fewest guests, the guest walks along a path by himself and the thumb only sets the
+speed and the side.
 
 By Thu 14 Jan, complete, in place of the one-minute round (which stays as the flat version for slow phones):
 7. The rendang and martabak stalls, and "Rendang tinggal 1" at the far end of the party.
@@ -140,9 +142,9 @@ By Thu 14 Jan, complete, in place of the one-minute round (which stays as the fl
 9. Three invitations that open one after another: kampung, garden, hall. Progress is saved.
 10. Three small tasks for each invitation, a reason to come back tomorrow.
 11. The rival walks the same party. The line that the computer plays him stays.
-12. The full playtest, a new film, the switch.
-Cut first when it slips, in this order: 11, the third invitation, the children. Never cut: the chairs, the waiter, the measured frame
-rate, the first round that teaches itself.
+12. The unit tests, a new film, the switch.
+Cut first when it slips, in this order: 11, the third invitation, the children. Never cut: the chairs, the waiter, the frame rate
+shown on the page, the first round that teaches itself.
 
 Moved to after 14 Jan: the same daily round for everyone, the friend challenge, the Padang menu, then one update a week again:
 - Later: Sundanese and Javanese menus.
@@ -266,3 +268,6 @@ Two weeks in which nothing moves: stop, and say why.
   release checks and the full playtest on the release version, as they play whole rounds in a browser and those checks run
   only when I ask. The weak point is the very short screen, and phones other than mine. If a player finds the game broken,
   it is mended the same day. The release date did not move.
+- Tue 29 Dec, later: the plan for the party no longer rests on measurements in a browser, as those checks are not run any
+  more; the page shows its frame rate itself. The weak point: there may be no number from a real phone at all, so nothing
+  will be called smooth. The release did not change.
