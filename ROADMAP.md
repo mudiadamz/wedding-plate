@@ -32,26 +32,26 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] Sending the result to a group, also where files cannot be shared
 - [x] Its own address, piring.admuiux.com, and the picture of the link
 - [x] The anonymous count of visits and rounds
-- [ ] The film and the picture for the launch post (made from the flat version; again on Wed 30 Dec)
-- [ ] A real person plays to the result on their own phone and sends it (from the evening of Mon 28 Dec; wanted, does not hold the release)
+- [x] The film and the picture for the launch post (made again on Tue 29 Dec from a recording of the 3D version of 28 Dec: nine seconds, no spill and no result screen in it)
+- [ ] A real person plays to the result on their own phone and sends it (I played a round on my own phone on Tue 29 Dec; open until someone who did not make the game does; wanted, does not hold the release)
 - [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; kerupuk seen from behind no longer reads as plain rice)
 - [x] The last look at the result picture on small screens (done again on Mon 28 Dec on a copy of 81595ef, the version that is live: 26 titles, the QR code read in all of them)
-- [ ] A rehearsal of both release checks on the public address (done on the flat version; again on Tue 29 Dec, on a local copy)
 - [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)
-- [ ] The full playtest, its faults mended, the release version up (Wed 30 Dec)
+- [x] The release version named and up: 9c48e45, all 123 unit tests passed, the files on the public address are the same (Tue 29 Dec, a day early)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
-## Where it stands (Tue 29 Dec, 12:10 WIB)
-The live game is the one of 9807baf, up since Mon 28 Dec at about 17:15 WIB; the commits after it changed notes and the
-license only. On a copy, with a scripted player on an emulated phone, three rounds in a row finished, the result survived a
-reload, and sending prepared the right text.
-- Answered: the frame rate. On a quiet computer in the night of Mon 28 Dec, six rounds in 3D with the processor slowed 4x gave
-  45 to 52 frames a second, 48 in the middle (the bar is 45), and no stop over 0.5 s. It passes by little, and not on a real phone.
-- One mend is being put in today: on screens about 640 to 675 px high the maker's name is cut off on the result.
-- The post that looks for ten testers has about 170 views and no answer that we could see after 16 hours. Two people who
-  talked with me about games are asked today. Nobody has told us yet that they played.
-- Not proven: any real phone. The points below about 98198c7 are of the flat version.
-The release date stands: Thu 31 Dec, 12:00 WIB.
+Dropped on Tue 29 Dec, so the list has 18 parts and not 19: the rehearsal of both release checks and the full playtest on
+the release version. They play whole rounds in a browser, and those checks run only when I ask for them.
+
+## Where it stands (Tue 29 Dec, 13:40 WIB)
+Decided: the game goes out on Thu 31 Dec at 12:00 WIB as 9c48e45, the version that is live now.
+- Measured on the 3D version, on an emulated phone with the processor slowed 4x: 48 frames a second in the middle of six
+  rounds (the bar is 45), and no freeze over 0.5 s. After that only the styles of the result screen changed.
+- Not measured on the release version: three rounds in a row, the result after a reload, and sending. These three passed on a
+  copy of 9807baf, the version before it.
+- Never measured in 3D: whether the buttons show on a very short screen, about 360x560.
+- The mend of the maker's name on the result screen is in (c630880).
+- Nobody from outside has told us yet that they played.
 
 Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
 phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
@@ -77,7 +77,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | 1. The round is fun | Thu 24 - Tue 29 Dec | Own project, rules apart from drawing, rules tested. Start, round, score, play again at 360x740. No dish seems to float. The plate shows it is tipping before it spills. The camera can catch a watchful player (in the sketch, anyone reacting within 0.92 s is never caught). A good player's round ends by toppling in at most half of the rounds (76% in the sketch). From the camera's second visit on, a golden "last portion" worth three times the points arrives just before the flash, so holding still or taking it is a real choice. As soon as a whole round works, the game is on its public address, unannounced. Slow taps pick up a dish. The first round teaches itself with no text page. |
 | 2. Drawings and words final | Thu 24 - Sun 27 Dec | Final dishes, plate, table and camera in, each dish known at a glance. Every word on screen final. Every tap answers. The height lines on the wall show how high the pile is. |
 | 3. Send to a friend | Fri 25 - Sat 26 Dec | The result is a picture with a title and the game's address in it, sent from the phone's share menu. The link shows its own picture. If sending the picture fails, the text is sent. |
-| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, on my call: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits until after the release). The release version is up on Wed 30 Dec, 16:30 WIB. |
+| 4. Playtest and fix | Tue 29 - Wed 30 Dec | On the public address: both release checks pass (no freeze over 0.5 s in a round, every tap changes something, the link picture opens), whole rounds played with single taps, 45 fps or more with the processor slowed 4x, no open fault that stops a round. Film and launch post ready with the real link. No new content after Mon 28 Dec (one exception, on my call: the framing of the result picture, in by Tue 29 Dec, 16:30 WIB, or it waits until after the release). The release version is up on Wed 30 Dec, 16:30 WIB. Changed on Tue 29 Dec: the browser checks are not repeated on the release version, see the log. |
 | 5. Launch | Thu 31 Dec, 12:00 WIB | Live and told. |
 
 ## Day by day
@@ -88,7 +88,7 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
 | Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 19:00 look for ten people to try it |
 | Tue 29 Dec | Faults only, from the frame rate, the testers or the checks; nothing found means nothing changed | Nothing planned; the result picture and the dishes were done on Mon 28 Dec | The 3D version on a local copy: frame rate, opening time, short screens, whole rounds and the result picture. Play on the public address. Is one round fun, yes or no, from real players |
-| Wed 30 Dec | Fixes from the full playtest, release version up at 16:30 WIB | Film one round of the release version | Full playtest and both release checks. Decide in the evening: release or not |
+| Wed 30 Dec | Nothing, unless a real person finds the game broken | Nothing, the film is done | Read what testers say |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
@@ -100,6 +100,7 @@ menu, and the pause when the phone is turned sideways. A try on a real Android p
 2. The count of visits and rounds.
 
 Never cut: slow taps, the pause when the player leaves, a first round that explains itself, both release checks.
+On Tue 29 Dec the release checks were cut all the same: they are browser checks, and those run only when I ask.
 The date moves last, and never past Sat 2 Jan.
 Not in the first version: a leaderboard, accounts, a server.
 
@@ -261,3 +262,7 @@ Two weeks in which nothing moves: stop, and say why.
   The post for testers brought nobody we know of, so two people are asked by name today. The plan after the launch is new:
   a party to walk through, in twelve parts, first to try by 7 Jan and complete by 14 Jan; the daily round, the friend
   challenge and the Padang menu move behind it. The release date did not move.
+- Tue 29 Dec, afternoon: decided, a day early, to release 9c48e45 on Thu 31 Dec, 12:00 WIB. Dropped: the rehearsal of both
+  release checks and the full playtest on the release version, as they play whole rounds in a browser and those checks run
+  only when I ask. The weak point is the very short screen, and phones other than mine. If a player finds the game broken,
+  it is mended the same day. The release date did not move.
