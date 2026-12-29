@@ -1,0 +1,122 @@
+'use strict';
+// 3D goes and comes back: the real three.js, dishes and scene, with a stand-in for the renderer, as Node has no WebGL.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const three = new vm.Script(read('vendor/three.min.js'), { filename: 'three.min.js' });
+
+const pen = () => new Proxy({}, { set: (o, k, value) => (o[k] = value, true), get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 9 })
+  : k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => ({ data: new Uint8ClampedArray((w || a) * (h || b) * 4) }) : () => ({ addColorStop() {} }) });
+
+function open({ graphics = 'Adreno (TM) 610', hasRealDishes = false } = {}) {
+  const phone = { graphics, now: 0, timers: [], removed: [], renderers: [], breaks: null, starts: 0, told: [] };
+  const canvas = () => ({
+    width: 1, height: 1, style: {}, listeners: {},
+    addEventListener(type, listener) { this.listeners[type] = listener; }, removeEventListener() {},
+    cloneNode: canvas, replaceWith(next) { phone.world = next; },
+    getContext(type, options = {}) {
+      if (type === '2d') return this.pen ??= Object.assign(pen(), { canvas: this });
+      if (!phone.graphics || options.failIfMajorPerformanceCaveat && phone.hasCaveat) return null;
+      return { getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1, loseContext() {} }), getParameter: () => phone.graphics };
+    },
+  });
+  phone.world = canvas();
+  const page = vm.createContext({
+    console: { info: (text, error) => phone.told.push(`${text} ${error && String(error.stack).slice(0, 900)}`), warn() {}, log() {}, error() {} }, performance: { now: () => phone.now }, AbortController, navigator: {}, self: {}, location: { search: '' },
+    document: { createElement: canvas, createElementNS: canvas, getElementById: () => phone.world, visibilityState: 'visible' },
+    sessionStorage: { removeItem: key => phone.removed.push(key), setItem() { throw new Error('nothing is stored'); } },
+    Path2D: function () { return new Proxy({}, { get: () => () => {} }); },
+    setTimeout: run => phone.timers.push(run), clearTimeout() {}, devicePixelRatio: 2, phone,
+  });
+  page.window = page;
+  three.runInContext(page, { displayErrors: false });
+  vm.runInContext(`{
+    const real = window.THREE;
+    class WebGLRenderer {
+      constructor({ canvas }) {
+        if (phone.breaks === 'renderer') throw new Error('no context');
+        Object.assign(this, { domElement: canvas, shadowMap: {}, isLost: false }); phone.renderers.push(this);
+      }
+      getContext() { return { isContextLost: () => this.isLost }; }
+      setPixelRatio() {} setSize() {} setRenderTarget() {} setClearColor() {} clear() {} dispose() {}
+      compile() { if (phone.breaks === 'compile') throw new Error('no shader'); }
+      render() { if (phone.breaks === 'render') throw new Error('no frame'); }
+      forceContextLoss() { this.isLost = true; const lost = this.domElement.listeners.webglcontextlost; lost({ target: this.domElement, preventDefault() {} }); }
+    }
+    class PMREMGenerator { fromScene() { return { texture: new real.CanvasTexture(document.createElement("canvas")) }; } dispose() {} }
+    window.THREE = { ...real, WebGLRenderer, PMREMGenerator };
+  }`, page);
+  for (const name of ['rules', 'words', 'results', 'drawings', 'art', 'rival', 'food3d', 'set3d', 'scene']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
+  if (!hasRealDishes) vm.runInContext(`{ // painting them takes seconds: once is enough
+    Food3D.makeDishes = () => Object.fromEntries(Object.keys(TUNING.dishes).map(kind => [kind, { geometry: new THREE.PlaneGeometry(1, 1), material: new THREE.MeshStandardMaterial() }]));
+  }`, page);
+  // what world3d.js takes from main.js
+  vm.runInContext(`mode = 'play'; let endedAt = 0;
+    const standsStill = () => false, forgetStill = () => {}; Object.assign(camera, { width: 360, height: 740, unit: 1, x: 0, y: 0 });
+    const start3d = () => { phone.starts++; World3D.init(); };`, page);
+  vm.runInContext(read('src/world3d.js'), page, { filename: 'world3d.js' });
+  phone.page = page; phone.World3D = vm.runInContext('World3D', page);
+  phone.wait = () => { for (const run of phone.timers.splice(0)) run(); }; // whatever was set to happen later happens
+  phone.lose = () => { phone.renderers.at(-1).isLost = true; phone.world.listeners.webglcontextlost({ target: phone.world, preventDefault() { phone.prevented = true; } }); };
+  phone.play = (ms, seconds) => { for (let i = 0; i < seconds * 1000 / ms && phone.World3D.ready; i++) { phone.now += ms; phone.World3D.render(); } assert.ok(!phone.told.length, phone.told.join()); };
+  return phone;
+}
+
+test('a good phone gets 3D and draws; the old "this tab is flat" is thrown away', () => {
+  const phone = open({ hasRealDishes: true });
+  assert.deepEqual(phone.removed, ['piring-kondangan.flat']);
+  assert.equal(phone.World3D.init(), true, phone.told.join());
+  phone.play(16, 5);
+  assert.equal(phone.World3D.ready, true); assert.equal(phone.World3D.quality, 1);
+});
+test('lost graphics: flat at once, then 3D again on a new canvas', () => {
+  const phone = open(); phone.World3D.init();
+  const first = phone.world;
+  phone.lose();
+  assert.equal(phone.World3D.ready, false); assert.equal(phone.prevented, true); assert.equal(first.style.display, 'none');
+  phone.wait();
+  assert.equal(phone.World3D.ready, true); assert.notEqual(phone.world, first); assert.equal(phone.world.style.display, '');
+  assert.equal(phone.renderers.length, 2);
+  phone.play(16, 1);
+  assert.equal(phone.World3D.ready, true);
+});
+test('no graphics for a moment, as after the camera: asked again later, and when the page is seen', () => {
+  const phone = open({ graphics: null });
+  assert.equal(phone.World3D.init(), false); assert.equal(phone.World3D.isAway, true);
+  phone.wait(); phone.wait(); phone.wait(); phone.wait();
+  assert.equal(phone.starts, 3); assert.equal(phone.World3D.ready, false); // not for ever
+  phone.graphics = 'Mali-G52';
+  assert.equal(phone.World3D.init(), true); assert.equal(phone.World3D.isAway, false);
+});
+test('a real chip the browser calls slow gets 3D; a processor that draws does not, and is not asked again', () => {
+  const slow = open(); slow.hasCaveat = true;
+  assert.equal(slow.World3D.init(), true);
+  const software = open({ graphics: 'SwiftShader' });
+  assert.equal(software.World3D.init(), false); assert.equal(software.World3D.isAway, false); assert.equal(software.timers.length, 0);
+});
+test('an error while building or drawing never stops the game: flat, then 3D again', () => {
+  for (const breaks of ['renderer', 'compile', 'render']) {
+    const phone = open(); phone.breaks = breaks;
+    phone.World3D.init(); phone.World3D.render();
+    assert.equal(phone.World3D.ready, false, breaks);
+    phone.breaks = null; phone.wait();
+    assert.equal(phone.World3D.ready, true, breaks);
+  }
+});
+test('far too slow: flat for this round only; after two such rounds this page stays flat', () => {
+  const phone = open(); phone.World3D.init();
+  phone.play(300, 60);
+  assert.equal(phone.World3D.ready, false);
+  assert.equal(phone.World3D.init(), false); // still this round
+  phone.World3D.newRound(); assert.equal(phone.World3D.init(), true);
+  assert.equal(phone.World3D.quality, .55);
+  phone.play(300, 60); phone.World3D.newRound();
+  assert.equal(phone.World3D.init(), false);
+});
+test('one slow moment costs quality only, and a new round gives some back, with the shadows', () => {
+  const phone = open(); phone.World3D.init();
+  phone.play(200, 3); phone.play(16, 10);
+  assert.equal(phone.World3D.quality, .55); assert.equal(phone.World3D.renderer.shadowMap.autoUpdate, false);
+  phone.World3D.newRound();
+  assert.ok(phone.World3D.quality > .69 && phone.World3D.quality < .71); assert.equal(phone.World3D.renderer.shadowMap.autoUpdate, true);
+});

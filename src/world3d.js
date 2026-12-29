@@ -22,43 +22,110 @@ const World3D = (() => {
   const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1), sc = new T.Vector3();
 
   // ----- may this phone draw in 3D? -----
-  const FLAT_KEY = 'piring-kondangan.flat'; // this tab was too slow for 3D: it starts flat until it is closed
+  // Until 29 Dec 2026 a tab that was slow once stayed flat until it was closed. Nothing is kept any more: every visit starts in 3D.
+  try { sessionStorage.removeItem('piring-kondangan.flat'); } catch { /* no storage */ }
   const forced = () => /[?&]3d\b/.test(location.search); // for our tests: always 3D, whatever it runs on, and never flat halfway
-  const wasTooSlow = () => { try { return sessionStorage.getItem(FLAT_KEY) === '1'; } catch { return false; } };
   const isSoftware = name => /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name || '');
-  // Asked on a canvas of its own, as a canvas gives only one kind of context. A browser that hides the chip's name is not software.
-  function hasGraphicsChip() {
-    try {
-      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' });
-      if (!gl) return false;
+  // Asked on a canvas of its own, as a canvas gives only one kind of context. 'none' may pass: right after the camera or another heavy
+  // app the browser has no graphics to give for a moment. A browser that hides the chip's name is believed when it finds it fast.
+  function graphics() {
+    const probe = options => {
+      const gl = document.createElement('canvas').getContext('webgl2', options);
+      if (!gl) return null;
       const names = gl.getExtension('WEBGL_debug_renderer_info'), name = names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : '';
       const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-      return !isSoftware(name);
-    } catch { return false; }
+      return { name };
+    };
+    try {
+      const fast = probe({ failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' });
+      if (fast) return isSoftware(fast.name) ? 'software' : 'chip';
+      const any = probe({});
+      return !any ? 'none' : any.name && !isSoftware(any.name) ? 'chip' : 'software';
+    } catch { return 'none'; }
   }
 
-  let initMs = 0, tried = false;
+  // ----- on, off, and on again -----
+  // The scene is built once. A renderer can go (the phone took its graphics away, or it was too slow) and another one takes its place.
+  const RETRY_MS = [300, 1500, 5000], MOST_LOSSES = 5, MOST_SLOW = 2;
+  let initMs = 0, hasScene = false, isUsed = false, isAway = false; // isUsed: the canvas has had a renderer; isAway: 3D should come back
+  let tries = 0, timer = null, losses = 0, slowRounds = 0, isResting = false, isSoftwareOnly = false;
   function init() {
-    if (tried) return ready;
-    tried = true;
+    if (ready) return true;
+    if (!T || typeof Food3D === 'undefined' || /[?&]flat\b/.test(location.search) || isSoftwareOnly) return false;
+    if (!forced()) {
+      if (isResting || slowRounds >= MOST_SLOW) return false;
+      const found = graphics();
+      if (found === 'software') { isSoftwareOnly = true; return false; }
+      if (found === 'none') { later(); return false; }
+    }
     const started = performance.now();
-    if (!T || typeof Food3D === 'undefined' || /[?&]flat\b/.test(location.search)) return false;
-    if (!forced() && (wasTooSlow() || !hasGraphicsChip())) return false;
-    try {
-      renderer = new T.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, powerPreference: 'high-performance', stencil: false,
-        failIfMajorPerformanceCaveat: !forced() });
-    } catch (error) { console.info('No 3D:', error); return false; }
+    try { makeRenderer(); if (!hasScene) makeScene(); warmUp(); } catch (error) { console.info('No 3D:', error); release(); later(); return false; }
+    isAway = false; tries = 0; clearTimeout(timer); timer = null;
+    initMs = Math.round(performance.now() - started);
+    return true;
+  }
+  function later() { // tried again soon, a few times; after that when the page comes back or with the next round (main.js)
+    isAway = true;
+    if (timer || tries >= RETRY_MS.length || losses > MOST_LOSSES) return;
+    timer = setTimeout(() => { timer = null; if (!ready && document.visibilityState !== 'hidden') start3d(); }, RETRY_MS[tries++]);
+  }
+  // The flat drawing goes on from this very frame. Nothing of the round itself changes.
+  function release() {
+    if (ready) for (const d of tumbling) if (d.wy !== undefined) d.y = 585 + climb - d.wy; // the view may have climbed since they flew off
+    ready = false;
+    const gone = renderer; renderer = null; // first: what it still tells is not listened to
+    if (gone) {
+      try { gone.dispose(); gone.forceContextLoss(); } catch (error) { console.info('3D not released:', error); }
+    }
+    document.getElementById('world').style.display = 'none';
+    forgetStill();
+  }
+  function onLost(event) {
+    if (!renderer || event.target !== renderer.domElement) return;
+    event.preventDefault(); losses++; release(); later();
+  }
+  // A new round: one that was too slow is tried again, once, and a phone that kept up gets a step of its quality back.
+  let raises = 0;
+  function newRound() {
+    isResting = false; tries = 0;
+    if (!ready || quality >= 1 || !(usualMs < PACE.quick) || raises >= 2) return;
+    raises++; quality = Math.min(1, quality + .15); usualMs = null; showShadows(); resize();
+  }
+
+  function makeRenderer() {
+    let canvas = document.getElementById('world');
+    if (isUsed) { const next = canvas.cloneNode(false); canvas.replaceWith(next); canvas = next; } // the old one's context is lost for good
+    isUsed = true; canvas.style.display = '';
+    canvas.addEventListener('webglcontextlost', onLost);
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.autoClear = false;
-    fg = new T.Scene(); bg = new T.Scene();
-    cam = new T.PerspectiveCamera(40, 1, NEAR, FAR);
+    const target = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: true });
+    bgTarget = target(); blurTarget = target(); blurTarget.depthBuffer = false;
+  }
+  // What was drawn on the graphics chip itself is gone with the old renderer: the light of the room, the shadows and the uploaded dishes.
+  function warmUp() {
     const pmrem = new T.PMREMGenerator(renderer);
     const environment = pmrem.fromScene(new T.RoomEnvironment(), .04).texture;
     fg.environment = environment; fg.environmentIntensity = .55;
     bg.environment = environment; bg.environmentIntensity = .3;
     pmrem.dispose();
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    for (const kind in dishes) dishes[kind].isLoaded = false;
+    showShadows(); renderer.shadowMap.needsUpdate = true;
+    ready = true;
+    resize();
+    // Every material is compiled now, with all that can appear shown once, so that nothing stalls when it first comes in.
+    const hidden = [];
+    fg.traverse(o => { if (!o.visible) { o.visible = true; hidden.push(o); } });
+    placeCamera(0, 0); renderer.compile(fg, cam); renderer.compile(bg, cam);
+    for (const o of hidden) o.visible = false;
+  }
 
+  function makeScene() {
+    fg = new T.Scene(); bg = new T.Scene(); steam = []; trayPool = []; dishes = {};
+    cam = new T.PerspectiveCamera(40, 1, NEAR, FAR);
     // light: soft white lamps from the front left, a cool evening rim from behind, a dim blush fill
     hemi = new T.HemisphereLight('#fff1ee', '#3a2a36', 1.1);
     key = new T.DirectionalLight('#fff1dc', 2.6); key.castShadow = true;
@@ -92,7 +159,7 @@ const World3D = (() => {
     goldGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture('255,224,90'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
     goldGlow.scale.set(210, 120, 1);
     trays.goldTray.add(goldGlow); trays.goldTray.visible = false; fg.add(trays.goldTray);
-    if (typeof Set3D !== 'undefined') set = Set3D.build({ fg, bg, renderer, glowTexture });
+    if (typeof Set3D !== 'undefined') set = Set3D.build({ fg, bg, glowTexture });
 
     // the passes: background small, blurred across and down, laid behind the sharp foreground
     quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quadScene = new T.Scene();
@@ -110,17 +177,7 @@ const World3D = (() => {
       depthTest: false, depthWrite: false,
     });
     copy = new T.MeshBasicMaterial({ depthTest: false, depthWrite: false }); // tone mapping and sRGB happen here
-    const target = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: true });
-    bgTarget = target(); blurTarget = target(); blurTarget.depthBuffer = false;
-    ready = true;
-    resize();
-    // Every material is compiled now, with all that can appear shown once, so that nothing stalls when it first comes in.
-    const hidden = [];
-    fg.traverse(o => { if (!o.visible) { o.visible = true; hidden.push(o); } });
-    placeCamera(0, 0); renderer.compile(fg, cam); renderer.compile(bg, cam);
-    for (const o of hidden) o.visible = false;
-    initMs = Math.round(performance.now() - started);
-    return true;
+    hasScene = true;
   }
 
   function glowTexture(rgb) {
@@ -138,63 +195,58 @@ const World3D = (() => {
     renderer.setPixelRatio(ratio);
     renderer.setSize(camera.width, camera.height, false);
     const w = Math.max(4, Math.round(camera.width * ratio / BLUR_DIVIDE)), h = Math.max(4, Math.round(camera.height * ratio / BLUR_DIVIDE));
-    bgTarget.setSize(w, h); blurTarget.setSize(w, h);
+    bgTarget.setSize(w, h); blurTarget.setSize(w, h); isBgDrawn = false;
   }
 
-  // ----- a slow phone gets less, never back up within a round -----
+  // ----- a slow phone gets less, never back up within a round, and keeps 3D as long as the round can be played -----
   // Judged over windows of play, on the median frame, so that one hiccup changes nothing. Not 33 ms as the limit at the lowest
   // quality: an iPhone in low power mode draws a steady 30 frames a second, and keeps 3D.
-  const PACE = { windowMs: 2000, minFrames: 4, slowFrame: 24, lowest: .55, hopeless: 100, verySlow: 50, tooSlowAtLowest: 40 };
+  const PACE = { windowMs: 2000, minFrames: 4, slowFrame: 24, lowest: .55, verySlow: 50, tooSlowAtLowest: 100, slowWindows: 3, quick: 19 };
   // gaps: the frame times (ms) since the last judgement. 'wait': the window is not full yet; 'keep'; 'less': one step of quality
-  // down; 'least': straight to the lowest quality; 'flat': no 3D on this phone.
+  // down; 'least': straight to the lowest quality; 'flat': under 10 frames a second with everything saved already.
   function judgePace(gaps, quality) {
     if (gaps.length < PACE.minFrames || gaps.reduce((sum, ms) => sum + ms, 0) < PACE.windowMs) return 'wait';
     const median = [...gaps].sort((a, b) => a - b)[Math.floor((gaps.length - 1) / 2)], atLowest = quality <= PACE.lowest;
-    if (median > PACE.hopeless || atLowest && median > PACE.tooSlowAtLowest) return 'flat';
-    if (atLowest) return 'keep';
+    if (atLowest) return median > PACE.tooSlowAtLowest ? 'flat' : 'keep';
     if (median > PACE.verySlow) return 'least';
     return gaps.filter(ms => ms > PACE.slowFrame).length > gaps.length / 3 ? 'less' : 'keep';
   }
-  // Keeps the window. counts: is this a frame of running play? Time away, and the frame after it, are never counted.
+  // Keeps the window. 'flat' only after slowWindows of them in a row: the phone may be busy with something else for a moment.
+  // counts: is this a frame of running play? Time away, and the frame after it, are never counted.
   function makePace() {
-    let gaps = [], last = null;
+    let gaps = [], last = null, slow = 0;
     return (now, counts, quality) => {
-      if (!counts) { gaps = []; last = null; return 'wait'; }
+      if (!counts) { gaps = []; last = null; slow = 0; return 'wait'; }
       if (last !== null) gaps.push(now - last);
       last = now;
       const verdict = judgePace(gaps, quality);
-      if (verdict !== 'wait') gaps = [];
-      return verdict;
+      if (verdict === 'wait') return verdict;
+      gaps = []; slow = verdict === 'flat' ? slow + 1 : 0;
+      return verdict === 'flat' && slow < PACE.slowWindows ? 'keep' : verdict;
     };
   }
 
-  let quality = 1, pacedRound = null;
+  let quality = 1, pacedRound = null, usualMs = null, measuredAt = 0; // usualMs: the usual time of a frame lately
   const pace = makePace();
   function measure(now) {
     const isFirst = pacedRound !== game; pacedRound = game;
-    const verdict = pace(now, mode === 'play' && !standsStill() && !isFirst, quality);
+    const counts = mode === 'play' && !standsStill() && !isFirst, verdict = pace(now, counts, quality), ms = now - measuredAt; measuredAt = now;
+    if (counts && ms < 250) usualMs = usualMs === null ? ms : usualMs * .97 + ms * .03;
     if (verdict === 'flat' && !forced()) goFlat();
     else if (verdict === 'less' || verdict !== 'keep' && verdict !== 'wait' && quality > PACE.lowest) {
       quality = verdict === 'less' ? Math.max(PACE.lowest, quality - .15) : PACE.lowest;
-      resize(); if (quality < .7) dropShadows();
+      resize(); showShadows();
     }
   }
 
-  // No more shadows, and no new shaders: with shadowMap.enabled = false the programs made at the start no longer fit, and what comes
-  // in later (the cameraman) is compiled in the middle of the round, a freeze of up to a second. The strength is only a number.
-  function dropShadows() { key.shadow.intensity = 0; renderer.shadowMap.autoUpdate = false; }
+  // On a slow phone no shadows, and no new shaders: with shadowMap.enabled = false the programs made at the start no longer fit, and what
+  // comes in later (the cameraman) is compiled in the middle of the round, a freeze of up to a second. The strength is only a number.
+  function showShadows() { const on = quality >= .7; key.shadow.intensity = on ? 1 : 0; renderer.shadowMap.autoUpdate = on; }
 
-  // Too slow even so: the round goes on in the flat drawing, from this very frame. Nothing of the round itself changes. There is no
-  // way back in this page; the tab remembers it, the phone does not: one bad moment should not cost a strong phone its 3D for good.
+  // Too slow even so: flat for the rest of this round. The next one tries 3D again; after MOST_SLOW such rounds this page stays flat.
   function goFlat() {
     if (!ready) return;
-    ready = false;
-    try { sessionStorage.setItem(FLAT_KEY, '1'); } catch { /* then a reload tries 3D again */ }
-    for (const d of tumbling) if (d.wy !== undefined) d.y = 585 + climb - d.wy; // the view may have climbed since they flew off
-    renderer.domElement.style.display = 'none';
-    try { renderer.dispose(); renderer.forceContextLoss(); } catch (error) { console.info('3D not released:', error); }
-    renderer = fg = bg = set = arm = rivalArm = null; dishes = {};
-    forgetStill();
+    slowRounds++; isResting = true; release();
   }
 
   // ----- the camera: the plane z = 0 is the view of scene.js -----
@@ -327,9 +379,12 @@ const World3D = (() => {
     for (const light of bgLights) light.intensity = (light.isHemisphereLight ? 1.3 : 1.2) * (beam ? .3 : 1);
   }
 
-  let shownAt = -1;
+  let isBgDrawn = false, bgTurn = 0;
   function render() {
     if (!ready) return;
+    try { drawFrame(); } catch (error) { console.info('3D stopped:', error); losses++; release(); later(); } // the round goes on flat
+  }
+  function drawFrame() {
     const now = performance.now();
     measure(now);
     if (!ready) return; // it just went flat
@@ -341,6 +396,12 @@ const World3D = (() => {
     drawSteam(mode === 'start' || toppled ? [] : game.pile, game.height, game.lean * Rules.lever(game.height), clock); drawTumbling(); endDishes();
     if (set) set.update({ cam, toView, spot });
 
+    if (quality > PACE.lowest || !isBgDrawn || (bgTurn++ & 1)) drawBackground(); // far and blurred: on a slow phone every other frame will do
+    renderer.setRenderTarget(null); renderer.clear();
+    quad.material = copy; copy.map = bgTarget.texture; renderer.render(quadScene, quadCam);
+    renderer.render(fg, cam);
+  }
+  function drawBackground() {
     renderer.setRenderTarget(bgTarget); renderer.setClearColor('#20142a'); renderer.clear(); renderer.render(bg, cam);
     quad.material = blur;
     const w = bgTarget.width, h = bgTarget.height;
@@ -348,10 +409,7 @@ const World3D = (() => {
     renderer.setRenderTarget(blurTarget); renderer.render(quadScene, quadCam);
     blur.uniforms.tex.value = blurTarget.texture; blur.uniforms.step.value.set(0, 1 / h);
     renderer.setRenderTarget(bgTarget); renderer.render(quadScene, quadCam);
-    renderer.setRenderTarget(null); renderer.clear();
-    quad.material = copy; copy.map = bgTarget.texture; renderer.render(quadScene, quadCam);
-    renderer.render(fg, cam);
-    shownAt = now;
+    isBgDrawn = true;
   }
 
   // Where the cameraman's lamp is seen, for the ring scene.js draws over it; null while he is away.
@@ -365,7 +423,7 @@ const World3D = (() => {
   // is drawn again right after, in the same task, so nobody sees it. Given back as a 2D canvas; null when it fails.
   let photoCam = null;
   function photo(round, width, height) {
-    if (!ready) return null;
+    if (!ready || renderer.getContext().isContextLost()) return null; // the flat picture instead of a black one
     let made = null;
     try { made = takePhoto(round, Math.round(width), Math.round(height)); } catch (error) { console.info('No 3D photo:', error); }
     renderer.setRenderTarget(null);
@@ -454,6 +512,6 @@ const World3D = (() => {
     return canvas;
   }
 
-  return { init, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  return { init, newRound, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();

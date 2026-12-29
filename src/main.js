@@ -176,6 +176,7 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
   if (hasDuel && !match) Duel.leave();
   if (typeof Chat !== 'undefined') Chat.close();
+  if (typeof World3D !== 'undefined') World3D.newRound();
   start3d();
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
@@ -532,7 +533,10 @@ canvas.addEventListener('pointercancel', lift);
 document.addEventListener('contextmenu', event => { if (event.target !== element('picture-image')) event.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') leavePage();
-  else forgetStill(); // a phone may have thrown the picture away meanwhile
+  else { // a phone may have thrown the picture away meanwhile, or the whole 3D
+    forgetStill();
+    if (typeof World3D !== 'undefined' && World3D.isAway) start3d();
+  }
 });
 window.addEventListener('pagehide', leavePage);
 window.addEventListener('blur', leavePage);
@@ -566,7 +570,7 @@ resize();
 // A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, the world with the next round.
 function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
-  World3D.resize(); World3D.setLook(ART.baseLook(look)); forgetStill();
+  World3D.resize(); World3D.setLook(ART.baseLook(look)); if (rival) World3D.setRivalLook(ART.baseLook(rival.look)); forgetStill();
 }
 setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), nameIsOwn());
 setLook(keptLook(), false);

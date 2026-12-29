@@ -60,8 +60,14 @@ and automated touches has played it. The drawings are the final ones.
   scene is merged into a few meshes for the same reason.
 - **A slow phone gets less**: fewer pixels, then no shadows, decided from the frame times. Measured on a laptop's Intel UHD 620:
   57 fps through a whole round, also with the processor slowed 4 times; the worst frame 54 ms. Not measured on a real phone.
-  Still too slow (over 40 ms a frame at the lowest quality, or over 100 ms at any): the round goes on in the flat drawing from
-  that frame, and the tab stays flat until it is closed. Without a graphics chip the game starts flat. A pause, a new round or
+  At the lowest quality the far scene is drawn every other frame. Only when that is still under 10 frames a second for three
+  windows of 2 s in a row does the round go on in the flat drawing, and the next round tries 3D again (twice, then this page
+  stays flat). Nothing is stored. A phone that keeps up gets quality back with a new round. Without a graphics chip: flat.
+- **3D comes back** (29 Dec 2026, my phone fell to flat): the limit was 25 frames a second and the tab remembered it. Now a lost
+  WebGL context, or a browser with no graphics to give for a moment (after the camera), means flat until a new renderer on a
+  new canvas takes over: after 0.3, 1.5 and 5 s, when the page is seen again, and with each round. The scene itself is kept.
+  `tests/world3d.test.js` plays this with the real three.js and a stand-in for its renderer; not tried on a real phone.
+- **What counts as slow**: a pause, a new round or
   one long hiccup is not counted, and a steady 30 frames a second keeps 3D. `?3d` forces 3D for tests, `?flat` the flat drawing.
   The shadows go by their strength (`key.shadow.intensity = 0`, the map no longer drawn), never by `shadowMap.enabled = false`:
   that made the programs compiled at the start useless, and the cameraman's first visit after it linked 5 shaders in the round, a

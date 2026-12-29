@@ -29,20 +29,19 @@ test('a steady 60 or 120 frames a second changes nothing', () => {
 test('a steady 30 (an iPhone in low power mode) gets fewer pixels and keeps 3D', () => {
   assert.deepEqual(play(steady(1000 / 30, 60)).steps, ['less', 'less', 'less']);
 });
-test('21 frames a second steps down, then goes flat, within 10 s', () => {
-  const { steps, at } = play(steady(1000 / 21, 60));
-  assert.deepEqual(steps, ['less', 'less', 'less', 'flat']);
-  assert.ok(at < 10, `${at} s`);
+test('21 or 15 frames a second gets the lowest quality and keeps 3D', () => {
+  assert.deepEqual(play(steady(1000 / 21, 60)).steps, ['less', 'less', 'less']);
+  for (const fps of [15, 11]) assert.deepEqual(play(steady(1000 / fps, 60)).steps, ['least'], `${fps} fps`);
 });
-test('15 frames a second goes straight to the lowest quality, then flat; one that gets better there keeps 3D', () => {
-  assert.deepEqual(play(steady(1000 / 15, 60)).steps, ['least', 'flat']);
-  assert.deepEqual(play([...steady(1000 / 15, 2), ...steady(30, 60)]).steps, ['least']);
+test('a phone busy with something else for 5 s keeps 3D', () => {
+  assert.deepEqual(play([...steady(400, 5), ...steady(1000 / 60, 60)]).steps, ['least']);
+  assert.deepEqual(play([...steady(400, 5), ...steady(1000 / 60, 3), ...steady(400, 5), ...steady(1000 / 60, 60)]).steps, ['least']);
 });
-test('1 to 5 frames a second goes flat at once, within 4 s', () => {
-  for (const fps of [1, 1.3, 3, 5]) {
+test('1 to 8 frames a second, with everything saved already, goes flat within 20 s, never before 6 s', () => {
+  for (const fps of [1, 1.3, 3, 5, 8]) {
     const { steps, at } = play(steady(1000 / fps, 60));
-    assert.deepEqual(steps, ['flat'], `${fps} fps`);
-    assert.ok(at <= 4, `${fps} fps: ${at} s`);
+    assert.deepEqual(steps, ['least', 'flat'], `${fps} fps`);
+    assert.ok(at > 6 && at <= 20, `${fps} fps: ${at} s`);
   }
 });
 test('one hiccup among good frames changes nothing, wherever it falls and at any quality', () => {
