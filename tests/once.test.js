@@ -37,6 +37,13 @@ test('start: no canvas that these tests do not know, and no text twice', () => {
   const words = start.replace(/<[^>]+>/g, ' ').toLowerCase().match(/\p{L}+/gu);
   for (const word of ['kondangan', 'main', 'senyum', 'suara']) assert.equal(count(words.join(' ').replace('langsung main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
 });
+test('start: one hint is seen at a time, with one dot for each; one dice for the name', () => {
+  const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));
+  const dots = start.match(/<div id="hint-dots">(.*?)<\/div>/)[1];
+  assert.equal([...start.matchAll(/<figure>/g)].length, 2); assert.equal([...dots.matchAll(/<button/g)].length, 2);
+  assert.match(read('styles.css'), /#hints \{ overflow: hidden/); assert.match(read('styles.css'), /#hint-track figure \{ flex: 0 0 100%/);
+  assert.equal([...start.matchAll(/class="icon dice"/g)].length, 1);
+});
 test('start: when a file is lost, the message has its place', () => {
   const inline = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.match(inline, /getElementById\('lost'\)/);

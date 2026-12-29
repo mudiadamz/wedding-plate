@@ -51,7 +51,16 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #start h1 { font-size: clamp(40px, 14vw, 60px); font-weight: 800; line-height: .98; padding-bottom: .14em; margin-bottom: -.14em; letter-spacing: -.035em; color: var(--gold);
   background: linear-gradient(180deg, #fdf1dc, var(--gold) 60%, #c29b62); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .55)); }
-.how { display: flex; justify-content: center; gap: 12px; align-items: end; font-size: 18px; }
+/* The two hints, one at a time (src/hints.js), with a dot for each. The dots are small, the place to tap them is not. */
+.how { flex: none; width: 200px; font-size: 18px; }
+#hints { overflow: hidden; touch-action: pan-y; cursor: grab; }
+#hint-track { display: flex; transition: transform .45s ease; }
+#hint-track figure { flex: 0 0 100%; }
+#hint-dots { display: flex; justify-content: center; margin-bottom: -12px; }
+#hint-dots button { width: 44px; height: 32px; padding: 0; display: grid; place-items: center; background: none; }
+#hint-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cream); opacity: .4; }
+#hint-dots button[aria-pressed="true"]::before { background: var(--gold); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #hint-track { transition: none; } }
 .how canvas { display: block; height: clamp(72px, 12vh, 140px); width: 132px; margin: 0 auto 6px; }
 #start p { font-size: 17px; text-wrap: balance; }
 /* who the player is: one face at a time, between two arrows large enough for a thumb */
@@ -93,9 +102,9 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 @media (max-height: 640px) { #name-row { padding-block: 2px; } #name { padding-block: 5px; }
   #start { gap: 10px; } .how canvas { height: 80px; } }
 /* the player's name: filled in already, theirs to change */
-#name-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; border-radius: 999px; background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
-#name-row span { font-size: 13px; opacity: .8; }
-#name { width: 150px; padding: 8px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; color: var(--cream); background: rgba(251, 246, 241, .1);
+#name-row { max-width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 16px; border-radius: 999px; background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
+#name-row label { font-size: 13px; opacity: .8; }
+#name { flex: 0 1 150px; width: 150px; min-width: 0; padding: 8px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; color: var(--cream); background: rgba(251, 246, 241, .1);
   user-select: text; -webkit-user-select: text; }
 #name:focus { outline: 2px solid var(--gold); }
 /* the other guest's chat after the round: its face in the corner and a slim bubble beside it, over the heading and never over the title */
@@ -115,6 +124,11 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 /* Playing against a person: beside Main, and beside Main lagi a challenge to a friend */
 .icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; color: var(--gold); background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
 .icon:active { transform: scale(.94); }
+/* A name by chance (gold: on) or one's own */
+.dice[aria-pressed="true"] { color: var(--night); background: var(--gold); }
+#name-row .dice { position: relative; width: 36px; height: 36px; }
+#name-row .dice::before { content: ""; position: absolute; inset: -5px; } /* a larger target than it looks */
+#name-row .dice svg { width: 22px; height: 22px; }
 .play-row, .again-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .play-row .big { min-width: 200px; }
 .again-row #again { flex: 1; }
@@ -130,7 +144,7 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #people-dots i:nth-child(2) { animation-delay: .2s; } #people-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes waiting { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 #people .second { padding: 0 24px; }
-#people-ways { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: min(100%, 300px); }
+#people-ways { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: min(100%, 320px); }
 .handle-row { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 999px; background: rgba(251, 246, 241, .08); border: 1.5px solid var(--line); }
 .handle-row label { flex: none; }
 .handle-row input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; font: inherit; color: var(--cream); background: none; user-select: text; -webkit-user-select: text; }

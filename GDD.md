@@ -566,3 +566,16 @@ while the game is open: "@{name} ngajak main", "Terima" or "Tolak". An invitatio
 **A friend's link.** "{name} ngajak tanding!" ("Temanmu" without a name), or with a score to beat: "{name} dapet {score}. Lauknya sama, bisa ngalahin?"
 If the friend waits, both play now; if they have played, against their score and plate; if neither, against the bot in the same
 round. The icon beside Main lagi ("Tantang teman lewat WhatsApp") sends the round just played: "Aku dapet {score} poin. Lauknya sama, bisa ngalahin?"
+
+## 18. The hints slide, and a dice for the name (29 Dec 2026, night)
+
+My note: "auto slide carrousel", with a picture of the two hints, and "allow pick random username toggle".
+
+**The hints** "Ketuk: ambil" and "Tahan: senyum" stand in one place, one at a time, and change every 3.5 s, with a dot for each
+("Petunjuk 1", "Petunjuk 2" to a screen reader). A swipe or a tap on a dot moves them too. They stand still under a finger, and for who
+asks for less motion they move by hand only. The guest never changes by itself.
+
+**The dice** ("Nama acak" to a screen reader) stands in the name's box and in the handle's. Gold: a name by chance, as every new player
+has. Off: their own, and the one they wrote before is back. Writing turns it off. A name by chance stays until the dice or the guest changes it.
+For a handle the dice only fills the box; it is claimed with the tick or the first invitation. If a handle by chance is taken,
+another is tried by itself. Once claimed it stays, and its dice is gone.

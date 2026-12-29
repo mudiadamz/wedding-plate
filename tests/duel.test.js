@@ -16,7 +16,7 @@ function server() {
 }
 function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) {
   const parts = {}, store = new Map(), opened = [], rounds = [], settled = [], heard = {};
-  const part = id => (parts[id] ??= { id, hidden: new RegExp(`id="${id}"[^>]* hidden`).test(html), value: '', textContent: '', heard: {}, focus() {}, addEventListener(type, run) { this.heard[type] = run; } });
+  const part = id => (parts[id] ??= { id, hidden: new RegExp(`id="${id}"[^>]* hidden`).test(html), value: '', textContent: '', heard: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; }, focus() {}, select() {}, addEventListener(type, run) { this.heard[type] = run; } });
   const fetch = async (to, { body }) => {
     if (!host.isUp) throw new Error('offline');
     const answer = {}, asked = JSON.parse(body); host.asked.push(asked);
@@ -29,7 +29,7 @@ function phone(host, name, { hash = '', protocol = 'https:', own = true } = {}) 
     window: { open: to => { opened.push(to); return {}; }, addEventListener: (type, run) => { heard[type] = run; } }, document: { getElementById: part, visibilityState: 'visible' },
     ART: { LOOKS: ['cowok', 'hijab', 'nenek'], face() {} }, paintOn() {}, ctx: null, look: 'hijab', playerName: name, nameIsOwn: () => own, GAME_LINK: `https://${HOST}`,
     cleanName: value => String(value || '').slice(0, 12), formatScore: String, fillWords: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) });
-  for (const file of ['rules', 'words', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
+  for (const file of ['rules', 'words', 'rival', 'duel']) vm.runInContext(read(`src/${file}.js`), page, { filename: `${file}.js` });
   const me = { part, store, opened, rounds, settled, heard, page, game: null, rival: null, isPlaying: false, Duel: vm.runInContext('Duel', page), Rules: vm.runInContext('Rules', page) };
   me.Duel.start({ play(given) { const code = given.code || me.Duel.newCode(); me.rounds.push(given); me.rival = given.rival; me.game = me.Rules.createGame(me.Duel.seedOf(code)); me.game.code = code; me.isPlaying = true; },
     game: () => me.game, isPlaying: () => me.isPlaying, settled: (game, outcome) => settled.push(outcome), closed() {}, toStart() {}, challenge: send => send(me.game, me.game.code) });
@@ -148,6 +148,31 @@ test('without a server: said so, and the bot plays at once; from disk no button 
   await until(() => /nggak nyambung/.test(a.part('people-note').textContent), 'down');
   a.tap('people-bot'); assert.equal(a.rounds.length, 1);
   assert.equal(phone(host, 'x', { protocol: 'file:' }).part('people-open').hidden, true);
+});
+const claims = host => host.asked.filter(asked => asked.action === 'claim').map(asked => asked.handle);
+test('the dice fills in a handle by chance, claims nothing by itself, and gives back what was written', async () => {
+  const host = server(), a = phone(host, 'Sari'), box = a.part('own-handle'), isOn = () => a.part('own-dice').attributes['aria-pressed'];
+  a.tap('people-open'); assert.deepEqual([box.value, isOn()], ['sari', 'false']);
+  box.value = 'sari_cantik'; a.tap('own-handle', 'input');
+  for (let i = 0; i < 20; i++) {
+    a.tap('own-dice'); assert.equal(isOn(), 'true'); assert.match(box.value, /^[a-z]{3,}\d\d$/);
+    a.tap('own-dice'); assert.deepEqual([box.value, isOn()], ['sari_cantik', 'false']);
+  }
+  a.tap('own-dice'); box.value += 'x'; a.tap('own-handle', 'input'); assert.equal(isOn(), 'false'); // written over: their own
+  assert.deepEqual(claims(host), []);
+  const given = phone(host, 'rizky94', { own: false }); given.tap('people-open');
+  assert.deepEqual([given.part('own-handle').value, given.part('own-dice').attributes['aria-pressed']], ['rizky94', 'true']);
+});
+test('a handle by chance that is taken gives way to another; one the player wrote does not; a claimed one stays', async () => {
+  const host = server(), first = phone(host, 'rizky94'), a = phone(host, 'rizky94', { own: false }), b = phone(host, 'rizky94');
+  for (const each of [first, a, b]) each.tap('people-open');
+  first.tap('own-row', 'submit'); await until(() => first.part('own-handle').readOnly, 'the first has it');
+  a.tap('own-row', 'submit'); await until(() => a.part('own-handle').readOnly, 'another is found');
+  const mine = a.part('own-handle').value;
+  assert.notEqual(mine, 'rizky94'); assert.equal(JSON.parse(a.store.get('piring-kondangan.handle')).handle, mine);
+  assert.equal(a.part('own-dice').hidden, true); // for good: nothing left to choose
+  b.tap('own-row', 'submit'); await until(() => /udah dipakai/.test(b.part('people-note').textContent), 'told that it is taken');
+  assert.deepEqual([b.part('own-handle').value, !!b.part('own-handle').readOnly], ['rizky94', false]);
 });
 test('every element and word the match uses is on the page', () => {
   const code = read('src/duel.js'), words = vm.runInContext('WORDS.people', phone(server(), 'x').page);

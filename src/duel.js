@@ -222,10 +222,27 @@ const Duel = (() => {
 
   // ----- by handle -----
   const toHandle = value => String(value || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 15);
+  // The dice: a handle by chance, or the player's own. It only fills the box: a handle is for good, so it is claimed when it is
+  // confirmed, or with the first invitation. One by chance that is taken already gives way to another; that costs no claim.
+  const RANDOM_TRIES = 6;
+  let isRandom = false, written = ''; // the handle the player wrote, back when the dice goes off
+  const randomHandle = () => toHandle(Rival.defaultName(look, Math.random));
+  function setRandom(on) { isRandom = on; part('own-dice').setAttribute('aria-pressed', String(on)); }
+  function toggleDice() {
+    const box = part('own-handle');
+    tell('');
+    if (!isRandom) { written = box.value; box.value = randomHandle(); setRandom(true); return; }
+    box.value = written || box.value; setRandom(false); box.focus(); box.select();
+  }
   async function claim() {
     const own = ownHandle();
     if (own) return own;
-    const answer = await ask('claim', { handle: toHandle(part('own-handle').value) });
+    let answer;
+    for (let i = 0; i < RANDOM_TRIES; i++) {
+      answer = await ask('claim', { handle: toHandle(part('own-handle').value) });
+      if (answer.refused !== 'taken' || !isRandom) break;
+      part('own-handle').value = randomHandle();
+    }
     if (answer.refused) { show('ways'); tell(words()[answer.refused === 'full' ? 'handlesFull' : answer.refused === 'taken' ? 'taken' : 'badName']); part('own-handle').focus(); return null; }
     keep(HANDLE_KEY, JSON.stringify({ handle: answer.handle, pass: answer.pass })); showHandle(); watchInbox();
     return answer;
@@ -283,8 +300,9 @@ const Duel = (() => {
   function tell(message) { part('people-note').textContent = message; }
   function showHandle() {
     const own = ownHandle();
-    part('own-handle').value = own ? own.handle : part('own-handle').value || toHandle(playerName);
-    part('own-handle').readOnly = !!own; part('own-save').hidden = !!own;
+    if (own) part('own-handle').value = own.handle;
+    else if (!part('own-handle').value) { part('own-handle').value = toHandle(playerName); setRandom(!nameIsOwn()); }
+    part('own-handle').readOnly = !!own; part('own-save').hidden = part('own-dice').hidden = !!own;
   }
   function show(what, now) {
     const isWaiting = ['finding', 'link', 'handle'].includes(what), isFriend = what === 'friend';
@@ -323,6 +341,8 @@ const Duel = (() => {
     part('find').addEventListener('click', find);
     part('ask-whatsapp').addEventListener('click', askByWhatsApp);
     part('ask-handle').addEventListener('submit', event => { event.preventDefault(); askByHandle(); });
+    part('own-dice').addEventListener('click', toggleDice);
+    part('own-handle').addEventListener('input', () => setRandom(false));
     part('own-row').addEventListener('submit', event => { event.preventDefault(); saveHandle(); });
     part('invite-yes').addEventListener('click', () => answerInvite(true));
     part('invite-no').addEventListener('click', () => answerInvite(false));

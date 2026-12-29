@@ -232,19 +232,29 @@ function setLook(chosen, keep = true) {
   element('look').setAttribute('aria-valuenow', String(ART.LOOKS.indexOf(look) + 1));
   element('look').setAttribute('aria-valuetext', WORDS.looks[look]);
   if (in3d()) World3D.setLook(ART.baseLook(look));
-  if (!nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen
+  if (keep && !nameIsOwn()) setName(Rival.defaultName(look, Math.random), false); // the name given matches the guest chosen; at the next visit it stays
   paintPictures(); forgetStill();
 }
 function keptLook() { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } }
-// The player's name: filled in for them, kept on the phone once they wrote their own.
-const NAME_KEY = 'piring-kondangan.name', OWN_NAME_KEY = 'piring-kondangan.name-own';
-const keptName = () => { try { return localStorage.getItem(NAME_KEY); } catch { return null; } };
-const nameIsOwn = () => { try { return localStorage.getItem(OWN_NAME_KEY) === '1'; } catch { return false; } };
+// The player's name: one by chance while the dice is on, else their own. The one they wrote is kept, and is back when the dice goes off.
+const NAME_KEY = 'piring-kondangan.name', OWN_NAME_KEY = 'piring-kondangan.name-own', WRITTEN_NAME_KEY = 'piring-kondangan.name-written';
+const keptText = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const keptName = () => keptText(NAME_KEY);
+let isOwnName = keptText(OWN_NAME_KEY) === '1' && !!keptName(), writtenName = keptText(WRITTEN_NAME_KEY);
+const nameIsOwn = () => isOwnName;
 const cleanName = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 18);
 function setName(value, own) {
   playerName = cleanName(value) || Rival.defaultName(look, Math.random);
   if (document.activeElement !== element('name')) element('name').value = playerName;
-  try { localStorage.setItem(NAME_KEY, playerName); if (own) localStorage.setItem(OWN_NAME_KEY, '1'); } catch { /* for this visit */ }
+  isOwnName = own; if (own) writtenName = playerName;
+  element('name-dice').setAttribute('aria-pressed', String(!own));
+  try { localStorage.setItem(NAME_KEY, playerName); localStorage.setItem(OWN_NAME_KEY, own ? '1' : '0'); if (own) localStorage.setItem(WRITTEN_NAME_KEY, playerName); } catch { /* for this visit */ }
+}
+function toggleNameDice() {
+  element('name').blur(); // what is being written counts first
+  if (nameIsOwn()) { setName(Rival.defaultName(look, Math.random), false); return; }
+  setName(writtenName || playerName, true);
+  element('name').focus(); element('name').select();
 }
 function showSoundChoice() {
   const off = typeof Sound === 'undefined' || Sound.muted;
@@ -527,10 +537,11 @@ function start3d() {
   if (typeof World3D === 'undefined' || !World3D.init()) return;
   World3D.resize(); World3D.setLook(ART.baseLook(look)); forgetStill();
 }
-setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), false);
+setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), nameIsOwn());
 setLook(keptLook(), false);
 element('name').addEventListener('input', event => { if (cleanName(event.target.value)) setName(event.target.value, true); });
 element('name').addEventListener('change', event => setName(event.target.value, !!cleanName(event.target.value)));
+element('name-dice').addEventListener('click', toggleNameDice);
 element('name').addEventListener('keydown', event => { if (event.key === 'Enter') event.target.blur(); });
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
@@ -543,7 +554,7 @@ if (typeof Duel !== 'undefined') {
 }
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
-showRecord(); showSoundChoice();
+showRecord(); showSoundChoice(); Hints.start();
 // A computer with a mouse is told about the space bar; a phone is not.
 element('keys').hidden = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 // and, on a screen wide enough for it, how to play on a phone: the QR code of the game
