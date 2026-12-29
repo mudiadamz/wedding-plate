@@ -1,0 +1,71 @@
+'use strict';
+// A screen never shows the same picture, control or piece of information twice (CLAUDE.md). Runs the page's own painters without a browser.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const html = read('index.html'), main = read('src/main.js');
+const count = (list, wanted) => list.filter(item => item === wanted).length;
+const { LOOKS } = (() => { const page = vm.createContext({}); vm.runInContext(read('src/drawings.js'), page); return vm.runInContext('ART', page); })();
+
+// faces: every face painted; stamps: every picture put on the canvas; written: every text.
+function open() {
+  const seen = { faces: [], stamps: [], written: [] };
+  const pen = () => new Proxy({}, { get: (own, key) => own[key] ?? (key === 'canvas' ? { width: 100 } : () => ({ addColorStop() {} })), set: (own, key, value) => { own[key] = value; return true; } });
+  const element = id => ({ id, firstElementChild: { id: `${id} canvas` } });
+  const ART = new Proxy({ LOOKS, LADDER_PICTURES: Array(40).fill(0), face: (c, mood, look) => seen.faces.push(look) },
+    { get: (own, key) => own[key] ?? (/_BOX$/.test(String(key)) ? [0, 0, 1, 1] : key === 'dishes' ? new Proxy({}, { get: () => () => {} }) : () => {}) });
+  const page = vm.createContext({ ...seen, element, ART, document: { createElement: () => ({ getContext: pen }) }, PLATE_Y: 600, FLATTEN: {},
+    stamp: (name, box, paint) => { seen.stamps.push(name); paint(); }, text: message => seen.written.push(message), textWidth: () => 50, in3d: () => false,
+    viewLeft: () => 0, viewTop: () => 0, viewBottom: () => 740, viewWide: () => 360, paintDishShape() {} });
+  for (const name of ['rules', 'words', 'results', 'scene']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
+  const run = code => vm.runInContext(code, page);
+  run('ctx = document.createElement("canvas").getContext("2d"); paintOn = (picture, width, height, paint) => paint(width, height);');
+  run(main.slice(main.indexOf('function paintPictures()'), main.indexOf('// The result comes while the thumb is still tapping.')));
+  return { ...seen, run };
+}
+
+test('start: the face of the chosen guest is there once, whoever is chosen', () => {
+  for (const look of LOOKS) {
+    const { faces, run } = open();
+    run(`mode = 'start'; look = '${look}'; paintPictures();`);
+    assert.deepEqual(faces, [look]);
+  }
+});
+test('start: no canvas that these tests do not know, and no text twice', () => {
+  const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));
+  assert.equal([...start.matchAll(/<canvas/g)].length, 4); // take, hold, the guest, the QR code on a computer
+  const words = start.replace(/<[^>]+>/g, ' ').toLowerCase().match(/\p{L}+/gu);
+  for (const word of ['kondangan', 'main', 'senyum', 'suara']) assert.equal(count(words.join(' ').replace('langsung main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
+});
+test('start: when a file is lost, the message has its place', () => {
+  const inline = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.match(inline, /getElementById\('lost'\)/);
+  assert.match(html, /<p id="lost" hidden><\/p>/);
+});
+
+test('round: the other guest has one face, one name and one dot', () => {
+  const { faces, written, run } = open();
+  run(`mode = 'play'; game = Rules.createGame(1); let dots = 0; { const dot = onlineDot; onlineDot = (...at) => { dots++; dot(...at); }; }
+    rival = { name: 'Dimas Pratama', first: 'Dimas', look: 'cowok', game: Rules.createGame(1) };
+    drawHeightLines(); drawRival(); drawHud(); drawHudPictures();`);
+  assert.equal(written.filter(words => /Dimas/.test(words)).length, 1);
+  assert.equal(run('dots'), 1);
+  assert.equal(faces.length, 2); // the player and the other guest
+});
+test('round: no picture of a height is there twice, also while a note tells of one', () => {
+  for (const height of [0, 150, 300, 420]) for (const noted of [false, true]) {
+    const { stamps, run } = open();
+    run(`mode = 'play'; game = Rules.createGame(1); game.height = ${height}; climb = 200;`);
+    if (noted) run('note = { message: "x", color: "#fff", until: clock + 1, landmark: linesPassed(game.height) - 1 };');
+    run('drawHeightLines(); drawHud(); drawHudPictures();');
+    const pictures = stamps.filter(name => /landmark/.test(name)).map(name => name.match(/\d+$|-1$/)[0]);
+    assert.equal(new Set(pictures).size, pictures.length, `${height} ${noted}: ${stamps}`);
+  }
+});
+test('result: one button to play again, and the chat adds neither a name nor a second one', () => {
+  const result = html.slice(html.indexOf('<section id="result"'), html.indexOf('<section id="picture"'));
+  assert.equal([...result.matchAll(/main lagi/gi)].length, 1);
+  assert.doesNotMatch(result, /chat-name|chat-reply/);
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
+  assert.equal(new Set(ids).size, ids.length);
+});

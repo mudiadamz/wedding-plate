@@ -1,7 +1,7 @@
 'use strict';
 // Every word the player reads. {curly} is filled in by fillWords().
 const WORDS = {
-  start: { name: 'Piring Kondangan', yourName: 'Namamu', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', pitch: 'Tumpuk lauk, senyum pas ada kamera!', play: 'Main',
+  start: { name: 'Piring Kondangan', yourName: 'Namamu', tap: 'Ketuk: ambil', hold: 'Tahan: senyum', play: 'Main',
     keys: 'Di laptop: Spasi = ketuk, tahan Spasi = senyum' },
   playing: { exit: 'Keluar', mine: '{name} · {n} lauk', next: 'Berikutnya: {height}', tap: 'Ketuk: ambil', smile: 'Senyum...', hold: 'TAHAN!', grab: 'Ambil dulu!', dare: 'Berani?', empty: 'Meleset!', centred: 'Pas!', lost: 'Yah, jatuh!', dishes: '{n} lauk',
     paused: 'Ketuk buat lanjut', resuming: 'Siap-siap...' },
@@ -31,7 +31,7 @@ const WORDS = {
     won: 'Menang lawan {name} ({score})', lost: 'Kalah dari {name} ({score})', tie: 'Seri sama {name} ({score})' },
   // The chat it sends after the round, from its own point of view: won (it beat the player), lost, tie; toppled and caught
   // are added when it won and the player spilled or was filmed out. {you}: the player's name; {score}: theirs; {theirs}: its.
-  chat: { reply: 'Bales: main lagi',
+  chat: {
     won: ['Cuma {score}? 😏 Aku {theirs}. Berani lagi?', 'Hehe menang 😜 Sekali lagi, {you}?', 'Aku tunggu revans-nya ya 😎',
       '{theirs} vs {score}. Kurang dikit tuh, gas lagi!'],
     lost: ['Gila {score} 😳 Sekali lagi, aku pasti bales!', 'Curang ya?? 😤 Rematch, {you}!', 'Oke kamu jago. Tapi sekali lagi dong 🙏'],

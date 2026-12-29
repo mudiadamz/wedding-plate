@@ -172,6 +172,16 @@ const ART = (() => {
     dot(c, x, y, 10, lit ? '#FF2E3E' : '#7A1F2A', INK, 2); if (lit) dot(c, x - 3, y - 3, 3, '#FFD6D6');
   }
 
+  // A finger that stays down, in the green of the smile: the hint for holding. In the box of a face, but nobody's face.
+  function holding(c) {
+    dot(c, 0, -15, 33, 'rgba(125, 255, 178, .18)');
+    const track = new Path2D(), held = new Path2D();
+    track.arc(0, -15, 30, 0, Math.PI * 2); held.arc(0, -15, 30, -Math.PI / 2, Math.PI);
+    paint(c, track, null, 'rgba(255, 255, 255, .35)', 7); paint(c, held, null, '#7dffb2', 7);
+    path(c, 'M-9 -13Q-9 -22 0 -22Q9 -22 9 -13V9Q17 5 21 13Q29 10 32 18Q37 19 36 28Q36 42 27 51H-5Q-14 44 -20 33L-29 20Q-31 13 -25 11Q-20 10 -16 16L-9 24Z', '#FFF7EA');
+    line(c, 'M9 9V22M21 13V23M32 18V25', INK, 2);
+  }
+
   // ----- the guest's face (hud): hungry | calm | shock, for each look the player can choose -----
   // A young adult dressed up for a kondangan, drawn like an illustration rather than a sticker: true proportions, brows that
   // carry the mood, soft lines in a darker skin tone. Behind them one solid colour, no ring.
@@ -586,5 +596,5 @@ const ART = (() => {
   }
 
   return { INK, FONT, words, landmark, LANDMARK_BOX, LADDER_PICTURES, dishes, DISH_BOX, tray, TRAY_BOX, goldTray, GOLD_BOX, sparkle, SPARKLE_BOX, arm, plate, PLATE_BOX, fingers,
-    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, face, FACE_BOX, LOOKS, baseLook, lookLike, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
+    cameraman, CAMERA_BOX, lamp, LAMP, LAMP_BOX, holding, face, FACE_BOX, LOOKS, baseLook, lookLike, wall, bride, groom, pelaminan, table, TABLE_REPEAT, heart };
 })();

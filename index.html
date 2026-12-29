@@ -39,7 +39,8 @@
     for (const id of ['result', 'picture', 'board']) document.getElementById(id).hidden = true; // a kept result may be up
     start.hidden = false;
     start.querySelector('.how').hidden = true; // its pictures may be empty
-    start.querySelector('.how + p').textContent = 'Sinyalnya putus, belum kebuka semua.';
+    const note = document.getElementById('lost');
+    note.textContent = 'Sinyalnya putus, belum kebuka semua.'; note.hidden = false;
     document.getElementById('play').textContent = 'Coba lagi';
   };
   window.addEventListener('error', event => {
@@ -79,10 +80,10 @@
 <button id="exit" type="button" aria-label="Keluar" hidden><span aria-hidden="true">✕</span></button>
 
 <main id="start" class="screen">
-  <h1><small>GAME KONDANGAN</small>Piring<br>Kondangan</h1>
+  <h1>Piring<br>Kondangan</h1>
   <div class="how">
-    <figure><canvas id="pile-picture" aria-hidden="true"></canvas><figcaption>Ketuk: ambil</figcaption></figure>
-    <figure><canvas id="smile-picture" aria-hidden="true"></canvas><figcaption>Tahan: senyum</figcaption></figure>
+    <figure><canvas id="take-picture" aria-hidden="true"></canvas><figcaption>Ketuk: ambil</figcaption></figure>
+    <figure><canvas id="hold-picture" aria-hidden="true"></canvas><figcaption>Tahan: senyum</figcaption></figure>
   </div>
   <div id="looks">
     <button id="look-back" class="arrow" type="button" aria-label="Tamu sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg></button>
@@ -90,7 +91,7 @@
     <button id="look-next" class="arrow" type="button" aria-label="Tamu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
   </div>
   <label id="name-row"><span>Namamu</span><input id="name" type="text" maxlength="18" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
-  <p>Tumpuk lauk, senyum pas ada kamera!</p>
+  <p id="lost" hidden></p>
   <button id="play" class="big" type="button">Main</button>
   <p id="keys" hidden>Di laptop: Spasi = ketuk, tahan Spasi = senyum</p>
   <p id="phone-code" hidden><canvas width="132" height="132" aria-hidden="true"></canvas><span>Lebih seru di HP.<br>Scan, langsung main.</span></p>
@@ -100,7 +101,7 @@
 </main>
 
 <section id="result" class="screen" hidden>
-  <button id="chat" type="button" hidden><canvas aria-hidden="true"></canvas><span class="bubble"><span class="who"><b id="chat-name"></b><span id="chat-reply">Bales: main lagi</span></span><span id="chat-line"></span></span></button>
+  <button id="chat" type="button" hidden><canvas aria-hidden="true"></canvas><span class="bubble"><span id="chat-line"></span></span></button>
   <div class="card">
     <p id="heading"></p>
     <div class="outcome">

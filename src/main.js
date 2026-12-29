@@ -323,8 +323,6 @@ function showChat(versus) {
   const round = game;
   chatTimer = setTimeout(() => {
     if (game !== round || mode !== 'end' || element('result').hidden) return;
-    element('chat-name').textContent = versus.name;
-    element('chat-reply').textContent = WORDS.chat.reply;
     element('chat-line').textContent = Rival.chatLine(round, versus.score, playerName, Math.random);
     element('chat').classList.remove('head');
     element('chat').hidden = false; // shown first: a hidden canvas has no size to paint at
@@ -362,8 +360,8 @@ function closeCover() {
 
 function paintPictures() {
   if (mode === 'start') {
-    paintOn(element('pile-picture'), 160, 114, paintExamplePile); paintOn(element('smile-picture'), 104, 104, paintSmile);
-    paintOn(element('look').firstElementChild, 104, 104, paintSmile);
+    paintOn(element('take-picture'), 160, 114, paintTaking); paintOn(element('hold-picture'), 104, 104, paintHolding);
+    paintOn(element('look').firstElementChild, 104, 104, paintGuest); // the only place on this screen with the guest's face
   } else if (mode === 'end') {
     paintOn(element('own-pile'), 120, 100, (wide, high) => paintFinishedPile(game, wide, high));
   }

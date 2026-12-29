@@ -88,6 +88,7 @@ const HINTS_END = 252; // above this the banner, the lean warning and its hint h
 // The heights, kept to the left edge so that the middle stays the food's: a short tick for each, gold once passed, with its
 // landmark beside it. The next one to reach is named at the top (drawHudPictures), always, however far; reaching one is told
 // by the note in the middle (sayGolden), with its landmark.
+const isNoted = i => !!note && clock < note.until && note.landmark === i;
 function drawHeightLines() {
   const next = linesPassed(game.height);
   for (let i = Math.max(0, next - 8); i <= next; i++) {
@@ -95,8 +96,9 @@ function drawHeightLines() {
     if (y < HINTS_END || y > 610) continue; // clear of the hints and of the face
     const left = Math.max(viewLeft(), -2); // the edge of the screen, or of the column on a wide one
     stamp(`height tick ${passed}`, [0, -4, 30, 8], () => dashedLine(0, 22, 0, passed ? '#f5d79a' : '#ffffff', 1, 'rgba(42,16,32,.95)'), left, y); // a dark edge: the hall is white
-    if (nearRivalTag(y - 10)) continue; // the other guest's name is there
-    ctx.save(); ctx.globalAlpha = passed ? .8 : 1; // its picture beside it, standing on the tick; dimmer once passed
+    if (nearRivalTag(y - 10)) continue; // the other guest's face is there
+    if (!passed || isNoted(i)) continue; // its picture is at the top now, by the next height or by the note
+    ctx.save(); ctx.globalAlpha = .8; // its picture beside it, standing on the tick
     stamp(`tick landmark ${Math.min(i, ART.LADDER_PICTURES.length)}`, ART.LANDMARK_BOX.map(v => v * .58), () => { ctx.scale(.58, .58); ART.landmark(ctx, i); }, left + 34, y - 8);
     ctx.restore();
   }
@@ -227,12 +229,12 @@ let look = 'cowok'; // the guest the player chose: one of ART.LOOKS
 let playerName = 'tamu'; // the name the player goes by, filled in for them until they write their own
 
 // ----- the other guest, beside the player: its pile stands on the left, a step behind, its top as high on the screen as its
-// height says, so that the lines of the ladder measure both. World3D draws it in 3D; here its name, its face, what it says.
+// height says, so that the lines of the ladder measure both. World3D draws it in 3D; here its face and what it says; its name is at the top.
 const RIVAL = { x: 30, depth: 60, size: 900 / (900 + 60) }; // in front of the buffet table, which begins 115 behind // size: how small it would look that far behind, without help
 let rival = null, rivalSaid = null; // Rival.create(...) of this round; rivalSaid: { message, until }
 const rivalTop = () => PLATE_Y + climb - rival.game.height;
 const rivalTagY = () => Math.max(96, Math.min(600, rivalTop() - 30));
-const nearRivalTag = y => !!rival && mode === 'play' && Math.abs(y - (rivalTagY() - 9)) < 26; // its name, and what it says above
+const nearRivalTag = y => !!rival && mode === 'play' && Math.abs(y - (rivalTagY() - 9)) < 26; // its face, and what it says above
 function rivalMood() {
   const g = rival.game;
   if (g.endReason === 'toppled' || g.endReason === 'caught' || g.camera.phase === 'beam' && g.camera.struck) return 'shock';
@@ -244,7 +246,6 @@ function drawRival() {
   stamp(`rival face ${mood} ${rival.look}`, [-17, -17, 34, 34], () => { ctx.scale(.31, .31); ART.face(ctx, mood, rival.look); }, 20, y);
   onlineDot(31, y + 11, 4.5);
   if (leanHint && clock < leanHint.until && y > 165 && y < 250) return; // its words would run under the hint that saves the plate
-  text(rival.name, 40, y + 1, 13, '#fff', 'left');
   if (rivalSaid && clock < rivalSaid.until) text(rivalSaid.message, 40, y - 19, 14, INK, 'left', '#ffffff');
 }
 // Drawn flat: smaller, as it would look a step behind, pressed towards its top so that the top stays true.
@@ -285,7 +286,7 @@ function drawHud() {
   if (rival) { // the race: the other guest's score on the left, gold while it leads
     const leads = rival.game.score > game.score;
     const badge = fillWords(WORDS.rival.badge, { name: rival.first, score: formatScore(rival.game.score) });
-    text(badge, HUD.left + 14, 30, 17, leads ? '#f5d79a' : '#fff', 'left');
+    text(badge, HUD.left, 30, 17, leads ? '#f5d79a' : '#fff', 'left');
     // said plainly, so that nobody takes it for a person; out of the way while its own words stand there
     if (!(rivalSaid && clock < rivalSaid.until && rivalTagY() < 112)) text(WORDS.rival.computer, HUD.left, 77, 12, '#fff', 'left');
   }
@@ -314,7 +315,7 @@ function drawHud() {
 }
 
 // What the top and the bottom of the screen show beside the words of drawHud: the hearts (and one breaking), the next height,
-// the dot by the other guest, and the player's face, which grows and shines while the player holds to smile.
+// and the player's face, which grows and shines while the player holds to smile.
 let heartsShown = null, brokenHearts = [], hurtUntil = 0, smileGrow = 0, hudClock = 0;
 const HEART_BREAK = { seconds: 1.1, hurt: .45 };
 function drawHudPictures() {
@@ -341,7 +342,6 @@ function drawHudPictures() {
     red.addColorStop(0, 'rgba(255,40,60,0)'); red.addColorStop(1, `rgba(255,40,60,${.55 * k})`);
     ctx.fillStyle = red; ctx.fillRect(viewLeft(), viewTop(), w, h);
   }
-  if (rival) onlineDot(HUD.left + 4, 30, 5);
   // the next height, always one more to reach: its picture and name, made smaller when long
   const next = heightLine(linesPassed(game.height)), words = fillWords(WORDS.playing.next, { height: next.word });
   const size = Math.min(13, 13 * 196 / textWidth(words, 13));
@@ -421,12 +421,15 @@ function paintDish(kind, x, y, tilt = 0) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); paintDishShape(kind); ctx.restore();
 }
 
-const EXAMPLE_PILE = [['nasi', 0, 0], ['rendang', 5, .06], ['martabak', -5, -.06], ['telur', 3, .1]];
-function paintExamplePile() {
+// The two hints of the start screen show what the thumb does. Neither the guest (the slider has the face) nor a pile (the 3D plate behind has one).
+function paintTaking() { // one dish on its way down to an empty plate
   ctx.save(); ctx.translate(0, -22); ART.plate(ctx); ctx.restore();
-  EXAMPLE_PILE.reduce((y, [kind, x, tilt]) => { paintDish(kind, x, y, tilt); return y - TUNING.dishes[kind].height; }, -22);
+  paintDish('ayam', 0, -50, -.08);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (const [x, from, to] of [[-20, -98, -88], [0, -106, -92], [20, -98, -88]]) { ctx.beginPath(); ctx.moveTo(x, from); ctx.lineTo(x, to); ctx.stroke(); }
 }
-function paintSmile() { ctx.translate(0, -52); ART.face(ctx, 'calm', look); }
+function paintHolding() { ctx.translate(0, -52); ART.holding(ctx); }
+function paintGuest() { ctx.translate(0, -52); ART.face(ctx, 'calm', look); }
 
 // The empty room above a small plate says what to reach next; a full frame has none.
 function paintNextHeights(reached, below, scale, wide, high) {

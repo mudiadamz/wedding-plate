@@ -161,7 +161,7 @@ picture they send should look better and invite more.
 **The guest.** Drawn round and young: a big head, big shining eyes low on the face, blush, a small mouth. The player chooses on
 the start screen ("Pilih tamumu"): "Cowok" (a modern fringe, a batik shirt), "Cewek" (long hair with a fringe and a jasmine clip,
 a pink kebaya with lace) or "Hijab" (a dusty pink hijab with a brooch). The choice is kept on the phone, and the guest is the same
-everywhere: the face in the corner of the round (hungry, smiling for the camera, shocked), the picture under "Tahan: senyum",
+everywhere: the face in the corner of the round (hungry, smiling for the camera, shocked),
 the hand that holds the plate in 3D (a batik sleeve, or a lace kebaya sleeve with a gold bangle), and the sticker on the result
 picture. Nobody is the joke for how they look or dress: the guest is funny for what they put on their plate.
 
@@ -196,8 +196,8 @@ Passing a line says its name with its picture in the second line from the top, a
 Dimas Pratama), a town, and the look of the name: cowok for a man, cewek or hijab for a woman. "Lawanmu: {name} dari {city}"
 opens the round. It fills its own plate a step behind the player on the left, on the same rules, from the same buffet: the
 same dishes and the same wedding camera (rival.js plays it with the round's seed). Its pile is drawn as large as the player's
-and its top as high on the screen as its height, so the lines measure both. Its face and name stand over its pile; its score
-stands under the hearts ("{name} {score}"), gold while it leads. Under the next height, small and all round long: "lawanmu dimainkan komputer".
+and its top as high on the screen as its height, so the lines measure both. Its face stands over its pile; its name and score
+stand at the top left ("{name} {score}"), gold while it leads. Under the next height, small and all round long: "lawanmu dimainkan komputer".
 
 It plays as a person: it sees the camera late, its taps are early or late, it balances only some dishes, it looks away now and
 then; it can spill or be filmed out. How well is chosen each round from the player's last five scores, now a little above,
@@ -252,8 +252,8 @@ crush and the ex are at the same wedding: "Sibuk senyum ke gebetan, lupa ngisi p
 changed with the guest until the player writes their own, then kept on the phone. It stands under the score in the round,
 "{name} · {n} lauk", and at the top of the share picture: "{game} · {name}".
 
-**The rival is there.** A green dot by its face and by its score in the round. Three seconds after the result comes up, it writes: its face with the green dot
-in the top right corner and a slim bubble beside it, with its name, "Bales: main lagi" and a line (on a short phone only the line).
+**The rival is there.** A green dot by its face in the round. Three seconds after the result comes up, it writes: its face with the green dot
+in the top right corner and a slim bubble beside it, with one line: its name stands in the result already, and Main lagi is the button below.
 The bubble may cover the heading, never the title or the score: people read and screenshot those just then. After six seconds
 only the face stays. A tap on it is a new round. The line depends on who won. It won: "Cuma {score}? 😏 Aku {theirs}. Berani lagi?",
 "Hehe menang 😜 Sekali lagi, {you}?", "Aku tunggu revans-nya ya 😎", "{theirs} vs {score}. Kurang dikit tuh, gas lagi!", and
@@ -381,7 +381,7 @@ A browser that shares no files: a cover shows the picture, "Gambarnya nggak bisa
 ## All words while playing
 | when | words |
 |---|---|
-| start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Tumpuk lauk, senyum pas ada kamera! / Main |
+| start | Piring Kondangan / Ketuk: ambil / Tahan: senyum / Main |
 | playing | Ketuk: ambil (until two dishes have landed) / Senyum... / Ambil dulu! (golden dish still to take, until 0.6 s before the beam) / Berani? (the same from second 40, `dareFromSeconds`: tapping at once is too early, waiting for it is a risk) / TAHAN! / Meleset! / Pas! / Yah, jatuh! / Awas miring! |
 | paused | Ketuk buat lanjut (page left during a round) / Siap-siap... (the second before it goes on) |
 | camera | Kamera datang! / Ketahuan! / Aman! |
@@ -461,7 +461,7 @@ heart should be felt; the face belongs right of the middle, a little lower; the 
 someone posted, the food large; the heights at the edge get their pictures; holding to smile should be seen. So:
 
 **The top of the screen.** On the right, the player: the score, the hearts under it, then "{name} · {n} lauk". On the left, the
-other guest: the green dot, its name and score (gold while it leads), and under it the next height with its picture.
+other guest: its name and score (gold while it leads), and under it the next height with its picture.
 
 **A lost heart** swells, cracks in two and its halves fall apart; the other hearts shake and the edges of the screen flush red.
 The last heart left beats.
@@ -473,7 +473,7 @@ to smile it grows by a third, rises, glows green and has sparkles going round it
 eyes with a coloured iris and two lights, a winged liner for the women, a blush, a smile that shines; behind them the tent's
 lights out of focus, and a fine light ring inside the mood's.
 
-**The heights at the edge** each have their picture beside the tick, dimmer once passed.
+**The heights at the edge** each have their picture beside the tick once passed; the next one has it at the top, by its name.
 
 **The picture to send** is a food photo: the 3D photo fills the whole picture, taken from above and close on the top six dishes (four until 28 Dec: the title covered the lowest), the rest of the pile going on behind the title,
 warmed and darker in the corners. On top, as on a post: the player's face in a ring, "{game} · {name}", and under it how high
@@ -532,3 +532,14 @@ At the foot: "Nama dan skormu tampil di sini." Nobody on it yet: "Masih kosong. 
 "Papannya lagi nggak kebuka." "Tutup" is the cross. A player is there once a list, with the best score; on a tie the earlier one is ahead. A day
 starts at midnight in Jakarta. A name with a rude word, a phone number or a link is shown as "Tamu".
 The computer player is never on it. No rule and no score changed.
+
+## 16. Nothing twice on a screen (30 Dec 2026)
+
+My note: the start screen showed the guest's face twice, in the hint "Tahan: senyum" and in the slider. A screen shows a picture, a
+control or a piece of information once. So:
+- start: the hold hint is a finger that stays down in a green ring; the tap hint is one dish falling to an empty plate, as the
+  pile stood there too, in 3D behind it. The line under the name repeated both hints and is gone, and so is the small line over
+  the title, which said "kondangan" a second time.
+- round: the other guest's name stands at the top only, its green dot by its face only; the picture of the next height at the top
+  only, and by its tick once it is passed.
+- result: the chat has its line only, without the name and without a second "main lagi".

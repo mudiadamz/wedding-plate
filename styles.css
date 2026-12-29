@@ -51,7 +51,6 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #start h1 { font-size: clamp(40px, 14vw, 60px); font-weight: 800; line-height: .98; padding-bottom: .14em; margin-bottom: -.14em; letter-spacing: -.035em; color: var(--gold);
   background: linear-gradient(180deg, #fdf1dc, var(--gold) 60%, #c29b62); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .55)); }
-#start h1 small { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .32em; -webkit-text-fill-color: var(--cream); opacity: .8; }
 .how { display: flex; justify-content: center; gap: 12px; align-items: end; font-size: 18px; }
 .how canvas { display: block; height: clamp(72px, 12vh, 140px); width: 132px; margin: 0 auto 6px; }
 #start p { font-size: 17px; text-wrap: balance; }
@@ -91,8 +90,8 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 #board .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #board .points { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
 .board-foot { flex: none; text-align: center; font-size: 12px; font-weight: 500; opacity: .7; }
-@media (max-height: 640px) { #start > p:first-of-type { display: none; } #name-row { padding-block: 2px; } #name { padding-block: 5px; }
-  #start { gap: 10px; } .how canvas { height: 80px; } } /* small phones: the pictures say it already */
+@media (max-height: 640px) { #name-row { padding-block: 2px; } #name { padding-block: 5px; }
+  #start { gap: 10px; } .how canvas { height: 80px; } }
 /* the player's name: filled in already, theirs to change */
 #name-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; border-radius: 999px; background: rgba(16, 12, 18, .6); border: 1.5px solid var(--line); }
 #name-row span { font-size: 13px; opacity: .8; }
@@ -105,12 +104,9 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
   animation: chat-in .45s cubic-bezier(.2, 1.4, .4, 1); }
 #chat canvas { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #18121a; box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, .5); }
 #chat .bubble { min-width: 0; padding: 5px 11px 6px; border-radius: 14px 14px 4px 14px; background: #2b2130; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
-#chat .who { display: flex; gap: 8px; justify-content: space-between; font-size: 11px; line-height: 1.2; white-space: nowrap; }
-#chat-name { overflow: hidden; text-overflow: ellipsis; opacity: .75; }
-#chat-reply { flex: none; font-weight: 700; color: var(--gold); }
 #chat-line { display: block; font-size: 13px; font-weight: 600; line-height: 1.2; }
 @media (max-height: 639px) { #chat { top: max(3px, env(safe-area-inset-top)); min-height: 38px; } #chat canvas { width: 36px; height: 36px; }
-  #chat .who { display: none; } #chat .bubble { padding-block: 3px; } #chat-line { font-size: 12px; line-height: 1.15; } }
+  #chat .bubble { padding-block: 3px; } #chat-line { font-size: 12px; line-height: 1.15; } }
 @keyframes chat-in { from { transform: translateY(-140%); } }
 /* After a few seconds only the face stays, with one unread message. */
 #chat.head .bubble { display: none; }
