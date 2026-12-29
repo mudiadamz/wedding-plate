@@ -28,6 +28,7 @@
 - **Ada lawannya.** Tiap ronde ada tamu lain di sebelahmu yang ikut numpuk di prasmanan yang sama. Siapa yang lebih tinggi?
 - **Setinggi apa piringmu?** Dari setinggi kue, Monas, Menara Eiffel, Puncak Everest, sampai bulan, dan terus lagi.
 - **Pakai namamu.** Udah diisiin, ganti sesukamu.
+- **Ngobrol di lobi.** Sapa pemain lain yang lagi online, atau pasang tantangan yang bisa diterima sekali ketuk.
 - **Ada yang cari lawan?** Kamu ditanya di tengah ronde lawan bot, tinggal terima, langsung tanding lawan orang.
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
@@ -46,6 +47,7 @@
 - Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
 - Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
 - Papan skor: sesudah ronde, nama, tamu yang dipilih, skor, dan isi piring dikirim ke `api/leaderboard.js` (Vercel Function), lalu disimpan di Vercel Blob. Tanpa akun; alamat IP tidak disimpan. Skor dicocokkan dengan aturan main. Tanpa server ini gamenya tetap jalan.
+- Obrolan: nama dan pesan disimpan sementara di Runtime Cache Vercel lewat `api/chat.js`, tampil paling lama 1 jam, dan bisa dibaca semua orang. Alamat IP tidak disimpan. Bisa dimatikan lewat `chat.json`.
 - Main bareng: `api/play.js` menyimpan ronde yang sedang jalan di Runtime Cache Vercel (sementara), dan nama @ di Vercel Blob. Jumlah yang online dihitung di sana juga, dari halaman yang terbuka dalam 2,5 menit terakhir. Game tidak membaca kontak dan tidak mengirim pesan sendiri.
 - Aturan main ada di `src/rules.js`: tanpa DOM, dan seed yang sama selalu memberi ronde yang sama.
 

@@ -301,6 +301,12 @@ test('in a round the question goes by itself, and a real match is never disturbe
   await until(() => d.part('invite').hidden, 'no answer'); assert.ok(c.Duel.match);
   assert.deepEqual([isAsked(a), isAsked(b)], [false, false]);
 });
+test('a challenge from the chat: both come into the room and play; who comes alone goes back', async () => {
+  const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi'), room = { room: 'abcdefghij', buffet: 2 };
+  assert.deepEqual(await Promise.all([a.Duel.join({ ...room, seat: 'a' }, () => true), b.Duel.join({ ...room, seat: 'b' }, () => true)]), [true, true]);
+  assert.deepEqual([a.game.code, b.game.code, a.rival.name, b.rival.name], ['abcdefghij', 'abcdefghij', 'Budi', 'Sari']);
+  const c = phone(host, 'Rina'); assert.equal(await c.Duel.join({ ...room, room: 'klmnopqrst', seat: 'b' }, () => true), false); assert.deepEqual([c.rounds.length, c.Duel.match], [0, null]);
+});
 test('every button for a match has a picture', () => {
   const part = html.slice(html.indexOf('<section id="people"'), html.indexOf('<section id="board"'));
   for (const [button] of part.matchAll(/<button.*?<\/button>/g)) assert.match(button, /<svg|✕/, button);

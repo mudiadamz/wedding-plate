@@ -301,3 +301,11 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-
 - People: do they choose a guest, and does the new picture make friends tap the link?
 - **Questions about a seeker** (30 Dec): `MS.asks`, `gap`, `rest` and `quiet` in `src/duel.js` say how long one stands, how long none comes, when the same
   person may come again and how long the bell stops them. With the bell off the inbox is not read either.
+- **The chat** (30 Dec): `api/_chat.js`, `api/chat.js`, `src/chat.js`, `chat.json` (the switch), and `join` in `src/duel.js`; one commit, so `git revert` takes all of it out.
+  All messages are one entry in a Runtime Cache namespace of their own. Its share is 500 writes and 4,000 reads a day, counted apart from the matches'
+  5,000 and 28,000; together they stay under the free plan's 6,600 and 33,300 a day. The leaderboard's Blob store is never used. The counts are
+  about right: an instance that stops may forget up to 4 writes and 50 reads. A message is 1 write, a challenge that is taken 3, and every fifth write 1 more:
+  about 400 messages a day. The open chat reads every 5 to 12 seconds for all together, the dot once a minute (1,440 a day at most), so the reads last
+  about 4 to 13 hours of open chat, busy or calm. Function calls: 15 a minute with the chat open, 1 in the lobby. Two messages at the same moment on two instances: the lost one is written once more.
+  The sender is a short hash of the player's number; addresses are only in memory, for the limits. Somebody who clears the browser is a new sender, so
+  hiding and the limit for each player do not stop them; the limit for each address does.

@@ -82,6 +82,25 @@ button:focus-visible { outline: 4px solid #f6dca6; outline-offset: 2px; }
 .chase > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chase b { font-size: 15px; font-weight: 800; } .chase span { color: var(--cream); font-weight: 600; }
 .chase:not(:has(:not(:empty))) { display: none; }
+/* Main, and beside it the way to the chat; a dot when somebody has written */
+.play-row { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; }
+#chat-open { position: relative; width: 60px; height: 60px; }
+#chat-dot { position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--rose); }
+/* The box is at the top and the newest line under it: there no keyboard covers them */
+#chat { z-index: 7; gap: 10px; overflow: hidden; background: var(--night); }
+#chat::before, #chat::after { content: none; }
+#chat > * { width: 100%; max-width: 420px; }
+.chat-top { flex: none; display: flex; gap: 8px; } .chat-top .icon { width: 48px; height: 48px; } #chat-close { margin-left: auto; color: var(--cream); }
+#chat-dare { color: var(--night); background: var(--gold); } #chat-dare:disabled { opacity: .35; }
+#chat-form { flex: none; } #chat-text { font-size: 16px; }
+#chat-note { flex: none; text-align: center; font-size: 14px; } #chat-note:empty { display: none; }
+#chat-list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+#chat-list li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 4px 4px 12px; border-radius: 14px; }
+#chat-list p { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; } #chat-list b { margin-right: 8px; color: var(--gold); }
+#chat-list .mine b { color: var(--rose); }
+#chat-list .dare { margin: 4px 0; background: rgba(232, 201, 143, .14); border: 1px solid var(--line); }
+#chat-list .icon { width: 44px; height: 44px; } #chat-list .hide { border: 0; color: var(--cream); background: none; opacity: .45; } #chat-list .hide svg { width: 20px; height: 20px; }
+#chat-list .accept { color: var(--night); background: var(--gold); }
 #board { z-index: 7; gap: 10px; overflow: hidden; background: var(--night); }
 #board::before, #board::after { content: none; }
 #board > * { width: 100%; max-width: 420px; }

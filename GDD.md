@@ -734,3 +734,22 @@ My note: the question must not be spammy, a few seconds each, and the player can
   not a no: the friend may ask again. While the bell is off the friend sees that nobody came.
 
 **The maker** is "admuiux.com" on the result and on the picture, with a link to the site.
+
+## 26. A chat in the lobby (30 Dec 2026)
+My note: a live chat where every real player can write and accept challenges. It stands apart from the rest, so it can go again without the rest.
+
+**The way in** is one round button beside Main ("Obrolan"), with a dot when somebody has written since. It opens a screen of its own; the house goes back.
+At the top a gold button puts up a challenge ("Ajak tanding"), then the box ("Tulis pesan", "Kirim"), then the messages, newest first, so no keyboard covers
+them. At the bottom: "Semua orang bisa baca nama dan pesanmu. Hilang dalam 1 jam." Empty: "Masih sepi. Sapa duluan!"
+
+**A challenge** is a line in the chat, "{name}" "ngajak tanding!", with a tick ("Terima {name}"). One tap, and once both are there the match begins, with
+the same dishes for both. It stands for three minutes while its writer has the chat open, one for each player, and can be taken back ("Batal"). Only the
+first to accept plays; else "Udah nggak ada. Coba yang lain."
+
+**Strangers read along**, so: text only, 80 letters, a pause of 3 seconds and 5 messages a minute for each player. No links, phone numbers (also in words)
+or accounts: "Tanpa link, nomor, atau akun, ya." No bad words and no online gambling: "Kata itu nggak bisa dikirim." Too fast, or the same again:
+"Pelan-pelan, tunggu sebentar." The last 40 messages, for an hour. An eye struck through hides a sender on this phone ("Sembunyikan {name}"); the eye at
+the top brings all back ("Tampilkan yang disembunyikan"). A list of words does not catch everything.
+
+**No bot and nobody made up** writes there. **When the day's share is used up:** "Obrolannya istirahat dulu. Coba lagi besok." Matches go on.
+**The switch:** `chat.json`, `"isOpen": false`, pushed: about a minute later the button is gone.

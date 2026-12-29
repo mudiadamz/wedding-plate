@@ -321,3 +321,6 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
 - Tue 29 Dec, late: on my call, the result screen has far fewer things on it, with pictures for buttons; a house leads back to the lobby; the
   number online leaves the player out; and who plays the bot is asked to switch when a real person looks for an opponent (GDD.md part 24).
   Unit tests only. The weak point: nobody has seen the new screen or that question on a real phone. The release date did not move.
+- Wed 30 Dec, first hours: on my call, calmer questions about a seeker with a bell to stop them, my name off the game, and a public chat in the lobby
+  with challenges (GDD.md parts 25 and 26). The chat is one commit of its own and comes out if Wednesday's test goes wrong. Unit tests only. The
+  weak point: strangers write to each other a day before the release, and only a list of words stands between. The release date did not move.

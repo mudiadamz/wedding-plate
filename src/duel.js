@@ -230,6 +230,20 @@ const Duel = (() => {
     closeSeeker();
   }
 
+  // A challenge accepted in the chat: { room, seat, buffet }. The match begins once the other is in the room too. False: nobody came.
+  const ROOM_TRIES = 9;
+  async function join(found, isWanted) {
+    const now = { kind: 'find', code: found.room, seat: found.seat };
+    for (let i = 0; i < ROOM_TRIES && isWanted() && !match; i++) {
+      const { other } = await sync(now, { phase: 'play' }).catch(() => ({}));
+      if (other && other.phase === 'left') break;
+      if (other && isWanted() && !match) { hooks.toStart(); match = now; begin({ ...other, isLive: true, buffet: found.buffet }); return true; }
+      await pause(MS.join);
+    }
+    sync(now, { phase: 'left' }).catch(() => {});
+    return false;
+  }
+
   // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
   function linkTo(code, score, buffet = Rules.BUFFET) {
     const more = new URLSearchParams({ m: code, b: buffet, ...(score ? { s: score } : {}), g: ART.LOOKS.indexOf(look), ...(nameIsOwn() ? { n: playerName } : {}) });
@@ -482,6 +496,6 @@ const Duel = (() => {
     watchInbox(); keepOnline(); keepAsking();
     return true;
   }
-  return { start, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
+  return { start, player, join, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Duel };

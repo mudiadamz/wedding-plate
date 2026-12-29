@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const inline = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const files = [...html.matchAll(/<script src="\.\/(src\/[^"]+)"/g)].map(found => found[1]);
-const PLAYS_WITHOUT = ['src/card-art.js', 'src/count.js', 'src/duel.js', 'src/food3d.js', 'src/leaderboard.js', 'src/qr.js', 'src/set3d.js', 'src/share-card.js', 'src/sound.js', 'src/world3d.js'];
+const PLAYS_WITHOUT = ['src/card-art.js', 'src/chat.js', 'src/count.js', 'src/duel.js', 'src/food3d.js', 'src/leaderboard.js', 'src/qr.js', 'src/set3d.js', 'src/share-card.js', 'src/sound.js', 'src/world3d.js'];
 
 // Loads the page with one file lost; says how often it reloads itself. The store lives on from one load to the next.
 function reloadsWithout(file, store = new Map(), setItem = (key, value) => store.set(key, value)) {

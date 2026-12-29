@@ -37,6 +37,10 @@ const WORDS = {
     taken: 'Nama itu udah dipakai. Pilih yang lain.', badName: 'Pakai 3-15 huruf kecil, angka, atau _.', handlesFull: 'Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja.', saved: 'Sip, temanmu bisa ngajak kamu.',
     invites: '@{name} ngajak main', seeks: '{name} cari lawan', stop: 'Stop ajakan 30 menit', bell: 'Ajakan main', gone: '{name} udah dapet lawan', asks: '{name} ngajak tanding!', dare: '{name} dapet {score}. Lauknya sama, bisa ngalahin?', someone: 'Temanmu',
     message: 'Tumpuk lauk bareng yuk, lawan aku!\n{link}' },
+  // The chat of the lobby.
+  chat: { open: 'Obrolan', dare: 'Ajak tanding', shown: 'Tampilkan yang disembunyikan', write: 'Tulis pesan', send: 'Kirim', foot: 'Semua orang bisa baca nama dan pesanmu. Hilang dalam 1 jam.',
+    dares: 'ngajak tanding!', accept: 'Terima {name}', cancel: 'Batal', hide: 'Sembunyikan {name}', empty: 'Masih sepi. Sapa duluan!', gone: 'Udah nggak ada. Coba yang lain.',
+    link: 'Tanpa link, nomor, atau akun, ya.', rude: 'Kata itu nggak bisa dikirim.', slow: 'Pelan-pelan, tunggu sebentar.', rest: 'Obrolannya istirahat dulu. Coba lagi besok.' },
   // The dishes by name, in a sentence: "{dish}nya aja 6".
   dishNames: { kerupuk: 'kerupuk', nasi: 'nasi', sate: 'sate', bakso: 'bakso', rendang: 'rendang', ayam: 'ayam goreng', telur: 'telur balado',
     mie: 'mie goreng', pete: 'pete', martabak: 'martabak', escampur: 'es campur',

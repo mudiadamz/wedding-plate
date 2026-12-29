@@ -175,6 +175,7 @@ function newRoundCode() {
 function startRound(given) { // given: { code, rival } from the choice, the rival null for the bot; none when there was nothing to choose
   const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
   if (hasDuel && !match) Duel.leave();
+  if (typeof Chat !== 'undefined') Chat.close();
   start3d();
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
@@ -200,6 +201,7 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
 const canStay = () => !(rival && rival.remote) && !game.over && !standsStill() && game.camera.phase === 'away';
 function canAsk() {
   if (mode === 'play') return canStay() && !touch;
+  if (typeof Chat !== 'undefined' && Chat.isOpen()) return false; // challenges stand there already
   return mode !== 'end' || (resultReady && element('picture').hidden);
 }
 
@@ -460,7 +462,7 @@ element('look').addEventListener('pointerup', event => {
 element('look').addEventListener('pointercancel', () => { swipeFrom = null; });
 window.addEventListener('keydown', event => {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  if (!by || mode !== 'start' || event.target === element('name') || !element('board').hidden || !element('people').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!by || mode !== 'start' || event.target === element('name') || !element('board').hidden || !element('people').hidden || !element('chat').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault(); turnLook(by);
 });
 for (const id of ['sound-start', 'sound-end']) element(id).addEventListener('click', () => { Sound.setMuted(!Sound.muted); showSoundChoice(); });
@@ -581,6 +583,7 @@ if (typeof Duel !== 'undefined') {
   element('invite-yes').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.unlock(); }); // the round starts later, by itself
   if (isInvited) requestAnimationFrame(() => Duel.openLink());
 }
+if (typeof Chat !== 'undefined') Chat.start();
 if (!reopened) requestAnimationFrame(() => setTimeout(start3d, 30));
 if (!reopened) paintPictures();
 showRecord(); showSoundChoice(); Hints.start();
