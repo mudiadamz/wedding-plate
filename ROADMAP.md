@@ -43,33 +43,25 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 Dropped on Tue 29 Dec, so the list has 18 parts and not 19: the rehearsal of both release checks and the full playtest on
 the release version. They play whole rounds in a browser, and those checks run only when I ask for them.
 
-## Where it stands (Tue 29 Dec, 13:40 WIB)
+## Where it stands (Tue 29 Dec, evening)
 Decided: the game goes out on Thu 31 Dec at 12:00 WIB as 9c48e45, the version that is live now.
+- One change may still go in, on Wed 30 Dec: counting how many players come back on a later day. Players of the release day
+  cannot be counted afterwards. No rule, drawing or word in the game changes. If one test fails, 9c48e45 goes out as it is.
 - Measured on the 3D version, on an emulated phone with the processor slowed 4x: 48 frames a second in the middle of six
   rounds (the bar is 45), and no freeze over 0.5 s. After that only the styles of the result screen changed.
 - Not measured on the release version: three rounds in a row, the result after a reload, and sending. These three passed on a
   copy of 9807baf, the version before it.
 - Never measured in 3D: whether the buttons show on a very short screen, about 360x560.
-- The mend of the maker's name on the result screen is in (c630880).
-- Nobody from outside has told us yet that they played.
+- Nobody from outside has told us yet that they played, and the counter showed no new player today (read at 18:17 WIB).
 
-Everything planned for the first version is live at https://piring.admuiux.com. Checked with scripted players on emulated
-phones only. Nobody has told us yet that they played it, and no real phone or real WhatsApp was used. Two game makers were
-asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
-- Step 1: late. It was due on Sat 26 Dec and stays open, because only real people can say that the round is fun. New date: Tue 29 Dec,
-  after ten people are asked on Mon 28 Dec at 19:00 WIB (the noon post did not go out).
-- Step 2: drawings, words, titles and height lines are in, and since Sat 26 Dec the bridal couple too. The look at the dishes,
-  the height lines and the first-round hints was done on Sun 27 Dec, a day early, with scripted players on emulated phones,
-  and nothing needed mending. The result picture on small screens was checked on the public address on Sun 27 Dec too, two
-  days early, with nothing to mend, so step 2 is finished.
-- Step 3: works, and the result picture now also says who made the game. Left: sending from a real phone.
-- Step 4: the release checks were rehearsed on Sun 27 Dec at about 20:20 WIB on the live version (98198c7). All six points
-  passed on a local copy, and the version, the playtest, the freeze/tap check and sending the result passed on the public
-  address too (1.2 s to open, 60 fps, 0 errors). Scripted players on emulated phones only. Left: the same on the release
-  version on Wed 30 Dec. The film and picture for the launch post were made again with the couple in them.
-- Step 5: not started. The date stands: Thu 31 Dec, 12:00 WIB.
-- Sun 27 Dec, late: on my call the round is now 3D, with sound, Pas! in a row and a title collection (see the log). The
-  rules did not change. The release checks rehearsed on 98198c7 have to run again on this version; they run on Wed 30 Dec anyway.
+The steps:
+- Step 1, the round is fun: open. Only people who did not make the game can say so, and the post that looked for testers on
+  28 Dec brought nobody we know of. It does not hold the release.
+- Step 2, drawings and words: finished.
+- Step 3, send to a friend: built. Left: someone else sending a result from their own phone.
+- Step 4, playtest and fix: closed smaller than planned. All six release checks passed on 27 Dec on 98198c7, before the round
+  became 3D. They were not repeated in full on the release version; what is missing is in the list above.
+- Step 5, launch: Thu 31 Dec, 12:00 WIB.
 
 ## Steps
 | Step | Dates | Done means |
@@ -88,12 +80,12 @@ asked on Sun 27 Dec to try it. One said he will; he has not told us he played.
 | Sun 27 Dec | Kept free for what real players run into | The result picture on small screens: checked, nothing to mend | Every dish known at a glance, the height lines and the first-round hints: checked, nothing to mend. Two game makers asked to try it |
 | Mon 28 Dec | The slow-phone step-down to the flat drawing, and faults only. No new content after this day | | 19:00 look for ten people to try it |
 | Tue 29 Dec | Faults only, from the frame rate, the testers or the checks; nothing found means nothing changed | Nothing planned; the result picture and the dishes were done on Mon 28 Dec | The 3D version on a local copy: frame rate, opening time, short screens, whole rounds and the result picture. Play on the public address. Is one round fun, yes or no, from real players |
-| Wed 30 Dec | Nothing, unless a real person finds the game broken | Nothing, the film is done | Read what testers say |
+| Wed 30 Dec | The count of players who come back, only if its tests pass. Nothing else, unless a real person finds the game broken | Nothing, the film is done | Read what testers say |
 | Thu 31 Dec | Fix only what stops a round | | 12:00 release; in the evening ask for screenshots |
 
 ## Moved to after the release
-The same daily round for everyone, challenging a friend to the same round, the second
-menu, and the pause when the phone is turned sideways. A try on a real Android phone and an iPhone is still wanted but does not hold the release.
+Challenging a friend to the same round (4 and 5 Jan), the same daily round for everyone, the second menu, and the pause when the
+phone is turned sideways. A try on more real phones, Android and iPhone, is still wanted but does not hold the release.
 
 ## Cut first when it slips, in this order
 1. The height lines, if they are not in yet.
@@ -113,47 +105,66 @@ From how three Indonesian browser games spread. They are the ones that worked, s
 4. That evening: ask for screenshots, name players' titles. Numbers only when they are real.
 5. By Mon 4 Jan: a short press text, facts and real numbers only.
 
-## After launch: the party you walk through
-On my call (28 Dec): the game felt small beside other 3D games, so the next version is the whole wedding party. Walk between
+## After launch
+First what brings one player to the next, then the big new thing. All of it only when the game is out; a fault that a real
+player finds goes before everything here. If the release slips, these days slip with it.
+
+| Day | What | Done means |
+|---|---|---|
+| Fri 1 Jan | Count the rounds that end in the flat drawing | The first number from real phones on whether 3D is too heavy for them |
+| Sun 3 Jan | One small update, only if somebody new has played | The hint "Tahan: senyum" when the camera catches you, and a next title that keeps its promise |
+| Mon 4 - Tue 5 Jan | Challenge a friend: the friend gets the same round, with the sender's plate growing beside theirs | The side that opens the link is up before the button that sends it, so no link goes round that cannot be opened |
+
+### The party you walk through
+On my call (28 Dec): the game felt small beside other 3D games, so the next big step is the whole wedding party. Walk between
 the stalls, pile food from each, and find a chair before it spills. The plate is only safe once you sit, so the question is
 always the same: sit now, or one more stall? Still one thumb: slide to walk, let go to stop and smile, tap to take a dish.
-The dishes, the pile, the camera, the titles and the result picture are used again. The released game is not touched until the
-new one replaces it. Work starts on Fri 1 Jan at the earliest, and only when the release is up; if that slips, so do these days.
+The dishes, the pile, the camera, the titles and the result picture are used again.
 
-By Thu 7 Jan, to try at https://piring.admuiux.com/party/, a folder of its own beside the released game. It is not linked,
-hidden from search engines, and not up yet. The released game's files stay as they are.
+Made smaller on Tue 29 Dec: twelve parts by 14 Jan were more than the days hold. The dates stay, the content is cut: one
+invitation, the kampung. The party stands beside the game and does not replace it on a date.
+
+By Thu 7 Jan, to try at https://piring.admuiux.com/party/, a folder of its own. Not linked, hidden from search engines, not up yet.
 | Day | Part | Done means |
 |---|---|---|
-| Fri 1 Jan | 1. The ground plan, a guest who walks, the camera that follows, a crowd that stands still | The guest walks round the party with one thumb and does not pass through tables or stalls; the page shows its own frames a second, and takes guests away by itself under 45 |
+| Fri 1 Jan | 1. The ground plan, a guest who walks, the view that follows, a crowd that stands still | The guest walks round with one thumb and does not pass through tables or stalls; the page shows its own frames a second, and takes guests away by itself under 45 |
 | Sat 2 Jan | 2. The plate sways with walking, braking and turning | Braking hard with a high pile spills it, braking gently does not; the rules tested apart from the drawing |
-| Sun 3 Jan | 3. Three stalls (satay, meatballs, es campur) and the buffet | Walk in, tap dishes, slide to leave |
-| Mon 4 Jan | 4. The cameraman walks round, his light on the floor | Letting go in the light is a smile; walking in it costs a heart |
-| Tue 5 Jan | 5. Free chairs | Sitting ends the round, keeps the score and shows the result picture |
-| Wed 6 Jan | 6. A first round that teaches itself | The hints come in order and go once done; unit tests pass; frame rate and freezes are written as "not measured" unless a real phone showed a number |
-One real person who understands how to sit down without being told is wanted too, as with the release.
+| Wed 6 Jan | 3. Three stalls (satay, meatballs, es campur) and the buffet | Walk in, tap dishes, slide to leave |
+| Thu 7 Jan | 5. Free chairs | Sitting ends the round, keeps the score and shows the result picture |
+
+By Thu 14 Jan, open to players through a small button, "Coba versi pesta", on the start screen of the game:
+| Part | Done means |
+|---|---|
+| 4. The cameraman comes to the player, his light on the floor | Standing still in the light is a smile; walking on costs a heart |
+| 6. A first round that teaches itself | The hints come in order and go once done |
+| 7. The martabak stall and "Rendang tinggal 1" | The golden rendang comes once a round and is a real choice against sitting down |
+| 8. The waiter | He takes the plate of who stands still too long |
+
+The party takes the place of the game only when at least 30 people have played it, as many finish a round as in the game now,
+half of the rounds or more run above 45 frames a second, and people sit down without asking how. Until then it stays beside it.
 
 After part 1: it starts with the fewest guests until a real phone has shown a number, and part 2 goes on without waiting for
 that. If a phone shows under 30 with the fewest guests, the guest walks along a path by himself and the thumb only sets the
-speed and the side.
+speed and the side. Nothing is called smooth before there is a number.
 
-By Thu 14 Jan, complete, in place of the one-minute round (which stays as the flat version for slow phones):
-7. The rendang and martabak stalls, and "Rendang tinggal 1" at the far end of the party.
-8. People in the way: the aunt who asks "Kapan nyusul?", running children, the waiter who takes your plate if you stand still too long.
-9. Three invitations that open one after another: kampung, garden, hall. Progress is saved.
-10. Three small tasks for each invitation, a reason to come back tomorrow.
-11. The rival walks the same party. The line that the computer plays him stays.
-12. The unit tests, a new film, the switch.
-Cut first when it slips, in this order: 11, the third invitation, the children. Never cut: the chairs, the waiter, the frame rate
-shown on the page, the first round that teaches itself.
+Cut first when it slips, in this order: the martabak stall, then two of the three stalls of 7 Jan. Never cut: the chairs, the
+frame rate shown on the page, the first round that teaches itself, a fault that a player found.
+Dropped: the rival who walks the same party (he stays in the game now) and the running children.
 
-Moved to after 14 Jan: the same daily round for everyone, the friend challenge, the Padang menu, then one update a week again:
-- Later: Sundanese and Javanese menus.
-- February to early March: the iftar table. Ready before the evening of 7 Feb.
-- March: the Lebaran table. Late March and April: Bugis, Betawi and Balinese menus.
-Playing together with friends is not promised: it needs a server.
+### Later, one step at a time
+- 21 Jan: three small tasks at the party and the aunt who asks "Kapan nyusul?". The same daily round for everyone when the
+  numbers say that people do not come back.
+- 28 Jan: a second invitation, the garden.
+- 4 Feb: the hall or the iftar table, not both.
+- The Padang menu and other regional dishes: when players ask for them. The Lebaran table is decided after 21 Jan.
+Playing together at the same moment is not promised: it needs a server.
 
 Each menu changes how food stacks, not only how it looks, and regional dishes are checked first.
-Two weeks in which nothing moves: stop, and say why.
+
+### When to stop
+- Thu 7 Jan: fewer than 10 new players and nobody has written a word: the party stays a trial, and the work goes to being found.
+- Thu 21 Jan: fewer than 50 new players in all: no more updates. The game stays up.
+- Two weeks in which nothing moves: stop, and say why.
 
 ## Rules that hold all the way
 - The guest is the joke: never the couple, a custom, a religion, a body, or what is in someone's envelope.
@@ -271,3 +282,7 @@ Two weeks in which nothing moves: stop, and say why.
 - Tue 29 Dec, later: the plan for the party no longer rests on measurements in a browser, as those checks are not run any
   more; the page shows its frame rate itself. The weak point: there may be no number from a real phone at all, so nothing
   will be called smooth. The release did not change.
+- Tue 29 Dec, evening: the plan after the launch is smaller and in another order. Challenging a friend moves forward to 4 and
+  5 Jan, as it is the one thing in the game that lets a player bring the next one. The party keeps its dates, 7 and 14 Jan, but
+  with one invitation, and it stands beside the game until enough people have played it. The weak point: 30 players may not
+  come, and most of the limits are guesses until there are numbers of our own. The release date did not move.
