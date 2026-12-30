@@ -25,14 +25,12 @@
 - **Musik koplo.** Kendang, bass, organ, dan suling, makin cepat sampai pesta bubar. Bisa dimatikan.
 - **Pas! beruntun.** Tiap lauk yang jatuh pas di tengah, nadanya naik. *Mantap! Rapi banget! Tangan arsitek!*
 - **39 gelar untuk dikoleksi.** Dari *Tamu Pihak Siapa?* sampai *Legenda Kondangan*. Gelar yang sudah didapat tersimpan, dan selalu ada satu yang bisa diincar berikutnya.
-- **Ada lawannya.** Tiap ronde ada tamu lain di sebelahmu yang ikut numpuk di prasmanan yang sama. Siapa yang lebih tinggi?
-- **Setinggi apa piringmu?** Dari setinggi kue, Monas, Menara Eiffel, Puncak Everest, sampai bulan, dan terus lagi.
+- **Ada lawannya.** Main sendirian pun ada tamu lain yang ikut numpuk di sebelahmu, dimainkan komputer.
 - **Pakai namamu.** Udah diisiin, ganti sesukamu.
 - **Ngobrol di lobi.** Sapa pemain lain yang lagi online, atau pasang tantangan yang bisa diterima sekali ketuk.
 - **Ada yang cari lawan?** Kamu ditanya di tengah ronde lawan bot, tinggal terima, langsung tanding lawan orang.
 - **Scan QR-nya.** Ada di gambar hasil, buat yang males ngetik alamat.
 - **Main di laptop juga.** Spasi buat ketuk, tahan Spasi buat senyum.
-- **Pilih tamumu.** Cowok berbatik, cewek berkebaya, atau berhijab. Mukanya ikut panik, ngiler, dan senyum sepanjang ronde.
 - **Lawan orang beneran.** Cari lawan yang lagi online, ajak teman pakai @namanya, atau kirim link lewat WhatsApp. Lauknya sama persis.
 - **Papan skor bareng.** Siapa paling tinggi hari ini, dan sepanjang masa? Kamu urutan berapa?
 - **Tinggal kirim ke grup.** Hasilmu jadi foto makanan: tumpukanmu sendiri dari dekat, muka tamumu, gelar, dan skor buat ditantang. Biar temanmu yang panas.
@@ -45,7 +43,7 @@
 
 - Halaman statis: HTML, CSS, JavaScript biasa, dan canvas. Tanpa build step. Satu dependency, [three.js](https://threejs.org) r180 (MIT), sudah ada di `vendor/` (cara membuatnya lagi: [tools/README.md](tools/README.md)). Tanpa WebGL, atau dengan `?flat` di alamatnya, gamenya digambar datar seperti dulu.
 - Suara dibuat langsung dengan Web Audio, tanpa file suara. Pilihan suara dan gelar yang sudah didapat disimpan di `localStorage`.
-- Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, dan tombol kirim diketuk. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik disimpan di `localStorage`.
+- Yang dihitung cuma jumlah, lewat [Abacus](https://v2.jasoncameron.dev/abacus): berapa kali game dibuka, dimainkan, selesai, tombol kirim diketuk, dan berapa yang balik main di hari lain. Skor, nama, dan pesanmu tidak ikut dikirim. Skor terbaik serta tanggal main pertama dan terakhir disimpan di `localStorage`.
 - Papan skor: sesudah ronde, nama, tamu yang dipilih, skor, dan isi piring dikirim ke `api/leaderboard.js` (Vercel Function), lalu disimpan di Vercel Blob. Tanpa akun; alamat IP tidak disimpan. Skor dicocokkan dengan aturan main. Tanpa server ini gamenya tetap jalan.
 - Foto sendiri sebagai tamu: dikecilkan di browser dan disimpan di `localStorage` HP itu saja, tidak pernah dikirim ke server. Pemain lain tetap melihat tamu gambarnya.
 - Obrolan: nama dan pesan disimpan sementara di Runtime Cache Vercel lewat `api/chat.js`, tampil paling lama 1 jam, dan bisa dibaca semua orang. Alamat IP tidak disimpan. Bisa dimatikan lewat `chat.json`.
@@ -68,7 +66,7 @@ npm test                       # butuh Node 22 atau lebih baru
 python tests/browser_check.py  # main satu ronde penuh di Chrome, butuh Playwright
 ```
 
-Sebelum commit cukup `npm test`. Cek browser (`tests/*_check.py`) berat dan lama: jalankan hanya kalau saya minta.
+Sebelum commit cukup `npm test`. Cek browser (`tests/*_check.py`) berat dan lama: jalankan hanya kalau perlu.
 
 `npm test` juga menjalankan enam gaya bermain, masing-masing 2.000 ronde, lalu membandingkan skornya dengan [GDD.md](GDD.md). Keputusan dan kesalahan selama pengerjaan ada di [NOTES.md](NOTES.md), rencana berikutnya di [ROADMAP.md](ROADMAP.md).
 

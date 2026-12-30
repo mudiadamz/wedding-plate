@@ -165,8 +165,11 @@ and automated touches has played it. The drawings are the final ones.
   With fewer than 2 dishes there is no such line, as before.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
-- **Four anonymous numbers are counted** (`src/count.js`, by the free counter Abacus), each per address and Jakarta day: `opened`,
-  `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Kirim ke grup"). Nothing about the player goes along.
+- **Seven anonymous numbers are counted** (`src/count.js`, by the free counter Abacus), each per address and Jakarta day: `opened`,
+  `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Kirim ke teman"). Nothing about the player goes along.
+  Three more tell who comes back: `again` (the first round of a later day, once a day), `day1` (that day is the one right after the
+  first) and `week1` (the first return, within seven days, once). The days of the first and the last round stay in the browser
+  (`piring-kondangan.played`, `piring-kondangan.last-played`). `played` was only "1" before 30 Dec: such a browser counts as `again` alone.
   Only the two public addresses count, `piring.admuiux.com` and `piring-kondangan.vercel.app`: not a copy on disk, a local server or
   a preview. Browsers driven by a script are not counted, nor a browser that ever opened the game with `?uji`, until `?uji=off`.
 - **The game never waits for the counter**, and `send` is counted by a listener of its own, after the one that opens the share menu.
