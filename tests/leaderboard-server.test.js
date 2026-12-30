@@ -70,6 +70,10 @@ test('two innocent words are not joined into a rude one, scraps of a word are', 
     assert.equal(Board.cleanName(name), name);
   for (const name of ['anj ing', 'kon tol', 'a su', 'pak a n j i n g', 'a_s_u', '4 n j 1 n g', 'dian anjing', 'bangsat satria']) assert.equal(Board.cleanName(name), 'Tamu', name);
 });
+test('a rude word split by a space is caught, names that only look like it stay', () => {
+  for (const name of ['Kont ol', 'ngen tot', 'Bang Sat', 'bang sat']) assert.equal(Board.cleanName(name), 'Tamu', name);
+  for (const name of ['Bang Satria', 'Dian Jingga', 'Titi T', 'Pepe K']) assert.equal(Board.cleanName(name), name);
+});
 test('no name the game itself gives is taken for a rude one', () => {
   for (const name of [...Rival.MEN, ...Rival.WOMEN]) for (let n = 10; n < 100; n++) assert.equal(Board.cleanName(`${name.toLowerCase()}${n}`), `${name.toLowerCase()}${n}`);
 });

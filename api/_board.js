@@ -38,7 +38,9 @@ function isRude(name) {
     const words = text.split(/[^a-z]+/).filter(Boolean);
     // Each word alone, and scraps of up to three letters in a row put together: a.s.u, anj ing. Whole words never: Bang Satria, Dian Jingga.
     const scraps = words.map(word => word.length <= 3 ? word : ' ').join('').split(' ');
-    return [...words, ...scraps].map(squeeze).some(word => PARTS.some(part => word.includes(part)) || WORDS_ALONE.includes(word));
+    // Whole words in a row that make a rude one exactly: Kont ol, bang sat. A last letter alone is an initial: Titi T.
+    const isSplit = words.some((_, i) => words.some((last, j) => j > i && last.length > 1 && PARTS.includes(squeeze(words.slice(i, j + 1).join('')))));
+    return isSplit || [...words, ...scraps].map(squeeze).some(word => PARTS.some(part => word.includes(part)) || WORDS_ALONE.includes(word));
   });
 }
 // Letters, digits, emoji and a little punctuation. What looks like a phone number, a mail address or a link is not shown.
