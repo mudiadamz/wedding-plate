@@ -37,36 +37,32 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] The last look at a round: every dish known at a glance, the height lines readable, the first-round hints in order (done again on Mon 28 Dec on the new hall; kerupuk seen from behind no longer reads as plain rice)
 - [x] The last look at the result picture on small screens (done again on Mon 28 Dec on a copy of 81595ef, the version that is live: 26 titles, the QR code read in all of them)
 - [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)
-- [ ] The release version named and up (was 9c48e45, ticked on Tue 29 Dec; open again since the leaderboard and playing against a person went in that evening; closes on Wed 30 Dec when its tests pass)
+- [x] The release version named and up (e9aa0f3, on Wed 30 Dec: 289 of 290 unit tests passed, and the one that failed, an offer to play in the middle of a round, passed 36 of 36 when it was run again; the 39 public files are the same as in the commit)
 - [x] A leaderboard everyone shares, and a round against a real person or the bot (made on Tue 29 Dec; unit tests only, never tried between two real phones)
 - [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
 
 The list has 19 parts. It dropped to 18 on Tue 29 Dec, when the rehearsal of both release checks and the full playtest on the
 release version were taken out: they play whole rounds in a browser, and those checks run only when I ask for them. With the
-leaderboard and the real opponent, in that evening, it is 19 again.
+leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 are done;
+left are the launch, and a player who did not make the game.
 
-## Where it stands (Tue 29 Dec, evening)
-The game still goes out on Thu 31 Dec at 12:00 WIB. The version is named on Wed 30 Dec in the evening. Live now is b0e1230,
-with the guest slider, the leaderboard and playing against a real person.
-- On Wed 30 Dec by 16:30 WIB two things go in together: three repairs of the leaderboard (ordinary names such as "Bang Satria"
-  are shown as "Tamu", a best score is lost when the signal drops, a player without a name of their own gets a new one at every
-  visit) and the count of players who come back on a later day. Then the tests at 20:30 WIB; after them nothing changes before
-  the release.
-- If playing against a person fails those tests, the game goes out without it, as f0da113 plus what passed. If the repairs
-  fail, it goes out without them.
-- Measured on the 3D version before this evening's changes, on an emulated phone with the processor slowed 4x: 48 frames a
-  second in the middle of six rounds (the bar is 45), and no freeze over 0.5 s. Not measured again since the slider, the
-  leaderboard and the real opponent went in.
-- Not measured on the version that is live now: three rounds in a row, the result after a reload, and sending. These three
-  passed on a copy of 9807baf, an older version.
-- Never measured in 3D: whether the buttons show on a very short screen, about 360x560.
-- Never tried: two real phones playing against each other.
-- Nobody from outside has told us yet that they played. The counter shows one new browser today (20:56 WIB, while the game was
-  being changed, so we do not know who) and 8 finished rounds (read at 21:38 WIB).
+## Where it stands (Wed 30 Dec, evening)
+The release version is e9aa0f3. It is live, and it is told on Thu 31 Dec at 12:00 WIB. Playing against a person, the
+leaderboard, the lobby chat and the player's own photo are all in it.
+- In since Tuesday evening: ordinary names such as "Bang Satria" stay on the leaderboard, a rude word split by a space does
+  not, a round that ends without signal is sent later, phones on one wifi are not turned away, the dishes are made quicker at
+  the start, and players who come back on a later day are counted.
+- Tested by unit tests and scripted players only. Not measured on this version: how long it takes to open, frames a second,
+  and how it looks on a phone. Never tried: two real phones playing against each other.
+- The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself, without touching the
+  rest.
+- The counter for Wed 30 Dec, read at 21:31 WIB: opened 20 times, 7 rounds finished, 3 results sent, and one new browser, at
+  14:26 WIB. We do not know who it was, and nobody from outside has told us they played.
+- Until the release is told nothing changes in the game, unless it cannot be opened.
 
 The steps:
 - Step 1, the round is fun: judged now, and not answered. The limit was five new players since the post of 28 Dec, and there
-  were two. It does not hold the release.
+  were two. One more came on Wed 30 Dec. It does not hold the release.
 - Step 2, drawings and words: finished.
 - Step 3, send to a friend: built. Left: someone else sending a result from their own phone.
 - Step 4, playtest and fix: closed smaller than planned. All six release checks passed on 27 Dec on 98198c7, before the round
@@ -328,3 +324,7 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   date did not move.
 - Tue 29 Dec, night: on my call, the picture to send is calmer: the pile alone, one headline, the dare (GDD.md part 29). Looked at in Chrome with 16
   rounds, not on a real phone. The release date did not move.
+- Wed 30 Dec, evening: e9aa0f3 is the release version. The repairs of the leaderboard went in by the afternoon, a last one
+  for names at 16:34 WIB, and the tests passed at about 20:45 WIB, so nothing had to be taken out. The weak point: only unit
+  tests and scripted players, no real phone, and we do not know whether one round is fun for people who did not make it. The
+  release date did not move.
