@@ -595,7 +595,7 @@ in the chat stay.
 (Since the same night Main asks first, and the button with two heads is gone: part 19.)
 
 **A person.** The button with two heads beside Main ("Main bareng orang") opens the ways to one: "Cari lawan" (somebody who waits as
-well), "Ajak teman" (WhatsApp opens with a link to send: "Tumpuk lauk bareng yuk, lawan aku!") and a friend's handle ("nama temanmu",
+well), "Ajak teman" (WhatsApp opens with a link to send: "Tumpuk lauk yuk, lawan aku!") and a friend's handle ("nama temanmu",
 "Ajak"). Waiting says for whom: "Nyari lawan", "Nunggu temanmu buka link", "Nunggu @{name}", with a cross ("Batal") and "Lawan bot aja".
 Both play the same dishes and the same camera; the other's plate grows beside the player's, a few seconds late, with a green dot while
 they play now. The result says who won, or "Nunggu {name} selesai...", "Menang! {name} keluar duluan.",
@@ -603,8 +603,8 @@ they play now. The result says who won, or "Nunggu {name} selesai...", "Menang! 
 
 **The handle** ("Kamu @", "Pakai nama ini") starts as the name the player has already; once taken it stays. Who has one can be invited
 while the game is open: "@{name} ngajak main", "Terima" or "Tolak". An invitation lasts a minute.
-"Nama itu udah dipakai. Pilih yang lain." / "Pakai 3-15 huruf kecil, angka, atau _." / "Sip, temanmu bisa ngajak kamu." /
-"Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja." / "Nggak ada @{name}." / "Itu kamu sendiri." / "@{name} belum bisa diajak sekarang." /
+"Nama itu udah dipakai. Pilih yang lain." / "Nama itu nggak bisa. Coba 3-15 huruf atau angka, minimal 1 huruf." / "Sip, kalo game ini kebuka, temanmu bisa ngajak." /
+"Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja." / "@{name} belum ada. Ajak lewat WhatsApp aja." / "Itu kamu sendiri." / "@{name} belum bisa diajak sekarang." /
 "@{name} lagi nggak bisa." / "Belum ada yang datang." / "Lagi penuh. Coba lagi nanti." / "Lagi nggak nyambung."
 
 **A friend's link.** "{name} ngajak tanding!" ("Temanmu" without a name), or with a score to beat: "{name} dapet {score}. Lauknya sama, bisa ngalahin?"
@@ -759,7 +759,7 @@ gallery or the camera. The middle of the photo is cut out as a square and takes 
 line on the leaderboard and on the picture they send. The camera again changes it. An arrow or a swipe goes back to the drawn guest and deletes the photo.
 
 **It stays on the phone.** Nobody could check photos of strangers, so the leaderboard, the chat and the other player go on seeing the drawn guest. The game says
-so once it is chosen: "Fotonya cuma di HP-mu. Pemain lain lihat tamu gambarmu." To a screen reader the face is then "Fotomu". A photo that cannot be read:
+so once it is chosen: "Foto disimpan di HP ini aja, tapi ikut di gambar yang kamu kirim." To a screen reader the face is then "Fotomu". A photo that cannot be read:
 "Foto itu nggak bisa dibuka. Coba yang lain.", and the face stays as it was. A phone that keeps nothing: "HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang."
 
 ## 28. A challenge nobody misses (29 Dec 2026)

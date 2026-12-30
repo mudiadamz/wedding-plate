@@ -33,10 +33,10 @@ const WORDS = {
   people: { online: '{n} online', choose: 'Lawan siapa?', pickBot: 'Bot', find: 'Cari lawan', askFriend: 'Ajak teman', whatsapp: 'WhatsApp', back: 'Kembali', bot: 'Lawan bot aja', you: 'Kamu @', friend: 'nama temanmu',
     cancel: 'Batal', ask: 'Ajak', use: 'Pakai nama ini', yes: 'Terima', no: 'Tolak',
     finding: 'Nyari lawan', link: 'Nunggu temanmu buka link', handle: 'Nunggu @{name}', nobody: 'Belum ada yang datang.', declined: '@{name} lagi nggak bisa.',
-    full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: 'Nggak ada @{name}.', self: 'Itu kamu sendiri.',
-    taken: 'Nama itu udah dipakai. Pilih yang lain.', badName: 'Pakai 3-15 huruf kecil, angka, atau _.', handlesFull: 'Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja.', saved: 'Sip, temanmu bisa ngajak kamu.',
+    full: 'Lagi penuh. Coba lagi nanti.', down: 'Lagi nggak nyambung.', busy: '@{name} belum bisa diajak sekarang.', unknown: '@{name} belum ada. Ajak lewat WhatsApp aja.', self: 'Itu kamu sendiri.',
+    taken: 'Nama itu udah dipakai. Pilih yang lain.', badName: 'Nama itu nggak bisa. Coba 3-15 huruf atau angka, minimal 1 huruf.', handlesFull: 'Belum bisa bikin nama sekarang. Ajak lewat WhatsApp aja.', saved: 'Sip, kalo game ini kebuka, temanmu bisa ngajak.',
     invites: 'nantang kamu!', seeks: 'cari lawan', stop: 'Stop ajakan 30 menit', bell: 'Ajakan main', gone: 'udah dapet lawan', asks: '{name} ngajak tanding!', dare: '{name} dapet {score}. Lauknya sama, bisa ngalahin?', someone: 'Temanmu',
-    message: 'Tumpuk lauk bareng yuk, lawan aku!\n{link}' },
+    message: 'Tumpuk lauk yuk, lawan aku!\n{link}' },
   // The chat of the lobby.
   chat: { open: 'Obrolan', dare: 'Ajak tanding', shown: 'Tampilkan yang disembunyikan', write: 'Tulis pesan', send: 'Kirim', foot: 'Semua orang bisa baca nama dan pesanmu. Hilang dalam 1 jam.',
     dares: 'ngajak tanding!', accept: 'Terima {name}', cancel: 'Batal', hide: 'Sembunyikan {name}', empty: 'Masih sepi. Sapa duluan!', gone: 'Udah nggak ada. Coba yang lain.',
@@ -56,7 +56,7 @@ const WORDS = {
     place: '#{n}', top: 'Kamu juara hari ini!', behind: '{name} ngejar, beda {points}', alone: 'Belum ada yang ngejar' },
   looks: { choose: 'Pilih tamumu', cowok: 'Batik hitam', cewek: 'Kebaya merah', 'cowok-ikal': 'Kacamata', hijab: 'Hijab', 'cowok-peci': 'Peci', 'cewek-sanggul': 'Sanggul', 'cowok-gondrong': 'Ikat kepala', 'cewek-kuncir': 'Rambut panjang' },
   // The player's own photo in place of the guest.
-  photo: { pick: 'Pakai fotomu', own: 'Fotomu', only: 'Fotonya cuma di HP-mu. Pemain lain lihat tamu gambarmu.', visit: 'HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang.',
+  photo: { pick: 'Pakai fotomu', own: 'Fotomu', only: 'Foto disimpan di HP ini aja, tapi ikut di gambar yang kamu kirim.', visit: 'HP-mu nggak bisa nyimpen fotonya. Cuma buat sekarang.',
     failed: 'Foto itu nggak bisa dibuka. Coba yang lain.' },
   result: {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
