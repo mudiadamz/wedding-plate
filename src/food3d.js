@@ -43,20 +43,49 @@ const Food3D = (() => {
     geo = geo.index ? geo.toNonIndexed() : geo;
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    const uv = geo.attributes.uv, [u0, v0, u1, v1] = region;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + Math.min(1, Math.max(0, uv.getX(i))) * (u1 - u0), v0 + Math.min(1, Math.max(0, uv.getY(i))) * (v1 - v0));
+    const uv = geo.attributes.uv.array, [u0, v0, u1, v1] = region, clamp = t => t < 0 ? 0 : t > 1 ? 1 : t;
+    for (let i = 0; i < uv.length; i += 2) { uv[i] = u0 + clamp(uv[i]) * (u1 - u0); uv[i + 1] = v0 + clamp(uv[i + 1]) * (v1 - v0); }
     const base = color(tint), random = Rules.makeRandom(seed), colors = new Float32Array(geo.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 9) { // one shade a triangle
-      const k = 1 - vary * random();
-      for (let j = 0; j < 9; j += 3) { colors[i + j] = base.r * k; colors[i + j + 1] = base.g * k; colors[i + j + 2] = base.b * k; }
+      const k = vary ? 1 - vary * random() : 1;
+      colors[i] = colors[i + 3] = colors[i + 6] = base.r * k; colors[i + 1] = colors[i + 4] = colors[i + 7] = base.g * k;
+      colors[i + 2] = colors[i + 5] = colors[i + 8] = base.b * k;
     }
     geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-    geo.scale(...size);
-    geo.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...turn)));
-    geo.translate(...at);
+    place(geo, at, turn, size);
     return geo;
   }
-  const merge = parts => { const geo = THREE.mergeGeometries(parts); geo.computeBoundingSphere(); return geo; };
+  // Scales, turns and moves in one pass over the plain arrays: three.js takes one for each, too slow for a cheap phone's start.
+  function place(geo, [x0, y0, z0], turn, [sx, sy, sz]) {
+    const p = geo.attributes.position.array, n = geo.attributes.normal.array;
+    const [a, b, c, , d, e, f, , g, h, k] = new T.Matrix4().makeRotationFromEuler(new T.Euler(...turn)).elements;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i] * sx, y = p[i + 1] * sy, z = p[i + 2] * sz;
+      p[i] = a * x + d * y + g * z + x0; p[i + 1] = b * x + e * y + h * z + y0; p[i + 2] = c * x + f * y + k * z + z0;
+      const u = n[i] / sx, v = n[i + 1] / sy, w = n[i + 2] / sz, l = Math.sqrt(u * u + v * v + w * w) || 1; // a normal goes by one over the size
+      n[i] = (a * u + d * v + g * w) / l; n[i + 1] = (b * u + e * v + h * w) / l; n[i + 2] = (c * u + f * v + k * w) / l;
+    }
+  }
+  // What geo.computeBoundingSphere() sets, from the plain array. The renderer asks for it, so it is made here and not in the first frame.
+  function boundingSphere(geo) {
+    const p = geo.attributes.position.array;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, far = 0;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i], y = p[i + 1], z = p[i + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i] - cx, y = p[i + 1] - cy, z = p[i + 2] - cz, d = x * x + y * y + z * z;
+      if (d > far) far = d;
+    }
+    // our three.js has no Sphere to call: the box's two corners give one with the right center
+    const box = new T.BufferGeometry(); box.setAttribute('position', new T.Float32BufferAttribute([x0, y0, z0, x1, y1, z1], 3)); box.computeBoundingSphere();
+    geo.boundingSphere = box.boundingSphere; geo.boundingSphere.radius = Math.sqrt(far);
+  }
+  const merge = parts => { const geo = THREE.mergeGeometries(parts); boundingSphere(geo); return geo; };
   // A flat shape's texture is laid on from above: x and z give u and v.
   function planarUv(geo, size) {
     const p = geo.attributes.position, uv = new Float32Array(p.count * 2);

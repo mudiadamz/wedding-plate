@@ -38,3 +38,17 @@ test('each dish has a 3D model that stands on the ground, is about as high as th
   const shared = KINDS.slice(11).map(kind => made[kind].material.map);
   assert.ok(shared.every(map => map === shared[0]), 'the newer dishes share one set of textures');
 });
+
+test('a part is scaled, turned and moved as three.js does it, and a dish has the bounding sphere of three.js', () => {
+  const { most, radius, center } = inPage(`(() => {
+    const T = THREE, size = [10, .8, 5], turn = [.3, -.6, 1.2], at = [14, 19.5, -2], shape = () => new T.SphereGeometry(1, 10, 6).toNonIndexed();
+    const ours = Food3D.merge([Food3D.part(shape(), { region: [0, 0, 1, 1], size, turn, at })]);
+    const theirs = shape().scale(...size).applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...turn))).translate(...at);
+    theirs.computeBoundingSphere();
+    const off = name => ours.attributes[name].array.reduce((most, v, i) => Math.max(most, Math.abs(v - theirs.attributes[name].array[i])), 0);
+    const a = ours.boundingSphere, b = theirs.boundingSphere;
+    return { most: Math.max(off('position'), off('normal')), radius: Math.abs(a.radius - b.radius), center: a.center.distanceTo(b.center) };
+  })()`);
+  assert.ok(most < 1e-4, `a point or normal is ${most} off`);
+  assert.ok(radius < 1e-3 && center < 1e-3, `the sphere is ${center} and ${radius} off`);
+});
