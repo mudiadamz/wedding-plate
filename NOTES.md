@@ -187,6 +187,10 @@ and automated touches has played it. The drawings are the final ones.
 - **What a round claims is checked against the rules** (`isPossible` in `api/_board.js`): the dishes in their order give the lowest and the
   highest score, and the time how many can have come past. After a change to TUNING nothing needs doing: it reads `src/rules.js`.
   It cannot tell a cheat who makes up a believable round; that needs the round played again from its taps.
+- **A round that did not arrive is kept on the phone** and goes out when the game or the board is opened, on a later day too. It then
+  counts for "Hari ini" of the day it arrives: the server does not know when it was played, and a date of the phone's could be made up.
+- **A rude word is looked for in each word of a name**, and in scraps of up to three letters put together ("a s u", "anj ing"). Whole
+  words are never joined: that made "Tamu" of Bang Satria and Dian Jingga. "ngen tot" gets by: take it off by hand, below.
 - **Kept on the server:** name, guest, score, and hashes: of a random number the browser made, and of the address with a salt that is
   thrown away each day (for the limit of 150 writes a day). Browsers driven by a script never send, but `?uji` testers do.
 - **Playing against a person** (29 Dec, my call): `api/play.js` keeps what goes on in the Runtime Cache of Vercel, which needs no account

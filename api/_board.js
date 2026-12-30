@@ -34,9 +34,12 @@ function isRude(name) {
   const plain = name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
   const asLetters = plain.replace(/[0-9]/g, digit => LOOKALIKES[digit] || digit);
   const withoutDigits = plain.replace(/[0-9]/g, '');
-  const joined = [asLetters, withoutDigits].map(text => squeeze(text.replace(/[^a-z]/g, '')));
-  if (joined.some(text => PARTS.some(part => text.includes(part)) || WORDS_ALONE.includes(text))) return true; // also a.s.u
-  return [asLetters, withoutDigits].some(text => text.split(/[^a-z]+/).some(word => WORDS_ALONE.includes(squeeze(word))));
+  return [asLetters, withoutDigits].some(text => {
+    const words = text.split(/[^a-z]+/).filter(Boolean);
+    // Each word alone, and scraps of up to three letters in a row put together: a.s.u, anj ing. Whole words never: Bang Satria, Dian Jingga.
+    const scraps = words.map(word => word.length <= 3 ? word : ' ').join('').split(' ');
+    return [...words, ...scraps].map(squeeze).some(word => PARTS.some(part => word.includes(part)) || WORDS_ALONE.includes(word));
+  });
 }
 // Letters, digits, emoji and a little punctuation. What looks like a phone number, a mail address or a link is not shown.
 function cleanName(value) {

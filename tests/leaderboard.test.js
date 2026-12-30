@@ -55,6 +55,49 @@ test('a round that did not arrive goes along with the next one', async () => {
   await board.finished(round(20), me);
   assert.equal(sent.length, 2);
 });
+const settled = () => new Promise(done => setTimeout(done, 20));
+test('a round that did not arrive goes out when the game is opened again, a day later too, and only once', async () => {
+  const store = new Map(), away = open({ store, fetch: () => Promise.reject(new Error('offline')) });
+  await away.board.finished(round(80), me);
+  store.set('piring-kondangan.board', JSON.stringify({ ...JSON.parse(store.get('piring-kondangan.board')), day: '2026-01-01' }));
+  const back = open({ store });
+  back.board.start(); await settled();
+  assert.deepEqual(back.sent.map(body => [body.name, body.look, body.round.score]), [['Sari', 'hijab', 80]]);
+  const later = open({ store });
+  later.board.start(); await settled();
+  assert.equal(later.sent.length, 0);
+  await later.board.finished(round(20), me);
+  assert.equal(later.sent.filter(body => body && body.round).length, 0); // it may read the race, it sends no round
+});
+test('opening the board sends the round that waits, and shows the answer', async () => {
+  let up = false;
+  const { board, sent, part } = open({ fetch: () => up ? Promise.resolve({ ok: true, status: 200, json: async () => answer(1, [{ name: 'Sari', look: 'hijab', score: 80 }]) }) : Promise.reject(new Error('offline')) });
+  board.start(); await board.finished(round(80), me);
+  up = true;
+  await part('board-open').heard.click();
+  assert.deepEqual(sent.map(body => body.round && body.round.score), [80, 80]);
+  assert.equal(part('board-list').children[0].children[2].textContent, 'Sari');
+});
+test('a waiting round the server refuses is let go, and the board still opens', async () => {
+  let status = 0;
+  const { board, sent, part } = open({ fetch: () => status === 0 ? Promise.reject(new Error('offline'))
+    : Promise.resolve({ ok: sent.at(-1)?.round === undefined, status: sent.at(-1)?.round ? 422 : 200, json: async () => answer(0, [{ name: 'Budi', look: 'cowok', score: 9 }]) }) });
+  board.start(); await board.finished(round(80), me);
+  status = 1;
+  await part('board-open').heard.click();
+  assert.deepEqual(sent.map(body => !!(body && body.round)), [true, true, false]);
+  assert.equal(part('board-list').children[0].children[2].textContent, 'Budi');
+});
+test('a better round that ends while the waiting one is on its way is not forgotten', { timeout: 5000 }, async () => {
+  const store = new Map(), away = open({ store, fetch: () => Promise.reject(new Error('offline')) });
+  await away.board.finished(round(40), me);
+  let arrive, calls = 0;
+  const back = open({ store, fetch: () => ++calls === 1 ? new Promise(done => { arrive = done; }) : Promise.reject(new Error('offline')) });
+  back.board.start();
+  await back.board.finished(round(90), me);
+  arrive({ ok: true, status: 200, json: async () => answer() }); await settled();
+  assert.equal(JSON.parse(store.get('piring-kondangan.board')).waiting.score, 90);
+});
 test('without the server, or without storage, a round still ends quietly', async () => {
   for (const fetch of [() => Promise.reject(new Error('down')), () => { throw new Error('missing'); }, () => Promise.resolve({ ok: false, status: 503 }),
     () => Promise.resolve({ ok: true, status: 200, json: async () => { throw new Error('html'); } }), () => Promise.resolve({ ok: true, status: 200, json: async () => ({}) })]) {

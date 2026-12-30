@@ -22,7 +22,7 @@ const Leaderboard = (() => {
     }
     return kept.player;
   }
-  function readSent() { // { day, score, name, look, waiting }: what the server has of this player; waiting: a round that did not arrive
+  function readSent() { // { day, score, name, look }: what the server has of this player; { waiting, as }: a round that did not arrive, and whose
     try { kept.sent = JSON.parse(localStorage.getItem(SENT_KEY)) || kept.sent; } catch { /* none kept */ }
     return kept.sent || {};
   }
@@ -50,21 +50,34 @@ const Leaderboard = (() => {
     } finally { clearTimeout(timer); }
   }
 
+  // Sends a round and remembers that it arrived. What was kept is read again after the answer: another round may have ended meanwhile.
+  async function send(round, { name, look }) {
+    const board = await ask({ player: player(true), name, look, round });
+    const sent = readSent(), day = today(), score = Math.max(round.score, sent.day === day ? sent.score || 0 : 0);
+    keepSent({ day, score, name, look, ...(sent.waiting && sent.waiting.score > round.score ? { waiting: sent.waiting, as: sent.as } : {}) });
+    return board;
+  }
+  // The round that did not arrive goes out when the game or the board is opened, on a later day too (it counts for the day it arrives).
+  async function sendWaiting() {
+    const { waiting, as } = readSent();
+    if (!isAvailable() || !waiting || !as) return null;
+    const board = await send(waiting, as);
+    return board.refused ? null : board;
+  }
+
   // A finished round. Only a better score of the day, or a new name or guest, is sent: the free store has a limit on writes.
   async function finished(round, { name, look }) {
     showPlace(null);
     if (!isAvailable()) return;
     const sent = readSent(), day = today(), sameDay = sent.day === day;
     let best = round.score > 0 && round.pile.length ? report(round) : null;
-    if (sameDay && sent.waiting && (!best || sent.waiting.score > best.score)) best = sent.waiting;
+    if (sent.waiting && (!best || sent.waiting.score > best.score)) best = sent.waiting;
     const isNews = best && (!sameDay || best === sent.waiting || best.score > sent.score || name !== sent.name || look !== sent.look);
     if (!isNews) return refresh(round);
     try {
-      const board = await ask({ player: player(true), name, look, round: best });
-      const score = Math.max(best.score, sameDay ? sent.score || 0 : 0);
-      keepSent({ day, score, name, look });
+      const board = await send(best, { name, look });
       if (!board.refused && !isNextRound(round)) showPlace(board.today);
-    } catch { keepSent({ day, score: 0, ...(sameDay ? sent : {}), waiting: best }); } // it goes along with the next round
+    } catch { keepSent({ day, score: 0, ...(sameDay ? sent : {}), waiting: best, as: { name, look } }); } // sendWaiting() or the next round takes it along
   }
   const isNextRound = round => typeof game !== 'undefined' && game !== round;
 
@@ -124,10 +137,10 @@ const Leaderboard = (() => {
     part('board-close').focus();
     paint(latest && latest.board);
     const id = player(false);
-    if (isFresh() && (latest.isOurs || !id)) return;
+    if (isFresh() && (latest.isOurs || !id) && !readSent().waiting) return;
     if (!latest) tell('...');
     try {
-      const board = await ask(id ? { player: id } : null);
+      const board = await sendWaiting() || await ask(id ? { player: id } : null);
       if (turn === opened && isOpen()) paint(board);
       if (!part('start').hidden) showRace(board.today);
     } catch { if (turn === opened && isOpen() && !latest) tell(WORDS.board.down); }
@@ -146,6 +159,7 @@ const Leaderboard = (() => {
     part('board-close').addEventListener('click', shut);
     for (const button of part('board').querySelectorAll('[data-list]')) button.addEventListener('click', () => { list = button.dataset.list; paint(latest && latest.board); });
     window.addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) shut(); });
+    sendWaiting().catch(() => {}); // still no signal: it stays kept
   }
   return { start, finished, refresh, isOpen, report };
 })();
