@@ -5,8 +5,9 @@
 // The game plays without this file and without its server.
 const Duel = (() => {
   const ADDRESS = '/api/play', PLAYER_KEY = 'piring-kondangan.player', HANDLE_KEY = 'piring-kondangan.handle', OWN_KEY = 'piring-kondangan.rooms', QUIET_KEY = 'piring-kondangan.quiet';
-  const MS = { wait: 2000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 10000, gap: 60000, rest: 600000, quiet: 1800000, gone: 20000, here: 30000 };
-  const WAIT_LIMIT = { find: 180, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
+  const MS = { wait: 2000, waitLonger: 4000, waitLink: 8000, play: 3000, inbox: 6000, reply: 8000, online: 10000, asking: 4000, join: 1200, asks: 10000, gap: 60000, rest: 600000, quiet: 1800000, gone: 20000, here: 30000 };
+  const QUICK_ASKS = 5; // then less often: each ask takes from the day's share of the server
+  const WAIT_LIMIT = { find: 90, link: 600, handle: 70 }, IDLE_MINUTES = 10; // seconds; then nobody is asked for any more
   const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
   const part = id => document.getElementById(id), words = () => WORDS.people;
   const isAvailable = () => location.protocol === 'https:' && !navigator.webdriver && typeof fetch === 'function';
@@ -143,13 +144,13 @@ const Duel = (() => {
     if (match) leave(); // the round before may not have told its score yet
     match = now;
     const until = Date.now() + WAIT_LIMIT[now.kind] * 1000;
-    let failed = 0;
+    let failed = 0, asks = 0;
     while (!isGone(now)) {
       if (Date.now() > until) { match = null; show('nobody'); return; }
       try {
         if (document.visibilityState !== 'hidden') { const other = await step(); failed = 0; if (isGone(now)) return; if (other) { if (other.phase === 'no') { match = null; show('declined', now); } else begin(other); return; } }
       } catch (error) { if (isGone(now)) return; if (++failed >= 3 || error.status === 429) { match = null; show(error.status === 429 ? 'full' : 'down'); return; } }
-      await pause(MS.wait + Math.random() * 400);
+      await pause((++asks < QUICK_ASKS ? MS.wait : now.kind === 'link' ? MS.waitLink : MS.waitLonger) + Math.random() * 400);
     }
   }
   // Both know of each other: the room, and the other's name and face when they are there already.

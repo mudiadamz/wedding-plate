@@ -11,7 +11,7 @@ const LIMITS = {
   textLength: 80, kept: 40, messageMs: 3600 * 1000, dareMs: 180 * 1000,
   busyMs: 5000, calmMs: 12000, peekMs: 60000, // how old the copy in memory may be: somebody wrote just now, nobody did, or only the lobby asks
   gapMs: 3000, perMinute: 5, addressPerMinute: 10, addressPerHour: 60, // messages; many phones share an address on a mobile network
-  asksPerMinute: 120, takeMs: 15000, sureMs: 1000,
+  asksPerMinute: 600, takeMs: 15000, sureMs: 1000,
 };
 
 // ----- what may be written -----
@@ -24,7 +24,7 @@ const squeeze = word => word.replace(/(.)\1+/g, '$1');
 const PARTS = ['gacor', 'judol', 'judionline', 'togel', 'maxwin', 'sbobet', 'pragmatic', 'scatter', 'kasino', 'casino', 'jackpot', 'freebet', 'freespin', 'slotonline',
   'bugil', 'telanjang', 'bispak', 'openbo', 'perkosa', 'bangke', 'toket', 'kampang', 'ngocok'].map(squeeze);
 const WORDS_ALONE = ['judi', 'slot', 'slots', 'depo', 'deposit', 'wd', 'rtp', 'toto', 'bet', 'poker', 'parlay', 'vcs', 'tetek', 'bacot', 'kafir'].map(squeeze);
-const GAMBLING_NAME = /^(hoki|slot|bet|win|toto|jp|cuan|raja|dewa|gacor|zeus)[a-z]*\d{2,3}$/;
+const GAMBLING_NAME = /^(?:(?:raja|dewa)?(?:hoki|slots?|bet|win|toto|jp|cuan|gacor|zeus|poker|togel)+)\d{2,3}$/;
 
 const cleanText = value => [...[...String(value ?? '').normalize('NFKC').replace(/\s+/gu, ' ')].filter(char => /[\p{L}\p{N}\p{P}\p{S} \u200d\ufe0f]/u.test(char)).join('').replace(/ +/g, ' ').trim()]
   .slice(0, LIMITS.textLength).join('').trim();

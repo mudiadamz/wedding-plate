@@ -196,6 +196,21 @@ test('the day\'s share of the free plan is never passed; rounds under way go on 
   spent.kept.set('used:2026-12-31', { text: JSON.stringify({ reads: 0, writes: LIMITS.writesPerDay }), until: Infinity });
   assert.deepEqual(await spent.sync(1, 'a', { phase: 'play' }), { error: 'full' });
 });
+test('ten phones on one wifi are all answered; one phone that asks without end is not', async () => {
+  const page = open(), wifi = { 'x-forwarded-for': '9.9.9.9' }, wait = n => page.ask('find', { player: hex(n), ticket: hex(n) }, wifi);
+  for (let turn = 0; turn < 30; turn++) for (let n = 1; n <= 10; n++) assert.equal((await wait(n)).status, 200);
+  const answers = [];
+  for (let i = 0; i <= LIMITS.perMinute; i++) answers.push((await wait(11)).status);
+  assert.deepEqual([answers.at(-2), answers.at(-1)], [200, 429]);
+  assert.equal((await wait(12)).status, 200);
+});
+test('who only waits in a room is written down now and then, and at once when the round begins', async () => {
+  const page = open(), at = () => JSON.parse(page.kept.get('room:abcdefghij:a').text), begun = page.time;
+  await page.sync(1, 'a', { phase: 'wait' });
+  page.time += 8000; await page.sync(1, 'a', { phase: 'wait' }); assert.equal(at().at, begun);
+  page.time += 8000; await page.sync(1, 'a', { phase: 'wait' }); assert.equal(at().at, page.time);
+  page.time += 1000; await page.sync(1, 'a', { phase: 'play' }); assert.deepEqual([at().phase, at().at], ['play', page.time]);
+});
 test('asks from elsewhere or without sense are refused', async () => {
   const page = open();
   assert.equal((await page.ask('find', { player: hex(1), ticket: hex(1) }, { origin: 'https://example.com' })).status, 403);

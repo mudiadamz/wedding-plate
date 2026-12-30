@@ -194,10 +194,11 @@ and automated touches has played it. The drawings are the final ones.
 - **Kept on the server:** name, guest, score, and hashes: of a random number the browser made, and of the address with a salt that is
   thrown away each day (for the limit of 150 writes a day). Browsers driven by a script never send, but `?uji` testers do.
 - **Playing against a person** (29 Dec, my call): `api/play.js` keeps what goes on in the Runtime Cache of Vercel, which needs no account
-  and no key; the handles are in `handles.json` in the Blob store. Asked every 2 to 3 s, not a socket: an open socket would burn the free
+  and no key; the handles are in `handles.json` in the Blob store. Asked every 2 to 8 s, not a socket: an open socket would burn the free
   memory hours that admuiux.com shares. The cache may answer with something 1 to 2 s old and may forget: so each seat is written by
   one phone, and everything is asked again. The free plan has 200,000 writes a month for all our sites, so the game stops at 5,000
-  a day (about 80 to 100 matches); then "Lagi penuh", and the bot and the links go on.
+  a day (about 70 to 80 matches, or 160 people who wait for nobody; in a simulation 30 to 60 matches when a page has been open since
+  midnight, as the online number takes from the same share); then "Lagi penuh", and the bot goes on. A wait gets slower after five asks and ends after 90 s. The limit a minute is a player's; an address has a wide one, because a party shares one wifi.
 - **Who is online** (29 Dec): an open page says so every ten seconds (`online` in `api/_duel.js`). Each server instance counts in its memory, and
   once a minute at most puts its list together with the others' in one entry of the Runtime Cache: 1 write and 2 reads a minute
   (now and then one more of each), however many play, at most about 1,440 writes a day for each instance out of our 5,000; none

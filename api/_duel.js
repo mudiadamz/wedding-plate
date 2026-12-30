@@ -8,11 +8,13 @@ const Board = require('./_board.js');
 
 const LIMITS = {
   writesPerDay: 5000, readsPerDay: 28000, // the free plan has 200,000 and 1,000,000 a month, shared with our other sites
-  perMinute: 90,           // asks of one address; several phones may share it
+  perMinute: 60,           // asks of one player; a phone needs about 30
+  addressPerMinute: 400,   // a whole party on one wifi, or many phones behind one address of a mobile network
   handlesPerMonth: 300,    // in any 31 days: each is a write to the Blob store that the leaderboard uses too
   invitesPerMinute: 5, inviteSeconds: 60, declinedSeconds: 600,
   onlineMs: 150000, onlineShareMs: 60000, onlineMost: 2000, onlineBudget: .5, seekersMs: 10000, callMs: 8000, // who is online: over what time, how often it is written down, and up to which share of the day
-  roomSeconds: 3 * 24 * 3600, freshMs: 6000, dishes: 100,
+  roomSeconds: 3 * 24 * 3600, freshMs: 10000, dishes: 100,
+  stillHereMs: 15000,      // who only waits in a room is written down again this often, not at each ask
 };
 const RESERVED = ['admin', 'adam', 'admuiux', 'piring', 'piringkondangan', 'kondangan', 'bot', 'tamu', 'official', 'system'];
 const NAMES = Object.keys(TUNING.dishes), KINDS = NAMES.length, DAY = 24 * 3600 * 1000;
@@ -64,11 +66,11 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     }
     return Math.max((used.writes + unsaved.writes) / LIMITS.writesPerDay, (used.reads + unsaved.reads) / LIMITS.readsPerDay);
   }
-  function isTooFast(address) {
+  function isTooFast(who, limit) {
     const current = Math.floor(now() / 60000);
     if (current !== minute) { minute = current; asked = new Map(); }
-    asked.set(address, (asked.get(address) || 0) + 1);
-    return asked.get(address) > LIMITS.perMinute;
+    asked.set(who, (asked.get(who) || 0) + 1);
+    return asked.get(who) > limit;
   }
 
   // ----- handles: one for a player, for good. The pass proves it without reading the file each time. -----
@@ -220,7 +222,8 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
     const [taken, other] = await Promise.all([get(own), get(`room:${room}:${seat === 'a' ? 'b' : 'a'}`)]);
     const isFull = !!taken && taken.id !== id;
     // A round that is over stays as it was: its score is what a friend plays against.
-    if (!isFull && !(taken && taken.phase === 'over')) await set(own, { id, at: now(), name: Board.cleanName(name), look, ...clean }, LIMITS.roomSeconds);
+    const stillWaits = !!taken && taken.phase === 'wait' && clean.phase === 'wait' && now() - taken.at < LIMITS.stillHereMs;
+    if (!isFull && !stillWaits && !(taken && taken.phase === 'over')) await set(own, { id, at: now(), name: Board.cleanName(name), look, ...clean }, LIMITS.roomSeconds);
     const show = other && { name: other.name, look: other.look, phase: other.phase, score: other.score, log: logFor(other.log, buffetOf(buffet)), ending: other.ending, time: other.time, buffet: buffetOf(other.buffet), age: Math.max(0, now() - other.at) };
     return [200, { other: show || null, full: isFull }];
   }
@@ -235,10 +238,11 @@ function createDuel({ cache, handles, secret, now = Date.now }) {
       try { from = new URL(request.headers.origin).host; } catch { /* none, or not an address */ }
       if (from !== request.headers.host) return answer(403, { error: 'origin' });
       if (!/^application\/json\b/.test(request.headers['content-type'] || '') || !(Number(request.headers['content-length']) <= 4096)) return answer(400, { error: 'request' });
-      if (isTooFast(String(request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown')) return answer(429, { error: 'busy' });
+      if (isTooFast(`from ${String(request.headers['x-forwarded-for'] || '').split(',')[0].trim()}`, LIMITS.addressPerMinute)) return answer(429, { error: 'busy' });
       const body = request.body || {}, action = Object.hasOwn(ACTIONS, body.action) && ACTIONS[body.action];
       if (!action || !isSecret(body.player) || ((action === find || action === accept) && !isSecret(body.ticket)) || (action === accept && !/^[0-9a-f]{12}$/.test(body.seeker)) || (body.look !== undefined && !Board.LOOKS.includes(body.look))) return answer(400, { error: 'request' });
       if (action === online) return answer(...await online(body)); // mostly from memory; it looks after its own share
+      if (isTooFast(body.player, LIMITS.perMinute)) return answer(429, { error: 'busy' });
       const spent = await budget();
       if (spent >= 1 || (spent >= .85 && action !== sync)) return answer(429, { error: 'full' }); // what is left is for the rounds under way
       return answer(...await action(body));

@@ -110,6 +110,13 @@ test('nobody there: the bot is one tap away, and the one who gives up is not mat
   a.tap('find'); a.tap('people-close');
   assert.deepEqual([a.part('people').hidden, a.Duel.match], [true, null]);
 });
+test('who waits for nobody is told so after a while, and has not asked too often', async () => {
+  const host = server(), a = phone(host, 'Sari');
+  a.tap('find');
+  await until(() => /Belum ada/.test(a.part('people-note').textContent), 'nobody');
+  const asks = host.asked.filter(({ action }) => action === 'find').length;
+  assert.ok(asks >= 5 && asks <= 27, `${asks} asks`);
+});
 test('who leaves the round is told of; who falls silent does not keep the other waiting', async () => {
   for (const way of ['left', 'signal']) {
     const host = server(), a = phone(host, 'Sari'), b = phone(host, 'Budi');
