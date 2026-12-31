@@ -294,7 +294,7 @@ and the name of the next one only, small, with its landmark. Reaching one is sti
 
 **A QR code.** Many people here do not type an address. The share picture has the game's QR code at the bottom right on a
 white card, "SCAN & MAIN"; the score, the address and the maker move left of it. On a computer the start screen shows it in
-the corner: "Lebih seru di HP. Scan, langsung main." The code is made once (src/qr.js: version 2, M) and is checked to read
+the corner: "Lebih seru di HP. Scan, lalu main." The code is made once (src/qr.js: version 2, M) and is checked to read
 back as the address. The link in the message stays: in WhatsApp it is the way in.
 
 ## What the scripts scored

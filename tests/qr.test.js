@@ -14,7 +14,9 @@ test('the QR code is a version 2 code with its three finder squares', () => {
   }
   const timing = QR.ROWS[6].slice(8, 17); // the timing row between the top finders: dark and light by turns
   assert.strictEqual(timing, '101010101');
-  assert.strictEqual(QR.ADDRESS, 'https://piring.admuiux.com');
+  assert.strictEqual(QR.ADDRESS, 'https://gaming.men/piring');
+  const share = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/share.js'), 'utf8');
+  assert.ok(share.includes(`GAME_LINK = '${QR.ADDRESS}'`), 'the message and the picture name the address of the code');
 });
 
 test('a name by chance is a first name and a number', () => {

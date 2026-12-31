@@ -9,6 +9,9 @@ and automated touches has played it. The drawings are the final ones.
 
 - **Grown up (28 Dec, my call):** night colours, Plus Jakarta Sans, faces of young adults; the jokes may have a crush and an ex
   in them, never a body, the couple, a custom or a religion (the ROADMAP rule stands). GDD part 11.
+- **What is shared says gaming.men/piring (31 Dec, Adam):** the message, the copied link, the picture and the QR code. That page has the button
+  that opens the game; a friend's challenge (`gaming.men/piring#m=...`) goes on into the game by itself (site/app.js of the gaming-men
+  repository). The game itself stays at piring.admuiux.com, and links sent before go on working.
 - **The QR code is fixed:** the address does not change, so src/qr.js holds the code itself and no QR library is loaded.
   Made with segno once; tests/qr.test.js checks its shape, and its reading was checked with OpenCV on the result picture.
 - **A name, given before asked:** a box nobody fills stops nobody; the name is filled in and the player may change it.

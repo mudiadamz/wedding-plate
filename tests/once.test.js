@@ -35,7 +35,7 @@ test('start: no canvas that these tests do not know, and no text twice', () => {
   const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));
   assert.equal([...start.matchAll(/<canvas/g)].length, 4); // take, hold, the guest, the QR code on a computer
   const words = start.replace(/<[^>]+>/g, ' ').toLowerCase().match(/\p{L}+/gu);
-  for (const word of ['kondangan', 'main', 'senyum']) assert.equal(count(words.join(' ').replace('langsung main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
+  for (const word of ['kondangan', 'main', 'senyum']) assert.equal(count(words.join(' ').replace('lalu main', '').replace('tahan spasi senyum', '').split(/ +/), word), 1, word);
 });
 test('start: one hint is seen at a time, with one dot for each; one dice for the name', () => {
   const start = html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>'));

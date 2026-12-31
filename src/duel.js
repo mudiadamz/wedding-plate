@@ -258,7 +258,7 @@ const Duel = (() => {
   // ----- by WhatsApp: opens it with a message to send, and sends nothing itself -----
   function linkTo(code, score, buffet = Rules.BUFFET) {
     const more = new URLSearchParams({ m: code, b: buffet, ...(score ? { s: score } : {}), g: ART.LOOKS.indexOf(look), ...(nameIsOwn() ? { n: playerName } : {}) });
-    return `${GAME_LINK}/#${more}`;
+    return `${GAME_LINK}#${more}`;
   }
   function openWhatsApp(message) {
     const address = `https://wa.me/?text=${encodeURIComponent(message)}`;

@@ -1,6 +1,6 @@
 'use strict';
 // Sending the result: the phone's own share menu, else WhatsApp. Nothing is sent by the page itself.
-const GAME_LINK = 'https://piring.admuiux.com';
+const GAME_LINK = 'https://gaming.men/piring'; // its page there, with the button that opens the game; an invitation, after a #, goes on into the game by itself
 
 // beforeLeaving is called when WhatsApp is about to open, maybe in the game's own window.
 async function shareMessage(message, beforeLeaving) {
