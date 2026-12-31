@@ -9,6 +9,8 @@
   <a href="https://piring.admuiux.com"><img src="docs/demo.gif" width="300" alt="Potongan satu ronde: lauk ditumpuk di piring, porsi terakhir di nampan emas diambil sebelum kamera menyorot, tamunya senyum, lalu tumpukannya makin tinggi"></a>
 </p>
 
+<p align="center">Dipimpin Adam Mudianto, developer lead. <a href="#cara-rilisnya-dipimpin">Cara rilisnya diputuskan</a></p>
+
 ## Cara mainnya
 
 - **Ketuk: ambil.** Lauk lewat di atas piring. Yang ada di tengah jatuh ke tumpukanmu.
@@ -36,6 +38,18 @@
 - **Tinggal kirim ke grup.** Hasilmu jadi foto makanan: tumpukanmu sendiri dari dekat, muka tamumu, gelar, dan skor buat ditantang. Biar temanmu yang panas.
 
 <h3 align="center"><a href="https://piring.admuiux.com">Coba, bisa dapat gelar apa?</a></h3>
+
+## Cara rilisnya dipimpin
+
+Saya Adam Mudianto, yang memimpin pembuatan game ini. Tiga hal yang paling menentukan rilisnya:
+
+- **Tanggal maju, isi dipotong.** Rilis saya majukan dari 12 Januari 2027 ke 31 Desember 2026, dan daftar potongnya ditulis sekalian. Suara, koleksi gelar, dan tantangan teman sempat kembali sebelum rilis. Menu kedua dan ronde harian belum.
+- **Jalan mundur dicek sebelum hari rilis.** Tiap bagian berisiko diperiksa, bisa dicabut sendiri atau tidak. Obrolan lobi ternyata bentrok di 9 berkas, jadi pengamannya sakelar di `chat.json`.
+- **Yang bocor ikut ditulis.** Skor tidak tersimpan ke papan dari 29 Desember malam sampai sekitar sejam sesudah rilis, padahal tes lulus karena memakai penyimpanan tiruan. Dibetulkan di hari rilis.
+
+Cerita lengkapnya ada di [tanggal rilis yang dimajukan](https://admuiux.com/blog/cara-memajukan-tanggal-rilis) dan [apa yang dicabut kalau rilis bermasalah](https://admuiux.com/blog/apa-yang-dicabut-sebelum-rilis).
+
+Game buatan orang Indonesia lainnya saya kumpulkan di [gaming.men](https://gaming.men).
 
 ---
 
