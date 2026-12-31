@@ -134,6 +134,8 @@ From how three Indonesian browser games spread. They are the ones that worked, s
 5. By Mon 4 Jan: a short press text, facts and real numbers only.
 
 ## After launch
+For 1 to 5 Jan the list under "The first update" replaces the rows of this table.
+
 First what brings one player to the next, then the big new thing. All of it only when the game is out; a fault that a real
 player finds goes before everything here. If the release slips, these days slip with it.
 
@@ -194,7 +196,7 @@ Playing two at a time came in on Tue 29 Dec, on my call, with a small server. Mo
 Each menu changes how food stacks, not only how it looks, and regional dishes are checked first.
 
 ### When to stop
-- Thu 7 Jan: fewer than 10 new players and nobody has written a word: the party stays a trial, and the work goes to being found.
+- Thu 7 Jan: fewer than 10 new players and nobody has written a word: the party does not start, and the work goes to being found.
 - Thu 21 Jan: fewer than 50 new players in all: no more updates. The game stays up.
 - Two weeks in which nothing moves: stop, and say why.
 
