@@ -46,7 +46,7 @@ release version were taken out: they play whole rounds in a browser, and those c
 leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 were done;
 on Thu 31 Dec, 18 of the 19 are done; left is a player who did not make the game.
 
-## Where it stands (Thu 31 Dec, 12:50 WIB)
+## Where it stands (Thu 31 Dec, 21:35 WIB)
 The game is out: live, and told on Threads at 12:01 WIB. The release was tested as e9aa0f3. On Thu 31 Dec, in the morning,
 one change went on top (ceba6ca): the result, the challenge, the copied link, the picture and the QR code say
 gaming.men/piring, and a friend's challenge goes on into the game by itself. That was checked by running the page's own
@@ -56,10 +56,18 @@ script on challenge links, not on a phone.
   clock in those tests runs 30 times faster, and the change is only an address, so the busy computer is the likely cause,
   not proven. They are run again on a quiet computer before anything else goes into the game.
 - Not tried on the release version: sending a result, the result after the page is loaded again, a very short screen
-  (360x560), and two real phones playing against each other. How long it takes to open and frames a second are not measured.
+  (360x560), and two real phones playing against each other.
 - The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself.
-- The counter for Thu 31 Dec, read at 12:50 WIB: opened 6 times, the last at 12:36 WIB, and no new player yet. It is under
-  an hour since the post. We do not know who opened it.
+- The counter for Thu 31 Dec, read at 21:30 WIB: opened 12 times, 10 rounds played to the end (two of the ten ended at about
+  midnight, before the release), 2 new players (13:20 and 20:59 WIB), 2 returns by players of an earlier day (one of them at
+  00:06, before the release), and "send" tapped twice. Seven of the ten rounds ended after 18:54 WIB. We do not know who they are,
+  so it is a sign and not a proof that one round makes people want another.
+- The leaderboard saves again: two scores of Thu 31 Dec stand on it, 2,007 and 1,696. From Tue 29 Dec, 22:50 WIB, until about
+  13:00 WIB on the release day it had saved none, and the unit tests did not see it because they use a stand-in for the storage.
+- It opens in 1.3 seconds and 0.4 MB, without errors, measured on a computer that plays a slow phone. The limit is 45 frames a
+  second. The flat drawing makes 56 with a graphics chip and 20 to 30 without one, so it does not pass there. The 3D round, with a
+  graphics chip, made 55 to 57 in one run and 29 to 56 in the next. No real phone was measured.
+- On the same emulated phone the start screen freezes for about ten seconds while the 3D is built, and a tap on Play waits for it.
 
 The steps:
 - Step 1, the round is fun: judged now, and not answered. The limit was five new players since the post of 28 Dec, and there
@@ -69,6 +77,18 @@ The steps:
 - Step 4, playtest and fix: closed smaller than planned. All six release checks passed on 27 Dec on 98198c7, before the round
   became 3D. They were not repeated in full on the release version; what is missing is in the list above.
 - Step 5, launch: done on Thu 31 Dec, live and told at 12:01 WIB.
+
+## The first update (Fri 1 - Tue 5 Jan)
+One change at a time; the next one waits until the one before is tested. A game broken for a real player goes before all of it.
+- [ ] Sat 2 Jan: the start screen no longer freezes; who taps Play before the 3D is ready plays the round in the flat drawing
+- [ ] Sun 3 Jan: a new player is in the first round after one tap, against a bot that a beginner can beat, with a plate that
+  stands out from the table
+- [ ] Mon 4 Jan: who loses to a friend is offered the same round again and can send it back, and challenges sent and taken are
+  counted
+- [ ] Tue 5 Jan: smooth on phones without a graphics chip (sharpness steps down by itself), and hands that cost less to draw in 3D
+
+The party with six stalls moves from Fri 1 Jan to Fri 8 Jan at the earliest. It starts only if at least ten new players came by
+Thu 7 Jan, or somebody wrote about the game.
 
 ## Steps
 | Step | Dates | Done means |
@@ -125,6 +145,8 @@ player finds goes before everything here. If the release slips, these days slip 
 | Mon 4 Jan | Count the challenges: sent, opened, played to the end | The three numbers come in, so that on Tue 12 Jan we can see whether one player brings the next |
 
 ### The party you walk through
+Moved on Thu 31 Dec: it starts on Fri 8 Jan at the earliest, so every date in this part is a week later, at least.
+
 On my call (28 Dec): the game felt small beside other 3D games, so the next big step is the whole wedding party. Walk between
 the stalls, pile food from each, and find a chair before it spills. The plate is only safe once you sit, so the question is
 always the same: sit now, or one more stall? Still one thumb: slide to walk, let go to stop and smile, tap to take a dish.
@@ -331,3 +353,7 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   release date did not move.
 - Thu 31 Dec: the game is out and told on Threads at 12:01 WIB, on the day planned. No new player is counted yet. The weak
   point: the last change, the shared address, went in this morning without a full pass of the tests.
+- Thu 31 Dec, evening: 2 new players and 8 rounds finished since the release. The first update mends what a player meets first:
+  the frozen start screen, then the way into the first round. The party moves to Fri 8 Jan at the earliest, as its drawings are
+  heavier than what already freezes. The weak point: few people open the game, and of these repairs only the challenge to a friend
+  can bring more.
