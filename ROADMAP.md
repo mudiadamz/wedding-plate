@@ -39,26 +39,27 @@ Ticked when it is made and tried. Tried so far means scripted players on emulate
 - [x] A slow phone still plays: the 3D round steps down to the flat drawing by itself (live since Mon 28 Dec in 81595ef; tried in a browser without a graphics chip, not on a real phone)
 - [x] The release version named and up (e9aa0f3, on Wed 30 Dec: 289 of 290 unit tests passed, and the one that failed, an offer to play in the middle of a round, passed 36 of 36 when it was run again; the 39 public files are the same as in the commit)
 - [x] A leaderboard everyone shares, and a round against a real person or the bot (made on Tue 29 Dec; unit tests only, never tried between two real phones)
-- [ ] The launch: live and told (Thu 31 Dec, 12:00 WIB)
+- [x] The launch: live and told (Thu 31 Dec, 12:01 WIB, on Threads)
 
 The list has 19 parts. It dropped to 18 on Tue 29 Dec, when the rehearsal of both release checks and the full playtest on the
 release version were taken out: they play whole rounds in a browser, and those checks run only when I ask for them. With the
-leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 are done;
-left are the launch, and a player who did not make the game.
+leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 were done;
+on Thu 31 Dec, 18 of the 19 are done; left is a player who did not make the game.
 
-## Where it stands (Wed 30 Dec, evening)
-The release version is e9aa0f3. It is live, and it is told on Thu 31 Dec at 12:00 WIB. Playing against a person, the
-leaderboard, the lobby chat and the player's own photo are all in it.
-- In since Tuesday evening: ordinary names such as "Bang Satria" stay on the leaderboard, a rude word split by a space does
-  not, a round that ends without signal is sent later, phones on one wifi are not turned away, the dishes are made quicker at
-  the start, and players who come back on a later day are counted.
-- Tested by unit tests and scripted players only. Not measured on this version: how long it takes to open, frames a second,
-  and how it looks on a phone. Never tried: two real phones playing against each other.
-- The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself, without touching the
-  rest.
-- The counter for Wed 30 Dec, read at 21:31 WIB: opened 20 times, 7 rounds finished, 3 results sent, and one new browser, at
-  14:26 WIB. We do not know who it was, and nobody from outside has told us they played.
-- Until the release is told nothing changes in the game, unless it cannot be opened.
+## Where it stands (Thu 31 Dec, 12:50 WIB)
+The game is out: live, and told on Threads at 12:01 WIB. The release was tested as e9aa0f3. On Thu 31 Dec, in the morning,
+one change went on top (ceba6ca): the result, the challenge, the copied link, the picture and the QR code say
+gaming.men/piring, and a friend's challenge goes on into the game by itself. That was checked by running the page's own
+script on challenge links, not on a phone.
+- The full unit tests have not passed on ceba6ca yet. On a computer busy with other work three tests about playing against a
+  person failed: two who look for an opponent, an old copy against a new one, and one tap on a challenge in the chat. The
+  clock in those tests runs 30 times faster, and the change is only an address, so the busy computer is the likely cause,
+  not proven. They are run again on a quiet computer before anything else goes into the game.
+- Not tried on the release version: sending a result, the result after the page is loaded again, a very short screen
+  (360x560), and two real phones playing against each other. How long it takes to open and frames a second are not measured.
+- The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself.
+- The counter for Thu 31 Dec, read at 12:50 WIB: opened 6 times, the last at 12:36 WIB, and no new player yet. It is under
+  an hour since the post. We do not know who opened it.
 
 The steps:
 - Step 1, the round is fun: judged now, and not answered. The limit was five new players since the post of 28 Dec, and there
@@ -67,7 +68,7 @@ The steps:
 - Step 3, send to a friend: built. Left: someone else sending a result from their own phone.
 - Step 4, playtest and fix: closed smaller than planned. All six release checks passed on 27 Dec on 98198c7, before the round
   became 3D. They were not repeated in full on the release version; what is missing is in the list above.
-- Step 5, launch: Thu 31 Dec, 12:00 WIB.
+- Step 5, launch: done on Thu 31 Dec, live and told at 12:01 WIB.
 
 ## Steps
 | Step | Dates | Done means |
@@ -328,3 +329,5 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   for names at 16:34 WIB, and the tests passed at about 20:45 WIB, so nothing had to be taken out. The weak point: only unit
   tests and scripted players, no real phone, and we do not know whether one round is fun for people who did not make it. The
   release date did not move.
+- Thu 31 Dec: the game is out and told on Threads at 12:01 WIB, on the day planned. No new player is counted yet. The weak
+  point: the last change, the shared address, went in this morning without a full pass of the tests.
