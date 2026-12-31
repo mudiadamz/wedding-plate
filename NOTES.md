@@ -187,6 +187,8 @@ and automated touches has played it. The drawings are the final ones.
   function beside the static page; the private store `piring-leaderboard` (Singapore) hangs on the same Vercel project, so there is
   no other account and no key to paste. Chosen over the database of admuiux.com, which needs a migration run by hand. Each write goes
   only over the version that was read (`ifMatch`), else it reads again. A preview writes to its own file.
+  Once the file is above about 1 KB, a read gives a weak ETag (`W/"..."`), which `ifMatch` never accepts: no score was saved from
+  29 Dec 22:50 WIB until `api/_store.js` took the `W/` off (31 Dec).
 - **The free plan allows 2,000 writes a month, then shuts the store for 30 days**, reading too. So the page sends a round only when it is
   better than what the player sent that day (or the name or guest changed), and the server stops writing at 1,500 in any 31 days (the handles may take 300): the
   board stands still then, but is shown. Many more players than that: move it to a database table; only `api/_store.js` knows of Blob.

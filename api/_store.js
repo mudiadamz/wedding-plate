@@ -8,7 +8,8 @@ function createBlobStore(environment = process.env.VERCEL_ENV || 'development', 
     async read({ fresh }) {
       const found = await blob().get(path, { access: 'private', useCache: !fresh });
       if (!found || !found.stream) return null;
-      return { board: JSON.parse(await new Response(found.stream).text()), version: found.blob.etag };
+      // Above about 1 KB the network answers with a weak ETag, W/"..."; ifMatch takes only the store's own, without the W/.
+      return { board: JSON.parse(await new Response(found.stream).text()), version: found.blob.etag.replace(/^W\//, '') };
     },
     // False when somebody else wrote in between.
     async write(board, version) {
