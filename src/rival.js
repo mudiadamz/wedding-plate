@@ -42,7 +42,7 @@ const Rival = (() => {
   const FIRST_SCORE = 225; // for a player without a score yet: a first round should be won more often than lost
   function targetFor(scores, random) {
     const last = scores.slice(-5).sort((a, b) => a - b);
-    const usual = last.length ? last[Math.floor(last.length / 2)] : FIRST_SCORE;
+    const usual = last.length ? last[Math.floor((last.length - 1) / 2)] : FIRST_SCORE; // the middle one; of an even number, the lower of the two
     return Math.round(usual * (.8 + random() * .45));
   }
 

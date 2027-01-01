@@ -51,6 +51,14 @@ if (process.argv[2] === 'calibrate') {
     }
   });
 
+  test('with two scores it follows the lower one; with one or three, the middle one', () => {
+    const middling = () => 4 / 9; // neither above nor below the usual score
+    assert.equal(Rival.targetFor([400, 1000], middling), 400);
+    assert.equal(Rival.targetFor([1000, 400], middling), 400);
+    assert.equal(Rival.targetFor([700], middling), 700);
+    assert.equal(Rival.targetFor([900, 300, 500], middling), 500);
+  });
+
   test('a player who scores low meets a bot that scores as low', () => {
     const random = Rules.makeRandom(2);
     for (const usual of [200, 300]) {
