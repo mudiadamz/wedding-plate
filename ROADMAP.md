@@ -46,31 +46,30 @@ release version were taken out: they play whole rounds in a browser, and those c
 leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 were done;
 on Thu 31 Dec, 18 of the 19 are done; left is a player who did not make the game.
 
-## Where it stands (Fri 1 Jan, 12:15 WIB)
+## Where it stands (Fri 1 Jan, 16:00 WIB)
 The game is out: live, and told on Threads at 12:01 WIB. The release was tested as e9aa0f3. On Thu 31 Dec, in the morning,
 one change went on top (ceba6ca): the result, the challenge, the copied link, the picture and the QR code say
 gaming.men/piring, and a friend's challenge goes on into the game by itself. That was checked by running the page's own
 script on challenge links, not on a phone.
-- The full unit tests have not passed on ceba6ca yet. On a computer busy with other work three tests about playing against a
-  person failed: two who look for an opponent, an old copy against a new one, and one tap on a challenge in the chat. The
-  clock in those tests runs 30 times faster, and the change is only an address, so the busy computer is the likely cause,
-  not proven. They are run again on a quiet computer before anything else goes into the game.
+- The version that goes up on Sat 2 Jan passed all 331 unit tests on Fri 1 Jan.
 - Not tried on the release version: sending a result, the result after the page is loaded again, a very short screen
   (360x560), and two real phones playing against each other.
 - The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself.
 - The counter for Thu 31 Dec, the whole day: opened 20 times, 15 rounds played to the end, 7 new players, "send" tapped twice.
-- The counter for Fri 1 Jan, 00:00 to 12:12 WIB: opened 22 times, 55 rounds played to the end, 19 new players, "send" tapped
-  not once. The last of these came at 10:12 WIB. We do not know who they are or where they came from: browsers driven by a
-  script are not counted unless they hide it, so these are probably people, and that is not proven.
-- What it says: who opens the game plays it, close to three rounds for each new player, and nobody passes it on. Of the 15
-  scores on the board of Fri 1 Jan, 9 are below 450, which is what the bot aims at in a first round, so most beginners
-  probably lose to it. Copied links and challenges are not counted yet, so some passing on may be missed.
+- The counter for Fri 1 Jan, 00:00 to 15:44 WIB: opened 32 times, 70 rounds played to the end, 28 new players, "send" tapped
+  not once. We do not know who they are or where they came from: browsers driven by a script are not counted unless they hide
+  it, so these are probably people, and that is not proven.
+- What it says: of the 85 rounds in the two days, "send" was tapped after two. Nearly every opening of Fri 1 Jan led to a new
+  player's round, so the start screen is not where people are lost; passing it on is. Of the 15 scores on the board of Fri
+  1 Jan, 9 are below 450, which is what the bot aims at in a first round, so most beginners probably lose to it. Copied links
+  and challenges are not counted yet, so some passing on may be missed.
 - The leaderboard saves again: two scores of Thu 31 Dec stand on it, 2,007 and 1,696. From Tue 29 Dec, 22:50 WIB, until about
   13:00 WIB on the release day it had saved none, and the unit tests did not see it because they use a stand-in for the storage.
 - It opens in 1.3 seconds and 0.4 MB, without errors, measured on a computer that plays a slow phone. The limit is 45 frames a
   second. The flat drawing makes 56 with a graphics chip and 20 to 30 without one, so it does not pass there. The 3D round, with a
   graphics chip, made 55 to 57 in one run and 29 to 56 in the next. No real phone was measured.
 - On the same emulated phone the start screen freezes for about ten seconds while the 3D is built, and a tap on Play waits for it.
+  The version of Sat 2 Jan brings the longest freeze down to between 3.1 and 3.8 seconds there; the goal is under 3.
 
 The steps:
 - Step 1, the round is fun: judged now, and not answered. The limit was five new players since the post of 28 Dec, and there
@@ -85,12 +84,16 @@ The steps:
 Order changed on Fri 1 Jan, after the first night of numbers: passing it on and a bot that a beginner can beat come first,
 because that is where the numbers are weak. Each change is its own commit and goes up only after it is tested; one that fails is
 taken out alone. A game broken for a real player goes before all of it.
-- [ ] Sat 2 Jan: the start screen no longer freezes; who taps Play before the 3D is ready plays the round in the flat drawing
-- [ ] Sat 2 Jan: the bot of a first round aims at 225 points instead of 450
-- [ ] Sat 2 Jan: who loses to a friend is offered the same round again and can send it back, and challenges sent and taken are
-  counted
-- [ ] Sun 3 Jan: a new player is in the first round after one tap, with a plate that stands out from the table
-- [ ] Tue 5 Jan: smooth on phones without a graphics chip (sharpness steps down by itself), and hands that cost less to draw in 3D
+- [ ] Sat 2 Jan: the start screen freezes far shorter; who taps Play before the 3D is ready plays the round in the flat drawing
+- [ ] Sat 2 Jan: the bot of a first round aims at 225 points instead of 450, and in a third round it follows the lower of the
+  two scores so far
+- [ ] Sat 2 Jan: who loses to a friend is offered the same round again and can send it back, the button on the result says
+  "Tantang teman", and challenges sent and taken are counted
+- [ ] Mon 4 Jan: the rest of the freeze at the start, hands that cost less to draw in 3D, and a plate that stands out from the
+  table
+- [ ] Tue 5 Jan: smooth on phones without a graphics chip (sharpness steps down by itself)
+
+A new start screen waits, because the numbers do not point at it.
 
 The party with six stalls starts on Fri 8 Jan at the earliest. Its condition, ten new players by Thu 7 Jan, is met by the counter
 on Fri 1 Jan. It is looked at once more on Thu 7 Jan: if still nobody sends the game on, that is worked on before the party.
@@ -364,3 +367,6 @@ Each menu changes how food stacks, not only how it looks, and regional dishes ar
   the frozen start screen, then the way into the first round. The party moves to Fri 8 Jan at the earliest, as its drawings are
   heavier than what already freezes. The weak point: few people open the game, and of these repairs only the challenge to a friend
   can bring more.
+- Fri 1 Jan: the order of the first update changed again, because "send" was tapped only twice in 85 rounds: passing it on comes
+  first, and a new start screen waits. Taking the update back was rehearsed on a copy and gives exactly the version that is live
+  now.
