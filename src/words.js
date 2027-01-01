@@ -79,6 +79,8 @@ const WORDS = {
     empty: { toppled: 'Baru 1 lauk, piringnya udah tumpah 😭', caught: 'Belum sempet ngisi piring, udah kerekam kamera 😭',
       party: 'Semenit senyum terus ke kamera, piringnya lupa diisi 😭' },
     rest: '{score} poin, dapet gelar "{title}". Ada yang bisa lebih?\n{link}',
+    sameRound: '{score} poin, dapet gelar "{title}". Lauknya sama, bisa ngalahin?\n{link}', // the link opens the same round
+    won: '{score} lawan {theirs}. Menang! Bales ya 😎\n{link}', // back to the friend whose round it was
   },
 };
 const fillWords = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));

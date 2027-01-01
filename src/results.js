@@ -102,13 +102,16 @@ function standsOut(game) {
 }
 
 // The plate first, then how it ended, then the score; the link alone on the last line.
-function messageFor(game, link) {
+// isSameRound: the link opens this very round. isReply: it was a friend's round, so a win is told back with both scores.
+function messageFor(game, link, { isSameRound = false, isReply = false } = {}) {
   const words = WORDS.message, n = game.pile.length, special = standsOut(game);
   let happened = words.plate + (special ? special + words.thenStandsOut[game.endReason] : words.then[game.endReason]);
   if (!special && game.endReason === 'party' && n < 10) happened = words.fewAtTheEnd;
   if (!special && game.endReason === 'party' && n >= HUGE_PLATE) happened = words.plate + words.thenHuge;
   if (n < 2) happened = words.empty[game.endReason];
-  return fillWords(`${happened}\n${words.rest}`, { n, title: describeRound(game).title, score: formatScore(game.score), link });
+  const theirs = game.rival && game.rival.score, isWon = isReply && Number.isFinite(theirs) && game.score > theirs;
+  const rest = isWon ? words.won : isSameRound ? words.sameRound : words.rest;
+  return fillWords(`${happened}\n${rest}`, { n, title: describeRound(game).title, score: formatScore(game.score), theirs: isWon ? formatScore(theirs) : '', link });
 }
 
 if (typeof module !== 'undefined') module.exports = { TITLES, LADDER, heightLine, linesPassed, reachedLine, formatScore, describeRound, standsOut, messageFor };

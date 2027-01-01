@@ -792,3 +792,21 @@ The 3D world is built behind the first screen, a little at a time, so the screen
 "Sebentar..." on that same button, for two seconds at most; then the round begins, drawn flat when 3D is still not ready. Nothing is built during a round, and
 the drawing never changes from flat to 3D in the middle of one: the next round is the one in 3D. Against a person the round waits for nothing.
 A friend's finished score, by link, is like the bot: two seconds at most.
+
+## 31. The friend's round, once more (1 Jan 2027)
+Sending a round to a friend is there since part 24. Three things were missing. No new button, picture or line on any screen.
+
+**Not beaten yet: the same round again.** Who opened a friend's link and did not beat the score gets the friend back at "Main lagi": the face and
+"{name} dapet {score}. Lauknya sama, bisa ngalahin?", with the same dishes, the same camera and the friend's plate from the start. One tap on Main
+plays. The cross, or the house, ends it, and the next "Main lagi" asks "Lawan siapa?" as always. After a win it asks that at once.
+Why: scripted beginners win 42 of 100 rounds against each other at the first try and 71 within three. One try sends most of them away beaten.
+As often as they like, and each round counts for the board as any other: scripted players gain nothing from playing one round again. People who learn
+a round by heart are not measured.
+
+**The message says what the link does.** "{score} poin, dapet gelar "{title}". Lauknya sama, bisa ngalahin?" when the link opens this very round;
+"Ada yang bisa lebih?" stays for a link to the game alone. Who beats a friend sends back "{score} lawan {theirs}. Menang! Bales ya 😎", and that link
+opens the same round against the new score.
+
+**Counted**, a number for the day and nothing about anybody: `copy` (the link copied from the result) and `ask` (WhatsApp opened from "Ajak teman") beside
+`send`; `friend` (a round begun from a link) and `friendDone` (that round played to its end). A second try is not counted. One link in a group may be opened
+by many, so `friend` can be larger than what was sent.

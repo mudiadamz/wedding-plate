@@ -5,8 +5,8 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const pen = canvas => new Proxy({ canvas }, { set: (own, key, value) => (own[key] = value, true), get: (own, key) => key in own ? own[key] : key === 'measureText' ? () => ({ width: 9 }) : () => ({ addColorStop() {} }) });
-function open({ pieces = 1e9, pieceMs = 8, can = true, hasDuel = false, tappedAt } = {}) {
-  const phone = { now: 1000, timers: [], parts: {}, heard: {}, builds: [], inits: 0, rounds: 0, left: pieces, hooks: null };
+function open({ pieces = 1e9, pieceMs = 8, can = true, hasDuel = false, tappedAt, hash = '' } = {}) { // hash: of a friend's link, opened with the real duel.js while the server is down
+  const phone = { now: 1000, timers: [], parts: {}, heard: {}, builds: [], inits: 0, rounds: 0, left: pieces, hooks: null, counted: [], opened: [] };
   const listen = target => (type, run) => { (target[type] ??= []).push(run); };
   const make = (id = '') => {
     const heard = {}, words = { textContent: id === 'again' ? 'Main lagi' : 'Main' };
@@ -20,7 +20,7 @@ function open({ pieces = 1e9, pieceMs = 8, can = true, hasDuel = false, tappedAt
   const setTimeout = (run, ms = 0) => { const timer = { run, at: phone.now + ms }; phone.timers.push(timer); return timer; };
   const page = vm.createContext({
     console: { info() {}, log() {}, warn() {}, error: console.error }, performance: { now: () => phone.now }, setTimeout, clearTimeout: timer => { phone.timers = phone.timers.filter(one => one !== timer); },
-    count() {}, countPlayer() {}, setInterval() {}, clearInterval() {}, requestAnimationFrame: run => setTimeout(() => run(phone.now), 16), navigator: {}, location: { search: '', hash: '', protocol: 'file:', pathname: '/' }, innerWidth: 360, innerHeight: 740, devicePixelRatio: 2,
+    count: name => phone.counted.push(name), countPlayer() {}, setInterval() {}, clearInterval() {}, requestAnimationFrame: run => setTimeout(() => run(phone.now), 16), navigator: {}, location: { search: '', hash: '', protocol: 'file:', pathname: '/' }, innerWidth: 360, innerHeight: 740, devicePixelRatio: 2,
     addEventListener: listen(phone.heard), Path2D: class { constructor() { return new Proxy({}, { get: () => () => {} }); } }, Image: class {}, URL, URLSearchParams,
     document: { getElementById: phone.part, createElement: () => make(), addEventListener: listen(phone.heard), visibilityState: 'visible', fonts: { load: () => new Promise(() => {}) }, documentElement: make(), body: make() },
   });
@@ -31,7 +31,11 @@ function open({ pieces = 1e9, pieceMs = 8, can = true, hasDuel = false, tappedAt
     buildSome() { phone.builds.push(vm.runInContext('mode', page)); phone.now += pieceMs; return this.ready = --phone.left <= 0; },
   };
   if (hasDuel) page.Duel = { start: hooks => { phone.hooks = hooks; }, hasLink: () => false, choose: () => true, leave() {}, newCode: () => 'abcdef0000', seedOf: () => 7, record() {}, isAvailable: () => false };
-  for (const name of ['rules', 'words', 'results', 'rival', 'collection', 'share', 'drawings', 'art', 'scene', 'kept-result', 'hints', 'main']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
+  if (hash) {
+    Object.assign(page.location, { hash, protocol: 'https:' });
+    Object.assign(page, { crypto, AbortController, fetch: async () => { throw new Error('down'); }, history: { replaceState() { page.location.hash = ''; } }, open: to => { phone.opened.push(to); return {}; } });
+  }
+  for (const name of ['rules', 'words', 'results', 'rival', ...(hash ? ['duel'] : []), 'collection', 'share', 'drawings', 'art', 'scene', 'kept-result', 'hints', 'main']) vm.runInContext(read(`src/${name}.js`), page, { filename: name });
   phone.run = code => vm.runInContext(code, page);
   phone.tap = id => { for (const run of phone.part(id).heard.click) run({ detail: 1, preventDefault() {}, stopImmediatePropagation() {} }); };
   phone.pass = ms => { // time goes on, with every timer and frame in it
@@ -119,4 +123,60 @@ test('the page out of sight: nothing is built; who tapped Main and left finds th
 test('startRound() builds nothing by itself', () => {
   const main = read('src/main.js'), round = main.slice(main.indexOf('function startRound('), main.indexOf('// May a small question'));
   assert.doesNotMatch(round, /start3d|init\(/); assert.equal([...main.matchAll(/World3D\.init\(/g)].length, 1); // only ?3d
+});
+
+// ----- a brand-new phone that opens a friend's challenge: nothing kept, 3D not built, the server down -----
+const CHALLENGE = '#m=abcdefghij&b=2&s=500&g=0&n=Sari';
+const only = (phone, name) => phone.counted.filter(one => one === name).length;
+function endWith(phone, score) { phone.run(`game.score = ${score}`); phone.finish(); }
+const friendsRound = phone => phone.run('[game.code, game.buffet, rival.remote, rival.name, rival.other.score].join()');
+function challenged(options) {
+  const phone = open({ hash: CHALLENGE, ...options }); phone.pass(300);
+  assert.equal(phone.part('people').hidden, false); assert.match(phone.part('people-note').textContent, /^Sari dapet 500\./);
+  return phone;
+}
+
+test('a friend\'s challenge on a new phone without 3D yet: "Sebentar...", then the friend\'s round, flat, counted once', () => {
+  const phone = challenged(); phone.tap('people-go'); phone.tap('people-go');
+  assert.equal(phone.part('people-go').lastChild.textContent, 'Sebentar...'); assert.equal(phone.mode(), 'start'); assert.equal(only(phone, 'friend'), 0);
+  phone.pass(2100);
+  assert.equal(phone.mode(), 'play'); assert.equal(phone.World3D.ready, false);
+  assert.equal(friendsRound(phone), 'abcdefghij,2,true,Sari,500');
+  phone.pass(3000); assert.deepEqual([only(phone, 'friend'), only(phone, 'friendDone')], [1, 0]);
+  endWith(phone, 120); phone.pass(3000); assert.deepEqual([only(phone, 'friend'), only(phone, 'friendDone')], [1, 1]);
+});
+test('a friend\'s challenge whose 3D gets ready while it waits: the same round in 3D, counted once; also where there is no 3D', () => {
+  for (const options of [{ pieces: 60 }, { can: false }]) {
+    const phone = challenged(options); phone.tap('people-go'); phone.pass(1500);
+    assert.equal(phone.mode(), 'play'); assert.equal(phone.World3D.ready, options.can !== false);
+    assert.equal(friendsRound(phone), 'abcdefghij,2,true,Sari,500');
+    endWith(phone, 900); phone.pass(3000); assert.deepEqual([only(phone, 'friend'), only(phone, 'friendDone')], [1, 1]);
+  }
+});
+test('the challenge closed while it waits for 3D: no round, and nothing counted', () => {
+  const phone = challenged(); phone.tap('people-go'); phone.pass(500); phone.tap('people-close'); phone.pass(3000);
+  assert.equal(phone.mode(), 'start'); assert.deepEqual([only(phone, 'friend'), only(phone, 'friendDone')], [0, 0]);
+});
+test('Main lagi after losing to a friend: the same dishes again, also while 3D is still being built; after winning "Lawan siapa?"', async () => {
+  const phone = challenged(); phone.tap('people-go'); phone.pass(2100); endWith(phone, 120);
+  for (let i = 0; i < 40; i++) { phone.pass(50); await new Promise(setImmediate); } // its picture first, then the building goes on
+  assert.equal(phone.builds.at(-1), 'end');
+  phone.tap('again'); assert.equal(phone.part('people').hidden, false); assert.equal(phone.part('people-go').hidden, false); assert.equal(phone.part('people-choose').hidden, true);
+  phone.tap('people-go'); assert.equal(phone.part('people-go').lastChild.textContent, 'Sebentar...'); phone.pass(2100);
+  assert.equal(phone.mode(), 'play'); assert.equal(friendsRound(phone), 'abcdefghij,2,true,Sari,500');
+  endWith(phone, 900); assert.deepEqual([only(phone, 'friend'), only(phone, 'friendDone'), only(phone, 'finished')], [1, 1, 2]); // the second try is no new friend
+  phone.tap('again'); assert.equal(phone.part('people-choose').hidden, false); assert.equal(phone.part('people-go').hidden, true);
+});
+test('every link given away opens gaming.men/piring: the message, the copied link and the one from the lobby', () => {
+  const phone = challenged({ can: false }); phone.tap('people-go'); endWith(phone, 900);
+  const message = phone.run('resultMessage(game)'), link = message.split('\n').at(-1);
+  assert.match(message, /900 lawan 500\. Menang! Bales ya/); assert.match(link, /^https:\/\/gaming\.men\/piring#m=abcdef[0-9a-z]{4}&b=2&s=900&/); assert.equal(phone.run('resultLink()'), link);
+  phone.tap('again'); phone.tap('ask-whatsapp');
+  assert.match(decodeURIComponent(phone.opened[0]), /https:\/\/gaming\.men\/piring#m=/); assert.equal(only(phone, 'ask'), 1);
+  assert.doesNotMatch(message + phone.opened[0], /admuiux/);
+});
+test('the bot that stands in for a friend who is not there: a win over it is not told as a win over the friend', () => {
+  const phone = open({ hash: '#m=abcdefghij&b=2&g=0&n=Sari', can: false }); phone.pass(300); phone.tap('people-go');
+  assert.equal(phone.run('game.code'), 'abcdefghij'); assert.ok(!phone.run('rival.remote'));
+  endWith(phone, 9000); assert.doesNotMatch(phone.run('resultMessage(game)'), /Menang/); assert.equal(only(phone, 'friendDone'), 1);
 });

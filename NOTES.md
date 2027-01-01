@@ -179,7 +179,7 @@ and automated touches has played it. The drawings are the final ones.
   With fewer than 2 dishes there is no such line, as before.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
-- **Seven anonymous numbers are counted** (`src/count.js`, by the free counter Abacus), each per address and Jakarta day: `opened`,
+- **Eleven anonymous numbers are counted** (`src/count.js`, by the free counter Abacus; four of them for a round given to a friend, GDD part 31), each per address and Jakarta day: `opened`,
   `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Kirim ke teman"). Nothing about the player goes along.
   Three more tell who comes back: `again` (the first round of a later day, once a day), `day1` (that day is the one right after the
   first) and `week1` (the first return, within seven days, once). The days of the first and the last round stay in the browser
@@ -191,7 +191,8 @@ and automated touches has played it. The drawings are the final ones.
 - **The result comes back after WhatsApp** (`src/kept-result.js`). Browsers inside other apps may open wa.me in the game's own window, and
   Back then loads the page anew: the start screen came, and the result was lost. What the result needs of the round is now kept in
   `sessionStorage` just before WhatsApp opens, and shown again for 30 minutes, until a new round starts. The words are not kept but told
-  again from the round. It is not counted again and does not touch the best score. It is kept as well whenever the player leaves the result screen.
+  again from the round. It is not counted again and does not touch the best score. That it was a friend's round is not kept: after such a reload
+  a win is told as any round, and Main lagi asks "Lawan siapa?". It is kept as well whenever the player leaves the result screen.
   The price: on a computer, where WhatsApp opens in a tab of its own, loading the page again in that time shows the result too.
 
 - **The leaderboard is one small file in Vercel Blob** (29 Dec, my call: a leaderboard before the release). `api/leaderboard.js` is a

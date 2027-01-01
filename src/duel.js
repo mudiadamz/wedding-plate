@@ -83,6 +83,7 @@ const Duel = (() => {
 
   // ----- a match: from waiting to the last word on the result. One at a time. -----
   let match = null, hooks = null;
+  let linked = null; // the last round from a friend's link: { game, isFirst, isAgainstFriend, code, friend }
   function begin(other, isBot = false) {
     const now = match;
     hide(); now.phase = 'play'; if (seeking && !isJoining) closeSeeker();
@@ -133,7 +134,7 @@ const Duel = (() => {
   const resultOf = rival => rival.outcome || (match && match.rival === rival ? outcome(match) : hasEnded(rival.other) ? { name: rival.name, look: rival.look, score: rival.other.score } : { name: rival.name, look: rival.look, signal: true });
 
   function leave() { // out of the waiting or the round. The other is told, unless the score is there already.
-    const now = match; match = null;
+    const now = match; match = null; if (linked) linked.isRefused = true;
     if (!now || !now.code) return;
     if (now.game && now.game.over) { if (!now.isTold) sync(now, stateOf(now.game)).catch(() => {}); } // the last word, when the next round comes quickly
     else if (now.kind !== 'link' || now.phase === 'play') sync(now, { phase: 'left' }).catch(() => {}); // a link stays good for the friend who has it
@@ -268,6 +269,7 @@ const Duel = (() => {
     const now = openRoom('link');
     show('link'); waitInRoom(now);
     openWhatsApp(fillWords(words().message, { link: linkTo(now.code) }));
+    if (typeof count === 'function') count('ask');
   }
   // From the result: a link to the same round, against this score. The room opens when the link is really given away: open(), once. Several friends may open it.
   function challenge(game) {
@@ -307,8 +309,23 @@ const Duel = (() => {
   }
   function beginFriend() {
     const { friend } = match, isHere = friend.heardAt && friend.age + Date.now() - friend.heardAt < MS.here && friend.phase !== 'over';
+    const now = match, { code, isAgain } = now;
     if (hasEnded(friend)) begin(friend); else begin({ ...friend, isLive: true }, !isHere); // nobody there and no score yet: the bot, in the same round
+    linked = { game: hooks.game(), isFirst: !isAgain, isAgainstFriend: !!now.rival, code, friend };
+    if (!isAgain && typeof count === 'function') count('friend');
   }
+  // Not beaten yet: Main lagi shows the friend and the score again, for the same dishes. The cross there, or the lobby, ends it.
+  function offerAgain() {
+    const last = linked, game = hooks.game();
+    if (!last || last.isRefused || last.game !== game || !game.over || !hasEnded(last.friend) || game.score > last.friend.score) return false;
+    leave(); // the round just played may not have told its score yet
+    match = { kind: 'friend', code: last.code, seat: 'b', friend: last.friend, isAgain: true };
+    show('friend', match);
+    return true;
+  }
+  const isFromLink = game => !!linked && linked.game === game;
+  const isFirstFromLink = game => isFromLink(game) && linked.isFirst;
+  const isAgainstFriend = game => isFromLink(game) && linked.isAgainstFriend; // not when the bot stood in for a friend who was not there
 
   // ----- by handle -----
   const toHandle = value => String(value || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 15);
@@ -482,6 +499,7 @@ const Duel = (() => {
   function hide() { part('people').hidden = true; part('start').inert = part('result').inert = false; }
   function choose() { // a new round: against whom? False when there is only the bot (no server from disk)
     if (!hooks || !isAvailable()) return false;
+    if (offerAgain()) return true;
     show('choose');
     return true;
   }
@@ -527,6 +545,6 @@ const Duel = (() => {
     watchInbox(); keepOnline(); keepAsking();
     return true;
   }
-  return { start, player, join, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
+  return { start, player, join, choose, isAvailable, openLink, hasLink: () => isAvailable() && !!readLink(), leave, record, stepRival, resultOf, challenge, isFirstFromLink, isAgainstFriend, newCode, seedOf, createRival, toHandle, linkTo, get match() { return match; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Duel };

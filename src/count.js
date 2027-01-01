@@ -1,5 +1,6 @@
 'use strict';
-// Anonymous numbers: opened, player, finished, send, and who comes back: again, day1, week1. Each is "+1 for today at this
+// Anonymous numbers: opened, player, finished, send, and who comes back: again, day1, week1. A round given to a friend: send or
+// copy from the result, ask from the lobby; friend: a round begun from such a link, friendDone: played to its end. Each is "+1 for today at this
 // address"; nothing about the player goes with it. The days of the first and the last round stay on the phone.
 // Never counted: the page anywhere but on its public addresses, a browser that a script drives (our own checks, robots), and a
 // browser that once opened it with ?uji (?uji=off undoes it).

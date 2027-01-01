@@ -237,6 +237,7 @@ function showResult() {
   if (isBest) sound('best');
   if (typeof Leaderboard !== 'undefined') Leaderboard.finished(game, { name: playerName, look });
   count('finished');
+  if (typeof Duel !== 'undefined' && Duel.isFirstFromLink(game)) count('friendDone');
 }
 // The titles had so far, on the phone; in memory when the browser keeps nothing.
 const titleStore = (() => { try { localStorage.getItem(Collection.KEY); return localStorage; } catch { return memoryStorage(); } })();
@@ -358,12 +359,13 @@ let sendPicture = null, pictureFile = null, pictureFailed = false, resultPhoto =
 let invitation = null; // { link, open }
 const resultLink = () => (invitation ? invitation.link : GAME_LINK);
 const giveLink = () => { if (invitation) invitation.open(); };
+const resultMessage = round => messageFor(round, resultLink(), { isSameRound: !!invitation, isReply: typeof Duel !== 'undefined' && Duel.isAgainstFriend(round) });
 // What the result picture of a round shows: its words, the guest the player chose, and its 3D photo when there is one.
 const pictureOptions = round => PiringCard.options(round, GAME_LINK, ownFace(), resultPhoto, playerName);
 const FACE_WAIT_SECONDS = 1.5; // the face on the picture, when it is still on its way
 async function prepareResultPicture() {
   invitation = game.code && game.score && typeof Duel !== 'undefined' && Duel.isAvailable() ? Duel.challenge(game) : null;
-  const round = game, text = messageFor(round, resultLink());
+  const round = game, text = resultMessage(round);
   try {
     await new Promise(done => setTimeout(done, 350)); // the result slides in first
     if (typeof Photo !== 'undefined') await Photo.ready;
@@ -388,7 +390,7 @@ async function sendResult() {
   if (outcome !== 'failed') return;
   if (pictureFile) openCover(); else sendText();
 }
-function sendText() { giveLink(); shareMessage(messageFor(game, resultLink()), () => keepResult(game, !element('best').hidden)); }
+function sendText() { giveLink(); shareMessage(resultMessage(game), () => keepResult(game, !element('best').hidden)); }
 
 // The cover with the picture, for a browser that cannot share it: the player takes a screenshot, then sends the text.
 const COVER_DEAF_SECONDS = .6; // its buttons lie where the thumb has just tapped
@@ -503,7 +505,7 @@ element('picture-send').addEventListener('click', () => { closeCover(); sendText
 element('picture-close').addEventListener('click', closeCover);
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && !element('picture').hidden) closeCover(); });
 element('copy').addEventListener('click', async () => {
-  const link = resultLink(); giveLink();
+  const link = resultLink(); giveLink(); count('copy');
   element('copied').textContent = await copyText(link) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${link}`;
 });
 
