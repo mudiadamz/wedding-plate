@@ -805,9 +805,16 @@ const Food3D = (() => {
     return m;
   }
 
+  // { geometry, material } for each kind, modelled when it is first asked for: world3d.js takes them one at a time.
   function makeDishes() {
     const out = {};
-    for (const [kind, make] of Object.entries(KINDS)) { const made = make(); out[kind] = { geometry: made.geometry, material: material(made.atlas) }; }
+    for (const [kind, make] of Object.entries(KINDS)) {
+      let dish = null;
+      Object.defineProperty(out, kind, { enumerable: true, get() {
+        if (!dish) { const made = make(); dish = { geometry: made.geometry, material: material(made.atlas) }; }
+        return dish;
+      } });
+    }
     return out;
   }
 

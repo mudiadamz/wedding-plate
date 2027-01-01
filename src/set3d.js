@@ -7,6 +7,7 @@ const Set3D = (() => {
   const T = THREE;
   const FLOOR = -333, EAVE = 560, TENT_FRONT = -300, TENT_BACK = -2200;
   const BG_DRIFT = .03, FAR_DRIFT = .012, TABLE_REPEAT = 900;
+  const PEOPLE_A_PIECE = 3; // guests made in one piece of the building
 
   // ----- many still things as one mesh: each piece is coloured by its vertices -----
   function pieces() {
@@ -121,7 +122,7 @@ const Set3D = (() => {
   }
 
   // ----- the sharp buffet table behind the plate: chafing dishes, plates, the kerupuk tin -----
-  function buffet(renderer) {
+  function* buffet() {
     const group = new T.Group();
     const steel = new T.MeshStandardMaterial({ color: '#d8dce3', metalness: 1, roughness: .2 });
     const cloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
@@ -170,15 +171,17 @@ const Set3D = (() => {
       clothParts.add(cyl(14, 10, 46, 10), '#ffffff', [x0 + 450 - 900 / 2 + 20, top + 23, mid - 20]);
       const r = Rules.makeRandom(n + 9);
       for (let i = 0; i < 9; i++) clothParts.add(ball(12, 8, 6), ['#f7d7de', '#ffffff', '#e9b4c0'][i % 3], [x0 + 20 + (r() - .5) * 50, top + 60 + r() * 30, mid - 20 + (r() - .5) * 30]);
+      yield;
     }
     for (const [parts, material] of [[clothParts, cloth], [steelParts, steel], [foodParts, food], [glassParts, glass]]) {
       const mesh = parts.mesh(material); mesh.receiveShadow = true; group.add(mesh);
+      yield;
     }
     return group;
   }
 
   // ----- the blurred background: tent, guests, pelaminan, organ, janur -----
-  function tent(bg, glowTexture) {
+  function* tent(bg, glowTexture) {
     const root = new T.Group();
     const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
     const glossy = new T.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .2 });
@@ -204,6 +207,7 @@ const Set3D = (() => {
       p.add(cyl(16, 16, EAVE - FLOOR, 8), '#faf5f5', [x, (EAVE + FLOOR) / 2, z]);
       p.add(ball(34, 10, 8), '#e3c58c', [x, EAVE - 40, z]);
     }
+    yield;
     // the roof from outside: rows of small peaks, white and light blue (tenda biru), glowing from the lamps inside
     for (let i = -9; i <= 9; i++) for (let j = 0; j < 4; j++) {
       const peak = new T.ConeGeometry(300, 200, 4, 1, true);
@@ -214,6 +218,7 @@ const Set3D = (() => {
       p.add(cyl(46, 52, EAVE - FLOOR, 8, true), i % 3 ? '#f7eff0' : '#e6c0c8', [side * (820 + i * 90), (EAVE + FLOOR) / 2, TENT_BACK + 10]);
     }
 
+    yield;
     // the pelaminan: a stage, the carved gold wall, thrones, flowers, the couple and their parents
     const stageTop = FLOOR + 150;
     p.add(box(1500, 150, 420), '#f7f3f4', [0, FLOOR + 75, TENT_BACK + 230]); // a white stage
@@ -237,8 +242,10 @@ const Set3D = (() => {
     for (const side of [-1, 1]) for (const k of [0, 1]) {
       person(p, random, side * (460 + k * 110), TENT_BACK + 240, { woman: !k, facing: 0, arms: 'down', top: k ? '#1f2433' : '#d9c3cf', hair: k ? 'short' : 'hijab', raised: 150 });
     }
+    yield;
     // guests: a queue up the aisle to shake hands with the couple, and groups with plates either side
     for (let i = 0; i < 7; i++) person(p, random, 80 + (i % 2) * 40, TENT_BACK + 520 + i * 120, { facing: Math.PI + (random() - .5) * .4, arms: 'down' });
+    yield;
     const spots = [];
     for (let i = 0; i < 42; i++) {
       const z = -520 - random() * 1450, wide = 180 * (900 - z) / 900 + 260;
@@ -246,7 +253,10 @@ const Set3D = (() => {
       if (Math.abs(x) < 190) x = Math.sign(x || 1) * (190 + random() * 120); // the aisle stays free
       spots.push([x, z]);
     }
-    for (const [x, z] of spots) person(p, random, x, z, {});
+    for (let i = 0; i < spots.length; i++) {
+      person(p, random, ...spots[i], {});
+      if (i % PEOPLE_A_PIECE === PEOPLE_A_PIECE - 1) yield;
+    }
     // round tables with white cloths, seated guests
     for (const [x, z] of [[-560, -950], [600, -1100], [-820, -1600], [880, -1700], [-380, -1450]]) {
       p.add(cyl(110, 120, 240, 16), '#fbf8f8', [x, FLOOR + 120, z]);
@@ -256,6 +266,7 @@ const Set3D = (() => {
         p.add(box(72, 30, 20), '#e3c58c', [cx, FLOOR + 160, cz]);
         if (random() < .7) person(p, random, cx, cz, { sitting: true, facing: -a - Math.PI / 2, arms: 'down' });
       }
+      yield;
     }
     // the organ tunggal: a stage at the left, speakers, keyboard and the singer
     const ox = -620, oz = -1750, oTop = FLOOR + 220;
@@ -278,12 +289,16 @@ const Set3D = (() => {
       }
     }
 
-    const still = p.mesh(matte), gilded = shiny.mesh(glossy);
+    yield;
+    const still = p.mesh(matte);
+    yield;
+    const gilded = shiny.mesh(glossy);
     const roof = glow.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, emissive: '#ffe6e0', emissiveIntensity: .3 }));
     root.add(roof);
     const wall = new T.Mesh(new T.PlaneGeometry(1500, 900), new T.MeshStandardMaterial({ map: flowerWall(), roughness: .6, metalness: .05, emissive: '#3a2a2e', emissiveIntensity: .3 }));
     wall.position.set(0, stageTop + 380, TENT_BACK + 4);
     root.add(still, gilded, wall);
+    yield;
 
     // string lights along the valance and across the ceiling, chandeliers, the coloured lamps of the organ
     const bulbs = [];
@@ -307,7 +322,7 @@ const Set3D = (() => {
   }
 
   // ----- above the roof: the kampung, the mosque, the power poles and their cables, the evening sky -----
-  function kampung(bg, glowTexture) {
+  function* kampung(bg, glowTexture) {
     const root = new T.Group(), p = pieces(), random = Rules.makeRandom(5);
     for (let i = 0; i < 46; i++) {
       const z = -3000 - random() * 3500, x = (random() * 2 - 1) * (300 + (900 - z) * .3), w = 260 + random() * 260, h = 300 + random() * 420, d = 260 + random() * 200;
@@ -315,6 +330,7 @@ const Set3D = (() => {
       const roof = new T.CylinderGeometry(0, w * .72, 150, 4, 1); // a hipped roof of clay tiles
       p.add(roof, pick(random, ['#b4532a', '#9e4524', '#c0622f', '#7a3a22']), [x, FLOOR + h + 75, z], [0, Math.PI / 4, 0], [1, 1, d / w]);
     }
+    yield;
     // the mosque: drum, dome, crescent, minaret
     const mx = 520, mz = -5200;
     p.add(box(900, 500, 700), '#efe9dc', [mx, FLOOR + 250, mz]);
@@ -329,6 +345,7 @@ const Set3D = (() => {
       p.add(cyl(14, 22, h, 6), '#6b5236', [x, FLOOR + h / 2, z], [0, 0, (random() - .5) * .2]);
       for (let k = 0; k < 7; k++) p.add(new T.ConeGeometry(40, 380, 4), '#3f6b2a', [x + Math.cos(k) * 120, FLOOR + h - 40, z + Math.sin(k) * 120], [Math.sin(k) * 1.6, 0, Math.cos(k) * 1.6]);
     }
+    yield;
     // power poles, and the tangle of cables between them
     const poles = [[-420, -2600], [640, -3300], [-1500, -3000], [1700, -2700]], top = FLOOR + 2700;
     for (const [x, z] of poles) {
@@ -343,6 +360,7 @@ const Set3D = (() => {
       cables.push(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(x1 - 150 + k * 100, top - 165, z1), mid, new T.Vector3(x2 - 150 + k * 100, top - 165, z2)), 16, 3.2, 4));
     }
     for (const cable of cables) p.add(cable, '#1a1a1a');
+    yield;
     const mesh = p.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
     root.add(mesh);
     // lit windows
@@ -438,12 +456,20 @@ const Set3D = (() => {
     return cone;
   }
 
-  function build({ fg, bg, glowTexture }) {
-    const table = buffet(); fg.add(table);
-    const party = tent(bg, glowTexture), town = kampung(bg, glowTexture);
+  // In pieces, with a yield between them: world3d.js says when to go on. What it gives back at the end is the finished party.
+  function* build({ fg, bg, glowTexture }) {
+    const table = yield* buffet(); fg.add(table);
+    yield;
+    const party = yield* tent(bg, glowTexture);
+    yield;
+    const town = yield* kampung(bg, glowTexture);
+    yield;
     sky(bg, glowTexture);
+    yield;
     bg.fog = new T.Fog('#7a4a6a', 3600, 11000);
-    const walker = videographer(), flyer = drone(), cone = beamCone();
+    const walker = videographer();
+    yield;
+    const flyer = drone(), cone = beamCone();
     walker.group.visible = flyer.group.visible = false;
     fg.add(walker.group, flyer.group, cone);
     let rig = null, visits = -1, lampAt = new T.Vector3(), lampOn = false;

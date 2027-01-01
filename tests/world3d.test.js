@@ -100,7 +100,7 @@ test('coming back to the page brings 3D back, however often it was lost', () => 
 test('a round left, and a result that came back, do not leave the lobby flat', () => {
   const main = read('src/main.js'), leave = main.slice(main.indexOf('function leaveToStart'), main.indexOf("element('exit').addEventListener"));
   assert.match(leave, /!in3d\(\)\) \{ World3D\.newRound\(\); setTimeout\(start3d/);
-  assert.match(main, /prepareResultPicture\(\)\.then\([^\n]*!in3d\(\)\) start3d\(\)/);
+  assert.match(main, /prepareResultPicture\(\)\.then\([^\n]*!in3d\(\)\) \{ World3D\.newRound\(\); start3d\(\)/);
   for (const event of ['pageshow', 'focus']) assert.ok(main.includes(`window.addEventListener('${event}', comeBack)`));
 });
 test('?why tells on the screen what happened; without it nothing is shown or kept', () => {
@@ -151,4 +151,59 @@ test('one slow moment costs quality only, and a new round gives some back, with 
   assert.equal(phone.World3D.quality, .55); assert.equal(phone.World3D.renderer.shadowMap.autoUpdate, false);
   phone.World3D.newRound();
   assert.ok(phone.World3D.quality > .69 && phone.World3D.quality < .71); assert.equal(phone.World3D.renderer.shadowMap.autoUpdate, true);
+});
+
+// ----- built a little at a time -----
+const buildAll = (phone, most = 500) => { let turns = 1; while (!phone.World3D.buildSome(0)) assert.ok(turns++ < most, 'it never ends'); return turns; }; // 0 ms: one piece a turn
+// Every object of the scenes that are drawn, with its kind, size and place.
+function objects(phone) {
+  const scenes = new Set(), renderer = phone.renderers.at(-1); renderer.render = scene => scenes.add(scene);
+  phone.World3D.render();
+  const list = []; for (const scene of scenes) scene.traverse(o => list.push([o.type, o.visible, o.geometry?.attributes.position.count, ...o.position].join()));
+  return list;
+}
+let inOneGo = null;
+const wholeScene = () => { if (!inOneGo) { const whole = open(); assert.equal(whole.World3D.init(), true, whole.told.join()); inOneGo = objects(whole); } return inOneGo; }; // made once
+test('built in small pieces it is the same scene as in one go, and ready only at the very end', () => {
+  const stepped = open(), { World3D } = stepped;
+  for (let i = 0; i < 20; i++) { assert.equal(World3D.buildSome(0), false); assert.equal(World3D.ready, false); }
+  assert.equal(stepped.renderers.length, 0); // the scene first
+  assert.ok(buildAll(stepped) > 50); assert.equal(World3D.ready, true); assert.equal(stepped.renderers.length, 1);
+  const all = wholeScene(); assert.ok(all.length > 100); assert.deepEqual(objects(stepped), all);
+  assert.equal(World3D.buildSome(0), true); assert.equal(stepped.renderers.length, 1); // nothing is left to do
+});
+test('the time given is kept, and the renderer and the warming up have a turn each', () => {
+  const phone = open(); let now = 0;
+  Object.defineProperty(phone, 'now', { get: () => now += 3 }); // each look at the clock takes 3 ms: two or three pieces in 8 ms
+  let turns = 1; while (!phone.World3D.hasScene) { assert.equal(phone.World3D.buildSome(), false); turns++; }
+  assert.ok(turns > 20); assert.equal(phone.renderers.length, 0);
+  assert.equal(phone.World3D.buildSome(), false); assert.equal(phone.renderers.length, 1); assert.equal(phone.World3D.ready, false);
+  assert.equal(phone.World3D.buildSome(), true); assert.equal(phone.World3D.ready, true);
+});
+test('init() uses up what is left of a scene begun in pieces', () => {
+  const phone = open(); for (let i = 0; i < 30; i++) phone.World3D.buildSome(0);
+  assert.equal(phone.World3D.init(), true); assert.deepEqual(objects(phone), wholeScene());
+});
+test('graphics lost in the middle of the building, or a piece that breaks: later again, and nothing is there twice', () => {
+  const all = wholeScene();
+  for (const breaks of ['told', 'silent', 'piece']) {
+    const phone = open(), { World3D } = phone;
+    if (breaks === 'piece') {
+      vm.runInContext('{ const { arm } = Food3D; let times = 0; Food3D.arm = () => { if (!times++) throw new Error("no memory"); return arm(); }; }', phone.page);
+      while (!World3D.buildSome(0));
+    } else {
+      while (!phone.renderers.length) assert.equal(World3D.buildSome(0), false); // the renderer is there, not yet warm
+      if (breaks === 'told') phone.lose(); else phone.renderers[0].isLost = true;
+      assert.equal(World3D.buildSome(0), true, breaks); // the one who builds lets go: a timer tries again
+    }
+    assert.equal(World3D.ready, false, breaks); assert.equal(World3D.isAway, true, breaks);
+    phone.wait(); assert.equal(World3D.ready, true, breaks);
+    assert.deepEqual(objects(phone), all, breaks);
+  }
+});
+test('a phone that draws by its processor, or has no graphics, has nothing to build', () => {
+  for (const graphics of ['SwiftShader', null]) {
+    const { World3D } = open({ graphics });
+    assert.equal(World3D.mayBuild(), false); assert.equal(World3D.buildSome(0), true); assert.equal(World3D.ready, false); assert.equal(World3D.hasScene, false);
+  }
 });

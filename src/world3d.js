@@ -50,10 +50,10 @@ const World3D = (() => {
   // ----- on, off, and on again -----
   // The scene is built once. A renderer can go (the phone took its graphics away, or it was too slow) and another one takes its place.
   const RETRY_MS = [300, 1500, 5000, 15000], MOST_LOSSES = 5, MOST_SLOW = 2;
-  let initMs = 0, hasScene = false, isUsed = false, isAway = false; // isUsed: the canvas has had a renderer; isAway: 3D should come back
+  let initMs = 0, workMs = 0, hasScene = false, scenePieces = null, isUsed = false, isAway = false; // isUsed: the canvas has had a renderer; isAway: 3D should come back
   let tries = 0, timer = null, losses = 0, slowRounds = 0, isResting = false, isSoftwareOnly = false;
-  function init() {
-    if (ready) return true;
+  // May 3D be built now? If not, it is tried again later by itself, unless this phone will never draw it.
+  function mayBuild() {
     if (!T || typeof Food3D === 'undefined' || /[?&]flat\b/.test(location.search) || isSoftwareOnly) return false;
     if (!forced()) {
       if (isResting || slowRounds >= MOST_SLOW) return false;
@@ -61,14 +61,44 @@ const World3D = (() => {
       if (found === 'software') { isSoftwareOnly = true; tell('no graphics chip'); return false; }
       if (found === 'none') { tell('no graphics now'); later(true); return false; }
     }
+    isAway = false; clearTimeout(timer); timer = null;
+    return true;
+  }
+  // The scene comes first, then the renderer: graphics lost halfway take nothing of the scene along.
+  function buildPiece() {
+    if (!hasScene) {
+      scenePieces ??= makeScene();
+      if (scenePieces.next().done) { hasScene = true; scenePieces = null; }
+    } else if (!renderer) makeRenderer();
+    else if (renderer.getContext().isContextLost()) throw new Error('graphics lost while building');
+    else warmUp();
+  }
+  // Builds for about ms, then lets taps and frames go first. True: nothing is left to do now, as 3D is ready or must wait (isAway).
+  // The renderer and the warming up are long, and each has a turn of its own.
+  function buildSome(ms = 8) {
+    if (ready || isAway || !mayBuild()) return true;
     const started = performance.now();
-    try { makeRenderer(); if (!hasScene) makeScene(); warmUp(); } catch (error) { console.info('No 3D:', error); tell(`not built: ${error.message}`); release(); later(); return false; }
-    isAway = false; tries = 0; clearTimeout(timer); timer = null;
-    initMs = Math.round(performance.now() - started);
+    try {
+      do buildPiece(); while (!ready && (hasScene ? ms === Infinity : performance.now() - started < ms));
+    } catch (error) {
+      console.info('No 3D:', error); tell(`not built: ${error.message}`);
+      scenePieces = null; workMs = 0; // a scene that broke is begun anew, so that nothing is in it twice
+      release(); later(); return true;
+    }
+    workMs += performance.now() - started;
+    if (!ready) return false;
+    tries = 0; initMs = Math.round(workMs); workMs = 0;
     tell(`3D on in ${initMs} ms, ${chip}`);
     return true;
   }
-  // Tried again soon, a few times; after that when the page comes back or with the next round (main.js). forLong: it goes on asking, as
+  // All that is left, in one go. The page freezes meanwhile: for ?3d and the tests. The game itself calls buildSome (main.js).
+  function init() {
+    if (ready) return true;
+    if (!mayBuild()) return false;
+    buildSome(Infinity);
+    return ready;
+  }
+  // Tried again soon, a few times; after that when the page comes back or a round is over (main.js). forLong: it goes on asking, as
   // only the question is cheap. The camera of an iPhone lies over a page that never hears of it, for as long as the player likes.
   function later(forLong = false) {
     isAway = true;
@@ -151,7 +181,7 @@ const World3D = (() => {
     for (const o of hidden) o.visible = false;
   }
 
-  function makeScene() {
+  function* makeScene() { // in pieces: buildPiece() says when to go on
     fg = new T.Scene(); bg = new T.Scene(); steam = []; trayPool = []; dishes = {};
     cam = new T.PerspectiveCamera(40, 1, NEAR, FAR);
     // light: soft white lamps from the front left, a cool evening rim from behind, a dim blush fill
@@ -168,26 +198,33 @@ const World3D = (() => {
     bgLights = [new T.HemisphereLight('#fdeef0', '#2e2430', 1.3), new T.DirectionalLight('#fff6f2', 1.2)];
     bgLights[1].position.set(-400, 900, 600);
     bg.add(...bgLights);
+    yield;
 
     // the pictures of the food, the plate and the hand
-    for (const [kind, made] of Object.entries(Food3D.makeDishes())) {
+    const kinds = Food3D.makeDishes();
+    for (const kind of Object.keys(kinds)) {
+      const made = kinds[kind]; // modelled now
       const mesh = new T.InstancedMesh(made.geometry, made.material, MAX_DISHES);
       mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       dishes[kind] = { mesh, n: 0 };
       fg.add(mesh);
+      yield;
     }
     plate = Food3D.plate(); thumb = Food3D.thumb(); plate.group.add(thumb); arm = Food3D.arm();
     fg.add(plate.group, arm);
+    yield;
     rivalGroup = new T.Group(); rivalPlate = Food3D.plate(); rivalPlate.group.add(Food3D.thumb()); rivalArm = Food3D.arm();
     rivalArm.scale.x = -1; // a left hand: the arm goes out of the screen on the left
     rivalGroup.add(rivalPlate.group, rivalArm); rivalGroup.visible = false; fg.add(rivalGroup);
+    yield;
     trays = Food3D.trays();
     for (let i = 0; i < 8; i++) { const t = new T.Mesh(trays.geometry, trays.silver); t.castShadow = true; t.visible = false; trayPool.push(t); fg.add(t); }
     goldGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture('255,224,90'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
     goldGlow.scale.set(210, 120, 1);
     trays.goldTray.add(goldGlow); trays.goldTray.visible = false; fg.add(trays.goldTray);
-    if (typeof Set3D !== 'undefined') set = Set3D.build({ fg, bg, glowTexture });
+    yield;
+    if (typeof Set3D !== 'undefined') set = yield* Set3D.build({ fg, bg, glowTexture });
 
     // the passes: background small, blurred across and down, laid behind the sharp foreground
     quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quadScene = new T.Scene();
@@ -205,7 +242,6 @@ const World3D = (() => {
       depthTest: false, depthWrite: false,
     });
     copy = new T.MeshBasicMaterial({ depthTest: false, depthWrite: false }); // tone mapping and sRGB happen here
-    hasScene = true;
   }
 
   function glowTexture(rgb) {
@@ -536,6 +572,6 @@ const World3D = (() => {
     } finally { for (const o of hidden) o.visible = true; }
   }
 
-  return { init, newRound, comeBack, tell, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get renderer() { return renderer; }, get initMs() { return initMs; },
+  return { init, mayBuild, buildSome, forced, newRound, comeBack, tell, resize, render, toView, lampView, setLook, setRivalLook, photo, goFlat, judgePace, makePace, isSoftware, get ready() { return ready; }, get isAway() { return isAway; }, get hasScene() { return hasScene; }, get renderer() { return renderer; }, get initMs() { return initMs; },
     get quality() { return quality; } };
 })();

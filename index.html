@@ -60,7 +60,7 @@
     const play = document.getElementById('play');
     play.textContent = 'Main';
     // The start screen is gone when a kept result is up, or when main.js already heard the tap itself.
-    if (performance.now() - tappedAt < TAP_COUNTS_SECONDS * 1000 && !document.getElementById('start').hidden) play.click();
+    if (performance.now() - tappedAt < TAP_COUNTS_SECONDS * 1000 && !document.getElementById('start').hidden) { window.mainTappedAt = tappedAt; play.click(); }
   });
   // A tap on "Main" before the game is ready is answered and kept.
   // With a script lost every button loads the page again, and nothing of the game hears the tap.

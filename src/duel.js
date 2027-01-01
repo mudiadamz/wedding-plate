@@ -301,7 +301,11 @@ const Duel = (() => {
     } catch { /* the link alone is enough for the round and the score */ }
     return true;
   }
-  function playFriend() {
+  function playFriend() { // a friend who has played already waits for nothing: that round may wait a moment for the 3D world
+    const now = match, start = () => { if (now && !isGone(now)) beginFriend(); };
+    if (hooks.whenBuilt && hasEnded(now.friend)) hooks.whenBuilt(start); else start();
+  }
+  function beginFriend() {
     const { friend } = match, isHere = friend.heardAt && friend.age + Date.now() - friend.heardAt < MS.here && friend.phase !== 'over';
     if (hasEnded(friend)) begin(friend); else begin({ ...friend, isLive: true }, !isHere); // nobody there and no score yet: the bot, in the same round
   }
@@ -492,7 +496,7 @@ const Duel = (() => {
     leave(); hide(); hooks.play({ code: null, rival: null });
   }
 
-  function start(given) { // called once by main.js. hooks: play, game, isPlaying, canAsk, canStay, hold, settled, closed, toStart
+  function start(given) { // called once by main.js. hooks: play, game, isPlaying, canAsk, canStay, hold, settled, closed, toStart, and whenBuilt(start) if a round may wait for the 3D world
     hooks = given;
     if (!isAvailable()) return false;
     part('pick-bot').addEventListener('click', playBot);

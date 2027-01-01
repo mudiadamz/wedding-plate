@@ -119,3 +119,8 @@ test('Main and Main lagi ask against whom; only without a choice does the round 
   assert.doesNotMatch(main, /addEventListener\('click', startRound\)/);
   assert.equal([...main.matchAll(/askOpponent\(\); \}\);|'click', askOpponent\)/g)].length, 2);
 });
+test('while a round waits for 3D, "Sebentar..." takes the place of the words on the button, and stands nowhere else', () => {
+  assert.doesNotMatch(html.slice(html.indexOf('<body>')), /Sebentar/);
+  assert.equal([...main.matchAll(/WORDS\.starting/g)].length, 1); assert.match(main, /words = button\.lastChild/);
+  for (const [id, label] of [['play', 'Main'], ['people-go', 'Main'], ['again', 'Main lagi']]) assert.match(html, new RegExp(`id="${id}"[^>]*>(<svg.*?</svg>)?(<span>)?${label}(</span>)?</button>`)); // the words come last
+});

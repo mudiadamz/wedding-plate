@@ -111,7 +111,7 @@ function pauseRound() {
 }
 // Away from the page a lift can get lost: then a thumb must not count as down for ever.
 // The result is kept too: a phone short of memory throws the page away while WhatsApp is open.
-function leavePage() { thumbs.clear(); pauseRound(); if (mode === 'end') keepResult(game, !element('best').hidden); if (typeof Sound !== 'undefined') Sound.pause(); }
+function leavePage() { if (waiting) waiting.isLeft = true; thumbs.clear(); pauseRound(); if (mode === 'end') keepResult(game, !element('best').hidden); if (typeof Sound !== 'undefined') Sound.pause(); }
 function resumeRound() { paused = false; resumeIn = RESUME_SECONDS; isStill = false; if (typeof Sound !== 'undefined') Sound.resume(); }
 
 const climbFor = round => Math.max(0, round.height - (PLATE_Y - PILE_TOP_Y));
@@ -162,9 +162,12 @@ let choiceOpenedAt = -1e9; // performance.now()
 function askOpponent() {
   finishName();
   if (typeof Sound !== 'undefined') Sound.unlock(); // inside the tap, as an iPhone wants it: a round against a person starts later, by itself
-  if (typeof Duel === 'undefined' || !Duel.choose()) { startRound(); return; } // only the bot is there
+  const tappedAt = globalThis.mainTappedAt || performance.now(); globalThis.mainTappedAt = 0; // the tap index.html kept while the scripts loaded
+  if (typeof Duel === 'undefined' || !Duel.choose()) { startSoon(undefined, tappedAt); return; } // only the bot is there
   choiceOpenedAt = performance.now();
 }
+// A round against the bot may wait a moment for the 3D world. One against a person never does: Duel.begin() calls startRound itself.
+const startSoon = (given, tappedAt) => { if (typeof World3D === 'undefined') startRound(given); else whenBuilt(() => startRound(given), tappedAt); };
 // The code of a new round with the bot: the dish that the next title asks for is on its menu.
 function newRoundCode() {
   const next = Collection.next(Collection.read(titleStore), readBest());
@@ -176,8 +179,8 @@ function startRound(given) { // given: { code, rival } from the choice, the riva
   const match = given && 'rival' in given ? given : null, hasDuel = typeof Duel !== 'undefined';
   if (hasDuel && !match) Duel.leave();
   if (typeof Chat !== 'undefined') Chat.close();
-  if (typeof World3D !== 'undefined') World3D.newRound();
-  start3d();
+  stopWaiting();
+  if (typeof World3D !== 'undefined') World3D.newRound(); // what is not built by now comes with a later round: this one is drawn flat
   if (typeof Sound !== 'undefined') { Sound.unlock(); Sound.startMusic(); }
   streak = 0; bestStreak = 0;
   sendPicture = null; pictureFile = null; pictureFailed = false; resultPhoto = null;
@@ -335,8 +338,8 @@ function openResult(isBest) {
   showProgress(); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
   paintPictures();
-  // Its picture is made: now the world, when this result came back with a page loaded anew (a fast phone too began flat then).
-  prepareResultPicture().then(() => { if (mode === 'end' && typeof World3D !== 'undefined' && !in3d()) start3d(); });
+  // Its picture is made: now the world, or what is still missing of it, for the next round.
+  prepareResultPicture().then(() => { if (mode === 'end' && typeof World3D !== 'undefined' && !in3d()) { World3D.newRound(); start3d(); } });
 }
 // Who won. A person may still be playing, or be gone.
 function showVersus() {
@@ -542,7 +545,7 @@ document.addEventListener('visibilitychange', () => {
     forgetStill(); comeBack();
   }
 });
-const comeBack = () => { if (typeof World3D !== 'undefined' && document.visibilityState !== 'hidden') World3D.comeBack(); };
+const comeBack = () => { if (waiting) waiting.isLeft = false; if (typeof World3D !== 'undefined' && document.visibilityState !== 'hidden') World3D.comeBack(); };
 window.addEventListener('pageshow', comeBack);
 window.addEventListener('focus', comeBack); // the camera or the gallery of an iPhone closes: the page was never hidden
 window.addEventListener('pagehide', leavePage);
@@ -573,11 +576,51 @@ window.addEventListener('keyup', event => {
 });
 window.addEventListener('resize', () => { resize(); if (in3d()) World3D.resize(); paintPictures(); });
 resize();
-// The 3D world is built once the start screen is up (it takes about half a second), or at once when Main is tapped before.
-// A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, then the world.
-function start3d() {
-  if (typeof World3D === 'undefined' || !World3D.init()) return;
-  World3D.resize(); World3D.setLook(ART.baseLook(look)); if (rival) World3D.setRivalLook(ART.baseLook(rival.look)); forgetStill();
+// The 3D world is built once the start screen is up, a little at a time, so that taps and frames come first: in one go a slow phone
+// stood still for ten seconds. A result that comes back from WhatsApp is shown over the flat drawing: its picture comes first, then the world.
+// Nothing is built during a round, and 3D never comes in the middle of one: what is left goes on at the result or in the lobby.
+const HIDDEN_MS = 500; // how often a page out of sight looks whether it is seen again
+let isBuilding = false;
+function start3d() { // begins, or goes on. Also called by world3d.js, when graphics that were lost may be back
+  if (typeof World3D === 'undefined' || isBuilding || World3D.ready || mode === 'play') return;
+  if (World3D.forced()) { if (World3D.init()) show3d(); return; } // ?3d, for our tests: in one go
+  if (!World3D.mayBuild()) return;
+  isBuilding = true; setTimeout(buildMore, 0);
+}
+function buildMore() {
+  if (waiting && !waiting.isSeen) { setTimeout(buildMore, 4); return; } // first the button says that the tap was heard
+  if (waiting && World3D.hasScene && performance.now() > waiting.until - LAST_PIECES_MS) stopWaiting().start(); // the long pieces would take too long
+  if (mode === 'play') { isBuilding = false; return; }
+  if (document.visibilityState === 'hidden') { setTimeout(buildMore, HIDDEN_MS); return; }
+  if (!World3D.buildSome()) { setTimeout(buildMore, 0); return; }
+  isBuilding = false;
+  if (World3D.ready) show3d();
+  if (waiting) stopWaiting().start(); // in 3D, or flat when it did not work out
+}
+function show3d() { World3D.resize(); World3D.setLook(ART.baseLook(look)); if (rival) World3D.setRivalLook(ART.baseLook(rival.look)); forgetStill(); }
+
+// A tap on Main before 3D is ready: the button answers at once, and the round waits for 3D, but not for long. Then it is drawn flat.
+// A phone that will not get 3D waits for nothing.
+const WORLD_WAIT_MS = 2000, LAST_PIECES_MS = 1200; // in all, from the tap; the renderer and the warming up are not begun later than this before the end
+let waiting = null; // { start, until, isSeen, isLeft, words, before, screen, timer }
+function whenBuilt(start, tappedAt = performance.now()) {
+  if (waiting) return; // a double tap is one round
+  if (!in3d()) { World3D.newRound(); start3d(); } // a round that was too slow is over now
+  const left = tappedAt + WORLD_WAIT_MS - performance.now();
+  if (!isBuilding || left <= 0) { start(); return; }
+  const button = element(!element('people').hidden ? 'people-go' : mode === 'end' ? 'again' : 'play'), words = button.lastChild, screen = button.closest('.screen');
+  const now = waiting = { until: tappedAt + WORLD_WAIT_MS, isSeen: false, isLeft: false, words, before: words.textContent, screen,
+    start() { start(); if (now.isLeft) leavePage(); }, // the player went away meanwhile: the round stands still until they are back
+    timer: setTimeout(() => stopWaiting().start(), left) };
+  words.textContent = WORDS.starting; screen.inert = true;
+  requestAnimationFrame(() => setTimeout(() => { now.isSeen = true; }, 0));
+}
+function stopWaiting() { // gives back what waited, for who wants to start it now
+  const now = waiting;
+  if (!now) return null;
+  waiting = null; clearTimeout(now.timer);
+  now.words.textContent = now.before; now.screen.inert = false;
+  return now;
 }
 setName(keptName() || Rival.defaultName(keptLook() || 'cowok', Math.random), nameIsOwn());
 setLook(keptLook(), false);
@@ -591,9 +634,10 @@ window.addEventListener('pagehide', finishName);
 const isInvited = typeof Duel !== 'undefined' && Duel.hasLink(); // a friend's link comes before an old result
 const reopened = !isInvited && reopenResult();
 if (typeof Duel !== 'undefined') {
-  Duel.start({ play: startRound, game: () => game, isPlaying: () => mode === 'play', canAsk, canStay, hold: pauseRound, arrived: () => { sound('challenge'); buzz([90, 60, 90, 60, 200]); }, toStart: () => { if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
+  // a round with a code is a match, or a friend's: the other may be playing already
+  Duel.start({ play: given => (given.code ? startRound(given) : startSoon(given)), whenBuilt: typeof World3D === 'undefined' ? null : whenBuilt, game: () => game, isPlaying: () => mode === 'play', canAsk: () => !waiting && canAsk(), canStay, hold: pauseRound, arrived: () => { sound('challenge'); buzz([90, 60, 90, 60, 200]); }, toStart: () => { stopWaiting(); if (!element('board').hidden) element('board-close').click(); if (mode !== 'start') leaveToStart(); },
     settled: (round, outcome) => { if (game === round && mode === 'end') { game.rival = outcome; showVersus(); } },
-    closed: () => { if (mode === 'end') setResultReady(false); } });
+    closed: () => { stopWaiting(); if (mode === 'end') setResultReady(false); } });
   window.addEventListener('click', () => { if (mode !== 'play' && typeof Sound !== 'undefined') Sound.unlock(); }, true); // so that a challenge can be heard in the lobby
   element('invite-yes').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.unlock(); }); // the round starts later, by itself
   if (isInvited) requestAnimationFrame(() => Duel.openLink());

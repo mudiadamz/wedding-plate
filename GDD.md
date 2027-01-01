@@ -784,3 +784,9 @@ from above, so that all of it is there and its top is still large. No party, no 
 
 Gone: REC, the red lamp, BRUKK!, the second headline, the number of dishes, the maker's line (the address has the name) and "SCAN & MAIN". The title and the
 dishes are in the message that goes with it. The picture is the same in 3D and flat.
+
+## 30. Main answers at once (1 Jan 2027)
+The 3D world is built behind the first screen, a little at a time, so the screen never stands still for long. Who taps "Main" before it is there sees
+"Sebentar..." on that same button, for two seconds at most; then the round begins, drawn flat when 3D is still not ready. Nothing is built during a round, and
+the drawing never changes from flat to 3D in the middle of one: the next round is the one in 3D. Against a person the round waits for nothing.
+A friend's finished score, by link, is like the bot: two seconds at most.

@@ -70,7 +70,7 @@ and automated touches has played it. The drawings are the final ones.
   stays flat). Nothing is stored. A phone that keeps up gets quality back with a new round. Without a graphics chip: flat.
 - **3D comes back** (29 Dec 2026, my phone fell to flat): the limit was 25 frames a second and the tab remembered it. Now a lost
   WebGL context, or a browser with no graphics to give for a moment (after the camera), means flat until a new renderer on a
-  new canvas takes over: after 0.3, 1.5, 5 and 15 s, when the page is seen or touched again, and with each round. The scene
+  new canvas takes over: after 0.3, 1.5, 5 and 15 s, when the page is seen or touched again, and after each round. The scene
   itself is kept. Coming back to the page also forgets what was slow or lost before. `?why` in the address writes on the screen
   what 3D did and why it went, also over a reload.
   `tests/world3d.test.js` plays this with the real three.js and a stand-in for its renderer; not tried on a real phone.
@@ -81,8 +81,18 @@ and automated touches has played it. The drawings are the final ones.
   freeze of 0.9 to 1.4 s in 4 plays of 4 on an imitated phone; with the strength at 0 none are linked (28 Dec).
   Measured after it on an imitated phone (28 Dec, `be7c378` alone): no freeze at the cameraman's first visit in 6 rounds of 6,
   the longest gap 0.13 s. Drawing everything once at the start was tried too and left out, it brought nothing more.
-- **The world is built after the start screen shows** (about half a second), every shader compiled at once so nothing stalls
-  later. A result that comes back with a page loaded anew is flat until its picture is made: building the world first made
+- **The world is built in small pieces** (1 Jan 2027). In one go it froze a slow phone for about ten seconds, on the first screen and on a tap on
+  Main. `makeScene` and `Set3D.build` are generators now: a dish, a few guests, a part of the tent each; `World3D.buildSome(8)` works for about 8 ms and
+  `buildMore` in main.js goes on with `setTimeout 0`, so taps and frames come in between. The scene is made before the renderer, so graphics lost
+  halfway take none of it along; a piece that breaks begins a new scene, so nothing is there twice. The objects, their order and the random numbers
+  are as before (compared point by point with the version before). `makeRenderer` and `warmUp` have a turn each and are still long: compiling the
+  shaders without waiting, and the light of the room in its own turn, come next. `init()` still does all in one go, for `?3d` and the tests only.
+- **Main before 3D is ready** (`whenBuilt` in main.js): "Sebentar..." on the button, two seconds at most from the tap, then the round is flat. The renderer and the
+  warming up are not begun in the last 1.2 s of that, as they cannot be stopped halfway. A phone without 3D waits for nothing. A round with a person
+  (`Duel.begin`) starts at once, as it is followed from that moment; only a friend's finished score waits like the bot. The price: who is in a hurry on a slow phone plays a flat first round.
+- **No building in a round, and no 3D in the middle of one.** `start3d()` does nothing while `mode` is 'play', whoever calls it, also the retry after lost
+  graphics: until 1 Jan that brought 3D back within the round, now with the result or the lobby. A page out of sight builds nothing either.
+- **Every shader is compiled at once** when the world is built, so nothing stalls later. A result that comes back with a page loaded anew is flat until its picture is made: building the world first made
   that late (`tests/return_check.py` caught it). Until 29 Dec it stayed flat until the next round, also in the lobby after it.
 - **The game plays without the 3D files and without sound**: `food3d.js`, `set3d.js`, `world3d.js` and `sound.js` count like
   `count.js` for the inline loader. Without `vendor/three.min.js` or WebGL the round is the flat one.
