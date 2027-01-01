@@ -46,7 +46,7 @@ release version were taken out: they play whole rounds in a browser, and those c
 leaderboard and the real opponent, in that evening, it is 19 again. On Wed 30 Dec, in the evening, 17 of the 19 were done;
 on Thu 31 Dec, 18 of the 19 are done; left is a player who did not make the game.
 
-## Where it stands (Thu 31 Dec, 21:35 WIB)
+## Where it stands (Fri 1 Jan, 12:15 WIB)
 The game is out: live, and told on Threads at 12:01 WIB. The release was tested as e9aa0f3. On Thu 31 Dec, in the morning,
 one change went on top (ceba6ca): the result, the challenge, the copied link, the picture and the QR code say
 gaming.men/piring, and a friend's challenge goes on into the game by itself. That was checked by running the page's own
@@ -58,10 +58,13 @@ script on challenge links, not on a phone.
 - Not tried on the release version: sending a result, the result after the page is loaded again, a very short screen
   (360x560), and two real phones playing against each other.
 - The lobby chat is guarded by a list of words and nobody watches it. It can be switched off by itself.
-- The counter for Thu 31 Dec, read at 21:30 WIB: opened 12 times, 10 rounds played to the end (two of the ten ended at about
-  midnight, before the release), 2 new players (13:20 and 20:59 WIB), 2 returns by players of an earlier day (one of them at
-  00:06, before the release), and "send" tapped twice. Seven of the ten rounds ended after 18:54 WIB. We do not know who they are,
-  so it is a sign and not a proof that one round makes people want another.
+- The counter for Thu 31 Dec, the whole day: opened 20 times, 15 rounds played to the end, 7 new players, "send" tapped twice.
+- The counter for Fri 1 Jan, 00:00 to 12:12 WIB: opened 22 times, 55 rounds played to the end, 19 new players, "send" tapped
+  not once. The last of these came at 10:12 WIB. We do not know who they are or where they came from: browsers driven by a
+  script are not counted unless they hide it, so these are probably people, and that is not proven.
+- What it says: who opens the game plays it, close to three rounds for each new player, and nobody passes it on. Of the 15
+  scores on the board of Fri 1 Jan, 9 are below 450, which is what the bot aims at in a first round, so most beginners
+  probably lose to it. Copied links and challenges are not counted yet, so some passing on may be missed.
 - The leaderboard saves again: two scores of Thu 31 Dec stand on it, 2,007 and 1,696. From Tue 29 Dec, 22:50 WIB, until about
   13:00 WIB on the release day it had saved none, and the unit tests did not see it because they use a stand-in for the storage.
 - It opens in 1.3 seconds and 0.4 MB, without errors, measured on a computer that plays a slow phone. The limit is 45 frames a
@@ -79,16 +82,18 @@ The steps:
 - Step 5, launch: done on Thu 31 Dec, live and told at 12:01 WIB.
 
 ## The first update (Fri 1 - Tue 5 Jan)
-One change at a time; the next one waits until the one before is tested. A game broken for a real player goes before all of it.
+Order changed on Fri 1 Jan, after the first night of numbers: passing it on and a bot that a beginner can beat come first,
+because that is where the numbers are weak. Each change is its own commit and goes up only after it is tested; one that fails is
+taken out alone. A game broken for a real player goes before all of it.
 - [ ] Sat 2 Jan: the start screen no longer freezes; who taps Play before the 3D is ready plays the round in the flat drawing
-- [ ] Sun 3 Jan: a new player is in the first round after one tap, against a bot that a beginner can beat, with a plate that
-  stands out from the table
-- [ ] Mon 4 Jan: who loses to a friend is offered the same round again and can send it back, and challenges sent and taken are
+- [ ] Sat 2 Jan: the bot of a first round aims at 225 points instead of 450
+- [ ] Sat 2 Jan: who loses to a friend is offered the same round again and can send it back, and challenges sent and taken are
   counted
+- [ ] Sun 3 Jan: a new player is in the first round after one tap, with a plate that stands out from the table
 - [ ] Tue 5 Jan: smooth on phones without a graphics chip (sharpness steps down by itself), and hands that cost less to draw in 3D
 
-The party with six stalls moves from Fri 1 Jan to Fri 8 Jan at the earliest. It starts only if at least ten new players came by
-Thu 7 Jan, or somebody wrote about the game.
+The party with six stalls starts on Fri 8 Jan at the earliest. Its condition, ten new players by Thu 7 Jan, is met by the counter
+on Fri 1 Jan. It is looked at once more on Thu 7 Jan: if still nobody sends the game on, that is worked on before the party.
 
 ## Steps
 | Step | Dates | Done means |
