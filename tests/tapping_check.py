@@ -16,16 +16,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'index.html')
 ADDRESS = TARGET if '://' in TARGET else pathlib.Path(TARGET).resolve().as_uri() + '?3d'  # the 3D version, however slow it is here
 SHOTS = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
-BUTTONS = ['send', 'again', 'copy']
+BUTTONS = ['send', 'again', 'sound-end']
 TAPPING_SECONDS = 3.5  # after the result came
 QUIET_SECONDS = .7     # a slower tap than this may open the buttons: such a run proves nothing
 
 STUB = '''window.done = [];
 navigator.share = async () => { window.done.push('send'); };
 window.open = () => { window.done.push('send'); return {}; };
-document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => {
-  if (document.getElementById('copied').textContent) window.done.push('copy');
-}).observe(document.getElementById('copied'), { childList: true, characterData: true, subtree: true }));'''
+document.addEventListener('DOMContentLoaded', () => document.getElementById('sound-end').addEventListener('click', () => window.done.push('sound-end')));'''
 DONE = "() => mode === 'play' ? 'again' : window.done[0] || null"
 
 
@@ -82,7 +80,6 @@ def check(size_and_interval):
                 if page.evaluate(DONE) != button:
                     problems.append(f'a tap after a pause does not work: {page.evaluate(DONE)}')
                 # A touch that begins too early and ends when the buttons are ready.
-                page.evaluate("document.getElementById('copied').textContent = ''"); page.wait_for_timeout(50)
                 finish_round()
                 page.wait_for_function("mode === 'end'")
                 page.evaluate('window.done = []')

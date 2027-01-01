@@ -164,9 +164,10 @@ and automated touches has played it. The drawings are the final ones.
   shows those still to reach above a small plate. The rules did not change.
 - **The message starts with the plate and how the round ended.** Before, a spilled plate was sent with 😎.
 - **The maker's line under the result sleeps with the buttons** (`#result.waiting #maker`): a thumb still tapping must not open Threads.
-- **"Kirim ke grup" sends the result picture with the message** (`src/share-card.js`, `src/card-art.js`). It is made 0.35 s after
+- **"Tantang teman" sends the result picture with the message** (`src/share-card.js`, `src/card-art.js`). It is made 0.35 s after
   the result shows, while the buttons still sleep, as a phone opens its share menu only right inside the tap. Not ready or
-  failed: the text goes alone, by the share menu, else WhatsApp with the text filled in.
+  failed: the text goes alone, by the share menu, else WhatsApp with the text filled in. Without a share menu the
+  same tap also copies the link (`copyLink()` in `src/main.js`), before anything else, as a page behind WhatsApp cannot copy.
 - **A browser that shares no files shows the picture first** (`#picture`, `openCover()` in `src/main.js`), as some browsers inside other
   apps may do: the player takes a screenshot, then "Kirim teksnya" sends the text alone. The words say screenshot, not long press:
   that works in any app. The buttons do nothing for 0.6 s, as they lie where the thumb has just tapped. Not seen on a real phone yet.
@@ -179,8 +180,8 @@ and automated touches has played it. The drawings are the final ones.
   With fewer than 2 dishes there is no such line, as before.
 - **`og:url` is set.** If challenge links with their own parameters come later, check that sharing keeps the parameters;
   if not, `og:url` and the canonical link have to go.
-- **Eleven anonymous numbers are counted** (`src/count.js`, by the free counter Abacus; four of them for a round given to a friend, GDD part 31), each per address and Jakarta day: `opened`,
-  `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Kirim ke teman"). Nothing about the player goes along.
+- **Ten anonymous numbers are counted** (`src/count.js`, by the free counter Abacus; three of them for a round given to a friend, GDD part 31), each per address and Jakarta day: `opened`,
+  `player` (the first round ever started in a browser), `finished` and `send` (a tap on "Tantang teman"). Nothing about the player goes along.
   Three more tell who comes back: `again` (the first round of a later day, once a day), `day1` (that day is the one right after the
   first) and `week1` (the first return, within seven days, once). The days of the first and the last round stay in the browser
   (`piring-kondangan.played`, `piring-kondangan.last-played`). `played` was only "1" before 30 Dec: such a browser counts as `again` alone.
@@ -302,7 +303,7 @@ the first 30 s, so the warning was still on. A heavy lean takes more than five d
 ## Checking what is shared
 
 `python tests/share_check.py [address] [--ending caught|spilled|party] [--save picture.jpg]` plays a round in Chrome, taps
-"Kirim ke grup" and looks at what a stand-in for the share menu gets. Without an address it takes this folder.
+"Tantang teman" and looks at what a stand-in for the share menu gets. Without an address it takes this folder.
 It also measures that REC, "BRUKK!" and the guest do not touch, whichever way the plate spills.
 
 `python tests/return_check.py [address] [--shots folder]` sends from a stand-in for an app's own browser, presses Back and compares the

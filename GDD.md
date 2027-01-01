@@ -706,8 +706,8 @@ plays the bot is asked to switch when a real person looks for an opponent. This 
 **The result** has the title, the score (a star beside it: "Skor terbaikmu!"), the plate and one short line on the other guest:
 "Menang · {name} {score}", "Kalah · {name} {score}", "Seri · {name} {score}", "Nunggu {name}...", "Menang! {name} keluar" or "Sinyal putus".
 Under it numbers beside pictures: a plate (dishes), a camera (times caught), a medal (titles, "{n}/{total}", "+1" for a new one). A tap on the
-medal ("Gelar berikutnya") says which to go for. Then one gold button with words, "Main lagi", and a row of five pictures: share ("Kirim ke teman"),
-the cup with today's place on it ("#{n}"), copy the link, sound ("Suara", with a cross when it is off) and the lobby.
+medal ("Gelar berikutnya") says which to go for. Then one gold button with words, "Main lagi", and a row (since part 32): "Tantang teman" with the share picture,
+the cup with today's place on it ("#{n}"), sound ("Suara", with a cross when it is off) and the lobby.
 Gone from it: the heading (a screen reader still says it), the joke under the title, the last portions, the height, how much was missing
 to the best score, the race on the cup, and the bot's chat: it said the score again and asked for the same rematch.
 
@@ -807,6 +807,15 @@ a round by heart are not measured.
 "Ada yang bisa lebih?" stays for a link to the game alone. Who beats a friend sends back "{score} lawan {theirs}. Menang! Bales ya 😎", and that link
 opens the same round against the new score.
 
-**Counted**, a number for the day and nothing about anybody: `copy` (the link copied from the result) and `ask` (WhatsApp opened from "Ajak teman") beside
-`send`; `friend` (a round begun from a link) and `friendDone` (that round played to its end). A second try is not counted. One link in a group may be opened
-by many, so `friend` can be larger than what was sent.
+**Counted**, a number for the day and nothing about anybody: `ask` (WhatsApp opened from "Ajak teman") beside `send` (`copy` is gone,
+part 32); `friend` (a round begun from a link) and `friendDone` (that round played to its end). A second try is not counted. One link in a
+group may be opened by many, so `friend` can be larger than what was sent.
+
+## 32. A send button that says it (1 Jan 2027)
+On 1 Jan 55 rounds were played and the share button was tapped 0 times. It was one of five small icons and did not say that a friend gets the
+same dishes. That this is the cause is a guess, not proven.
+- Under "Main lagi" the share picture now has words: "Tantang teman", a dark pill that fills the row. Narrower than 350px only "Tantang" is seen.
+  "Main lagi" stays the one gold button.
+- "Salin link" is gone, and its number `copy`: one thing fewer in the row. This replaces what part 24 says of the row and the first form of part 31 of `copy`.
+- The link is copied where the browser has no share menu, in the same tap on "Tantang teman": "Link disalin." under the row, and on the cover
+  "Link udah disalin. Screenshot dulu gambarnya, ya!". If copying fails, the link stands there to copy by hand. With a share menu nothing is copied.

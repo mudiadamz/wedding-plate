@@ -235,9 +235,13 @@ body:has(#invite[data-form="card"]:not([hidden])) :is(#asks-start, #people-close
 #medal { display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; color: inherit; background: none; }
 #fresh { padding: 1px 7px; border-radius: 99px; font-size: 13px; color: var(--night); background: var(--rose); }
 #result.waiting #medal { opacity: 1; filter: none; }
-.row { display: flex; justify-content: space-between; }
+.row { display: flex; gap: 6px; }
 .row .icon { position: relative; width: 48px; height: 48px; } .row svg { width: 23px; height: 23px; }
-#send { color: var(--night); background: var(--gold); }
+/* On a 360px phone the pill is 144px beside three icons of 44px: 23 for the picture and its gap, 102 for the words at 14px, about 9 free on each side */
+#send { flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0; font-size: clamp(13px, 10vw - 22px, 14px); white-space: nowrap; }
+#send svg { flex: none; width: 18px; height: 18px; margin: 0; }
+@media (max-width: 389.98px) { .row .icon { width: 44px; height: 44px; } #send { height: 44px; min-height: 44px; } }
+@media (max-width: 349.98px) { #send .friend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* as .unseen: a screen reader still says it all */
 #rank-place { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); padding: 0 6px; border-radius: 9px; font-size: 12px; line-height: 17px; color: var(--night); background: var(--rose); }
 #rank-place:empty { display: none; }
 #own-pile { flex: none; width: 34%; min-height: 0; align-self: stretch; border-radius: 16px; background: linear-gradient(180deg, #2c2230, #1c161e); }

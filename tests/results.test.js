@@ -112,5 +112,5 @@ test('the words in the page are the words of the game', () => {
   const { start, result } = WORDS;
   for (const words of [...Object.values(start), result.again]) assert.ok(page.includes(`>${words}<`), words);
   const { playing, collection, sound } = WORDS;
-  for (const words of [result.best, result.send, result.copyLink, playing.exit, collection.fresh, collection.show, sound]) assert.ok(page.includes(`aria-label="${words}"`), words);
+  for (const words of [result.best, playing.exit, collection.fresh, collection.show, sound]) assert.ok(page.includes(`aria-label="${words}"`), words);
 });

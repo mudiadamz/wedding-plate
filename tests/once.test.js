@@ -69,20 +69,29 @@ test('round: no picture of a height is there twice, also while a note tells of o
     assert.equal(new Set(pictures).size, pictures.length, `${height} ${noted}: ${stamps}`);
   }
 });
-test('result: few things, each once: one button to play again with words, all others a picture with a label', () => {
+test('result: few things, each once: words on the button to play again and the one to send, all others a picture with a label', () => {
   const result = html.slice(html.indexOf('<section id="result"'), html.indexOf('<section id="picture"'));
   assert.equal([...result.matchAll(/main lagi/gi)].length, 1);
   assert.doesNotMatch(html, /people-open/); // Main is the one way to a round
   assert.equal([...html.slice(html.indexOf('<main id="start"'), html.indexOf('</main>')).matchAll(/class="cup"/g)].length, 1);
   const pictures = [...result.matchAll(/<svg.*?<\/svg>/g)].map(found => found[0]); assert.equal(new Set(pictures).size, pictures.length);
   const buttons = [...result.matchAll(/<button id="([^"]+)"[^>]*?(?:aria-label="([^"]+)")?[^>]*>(.*?)<\/button>/g)];
-  assert.deepEqual(buttons.map(([, id]) => id), ['medal', 'again', 'send', 'rank', 'copy', 'sound-end', 'leave']);
-  for (const [whole, id] of buttons) { assert.match(whole, /<svg/, id); if (id !== 'again') assert.match(whole, /aria-label="/, id); }
+  assert.deepEqual(buttons.map(([, id]) => id), ['medal', 'again', 'send', 'rank', 'sound-end', 'leave']);
+  for (const [whole, id] of buttons) { assert.match(whole, /<svg/, id); if (!['again', 'send'].includes(id)) assert.match(whole, /aria-label="/, id); }
+  assert.equal([...result.matchAll(/tantang/gi)].length, 1);
   const labels = [...result.matchAll(/aria-label="([^"]+)"/g)].map(found => found[1]); assert.equal(new Set(labels).size, labels.length);
   assert.doesNotMatch(result, /chat|challenge/); // the bot's chat said the score again and asked for the same rematch; sharing is one button
   assert.deepEqual([...result.matchAll(/<canvas/g)].length, 1);
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(found => found[1]);
   assert.equal(new Set(ids).size, ids.length);
+});
+test('result: the button to send says what it does, and only the one to play again is gold', () => {
+  const button = html.match(/<button id="send".*?<\/button>/)[0], css = read('styles.css');
+  assert.equal(button.replace(/<[^>]+>/g, ''), vm.runInNewContext(`${read('src/words.js')}; WORDS.result.send`));
+  assert.match(button, /class="second"/); assert.doesNotMatch(button, /aria-label/);
+  assert.doesNotMatch(html, /id="copy"/); assert.doesNotMatch(main, /element\('copy'\)/);
+  assert.doesNotMatch(css.match(/^#send \{.*$/m)[0], /gold|background/);
+  assert.match(css, /max-width: 349\.98px\) \{ #send \.friend \{ position: absolute/); // not display: none: a screen reader says it all
 });
 test('nobody\'s own name is on the game, only the maker\'s address', () => {
   for (const file of ['index.html', 'src/card-art.js', 'src/share-card.js', 'src/words.js', 'src/share.js']) assert.doesNotMatch(read(file), /mudi|adam |threads\.com/i, file);

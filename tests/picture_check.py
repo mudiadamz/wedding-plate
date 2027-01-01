@@ -56,7 +56,7 @@ LAYOUT = '''async () => {
   return { boxes: { line: box(get('picture-line')), picture, send: box(get('picture-send')), close: box(get('picture-close')) }, covered,
     natural: [image.naturalWidth, image.naturalHeight], loaded: image.complete, room: box(image.parentElement), screen: [innerWidth, innerHeight],
     scrolls: [cover, document.documentElement, document.body].some(e => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth),
-    words: ['picture-line', 'picture-send', 'picture-close'].map(id => get(id).textContent), wanted: Object.values(WORDS.cover),
+    words: ['picture-line', 'picture-send', 'picture-close'].map(id => get(id).textContent), wanted: [WORDS.cover.lineCopied, WORDS.cover.send, WORDS.cover.close],
     radius: parseFloat(getComputedStyle(image).borderTopLeftRadius), select: getComputedStyle(image).userSelect };
 }'''
 # Is the menu of a long press or a right click left alone?
@@ -90,6 +90,7 @@ def check_size(width, height, address, shots):
         visit = Visit(p, address, width, height)
         page, expect = visit.page, visit.expect
         page.evaluate(WATCH)
+        page.evaluate('() => { copyText = async () => true; }')
         opened = lambda: page.evaluate('opened.splice(0)')
 
         def open_cover(what):
@@ -106,7 +107,7 @@ def check_size(width, height, address, shots):
         # The cover as it stands.
         finish_round(page, 14)
         visit.counted.clear()
-        open_cover('Kirim ke grup')
+        open_cover('Tantang teman')
         seen = page.evaluate(LAYOUT)
         if shots:
             page.screenshot(path=str(shots / f'cover-{width}x{height}.png'))

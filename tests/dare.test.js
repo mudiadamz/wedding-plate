@@ -78,6 +78,49 @@ test('the message says that the round is the same only when it is, and tells a w
 test('main.js counts and tells it', () => {
   const main = read('src/main.js');
   assert.match(main, /if \(typeof Duel !== 'undefined' && Duel\.isFirstFromLink\(game\)\) count\('friendDone'\);/);
-  assert.match(main, /giveLink\(\); count\('copy'\);/);
+  assert.doesNotMatch(main, /count\('copy'\)/); // gone with its button
   assert.equal(main.match(/messageFor\(/g).length, 1);
+});
+
+// A tap on "Tantang teman", with main.js's own listeners. share: the phone's menu, or none. picture: there is one, so the cover opens.
+function tapper({ share, copied = true, picture = true } = {}) {
+  const main = read('src/main.js'), did = [], parts = {}, heard = [];
+  const element = id => (parts[id] ??= { id, hidden: id === 'picture', textContent: '', focus() { page.document.activeElement = this; }, removeAttribute() {}, addEventListener: (type, run) => heard.push(run) });
+  const body = {}, page = vm.createContext({ element, did, navigator: share ? { share } : {}, document: { body, activeElement: body }, performance, URL: { createObjectURL: () => 'blob:', revokeObjectURL() {} },
+    game: {}, sendPicture: async () => (share ? 'shared' : 'failed'), pictureFile: picture ? {} : null, invitation: { link: 'LINK', open: () => did.push('open') }, GAME_LINK: 'GAME', setResultReady() {}, count: name => did.push(`count ${name}`),
+    copyText: async link => { did.push(`copy ${link}`); await null; await null; await null; if (copied === 'old way') page.document.activeElement = body; return !!copied; }, resultMessage: () => '', keepResult() {}, shareMessage: () => did.push('message') });
+  if (share) page.sendPicture = async () => { did.push('share'); return 'shared'; };
+  else if (!picture) page.sendPicture = null;
+  vm.runInContext(read('src/words.js'), page);
+  vm.runInContext(main.slice(main.indexOf('const resultLink ='), main.indexOf('const resultMessage =')), page);
+  vm.runInContext(main.slice(main.indexOf('async function sendResult()'), main.indexOf('function paintPictures()')), page);
+  vm.runInContext(main.match(/^element\('send'\)\.addEventListener.*$/gm).join('\n'), page);
+  element('picture-line').textContent = WORDS.cover.line;
+  return { did, element, page, close: () => vm.runInContext('closeCover()', page), tap: async () => { for (const run of heard) run(); did.push('end of tap'); await new Promise(setImmediate); } };
+}
+test('without a share menu the tap copies the link, and the cover and the result say so', async () => {
+  for (const copied of [true, 'old way']) {
+    const me = tapper({ copied }); await me.tap();
+    assert.deepEqual(me.did, ['copy LINK', 'open', 'count send', 'end of tap']);
+    assert.equal(me.element('picture').hidden, false); assert.equal(me.element('picture-line').textContent, 'Link udah disalin. Screenshot dulu gambarnya, ya!');
+    assert.equal(me.page.document.activeElement.id, 'picture-send');
+    me.close(); assert.equal(me.element('copied').textContent, WORDS.sending.linkCopied);
+  }
+  const bare = tapper({ picture: false }); await bare.tap();
+  assert.deepEqual(bare.did.slice(0, 2), ['copy LINK', 'open']); assert.ok(bare.did.indexOf('message') > 0); // WhatsApp comes after the copy has begun
+});
+test('the link cannot be copied: it stands there to copy by hand, and the cover keeps its line', async () => {
+  const me = tapper({ copied: false }); await me.tap();
+  assert.equal(me.element('copied').textContent, `${WORDS.sending.copyByHand} LINK`);
+  assert.equal(me.element('picture-line').textContent, WORDS.cover.line);
+});
+test('with a share menu it is the first thing asked for, and no link is copied', async () => {
+  const me = tapper({ share: async () => {} }); await me.tap();
+  assert.deepEqual(me.did, ['share', 'open', 'count send', 'end of tap']);
+  assert.equal(me.element('copied').textContent, '');
+});
+test('a copy that ends in the next round says nothing there, and a new result starts without the note', async () => {
+  const me = tapper(), done = me.tap(); me.page.game = {}; await done;
+  assert.equal(me.element('copied').textContent, ''); assert.equal(me.element('picture-line').textContent, WORDS.cover.line);
+  assert.match(read('src/main.js'), /element\('copied'\)\.textContent = ''; element\('picture-line'\)\.textContent = WORDS\.cover\.line;/);
 });

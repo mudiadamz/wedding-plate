@@ -180,3 +180,22 @@ test('the bot that stands in for a friend who is not there: a win over it is not
   assert.equal(phone.run('game.code'), 'abcdefghij'); assert.ok(!phone.run('rival.remote'));
   endWith(phone, 9000); assert.doesNotMatch(phone.run('resultMessage(game)'), /Menang/); assert.equal(only(phone, 'friendDone'), 1);
 });
+test('"Tantang teman" after a friend\'s round sends the same round with the new score: by the share menu, with and without the picture, and by the copied link', async () => {
+  const settle = async phone => { for (let i = 0; i < 50; i++) { phone.pass(50); await new Promise(setImmediate); } };
+  const isSameRound = (link, score) => assert.match(link, new RegExp(`^https://gaming\\.men/piring#m=abcdef[0-9a-z]{4}&b=2&s=${score}&`));
+  for (const [score, told] of [[900, /900 lawan 500\. Menang! Bales ya/], [120, /Lauknya sama, bisa ngalahin\?/]]) for (const way of ['picture', 'text', 'copy']) {
+    const phone = challenged({ can: false }), shared = [], copied = [], nav = phone.run('navigator');
+    nav.clipboard = { writeText: async text => { copied.push(text); } };
+    if (way !== 'copy') nav.share = async what => { shared.push(what); };
+    if (way === 'picture') { // the real sender, with a picture that needs no canvas
+      nav.canShare = () => true; phone.run(read('src/share-card.js'));
+      phone.run('ShareCard.makePicture = async () => ({}); globalThis.PiringCard = { options: () => ({}) };');
+    }
+    phone.tap('people-go'); endWith(phone, score); await settle(phone);
+    phone.tap('send'); await settle(phone);
+    const message = way === 'copy' ? new URL(phone.opened[0]).searchParams.get('text') : shared[0].text, link = message.split('\n').at(-1);
+    assert.match(message, told, way); isSameRound(link, score);
+    assert.deepEqual(copied, way === 'copy' ? [link] : []); assert.equal(shared.length, way === 'copy' ? 0 : 1);
+    assert.equal(!!shared[0]?.files, way === 'picture'); assert.equal(only(phone, 'send'), 1); assert.equal(only(phone, 'copy'), 0);
+  }
+});

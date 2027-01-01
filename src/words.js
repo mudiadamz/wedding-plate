@@ -63,10 +63,10 @@ const WORDS = {
     heading: { toppled: 'Yah, tumpah semua!', caught: 'Ketahuan terus!', party: 'Pestanya bubar!' },
     best: 'Skor terbaikmu!',
     dishes: '{n} lauk di piring', dishesBeforeSpill: 'Tadinya {n} lauk', caught: 'Ketahuan kamera: {n}x',
-    send: 'Kirim ke teman', again: 'Main lagi', copyLink: 'Salin link',
+    send: 'Tantang teman', again: 'Main lagi',
   },
   sending: { linkCopied: 'Link disalin.', copyByHand: 'Salin link ini:', copiedForPicture: 'Teksnya udah disalin. Tempel di bawah gambar, ya.' },
-  cover: { line: 'Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!', send: 'Kirim teksnya', close: 'Tutup' },
+  cover: { line: 'Gambarnya nggak bisa ikut dari sini. Screenshot dulu, ya!', lineCopied: 'Link udah disalin. Screenshot dulu gambarnya, ya!', send: 'Kirim teksnya', close: 'Tutup' },
   picture: { dare: 'Bisa ngalahin', score: '{score} poin?', dareEmpty: 'Kamu pasti bisa', scoreEmpty: 'lebih tinggi!' },
   message: {
     plate: '{n} lauk di satu piring',

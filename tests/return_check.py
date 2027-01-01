@@ -104,7 +104,7 @@ class Visit:
         self.page.wait_for_function("mode === 'end' && resultReady")
 
     def send(self, message, what):
-        """Kirim ke grup, the cover with the picture, Kirim teksnya: the page leaves for the stand-in, with this message."""
+        """Tantang teman, the cover with the picture, Kirim teksnya: the page leaves for the stand-in, with this message."""
         self.sent.clear()
         self.page.wait_for_function('!!sendPicture')
         self.page.tap('#send')
@@ -156,9 +156,12 @@ def check_return(width, height, ending, address, shots):
         shoot('after')
 
         page.evaluate("() => { copyText = async value => { window.copied = value; return true; }; }")
-        page.tap('#copy')
-        page.wait_for_timeout(100)
-        expect(page.evaluate('copied === GAME_LINK') and page.text_content('#copied') == 'Link disalin.', 'Salin link does not work')
+        page.tap('#send')
+        page.wait_for_timeout(700)
+        page.tap('#picture-close')
+        expect(page.evaluate('copied === GAME_LINK') and page.text_content('#copied') == 'Link disalin.', 'without a share menu the link is not copied')
+        visit.expect_counted(['send'], 'copying')
+        page.wait_for_function('resultReady')
         page.tap('#again')
         again = page.evaluate('[mode, game.score, game.strikesLeft, game.over, game.pile.length]')
         expect(again == ['play', 0, 3, False, 0], f'Main lagi: {again}')

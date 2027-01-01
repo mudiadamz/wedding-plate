@@ -335,7 +335,7 @@ function openResult(isBest) {
   element('best').hidden = !isBest;
   showVersus();
   for (const [name, { n, words }] of Object.entries(result.counts)) { element(`${name}-count`).textContent = n; element(`${name}-words`).textContent = words; }
-  element('copied').textContent = '';
+  element('copied').textContent = ''; element('picture-line').textContent = WORDS.cover.line;
   showProgress(); showSoundChoice();
   element('start').hidden = true; element('result').hidden = false; element('exit').hidden = true;
   paintPictures();
@@ -389,6 +389,16 @@ async function sendResult() {
   if ((outcome === 'cancelled' || outcome === 'failed') && note.textContent === WORDS.sending.copiedForPicture) note.textContent = '';
   if (outcome !== 'failed') return;
   if (pictureFile) openCover(); else sendText();
+}
+// Without a share menu (computers, browsers inside apps) the same tap copies the link. The cover may open before the copy is done.
+async function copyLink() {
+  if (navigator.share) return;
+  const round = game, link = resultLink(), isCopied = await copyText(link);
+  if (game !== round) return; // the next round has begun
+  element('copied').textContent = isCopied ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${link}`;
+  element('picture-line').textContent = isCopied ? WORDS.cover.lineCopied : WORDS.cover.line;
+  // the old way of copying takes the focus away from a cover that is open by then
+  if (!element('picture').hidden && document.activeElement === document.body) element('picture-send').focus();
 }
 function sendText() { giveLink(); shareMessage(resultMessage(game), () => keepResult(game, !element('best').hidden)); }
 
@@ -494,6 +504,7 @@ function leaveToStart() {
 }
 element('exit').addEventListener('click', leaveToStart);
 element('leave').addEventListener('click', leaveToStart);
+element('send').addEventListener('click', copyLink); // first: WhatsApp may open in this very tap, and a page behind it cannot copy. With a share menu it does nothing
 element('send').addEventListener('click', sendResult);
 element('send').addEventListener('click', giveLink); // after the share menu was asked for: an iPhone wants that first in the tap
 element('medal').addEventListener('click', sayNextTitle);
@@ -504,10 +515,6 @@ element('picture').addEventListener('click', event => {
 element('picture-send').addEventListener('click', () => { closeCover(); sendText(); }); // closed first: WhatsApp may take over this window
 element('picture-close').addEventListener('click', closeCover);
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && !element('picture').hidden) closeCover(); });
-element('copy').addEventListener('click', async () => {
-  const link = resultLink(); giveLink(); count('copy');
-  element('copied').textContent = await copyText(link) ? WORDS.sending.linkCopied : `${WORDS.sending.copyByHand} ${link}`;
-});
 
 // ----- touch -----
 function toView(event) {

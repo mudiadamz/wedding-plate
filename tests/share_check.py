@@ -1,4 +1,4 @@
-"""Plays a round in Chrome with real touches, taps "Kirim ke grup" and looks at what the share menu would get.
+"""Plays a round in Chrome with real touches, taps "Tantang teman" and looks at what the share menu would get.
 
   python tests/share_check.py [address] [--ending caught|spilled|party] [--save picture.jpg]
 
@@ -57,7 +57,7 @@ def check(address, ending, save):
         page.add_init_script(f'({STAND_INS})()')
 
         def send(covered=False):
-            """Kirim ke grup. covered: the picture must come up first, with nothing sent, and the text goes from there."""
+            """Tantang teman. covered: the picture must come up first, with nothing sent, and the text goes from there."""
             page.tap('#send')
             page.wait_for_timeout(300)
             expect(page.is_visible('#picture') == covered, f"the cover is {'not ' if covered else ''}there")
@@ -129,6 +129,7 @@ def check(address, ending, save):
         expect(outside == [], f'requests to other hosts: {outside}')
         page.evaluate("() => { window.realShare = navigator.share; setOn(navigator, 'share', undefined); }")
         send(covered=True)
+        expect(page.evaluate('copies.at(-1) === GAME_LINK'), 'without a share menu the link is not copied')
         page.wait_for_timeout(500)
         expect([parse_qs(urlparse(url).query).get('text') for url in outside if url.startswith('https://wa.me/')] == [[text]], f'WhatsApp: {outside}')
         page.bring_to_front()
@@ -164,7 +165,7 @@ def check(address, ending, save):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='What "Kirim ke grup" shares after a played round.')
+    parser = argparse.ArgumentParser(description='What "Tantang teman" shares after a played round.')
     parser.add_argument('address', nargs='?', help='where the game is; without it, this folder')
     parser.add_argument('--ending', choices=PLAYERS, default='caught', help='how the round is meant to end')
     parser.add_argument('--save', type=pathlib.Path, help='where to put the shared JPEG')
