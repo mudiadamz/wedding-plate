@@ -14,28 +14,35 @@ const Rival = (() => {
 
   const one = (list, random) => list[Math.floor(random() * list.length)];
 
-  // skill 0..1 -> how its hands work. react: seconds to see the camera; timing: spread of a tap, seconds; balance: the share of
+  // skill -1..1 -> how its hands work; below 0 it plays like somebody's first rounds. react: seconds to see the camera; timing: spread of a tap, seconds; balance: the share of
   // dishes it aims against the lean; lastPortion: goes for the golden dish; distracted: looks away this often, per second.
   function style(skill) {
-    const s = Math.max(0, Math.min(1, skill));
+    if (skill < 0) {
+      const b = Math.min(1, -skill); // how far below 0
+      return { react: [.9 + .8 * b, 1.3 + 1.4 * b], timing: .22 + .13 * b, balance: .05 * (1 - b), lastPortion: false, early: 20,
+        distracted: .35 + 2.15 * b };
+    }
+    const s = Math.min(1, skill);
     return { react: [.9 - .55 * s, 1.3 - .75 * s], timing: .22 - .13 * s, balance: .05 + .95 * s, lastPortion: s > .55, early: 20,
       distracted: .35 * (1 - s) ** 2 };
   }
 
-  // The median score of 400 rounds at each skill (0, .1, ... 1), measured with tests/rival.test.js: `node tests/rival.test.js calibrate`.
-  const SKILL_SCORES = [520, 667, 813, 943, 1097, 1226, 1944, 2122, 2281, 2446, 2537];
+  // The median score of 400 rounds at each of these skills, measured with tests/rival.test.js: `node tests/rival.test.js calibrate`.
+  const SKILLS = [-1, -.8, -.6, -.4, -.2, 0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1];
+  const SKILL_SCORES = [156, 188, 238, 294, 375, 520, 667, 813, 943, 1097, 1226, 1944, 2122, 2281, 2446, 2537];
   function skillFor(target) { // the skill whose median score is the target, between the ends of the table
     const table = SKILL_SCORES;
-    if (target <= table[0]) return 0;
+    if (target <= table[0]) return SKILLS[0];
     for (let i = 1; i < table.length; i++) {
-      if (target <= table[i]) return (i - 1 + (target - table[i - 1]) / Math.max(1, table[i] - table[i - 1])) / (table.length - 1);
+      if (target <= table[i]) return SKILLS[i - 1] + (SKILLS[i] - SKILLS[i - 1]) * (target - table[i - 1]) / Math.max(1, table[i] - table[i - 1]);
     }
     return 1;
   }
   // What it aims at this round: about the player's usual score, now a little more, now a little less.
+  const FIRST_SCORE = 225; // for a player without a score yet: a first round should be won more often than lost
   function targetFor(scores, random) {
     const last = scores.slice(-5).sort((a, b) => a - b);
-    const usual = last.length ? last[Math.floor(last.length / 2)] : 450;
+    const usual = last.length ? last[Math.floor(last.length / 2)] : FIRST_SCORE;
     return Math.round(usual * (.8 + random() * .45));
   }
 
@@ -90,6 +97,6 @@ const Rival = (() => {
     return `${one(look.startsWith('cowok') ? MEN : WOMEN, random).toLowerCase()}${10 + Math.floor(random() * 90)}`;
   }
 
-  return { style, skillFor, targetFor, create, step, finish, defaultName, SKILL_SCORES, MEN, WOMEN };
+  return { style, skillFor, targetFor, create, step, finish, defaultName, SKILLS, SKILL_SCORES, MEN, WOMEN };
 })();
 if (typeof module !== 'undefined') module.exports = { Rival };

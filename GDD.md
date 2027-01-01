@@ -227,7 +227,9 @@ stand at the top left ("{name} {score}"), gold while it leads.
 
 It plays as a person: it sees the camera late, its taps are early or late, it balances only some dishes, it looks away now and
 then; it can spill or be filmed out. How well is chosen each round from the player's last five scores, now a little above,
-now a little below, so either may win; a first round meets a weak one. It says a few words now and then, at most every five
+now a little below, so either may win. Who scores 200 meets a bot that scores about 200: it sees the camera later still, aims worse
+and looks away more, and is never made to lose. A first round, with no score yet, aims at 225, so that a beginner wins it more often
+than not. It says a few words now and then, at most every five
 seconds:
 
 | when | words |

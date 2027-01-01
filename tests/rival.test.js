@@ -12,7 +12,7 @@ const medianScore = (skill, rounds) => {
 };
 
 if (process.argv[2] === 'calibrate') {
-  console.log(JSON.stringify(Array.from({ length: 11 }, (_, k) => medianScore(k / 10, 400))));
+  console.log(JSON.stringify(Rival.SKILLS.map(skill => medianScore(skill, 400))));
 } else {
   test('the bot has no name, town or face made up for it: nothing passes it off as a person', () => {
     assert.equal(Rival.identity, undefined);
@@ -34,8 +34,9 @@ if (process.argv[2] === 'calibrate') {
 
   test('a better rival scores more, and each skill scores what the table says', () => {
     const table = Rival.SKILL_SCORES;
-    table.forEach((score, i) => assert.ok(!i || score > table[i - 1], `skill ${i / 10} scores no more than the one before`));
-    for (const target of [700, 1400, 2200]) {
+    table.forEach((score, i) => assert.ok(!i || score > table[i - 1], `skill ${Rival.SKILLS[i]} scores no more than the one before`));
+    assert.equal(table.length, Rival.SKILLS.length);
+    for (const target of [180, 300, 450, 700, 1400, 2200]) {
       const got = medianScore(Rival.skillFor(target), 200);
       assert.ok(Math.abs(got - target) < target * .2, `aimed at ${target}, scored ${got}`);
     }
@@ -45,8 +46,20 @@ if (process.argv[2] === 'calibrate') {
     const random = Rules.makeRandom(1);
     for (let i = 0; i < 50; i++) {
       const first = Rival.targetFor([], random), later = Rival.targetFor([100, 1000, 1200, 900, 5000], random);
-      assert.ok(first >= 360 && first <= 563, first);
+      assert.ok(first >= 180 && first <= 282, first);
       assert.ok(later >= 800 && later <= 1250, later);
+    }
+  });
+
+  test('a player who scores low meets a bot that scores as low', () => {
+    const random = Rules.makeRandom(2);
+    for (const usual of [200, 300]) {
+      const its = Array.from({ length: 200 }, (_, i) => {
+        const r = Rival.create(1000 + i * 37, Rival.skillFor(Rival.targetFor([usual, usual, usual], random)), {});
+        Rival.finish(r); return r.game.score;
+      });
+      const lost = its.filter(score => score > usual).length / its.length;
+      assert.ok(lost > .3 && lost < .7, `who scores ${usual} loses ${Math.round(lost * 100)}% of the rounds`);
     }
   });
 

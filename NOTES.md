@@ -29,7 +29,8 @@ and automated touches has played it. The drawings are the final ones.
   rules (src/rival.js), with the round's seed, so the dishes and the camera are the same: a fair race at one buffet. It plays
   as a person: late to see the camera, taps early or late, balances only some dishes, looks away; it can spill or be filmed
   out. Its skill is chosen from the player's last five scores (`piring-kondangan.scores`), from a table measured with the
-  same rules (`node tests/rival.test.js calibrate`): run it again after any change to TUNING. It looks like a person (a name
+  same rules (`node tests/rival.test.js calibrate`): run it again after any change to TUNING. Since 1 Jan the table goes down
+  to a median of 156 (it stopped at 520), and a first round aims at 225 (was 450): scripted beginners won about 1 first round in 5, now 2 in 3. It looks like a person (a name
   as people write it, a town, a face, a few words). The message and picture that are sent leave it out. **Changed 28 Dec,
   my call:** it now wears a green "online" dot and writes a chat after the round to bring the player back. That says
   more than before about a computer player, so the round says it plainly, in a small line under the heights: "lawanmu
